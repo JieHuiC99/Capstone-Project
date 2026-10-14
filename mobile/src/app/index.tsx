@@ -1,25 +1,45 @@
+import { router } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
 
-// Placeholder home screen. Sign-in, onboarding and the profile screen
-// replace this in Sprint 1 (FR-AUTH-01, FR-AUTH-02).
-export default function Index() {
+import { Body, Button, colors, Screen, Title } from "@/components/ui";
+import { useProfile } from "@/providers/profile-provider";
+
+/** Home screen for an onboarded learner. Learning modules are added in later sprints. */
+export default function HomeScreen() {
+  const { profile } = useProfile();
+  if (!profile) return null;
+
+  const greeting = profile.display_name ? `こんにちは、${profile.display_name}!` : "こんにちは!";
+  const retention = Math.round(profile.desired_retention * 100);
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Language Coach</Text>
-      <Text>Prototype scaffold — authentication coming in Sprint 1.</Text>
-    </View>
+    <Screen>
+      <Title>{greeting}</Title>
+      <Body>
+        Goal: {profile.target_cert} {profile.level} · Target recall {retention}%
+      </Body>
+
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Coming next</Text>
+        <Text style={styles.cardItem}>• Flashcard review scheduled by FSRS</Text>
+        <Text style={styles.cardItem}>• Conversation practice with grammar feedback</Text>
+        <Text style={styles.cardItem}>• Speaking practice with instant feedback</Text>
+      </View>
+
+      <Button title="Profile and settings" variant="secondary" onPress={() => router.push("/profile")} />
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 16,
+    gap: 6,
   },
-  title: {
-    fontSize: 24,
-    fontWeight: "600",
-  },
+  cardTitle: { fontSize: 16, fontWeight: "600", color: colors.text },
+  cardItem: { fontSize: 15, color: colors.muted },
 });
