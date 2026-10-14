@@ -91,6 +91,46 @@ npx expo start
 Scan the QR code with Expo Go. `EXPO_PUBLIC_API_BASE_URL` must point to the
 laptop's LAN IP (for example `http://192.168.1.20:8000`), not `localhost`.
 
+## Supabase project setup (one-time)
+
+1. Create a free project (region: Southeast Asia / Singapore). Store the
+   database password in a password manager.
+2. **Authentication → Sign In / Providers → Email:** turn **Confirm email**
+   off for development (the built-in email service sends only to project
+   team members, about 2 emails per hour).
+3. **Authentication → Emails → Reset password:** add `Your code: {{ .Token }}`
+   to the template. The app resets passwords with this code, not a link.
+4. **Integrations → Data API:** turn **Enable Data API** off. The app never
+   uses it; all data goes through Django (see ADR-001).
+5. **Settings → JWT Keys:** note whether tokens are signed with an asymmetric
+   key (ECC/RSA) or the legacy secret. Only the legacy case needs
+   `SUPABASE_JWT_SECRET` in `backend/.env`.
+6. Fill in `backend/.env` (session-pooler `DATABASE_URL`, `SUPABASE_URL`) and
+   `mobile/.env` (URL, publishable key, API base URL).
+
+## Run on an Android phone
+
+1. Find the laptop's Wi-Fi IPv4 address with `ipconfig`, and make sure the
+   Wi-Fi network profile is **Private**.
+2. Allow the API port through Windows Firewall (admin PowerShell, once):
+   ```powershell
+   New-NetFirewallRule -DisplayName "Capstone Django dev (8000)" -Direction Inbound -Action Allow -Protocol TCP -LocalPort 8000 -Profile Private
+   ```
+3. Add the IP to `DJANGO_ALLOWED_HOSTS` in `backend/.env`, and set
+   `EXPO_PUBLIC_API_BASE_URL=http://<IP>:8000` in `mobile/.env`.
+4. Create the tables on Supabase and verify the database hardening:
+   ```powershell
+   cd backend
+   python manage.py migrate
+   python manage.py check_rls
+   python manage.py runserver 0.0.0.0:8000
+   ```
+5. On the phone's browser, open `http://<IP>:8000/api/health/`; expect
+   `{"status": "ok", "database": "ok"}`.
+6. `cd mobile`, `npx expo start`, and scan the QR code with Expo Go. If the
+   network blocks device-to-device traffic (common on campus Wi-Fi), connect
+   both devices to a phone hotspot instead.
+
 ## Documentation
 
 | Document | Purpose |
