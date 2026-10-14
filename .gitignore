@@ -1,0 +1,69 @@
+# ---------- Secrets (only .env.example files are committed) ----------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
+*.sqlite3
+backend/staticfiles/
+backend/media/
+
+# ---------- Node / Expo ----------
+node_modules/
+.expo/
+dist/
+web-build/
+npm-debug.log*
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+
+# ---------- University documents (kept locally, never pushed) ----------
+docs/reference/
+
+# ---------- Evaluation artefacts ----------
+# Raw outputs and audio stay local; only aggregate CSVs in eval/results/ are committed.
+eval/results/raw/
+eval/audio/
+
+# ---------- Audio (voice data never enters the repo) ----------
+*.wav
+*.mp3
+*.m4a
+*.ogg
+*.flac
+*.webm
+
+# ---------- Model weights and caches ----------
+*.pt
+*.pth
+*.bin
+*.onnx
+*.gguf
+*.safetensors
+*.ckpt
+/models/
+eval/models/
+
+# ---------- OS / editor ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp

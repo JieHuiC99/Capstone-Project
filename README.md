@@ -1,0 +1,112 @@
+# Multimodal Conversational AI for Language Learning
+
+**A Multimodal Conversational AI Approach for Language Learning with Voice Practice and FSRS-Based Revision**
+
+A cross-platform mobile app for self-directed learners preparing for a language
+certification. It combines open-ended conversation with an AI tutor, spoken
+practice with automatic feedback, and flashcard revision scheduled by the Free
+Spaced Repetition Scheduler (FSRS). The prototype is demonstrated with Japanese
+JLPT N5–N4 content; the architecture is language-agnostic.
+
+Final-year capstone project (BSc Computer Science). Private academic repository.
+
+## Modules
+
+| # | Module | Core / reducible | Status |
+|---|---|---|---|
+| 1 | Authentication and profile (Supabase Auth) | Core | In progress (Sprint 1) |
+| 2 | AI chatbot and voice assistant (Whisper ASR → dialogue model → TTS) | **Protected core** | Planned |
+| 3 | FSRS flashcards and revision (py-fsrs) | **Protected core** | Planned |
+| 4 | Roleplay scenarios (human-authored, finite-state) | Core | Planned |
+| 5 | Certification preparation (N5/N4 mock questions) | Reducible | Planned |
+| 6 | Progress dashboard | Reducible | Planned |
+
+Requirement IDs, priorities and acceptance criteria are in
+[docs/requirements.md](docs/requirements.md).
+
+## Architecture
+
+Three tiers: a **React Native (Expo, TypeScript)** client, a **Django REST
+Framework** API, and **Supabase** (hosted PostgreSQL + Auth). The mobile app
+uses Supabase only to sign in; every data request goes through Django, which
+verifies the Supabase JWT and scopes each query to the signed-in user. AI
+models (ASR, dialogue, TTS) sit behind the same API. See
+[docs/adr/](docs/adr/) for the reasoning behind each decision.
+
+## Repository layout
+
+```
+backend/   Django + DRF API (Python 3.12)
+mobile/    Expo app (TypeScript)
+eval/      Reproducible evaluation scripts; aggregate results in eval/results/
+docs/      Requirements, traceability, test cases, data model, ADRs, sprint notes
+```
+
+## Prerequisites (Windows)
+
+- **Python 3.12** via [uv](https://docs.astral.sh/uv/)
+- **Node.js 24 LTS** and npm
+- **Expo Go** on an Android phone, on the same Wi-Fi network as the laptop
+- A Supabase project (URL and keys go in `.env` files, never in git)
+
+> The Python virtual environment lives **outside** the repository, at
+> `%USERPROFILE%\.venvs\capstone-project`, so that environment files are never
+> synced or committed.
+
+## Backend setup
+
+```powershell
+uv python install 3.12
+uv venv $env:USERPROFILE\.venvs\capstone-project --python 3.12
+& $env:USERPROFILE\.venvs\capstone-project\Scripts\Activate.ps1
+
+cd backend
+uv pip install -r requirements-dev.txt
+Copy-Item .env.example .env      # then fill in the values
+python manage.py check
+python manage.py runserver 0.0.0.0:8000
+```
+
+Run the checks that CI runs:
+
+```powershell
+cd backend
+ruff check .
+ruff format --check .
+pytest
+```
+
+Tests never connect to Supabase: they use `TEST_DATABASE_URL` (PostgreSQL in
+CI, SQLite locally by default).
+
+## Mobile setup
+
+```powershell
+cd mobile
+npm install
+Copy-Item .env.example .env      # Supabase URL, publishable key, API base URL
+npx expo start
+```
+
+Scan the QR code with Expo Go. `EXPO_PUBLIC_API_BASE_URL` must point to the
+laptop's LAN IP (for example `http://192.168.1.20:8000`), not `localhost`.
+
+## Documentation
+
+| Document | Purpose |
+|---|---|
+| [docs/requirements.md](docs/requirements.md) | Numbered FR/NFR with MoSCoW priority and acceptance criteria |
+| [docs/traceability.md](docs/traceability.md) | Requirement → module → tests → status → evidence |
+| [docs/test-cases.md](docs/test-cases.md) | Manual test-case table |
+| [docs/data-model.md](docs/data-model.md) | Entity-relationship model and changes from the original design |
+| [docs/adr/](docs/adr/) | Architecture decision records |
+| [docs/limitations.md](docs/limitations.md) | Running log of known limitations |
+| [docs/sprint-notes/](docs/sprint-notes/) | Dated weekly record of work and decisions |
+
+## Data protection
+
+Voice recordings, transcripts and questionnaire responses from study
+participants are **never** stored in this repository. Only anonymised,
+aggregate results are committed (see [eval/README.md](eval/README.md)).
+Secrets live only in local `.env` files; the client holds only the Supabase
+URL and publishable key.
