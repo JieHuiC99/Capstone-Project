@@ -1,0 +1,83 @@
+import { config } from "./config";
+import { supabase } from "./supabase";
+
+export type FieldErrors = Record<string, string[]>;
+
+/** An error from the Django API, with any per-field validation messages. */
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+    readonly fieldErrors: FieldErrors = {},
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+type ApiRequestInit = Omit<RequestInit, "headers" | "signal"> & {
+  headers?: Record<string, string>;
+};
+
+const TIMEOUT_MS = 10_000;
+
+/**
+ * Call the Django API with the signed-in user's Supabase access token.
+ * Django verifies the token on every request (NFR-SEC-01).
+ */
+export async function apiFetch<T>(path: string, init: ApiRequestInit = {}): Promise<T> {
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  let response: Response;
+  try {
+    response = await fetch(`${config.apiBaseUrl}${path}`, {
+      ...init,
+      signal: controller.signal,
+      headers: {
+        Accept: "application/json",
+        ...(init.body ? { "Content-Type": "application/json" } : {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...init.headers,
+      },
+    });
+  } catch {
+    throw new ApiError(
+      0,
+      `Cannot reach the server at ${config.apiBaseUrl}. Check that the backend is running and the phone is on the same network.`,
+    );
+  } finally {
+    clearTimeout(timer);
+  }
+
+  const body: unknown = response.status === 204 ? null : await response.json().catch(() => null);
+  if (response.ok) return body as T;
+
+  if (response.status === 401) {
+    // The API rejected the token: clear the local session and return to sign-in.
+    await supabase.auth.signOut({ scope: "local" });
+  }
+  throw toApiError(response.status, body);
+}
+
+/** A short, human-readable message for any error thrown by the API or auth calls. */
+export function errorMessage(error: unknown, fallback = "Something went wrong. Please try again.") {
+  if (error instanceof ApiError) {
+    const [field, messages] = Object.entries(error.fieldErrors)[0] ?? [];
+    return field && messages?.length ? `${field.replace(/_/g, " ")}: ${messages[0]}` : error.message;
+  }
+  return error instanceof Error ? error.message : fallback;
+}
+
+function toApiError(status: number, body: unknown): ApiError {
+  if (body && typeof body === "object") {
+    if ("detail" in body && typeof body.detail === "string") {
+      return new ApiError(status, body.detail);
+    }
+    // DRF validation errors: { field: ["message", ...] }
+    return new ApiError(status, "Please correct the highlighted fields.", body as FieldErrors);
+  }
+  return new ApiError(status, `Request failed (HTTP ${status}).`);
+}
