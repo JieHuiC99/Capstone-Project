@@ -1,0 +1,53 @@
+from django.core.validators import MaxValueValidator, MinValueValidator
+from django.db import models
+from django.db.models import Q
+
+MIN_RETENTION = 0.70
+MAX_RETENTION = 0.97
+
+
+class Profile(models.Model):
+    """A learner's settings, keyed by their Supabase Auth user id (ADR-001)."""
+
+    class Level(models.TextChoices):
+        N5 = "N5", "JLPT N5"
+        N4 = "N4", "JLPT N4"
+
+    class Certification(models.TextChoices):
+        JLPT = "JLPT", "Japanese-Language Proficiency Test"
+
+    user_id = models.UUIDField(
+        primary_key=True,
+        editable=False,
+        help_text="Supabase Auth user id (the access token's sub claim).",
+    )
+    display_name = models.CharField(max_length=50, blank=True)
+    target_cert = models.CharField(
+        max_length=16, choices=Certification.choices, default=Certification.JLPT
+    )
+    # Empty until the learner completes onboarding (FR-AUTH-03).
+    level = models.CharField(max_length=2, choices=Level.choices, blank=True, default="")
+    desired_retention = models.FloatField(
+        default=0.9,
+        validators=[MinValueValidator(MIN_RETENTION), MaxValueValidator(MAX_RETENTION)],
+        help_text="Target probability of recall used by the FSRS scheduler.",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "profiles"
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(desired_retention__gte=MIN_RETENTION)
+                & Q(desired_retention__lte=MAX_RETENTION),
+                name="profiles_desired_retention_range",
+            ),
+            models.CheckConstraint(
+                condition=Q(level__in=["", "N5", "N4"]),
+                name="profiles_level_valid",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"Profile {self.user_id}"

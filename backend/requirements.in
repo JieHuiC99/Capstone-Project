@@ -5,3 +5,4 @@ djangorestframework>=3.16
 django-environ>=0.12          # reads settings from environment variables / .env
 psycopg[binary]>=3.2          # PostgreSQL driver (Supabase)
 django-cors-headers>=4.7      # development-only CORS for Expo web
+PyJWT[crypto]>=2.10          # Supabase access-token verification (ES256/RS256 via JWKS, HS256 legacy)

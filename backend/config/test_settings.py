@@ -19,5 +19,10 @@ DATABASES = {"default": env.db("TEST_DATABASE_URL", default="sqlite://:memory:")
 if "supabase" in str(DATABASES["default"].get("HOST", "")):
     raise ImproperlyConfigured("Tests must not run against the Supabase database.")
 
+# Tokens in tests are signed locally; the JWKS lookup is stubbed (tests/conftest.py).
+SUPABASE_URL = "https://test-project.supabase.co"
+SUPABASE_JWT_AUDIENCE = "authenticated"
+SUPABASE_JWT_SECRET = ""
+
 # Fast hashing for any test that creates Django admin users.
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]

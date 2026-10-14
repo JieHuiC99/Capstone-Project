@@ -36,6 +36,8 @@ INSTALLED_APPS = [
     # Third party
     "rest_framework",
     "corsheaders",
+    # Project
+    "accounts",
 ]
 
 MIDDLEWARE = [
@@ -93,13 +95,20 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 # ---------------------------------------------------------------------------
+# Supabase Auth (access-token verification, docs/adr/001)
+# ---------------------------------------------------------------------------
+SUPABASE_URL = env("SUPABASE_URL", default="")
+SUPABASE_JWT_AUDIENCE = env("SUPABASE_JWT_AUDIENCE", default="authenticated")
+# Only for projects still on the legacy HS256 shared secret; empty otherwise.
+SUPABASE_JWT_SECRET = env("SUPABASE_JWT_SECRET", default="")
+
+# ---------------------------------------------------------------------------
 # Django REST Framework
 # ---------------------------------------------------------------------------
-# Secure by default: every endpoint requires an authenticated user unless a
-# view explicitly opts out. The Supabase JWT authentication class is added in
-# Sprint 1 (docs/adr/001).
+# Secure by default: every endpoint requires a verified Supabase access token
+# unless a view explicitly opts out (only the health check does).
 REST_FRAMEWORK = {
-    "DEFAULT_AUTHENTICATION_CLASSES": [],
+    "DEFAULT_AUTHENTICATION_CLASSES": ["accounts.authentication.SupabaseJWTAuthentication"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "UNAUTHENTICATED_USER": None,
@@ -137,3 +146,16 @@ USE_TZ = True
 # ---------------------------------------------------------------------------
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+
+# ---------------------------------------------------------------------------
+# Logging: project apps log to the console (never tokens or secrets)
+# ---------------------------------------------------------------------------
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "loggers": {
+        "accounts": {"handlers": ["console"], "level": "INFO"},
+        "core": {"handlers": ["console"], "level": "INFO"},
+    },
+}
