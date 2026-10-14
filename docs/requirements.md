@@ -1,0 +1,137 @@
+# Requirements Baseline
+
+> **Status: DRAFT v0.1 (14 Oct 2026). Not yet agreed with the supervisor.**
+> This is the list that Verification & Validation is measured against. Once
+> agreed, changes are recorded in the change log at the bottom.
+
+**Priorities (MoSCoW):** **Must**: required for the prototype to meet
+Objectives 2–3. **Should**: important; built if the schedule holds.
+**Could**: desirable; first to be cut (see the scope ladder).
+**Protected core** (never cut): conversation, voice practice, FSRS revision.
+
+Each requirement has a measurable acceptance criterion (AC). Tests that verify
+it are named after its ID (e.g. `test_FR_AUTH_02_...`) and tracked in
+[traceability.md](traceability.md). "Prop." gives the proposal section that
+motivates the requirement.
+
+## Functional requirements
+
+### Authentication and profile
+
+| ID | Requirement | Priority | Acceptance criterion | Prop. |
+|---|---|---|---|---|
+| FR-AUTH-01 | Register, sign in, sign out and reset password by email (Supabase Auth). | Must | On a mid-range Android phone, a new user can register, sign out, sign in again and complete a password reset through the emailed link; wrong credentials show an error. TC-AUTH-01..04 pass. | 3.5.1 |
+| FR-AUTH-02 | Profile with display name, target certification (default JLPT), level (N5/N4) and desired retention. | Must | `GET /api/me/` returns only the signed-in user's profile; `PATCH` saves valid changes, which persist across app restarts; an invalid level (e.g. `N3`) or retention outside 0.70–0.97 returns HTTP 400. | 3.5.1 |
+| FR-AUTH-03 | First-run onboarding asks for the learner's level. | Must | A user without a level is routed to onboarding; after choosing, the level is saved through `/api/me/` and onboarding does not appear again. | 3.5.1 |
+| FR-AUTH-04 | Sign in with an OAuth provider (e.g. Google). | Could | The provider sign-in creates or reuses the same Supabase user and reaches the home screen. | 3.4, 3.5.1 |
+
+### Learning content
+
+| ID | Requirement | Priority | Acceptance criterion | Prop. |
+|---|---|---|---|---|
+| FR-CONT-01 | Seeded JLPT N5 starter content with recorded provenance. | Must | A reproducible seed command loads ≥ 100 N5 vocabulary items; every item has a non-empty source and licence. | 3.6.1, 1.6.2 |
+
+### FSRS flashcards and revision (protected core)
+
+| ID | Requirement | Priority | Acceptance criterion | Prop. |
+|---|---|---|---|---|
+| FR-FSRS-01 | Show the user's due cards, scheduled by FSRS. | Must | The queue contains exactly the user's cards with `due ≤ now`, ordered by due date, and no other user's cards. | 3.5.3 |
+| FR-FSRS-02 | Rate a card Again / Hard / Good / Easy; the card state is updated and the review logged. | Must | After a rating, the stored due date, stability, difficulty and state equal py-fsrs `review_card` output for the same inputs (unit test against the reference library); exactly one review-log row is appended. | 3.5.3, 3.7.1 |
+| FR-FSRS-03 | User-adjustable desired retention (default 0.9). | Must | Values from 0.70 to 0.97 are accepted; changing it changes the next interval computed for an identical card (test). | 3.5.3 |
+| FR-FSRS-04 | Reminder notification when reviews are due. | Could | With notifications allowed, a reminder appears when ≥ 1 card is due at the user's chosen time. | 2.4.1, 2.4.4 |
+| FR-FSRS-05 | Review cached due cards offline; sync when back online. | Could | With the network off, cached due cards can be rated; on reconnect, ratings are submitted once and the server state matches. | 1.6.5 |
+
+### AI chatbot (protected core)
+
+| ID | Requirement | Priority | Acceptance criterion | Prop. |
+|---|---|---|---|---|
+| FR-CHAT-01 | Open-ended written conversation in Japanese. | Must | A user message receives a Japanese reply; the exchange is saved to that user's history; reply latency is logged. | 3.5.2 |
+| FR-CHAT-02 | Corrective grammar feedback on learner messages. | Must | Feedback is shown for each learner message. On a verified set of ≥ 10 typical N5/N4 learner errors, the detection rate is measured and reported (target fixed after the Phase 3 grammar-tool spike). | 3.5.2, 4.4.3 |
+| FR-CHAT-03 | Add an unknown word from a conversation to the flashcards. | Must | Tapping a word creates a new card for this user (no duplicate if the card exists); it appears in the review queue. | 3.5.2 |
+| FR-CHAT-04 | Report an incorrect AI response from inside the app. | Should | A "report" action on any AI message stores the message reference, an optional note and a timestamp; reports are visible to the developer in the admin. | 2.5.3, 4.4.3 |
+
+### Voice practice (protected core)
+
+| ID | Requirement | Priority | Acceptance criterion | Prop. |
+|---|---|---|---|---|
+| FR-VOICE-01 | Record an utterance and get a transcript (ASR). | Must | A 3–5 s recording returns a Japanese transcript; a voice-attempt record stores the transcript, model version and per-stage latency. | 3.5.2, 3.6.2 |
+| FR-VOICE-02 | Spoken reply (TTS). | Must | The reply text is synthesised and played on the phone; TTS latency is logged. | 3.5.2, 3.6.4 |
+| FR-VOICE-03 | Recognition feedback against a reference sentence, with a score shown to the learner. | Must | For a practice sentence, the app shows a 0–100 score derived from kana-normalised CER and highlights mismatched characters; the score uses the same normalisation as the evaluation scripts. | 2.3.1, 3.5.2 |
+| FR-VOICE-04 | Word- or mora-level pronunciation feedback. | Could | Feedback identifies the specific word or mora that differs from the reference. | 2.5.7 |
+
+### Roleplay scenarios
+
+| ID | Requirement | Priority | Acceptance criterion | Prop. |
+|---|---|---|---|---|
+| FR-RP-01 | At least 2 human-authored, branching roleplay scenarios run as finite-state machines. | **Must** *(seed list had Should; see Q1)* | Each scenario can be completed end to end; off-script input is redirected without leaving the scenario's defined states; unit tests cover every transition. | 3.5.4, 3.7.4, 4.4.3 |
+| FR-RP-02 | Completing a scenario adds the practised vocabulary to the flashcards. | Should | On completion, the scenario's vocabulary list becomes cards for the user, without duplicates. | 3.5.4 |
+
+### Certification preparation (reducible)
+
+| ID | Requirement | Priority | Acceptance criterion | Prop. |
+|---|---|---|---|---|
+| FR-CERT-01 | N5/N4 mock questions with automatic scoring of objective items. | Should | ≥ 20 N5 questions; each attempt stores the score and a per-question breakdown; scoring is unit-tested. | 3.5.5 |
+| FR-CERT-02 | Japanese-BERT similarity scoring of free-text answers. | Could | Similarity scores for a labelled set of answers are reported against human judgements. | 3.6.3 |
+
+### Progress dashboard (reducible)
+
+| ID | Requirement | Priority | Acceptance criterion | Prop. |
+|---|---|---|---|---|
+| FR-DASH-01 | Activity and retention charts built from the review logs. | Should | Charts show reviews per day and measured retention for the signed-in user; values match an independent recomputation from the review logs. | 3.5.6 |
+| FR-DASH-02 | Certification readiness estimate. | Could | A readiness figure is shown and its formula is documented. | 3.5.5, 3.5.6 |
+
+### Privacy and interface
+
+| ID | Requirement | Priority | Acceptance criterion | Prop. |
+|---|---|---|---|---|
+| FR-PRIV-01 | The user can delete their voice data and their account. | Must | "Delete voice data" removes all of the user's stored audio and voice transcripts; "Delete account" removes the profile, all user rows and the Supabase Auth user; the old token then gets 401. | 3.4 |
+| FR-UI-01 | Furigana on/off toggle for Japanese text. | Could | With the toggle on, kanji in lesson text show readings; the setting persists. | 2.5.1 |
+
+## Non-functional requirements
+
+| ID | Requirement | Priority | Acceptance criterion | Prop. |
+|---|---|---|---|---|
+| NFR-PERF-01 | Voice round-trip ≤ 5 s (target 3–5 s), end of utterance to feedback. | Must | Over ≥ 30 utterances on a named mid-range Android phone, p50 and p90 are reported per stage (upload, ASR, dialogue, TTS) and in total; p50 ≤ 5 s. | 3.7.3 |
+| NFR-PERF-02 | TTS synthesis latency reported separately. | Should | TTS p50/p90 per utterance reported (Objective 3 names "TTS latency"). | 1.4, 2.5.6.1 |
+| NFR-PERF-03 | Responsive non-voice API. | Should | p95 < 500 ms for profile, queue and rating endpoints under normal single-user LAN load. | 3.7.3 |
+| NFR-ACC-01 | ASR accuracy on learner speech measured. | Must | Kana-normalised CER reported overall and by proficiency, with n; discussed against published Whisper Japanese results (Radford et al., 2023). | 2.5.6.1, 3.6.2 |
+| NFR-ACC-02 | TTS naturalness rated by users. | Should | Mean opinion score (1–5) from UAT participants reported with n and SD (requires adding a MOS item to the questionnaire; see Q7). | 2.5.6.1, 3.6.4 |
+| NFR-EVAL-01 | FSRS retention measured from review logs. | Must | Measured retention (share of Review-state reviews not rated Again) reported with n and 95% CI and compared with the desired retention of 0.9 and published FSRS results (Ye et al., 2022; Su et al., 2023). | 2.5.6.2 |
+| NFR-SEC-01 | Every request authenticated; users' data isolated. | Must | Automated tests: valid token accepted; expired, forged, wrong-audience and wrong-issuer tokens get 401; user A cannot read or change user B's data (404). | 3.4 |
+| NFR-SEC-02 | No secrets in the client or the repository; TLS outside local development. | Must | Repository history contains no secrets; the app bundle contains only `EXPO_PUBLIC_` values; every non-local endpoint uses HTTPS. | 3.4 |
+| NFR-SEC-03 | App tables cannot be reached through the Supabase Data API with the publishable key. | Must | RLS is enabled on every app table and anon/authenticated grants are revoked; a direct Data API request with the publishable key returns no rows (TC-SEC-03). | 3.4 (corrected; ADR-001) |
+| NFR-PRIV-01 | Voice data kept only as long as needed; deleted on request; consent captured. | Must | Retention period documented and enforced; deletion verified (FR-PRIV-01); consent recorded before any UAT recording. | 3.4, 3.7.4 |
+| NFR-USAB-01 | Usability measured with the System Usability Scale. | Must | Mean SUS reported with n, SD and 95% CI and compared with the benchmarks 70.09 (educational technology) and 73.62 (mobile apps) from Vlachogianni & Tselios (2022). | 2.5.6.3, 3.7.4 |
+| NFR-COST-01 | Zero recurring cost. | Must | Every component is free/open-source and runs without a paid plan or usage-capped service (see Q4). | Table 3.2 |
+| NFR-COMPAT-01 | Runs on a mid-range Android phone. | Must | All Must requirements pass on a named Android device (model and OS version recorded in the test log). | 3.7.3 |
+| NFR-COMPAT-02 | iOS build verified. | Could | The Must flows run on an iOS device through Expo Go. | 1.5.4 |
+| NFR-MAINT-01 | Automated quality checks. | Must | CI runs lint and tests on every push and `main` stays green; tests are named after requirement IDs. | 3.3.3 |
+
+## Open questions for the supervisor
+
+1. **Must list.** Do you agree with this baseline? In particular, **FR-RP-01 (roleplay) is
+   proposed as Must** because the UAT tasks (3.7.4) and the main mitigation for
+   misleading AI output (Table 4.2) depend on it.
+2. **Ethics.** Proposal 3.7.4 refers to "institutional ethics clearance". Is an ethics
+   application required for this UAT? If so, it must be submitted by the end of Week 5.
+3. **Hardware.** The development laptop has no NVIDIA GPU (7.7 GB RAM). Is a faculty
+   GPU machine available? Without one, NFR-PERF-01 may not be reachable locally.
+4. **Cost vs fallback.** The proposal names a managed speech API as the fallback
+   (2.3.4, 3.6.4, Table 4.2), but NFR-COST-01 excludes usage-capped services. Is a
+   free-tier hosted service acceptable as a documented fallback?
+5. **FSRS retention data.** Can UAT participants use the app over 7–10 days so that
+   NFR-EVAL-01 has enough reviews? Is the developer's own review log (from Week 5)
+   acceptable as supplementary data?
+6. **Pronunciation detail.** Must word- or phoneme-level feedback (2.5.7) be built
+   (FR-VOICE-04), or should the report be reworded to CER-based feedback?
+7. **Questionnaire.** May a TTS naturalness (MOS) item be added to the UAT
+   questionnaire (Appendix B) for NFR-ACC-02?
+8. **iOS.** Is iOS verification (NFR-COMPAT-02) required, or is Android sufficient?
+9. **Data model.** Is replacing the CP1 `progress` table with queries over the source
+   tables acceptable (see [data-model.md](data-model.md))?
+
+## Change log
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 14 Oct 2026 | First draft from the CP1 proposal and the kickoff seed list. |
