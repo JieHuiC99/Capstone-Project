@@ -1,0 +1,7 @@
+# Development and CI dependencies. Runtime pins are reused via the constraint.
+# Pin with:  uv pip compile requirements-dev.in -o requirements-dev.txt --python-version 3.12
+-c requirements.txt
+-r requirements.in
+pytest>=8.3
+pytest-django>=4.9
+ruff>=0.8

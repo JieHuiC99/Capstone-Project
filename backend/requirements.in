@@ -1,0 +1,7 @@
+# Runtime dependencies for the Django API (direct dependencies only).
+# Pin with:  uv pip compile requirements.in -o requirements.txt --python-version 3.12
+Django>=5.2,<5.3              # 5.2 is an LTS release, supported until April 2028
+djangorestframework>=3.16
+django-environ>=0.12          # reads settings from environment variables / .env
+psycopg[binary]>=3.2          # PostgreSQL driver (Supabase)
+django-cors-headers>=4.7      # development-only CORS for Expo web
