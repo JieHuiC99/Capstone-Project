@@ -1,0 +1,143 @@
+# Data Model
+
+Revised entity-relationship model for CP2, and every change from the CP1
+proposal's ERD (Figure 3.2), so the report figure can be updated. Rationale for
+the main decisions is in [ADR-001](adr/001-identity-and-authorization.md) and
+[ADR-002](adr/002-primary-keys-and-fsrs-card-state.md).
+
+> Tables are created sprint by sprint. Sprint 1 creates `profiles` only; the
+> others are the agreed target design.
+
+## Entity-relationship diagram
+
+```mermaid
+erDiagram
+    PROFILES ||--o{ CARDS : owns
+    ITEMS ||--o{ CARDS : "scheduled as"
+    CARDS ||--o{ REVIEW_LOGS : "history of"
+    PROFILES ||--o{ REVIEW_LOGS : records
+    PROFILES ||--o{ CONVERSATIONS : holds
+    SCENARIOS |o--o{ CONVERSATIONS : "instantiated as"
+    PROFILES ||--o{ VOICE_ATTEMPTS : makes
+    CONVERSATIONS |o--o{ VOICE_ATTEMPTS : contains
+    PROFILES ||--o{ CERT_ATTEMPTS : submits
+    PROFILES ||--o{ AI_REPORTS : files
+    CONVERSATIONS ||--o{ AI_REPORTS : "reported in"
+
+    PROFILES {
+        uuid user_id PK "= Supabase Auth user id (JWT sub)"
+        varchar display_name
+        varchar target_cert "default JLPT"
+        varchar level "N5 or N4"
+        float desired_retention "default 0.9, range 0.70-0.97"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    ITEMS {
+        bigint id PK
+        varchar type "vocab, kanji, grammar"
+        varchar level "N5 or N4"
+        jsonb content
+        varchar source "where the item came from"
+        varchar licence "licence of the source list"
+    }
+    CARDS {
+        bigint id PK
+        uuid user_id FK
+        bigint item_id FK
+        smallint state "py-fsrs State"
+        smallint step "learning step, nullable"
+        float stability "nullable for new cards"
+        float difficulty "nullable for new cards"
+        timestamptz due
+        timestamptz last_review "nullable"
+        timestamptz created_at
+    }
+    REVIEW_LOGS {
+        bigint id PK
+        uuid user_id FK
+        bigint card_id FK
+        smallint rating "1 Again, 2 Hard, 3 Good, 4 Easy"
+        timestamptz reviewed_at
+        int review_duration_ms "nullable"
+        float retrievability_before "predicted recall at review time"
+        smallint state_after
+        float stability_after
+        float difficulty_after
+        varchar scheduler_version "py-fsrs version"
+    }
+    SCENARIOS {
+        bigint id PK
+        varchar title
+        varchar level
+        jsonb script "states and transitions"
+        int version
+    }
+    CONVERSATIONS {
+        bigint id PK
+        uuid user_id FK
+        bigint scenario_id FK "nullable: free chat"
+        varchar mode "chat, voice, roleplay"
+        jsonb transcript
+        timestamptz created_at
+    }
+    VOICE_ATTEMPTS {
+        bigint id PK
+        uuid user_id FK
+        bigint conversation_id FK "nullable"
+        text reference_text "nullable: free speech"
+        text transcript
+        float cer "kana-normalised, nullable"
+        int upload_ms
+        int asr_ms
+        int dialogue_ms "nullable"
+        int tts_ms "nullable"
+        int total_ms
+        jsonb models "model names and versions"
+        jsonb device "device and OS info"
+        boolean audio_retained
+        timestamptz created_at
+    }
+    CERT_ATTEMPTS {
+        bigint id PK
+        uuid user_id FK
+        varchar level
+        numeric score
+        numeric max_score
+        jsonb breakdown "per-question results"
+        timestamptz submitted_at
+    }
+    AI_REPORTS {
+        bigint id PK
+        uuid user_id FK
+        bigint conversation_id FK
+        int message_index
+        text note "nullable"
+        timestamptz created_at
+    }
+```
+
+## Changes from the CP1 ERD
+
+| # | Change | Reason | Ref. |
+|---|---|---|---|
+| 1 | `users(id INT)` replaced by **`profiles(user_id UUID PK)`**, keyed by the Supabase Auth user id. `email` is no longer stored here. | Supabase Auth identifies users by UUID, which an INT column cannot hold. Supabase Auth already owns the email; copying it would duplicate personal data. | ADR-001 |
+| 2 | All other primary keys are **BIGINT** (Django `BigAutoField`), not INT. | Django's default; `review_logs` is append-only and grows fastest; negligible storage cost. Code and diagram now match. | ADR-002 |
+| 3 | New **`cards`** table, one row per user × item, holding the current FSRS state. Unique on (`user_id`, `item_id`); index on (`user_id`, `due`). | CP1 kept FSRS state only in the review history, so finding due cards meant replaying logs. The due-queue query becomes a single index range scan. | ADR-002 |
+| 4 | **`review_logs`** now references `card_id` (not `item_id`) and adds `review_duration_ms`, `retrievability_before`, the post-review state and `scheduler_version`. | Keeps a complete, reproducible history; `retrievability_before` allows predicted recall to be compared with actual recall when evaluating FSRS (NFR-EVAL-01). | ADR-002 |
+| 5 | **`items`** gains `source` and `licence`. | Content provenance must be recorded because JLPT lists are community-compiled (FR-CONT-01, L-02). | — |
+| 6 | New **`cert_attempts`** table. | The certification module scores answers but CP1 had nowhere to store them (FR-CERT-01). | — |
+| 7 | New **`voice_attempts`** table with per-stage and total latency, CER, model versions and device info. | The Results chapter depends on this data (NFR-PERF-01, NFR-ACC-01). | — |
+| 8 | `conversations` gains `mode`; `scenarios` gains `version`. | Distinguishes free chat, voice and roleplay; scenario edits stay traceable to results. | — |
+| 9 | New **`ai_reports`** table. | Stores in-app reports of incorrect AI output, a mitigation named in proposal 4.4.3 (FR-CHAT-04). | — |
+| 10 | **`progress` removed** (proposed; supervisor question 9). | It stored values derivable from `review_logs`, `voice_attempts` and `cert_attempts`. Storing them twice risks inconsistency; the dashboard computes them with queries instead. Can be reintroduced as a cache if performance requires. | — |
+
+## Notes
+
+- **Ownership.** Every user-owned table has `user_id`. Django scopes every query
+  by it (primary control); RLS is enabled on every table as defence in depth
+  for the Supabase Data API (ADR-001).
+- **Time.** All timestamps are `timestamptz` in UTC (py-fsrs requires
+  timezone-aware UTC datetimes).
+- **Audio.** Raw audio is not stored in these tables. Where audio is kept
+  (if at all) is decided in the voice sprint, subject to NFR-PRIV-01.
