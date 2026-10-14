@@ -3,8 +3,12 @@
 import uuid
 
 import pytest
+from rest_framework import generics, serializers
+from rest_framework.test import APIRequestFactory, force_authenticate
 
+from accounts.authentication import SupabaseUser
 from accounts.models import Profile
+from core.mixins import UserScopedQuerysetMixin
 
 pytestmark = pytest.mark.django_db
 
@@ -88,3 +92,26 @@ def test_NFR_SEC_01_user_cannot_read_or_modify_another_users_profile(client_for)
     assert read.data["user_id"] == str(user_a)
     assert write.data["user_id"] == str(user_a)
     assert Profile.objects.get(user_id=user_b).display_name == "B"
+
+
+class _ProfileSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Profile
+        fields = ["user_id"]
+
+
+class _ProfileListView(UserScopedQuerysetMixin, generics.ListAPIView):
+    queryset = Profile.objects.all()
+    serializer_class = _ProfileSerializer
+
+
+def test_NFR_SEC_01_user_scoped_mixin_returns_only_callers_rows():
+    user_a, user_b = uuid.uuid4(), uuid.uuid4()
+    Profile.objects.create(user_id=user_a)
+    Profile.objects.create(user_id=user_b)
+
+    request = APIRequestFactory().get("/")
+    force_authenticate(request, user=SupabaseUser(id=user_a))
+    response = _ProfileListView.as_view()(request)
+
+    assert [row["user_id"] for row in response.data] == [str(user_a)]
