@@ -1,6 +1,6 @@
 # Requirements Baseline
 
-> **Status: DRAFT v0.1 (14 Oct 2026). Not yet agreed with the supervisor.**
+> **Status: DRAFT v0.2 (28 Oct 2026). Not yet agreed with the supervisor.**
 > This is the list that Verification & Validation is measured against. Once
 > agreed, changes are recorded in the change log at the bottom.
 
@@ -20,7 +20,7 @@ motivates the requirement.
 
 | ID | Requirement | Priority | Acceptance criterion | Prop. |
 |---|---|---|---|---|
-| FR-AUTH-01 | Register, sign in, sign out and reset password by email (Supabase Auth). | Must | On a mid-range Android phone, a new user can register, sign out, sign in again and complete a password reset through the emailed link; wrong credentials show an error. TC-AUTH-01..04 pass. | 3.5.1 |
+| FR-AUTH-01 | Register, sign in, sign out and reset password by email (Supabase Auth). | Must | On a mid-range Android phone, a new user can register, sign out, sign in again and complete a password reset with the emailed code; wrong credentials show an error. TC-AUTH-01..04 pass. | 3.5.1 |
 | FR-AUTH-02 | Profile with display name, target certification (default JLPT), level (N5/N4) and desired retention. | Must | `GET /api/me/` returns only the signed-in user's profile; `PATCH` saves valid changes, which persist across app restarts; an invalid level (e.g. `N3`) or retention outside 0.70–0.97 returns HTTP 400. | 3.5.1 |
 | FR-AUTH-03 | First-run onboarding asks for the learner's level. | Must | A user without a level is routed to onboarding; after choosing, the level is saved through `/api/me/` and onboarding does not appear again. | 3.5.1 |
 | FR-AUTH-04 | Sign in with an OAuth provider (e.g. Google). | Could | The provider sign-in creates or reuses the same Supabase user and reaches the home screen. | 3.4, 3.5.1 |
@@ -130,8 +130,17 @@ motivates the requirement.
 9. **Data model.** Is replacing the CP1 `progress` table with queries over the source
    tables acceptable (see [data-model.md](data-model.md))?
 
+10. **Email for UAT.** Supabase's free built-in email only reaches project team
+   members (about 2 per hour), so participants would receive no sign-up or reset
+   emails. Is a free third-party email sender acceptable under NFR-COST-01, or
+   should UAT accounts skip email confirmation?
+11. **Stack changes from the inference spike.** Do you agree with ADR-003: Piper
+   instead of XTTS-v2 for real-time speech (XTTS took 22–31 s per sentence on
+   CPU), Ollama as the dialogue-model runtime, and Whisper base?
+
 ## Change log
 
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 14 Oct 2026 | First draft from the CP1 proposal and the kickoff seed list. |
+| 0.2 | 28 Oct 2026 | FR-AUTH-01 reset uses an emailed code; questions 10 (UAT email) and 11 (ADR-003 stack changes) added. |
