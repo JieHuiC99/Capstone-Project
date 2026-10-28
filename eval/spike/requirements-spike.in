@@ -1,0 +1,12 @@
+# Phase 3 inference feasibility spike (throwaway; NOT part of the app).
+# Installed into a separate venv: %USERPROFILE%\.venvs\capstone-spike
+# torch comes from the CPU-only index: --index-url https://download.pytorch.org/whl/cpu
+torch
+faster-whisper          # Whisper ASR runtime (CTranslate2, int8 on CPU)
+coqui-tts[ja]           # Idiap-maintained Coqui TTS incl. XTTS-v2 + Japanese text frontend
+piper-tts               # Piper TTS (ONNX) fallback candidate
+transformers            # HF Transformers dialogue baseline
+fugashi[unidic-lite]    # Japanese morphological analysis for kana-normalised CER
+jiwer                   # error-rate computation
+psutil                  # peak memory measurement
+requests                # Ollama and LanguageTool HTTP APIs

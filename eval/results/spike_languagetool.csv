@@ -1,0 +1,11 @@
+error_type,learner_sentence,flagged,rules_on_error,message,corrected_sentence,false_alarm_on_corrected,server_ok
+double copula,私は学生だです。,False,,,私は学生です。,False,True
+object particle が/を,昨日、本が読みました。,False,,,昨日、本を読みました。,False,True
+destination particle を/に,毎日学校を行きます。,False,,,毎日学校に行きます。,False,True
+i-adjective past,日本語は難しいでした。,False,,,日本語は難しかったです。,False,True
+na-adjective with い,この部屋は静かいです。,False,,,この部屋は静かです。,False,True
+tense vs time word,明日、友達と映画を見ました。,False,,,明日、友達と映画を見ます。,False,True
+missing nominaliser,私の趣味は本を読むです。,False,,,私の趣味は本を読むことです。,False,True
+location particle で/に,東京で住んでいます。,False,,,東京に住んでいます。,False,True
+i-adjective with な,大きいな犬がいます。,True,OOKINA_MEISI,"文法ミスがあります。""大きい部屋""の間違いです。",大きい犬がいます。,False,True
+wrong counter,りんごを三人買いました。,False,,,りんごを三つ買いました。,False,True

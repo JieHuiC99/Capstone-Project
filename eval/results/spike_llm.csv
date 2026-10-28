@@ -1,0 +1,4 @@
+model,runtime,max_new_tokens,cold_start_ms,median_ms,p90_ms,n,process_rss_mb,cpu,logical_cores,ram_gb,device,date
+qwen2.5:1.5b,"ollama (llama.cpp, Q4_K_M)",48,7126.3,1522.7,2296.4,10,17.1,"Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",16,7.7,cpu,2026-10-28
+qwen2.5:3b,"ollama (llama.cpp, Q4_K_M)",48,22680.5,1945.7,2700.8,10,7.3,"Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",16,7.7,cpu,2026-10-28
+Qwen/Qwen2.5-0.5B-Instruct,transformers (PyTorch fp32),48,635916.7,6259.7,11311.5,10,981.9,"Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",16,7.7,cpu,2026-10-28

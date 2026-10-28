@@ -1,0 +1,4 @@
+model,runtime,audio_source,cold_start_ms,median_ms_across_clips,max_ms,mean_cer_kana,clips,process_rss_mb,cpu,logical_cores,ram_gb,device,date
+openai/whisper-tiny,transformers (PyTorch fp32),synthetic (Piper TTS),43600.1,879.4,959.8,0.2001,5,360.0,"Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",16,7.7,cpu,2026-10-28
+openai/whisper-base,transformers (PyTorch fp32),synthetic (Piper TTS),74887.8,1592.0,1711.6,0.0557,5,409.5,"Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",16,7.7,cpu,2026-10-28
+openai/whisper-small,transformers (PyTorch fp32),synthetic (Piper TTS),219143.9,4661.2,4924.9,0.0,5,1100.6,"Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",16,7.7,cpu,2026-10-28

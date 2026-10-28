@@ -1,0 +1,16 @@
+model,audio_source,clip,audio_s,median_ms,rtf,reference,transcript,cer_raw,cer_kana
+openai/whisper-tiny,synthetic (Piper TTS),s1,2.54,901.1,0.354,私は毎日学校に行きます。,私は前に違っこうに行きます。,0.5455,0.0588
+openai/whisper-tiny,synthetic (Piper TTS),s2,2.41,959.8,0.397,昨日友達と映画を見ました。,昨日を友達と演奈を見ました,0.25,0.25
+openai/whisper-tiny,synthetic (Piper TTS),s3,2.01,879.4,0.438,このりんごはいくらですか。,このリンゴマイクラですか?,0.5833,0.0833
+openai/whisper-tiny,synthetic (Piper TTS),s4,2.15,846.8,0.394,週末に何をしますか。,週末になにおしますか?,0.3333,0.1538
+openai/whisper-tiny,synthetic (Piper TTS),s5,2.01,801.1,0.399,コーヒーを一杯ください。,ご視聴いっぱいください,0.7778,0.4545
+openai/whisper-base,synthetic (Piper TTS),s1,2.54,1659.6,0.653,私は毎日学校に行きます。,私は毎日学校に行きます。,0.0,0.0
+openai/whisper-base,synthetic (Piper TTS),s2,2.41,1711.6,0.709,昨日友達と映画を見ました。,昨日友達と永遠がお見ました。,0.3333,0.1875
+openai/whisper-base,synthetic (Piper TTS),s3,2.01,1579.6,0.786,このりんごはいくらですか。,このリンゴはいくらですか?,0.25,0.0
+openai/whisper-base,synthetic (Piper TTS),s4,2.15,1592.0,0.741,週末に何をしますか。,週末に何をしますか?,0.0,0.0
+openai/whisper-base,synthetic (Piper TTS),s5,2.01,1542.1,0.768,コーヒーを一杯ください。,好費をいっぱいください。,0.6667,0.0909
+openai/whisper-small,synthetic (Piper TTS),s1,2.54,4771.5,1.877,私は毎日学校に行きます。,私は毎日学校に行きます,0.0,0.0
+openai/whisper-small,synthetic (Piper TTS),s2,2.41,4924.9,2.039,昨日友達と映画を見ました。,昨日友達と映画を見ました,0.0,0.0
+openai/whisper-small,synthetic (Piper TTS),s3,2.01,4561.5,2.271,このりんごはいくらですか。,このリンゴはいくらですか,0.25,0.0
+openai/whisper-small,synthetic (Piper TTS),s4,2.15,4581.2,2.133,週末に何をしますか。,週末に何をしますか,0.0,0.0
+openai/whisper-small,synthetic (Piper TTS),s5,2.01,4661.2,2.321,コーヒーを一杯ください。,コーヒーをいっぱいください,0.4444,0.0
