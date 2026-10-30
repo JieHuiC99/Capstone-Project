@@ -1,16 +1,31 @@
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { Body, Button, colors, Screen, Title } from "@/components/ui";
+import { getDueQueue } from "@/lib/reviews";
 import { useProfile } from "@/providers/profile-provider";
 
-/** Home screen for an onboarded learner. Learning modules are added in later sprints. */
+/** Home screen for an onboarded learner. */
 export default function HomeScreen() {
   const { profile } = useProfile();
+  const [dueCount, setDueCount] = useState<number | null>(null);
+
+  // Refresh the due count whenever the learner returns to this screen.
+  useFocusEffect(
+    useCallback(() => {
+      getDueQueue()
+        .then((queue) => setDueCount(queue.due_count))
+        .catch(() => setDueCount(null));
+    }, []),
+  );
+
   if (!profile) return null;
 
   const greeting = profile.display_name ? `こんにちは、${profile.display_name}!` : "こんにちは!";
   const retention = Math.round(profile.desired_retention * 100);
+  const reviewLabel =
+    dueCount === null ? "Review flashcards" : `Review flashcards (${dueCount} due)`;
 
   return (
     <Screen>
@@ -19,14 +34,19 @@ export default function HomeScreen() {
         Goal: {profile.target_cert} {profile.level} · Target recall {retention}%
       </Body>
 
+      <Button title={reviewLabel} onPress={() => router.push("/review")} />
+
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Coming next</Text>
-        <Text style={styles.cardItem}>• Flashcard review scheduled by FSRS</Text>
         <Text style={styles.cardItem}>• Conversation practice with grammar feedback</Text>
         <Text style={styles.cardItem}>• Speaking practice with instant feedback</Text>
       </View>
 
-      <Button title="Profile and settings" variant="secondary" onPress={() => router.push("/profile")} />
+      <Button
+        title="Profile and settings"
+        variant="secondary"
+        onPress={() => router.push("/profile")}
+      />
     </Screen>
   );
 }

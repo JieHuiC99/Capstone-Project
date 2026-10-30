@@ -56,6 +56,7 @@ function RootNavigator() {
       <Stack.Protected guard={ready}>
         <Stack.Screen name="index" options={{ title: "Language Coach" }} />
         <Stack.Screen name="profile" options={{ title: "Profile" }} />
+        <Stack.Screen name="review" options={{ title: "Review" }} />
       </Stack.Protected>
 
       {/* Available in every state: verifying a code signs the user in part-way through. */}
