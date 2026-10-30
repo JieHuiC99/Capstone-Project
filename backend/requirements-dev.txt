@@ -33,6 +33,10 @@ djangorestframework==3.18.3
     # via
     #   -c requirements.txt
     #   -r requirements.in
+fsrs==6.3.2
+    # via
+    #   -c requirements.txt
+    #   -r requirements.in
 iniconfig==2.3.1
     # via pytest
 packaging==26.3
@@ -69,9 +73,10 @@ sqlparse==0.6.0
     # via
     #   -c requirements.txt
     #   django
-typing-extensions==4.16.0 ; python_full_version < '3.13'
+typing-extensions==4.16.0
     # via
     #   -c requirements.txt
+    #   fsrs
     #   psycopg
 tzdata==2026.5 ; sys_platform == 'win32'
     # via

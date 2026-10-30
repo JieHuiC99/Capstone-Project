@@ -2,6 +2,7 @@
 
 /api/health/  public liveness check (core)
 /api/me/      the signed-in learner's profile (accounts)
+/api/reviews/ FSRS due queue and ratings (learning)
 /admin/       Django admin, developer only
 """
 
@@ -11,5 +12,6 @@ from django.urls import include, path
 urlpatterns = [
     path("api/", include("core.urls")),
     path("api/", include("accounts.urls")),
+    path("api/", include("learning.urls")),
     path("admin/", admin.site.urls),
 ]

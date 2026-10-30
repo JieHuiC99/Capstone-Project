@@ -24,5 +24,9 @@ SUPABASE_URL = "https://test-project.supabase.co"
 SUPABASE_JWT_AUDIENCE = "authenticated"
 SUPABASE_JWT_SECRET = ""
 
+# Deterministic schedules so stored state can be compared with py-fsrs exactly.
+FSRS_ENABLE_FUZZING = False
+FSRS_NEW_CARDS_PER_DAY = 10
+
 # Fast hashing for any test that creates Django admin users.
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]

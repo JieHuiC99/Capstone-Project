@@ -19,6 +19,8 @@ django-environ==0.14.0
     # via -r requirements.in
 djangorestframework==3.18.3
     # via -r requirements.in
+fsrs==6.3.2
+    # via -r requirements.in
 psycopg==3.3.6
     # via -r requirements.in
 psycopg-binary==3.3.6 ; implementation_name != 'pypy'
@@ -29,8 +31,10 @@ pyjwt==2.15.1
     # via -r requirements.in
 sqlparse==0.6.0
     # via django
-typing-extensions==4.16.0 ; python_full_version < '3.13'
-    # via psycopg
+typing-extensions==4.16.0
+    # via
+    #   fsrs
+    #   psycopg
 tzdata==2026.5 ; sys_platform == 'win32'
     # via
     #   django

@@ -1,0 +1,107 @@
+"""Learning content and FSRS revision state (docs/data-model.md, ADR-002)."""
+
+from django.db import models
+
+from accounts.models import Profile
+
+
+class Item(models.Model):
+    """One unit of certification-aligned content, e.g. an N5 vocabulary word."""
+
+    class Kind(models.TextChoices):
+        VOCAB = "vocab", "Vocabulary"
+        KANJI = "kanji", "Kanji"
+        GRAMMAR = "grammar", "Grammar point"
+
+    kind = models.CharField(max_length=16, choices=Kind.choices, default=Kind.VOCAB)
+    level = models.CharField(max_length=2, choices=Profile.Level.choices)
+    # Stable natural key used for idempotent seeding, e.g. "会う|あう".
+    key = models.CharField(max_length=120)
+    # {"expression": "会う", "reading": "あう", "meaning": "to meet, to see"}
+    content = models.JSONField()
+    # Order in which new cards are introduced (lower first).
+    sequence = models.PositiveIntegerField(default=0)
+    # Provenance is mandatory: JLPT lists are community-compiled (FR-CONT-01).
+    source = models.CharField(max_length=300)
+    licence = models.CharField(max_length=200)
+
+    class Meta:
+        db_table = "items"
+        constraints = [
+            models.UniqueConstraint(fields=["kind", "level", "key"], name="items_unique_key"),
+        ]
+        indexes = [models.Index(fields=["level", "sequence"], name="items_level_sequence_idx")]
+
+    def __str__(self) -> str:
+        return f"{self.level} {self.key}"
+
+
+class Card(models.Model):
+    """The current FSRS memory state of one item for one learner.
+
+    The fields mirror py-fsrs's Card. The full history lives in ReviewLog;
+    this row is the current state, kept consistent by rating each card in one
+    transaction (learning/scheduling.py).
+    """
+
+    class State(models.IntegerChoices):  # values match fsrs.State
+        LEARNING = 1, "Learning"
+        REVIEW = 2, "Review"
+        RELEARNING = 3, "Relearning"
+
+    user = models.ForeignKey(
+        Profile, on_delete=models.CASCADE, db_column="user_id", related_name="cards"
+    )
+    item = models.ForeignKey(Item, on_delete=models.PROTECT, related_name="cards")
+    state = models.PositiveSmallIntegerField(choices=State.choices, default=State.LEARNING)
+    step = models.PositiveSmallIntegerField(null=True, blank=True)
+    stability = models.FloatField(null=True, blank=True)  # None until first review
+    difficulty = models.FloatField(null=True, blank=True)
+    due = models.DateTimeField()
+    last_review = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "cards"
+        constraints = [
+            models.UniqueConstraint(fields=["user", "item"], name="cards_unique_user_item"),
+        ]
+        indexes = [models.Index(fields=["user", "due"], name="cards_user_due_idx")]
+
+    def __str__(self) -> str:
+        return f"Card {self.pk} ({self.item.key})"
+
+
+class ReviewLog(models.Model):
+    """Append-only history of every rating (evaluation data for NFR-EVAL-01)."""
+
+    class Rating(models.IntegerChoices):  # values match fsrs.Rating
+        AGAIN = 1, "Again"
+        HARD = 2, "Hard"
+        GOOD = 3, "Good"
+        EASY = 4, "Easy"
+
+    user = models.ForeignKey(
+        Profile, on_delete=models.CASCADE, db_column="user_id", related_name="review_logs"
+    )
+    card = models.ForeignKey(Card, on_delete=models.CASCADE, related_name="review_logs")
+    rating = models.PositiveSmallIntegerField(choices=Rating.choices)
+    reviewed_at = models.DateTimeField()
+    review_duration_ms = models.PositiveIntegerField(null=True, blank=True)
+    # Probability of recall the scheduler predicted just before this review;
+    # compared with the actual rating to evaluate FSRS (ADR-002).
+    retrievability_before = models.FloatField(null=True, blank=True)
+    state_after = models.PositiveSmallIntegerField(choices=Card.State.choices)
+    stability_after = models.FloatField()
+    difficulty_after = models.FloatField()
+    due_after = models.DateTimeField()
+    scheduler_version = models.CharField(max_length=40)
+
+    class Meta:
+        db_table = "review_logs"
+        indexes = [
+            models.Index(fields=["user", "reviewed_at"], name="review_logs_user_time_idx"),
+        ]
+
+    def __str__(self) -> str:
+        return f"Review {self.pk}: card {self.card_id} rated {self.rating}"

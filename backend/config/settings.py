@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     # Project
     "core",
     "accounts",
+    "learning",
 ]
 
 MIDDLEWARE = [
@@ -104,6 +105,13 @@ SUPABASE_JWT_AUDIENCE = env("SUPABASE_JWT_AUDIENCE", default="authenticated")
 SUPABASE_JWT_SECRET = env("SUPABASE_JWT_SECRET", default="")
 
 # ---------------------------------------------------------------------------
+# FSRS revision (docs/adr/002)
+# ---------------------------------------------------------------------------
+# Fuzzing spreads due dates slightly so cards do not bunch on one day.
+FSRS_ENABLE_FUZZING = env.bool("FSRS_ENABLE_FUZZING", default=True)
+FSRS_NEW_CARDS_PER_DAY = env.int("FSRS_NEW_CARDS_PER_DAY", default=10)
+
+# ---------------------------------------------------------------------------
 # Django REST Framework
 # ---------------------------------------------------------------------------
 # Secure by default: every endpoint requires a verified Supabase access token
@@ -158,5 +166,6 @@ LOGGING = {
     "loggers": {
         "accounts": {"handlers": ["console"], "level": "INFO"},
         "core": {"handlers": ["console"], "level": "INFO"},
+        "learning": {"handlers": ["console"], "level": "INFO"},
     },
 }
