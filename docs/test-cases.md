@@ -12,7 +12,7 @@ Expo Go version).
 |---|---|---|---|---|---|---|---|---|
 | TC-AUTH-01 | Auth | FR-AUTH-01 | App installed; email not registered | 1. Open app 2. Choose Sign up 3. Enter email and password 4. Confirm via email link | Account created; user lands in onboarding | | | |
 | TC-AUTH-02 | Auth | FR-AUTH-01 | Registered user signed in | 1. Sign out 2. Sign in with the same credentials | Sign-out returns to the sign-in screen; sign-in restores the session | | | |
-| TC-AUTH-03 | Auth | FR-AUTH-01 | Registered user signed out | 1. Choose Forgot password 2. Enter email 3. Open the emailed link 4. Set a new password 5. Sign in with it | Password changed; sign-in with the new password succeeds | | | |
+| TC-AUTH-03 | Auth | FR-AUTH-01 | Registered user signed out | 1. Choose Forgot password 2. Enter email 3. Enter the emailed code and a new password 4. Sign in with it | Password changed; sign-in with the new password succeeds | | | |
 | TC-AUTH-04 | Auth | FR-AUTH-01 | Registered user signed out | 1. Sign in with a wrong password | Clear error shown; no session created | | | |
 | TC-PROF-01 | Profile | FR-AUTH-03 | New user, first sign-in | 1. Sign in 2. Choose level N5 on onboarding 3. Restart app | Level saved; onboarding not shown again | | | |
 | TC-PROF-02 | Profile | FR-AUTH-02 | Signed-in user with a profile | 1. Open Profile 2. Change display name and level 3. Save 4. Restart app | Changes shown after restart (loaded from Django `/api/me/`) | | | |
@@ -20,3 +20,6 @@ Expo Go version).
 | TC-SEC-02 | Backend | NFR-SEC-01 | Two users A and B exist | 1. As A, request or modify B's resources by ID | 404; B's data unchanged | | | |
 | TC-SEC-03 | Database | NFR-SEC-03 | App tables migrated to Supabase | 1. Call the Supabase Data API for an app table using only the publishable key | No rows returned / request denied | | | |
 | TC-M1-01 | Mobile | NFR-COMPAT-01, FR-AUTH-02 | Backend on laptop LAN IP; phone on same network | 1. Sign in on the phone 2. Open Profile | Profile data loads from Django (milestone M1 exit test) | | | |
+| TC-FSRS-01 | FSRS | FR-FSRS-01 | Onboarded user (N5), no cards yet; content seeded | 1. Open Home 2. Note the due count 3. Open Review | Up to 10 new N5 words shown; count matches | | | |
+| TC-FSRS-02 | FSRS | FR-FSRS-02 | Review session open | 1. Tap the card to reveal 2. Rate Good 3. Rate the next card Again | The next card appears each time; a summary at the end; a card rated Again returns within minutes | | | |
+| TC-FSRS-03 | FSRS | FR-FSRS-01 | All of today's cards reviewed | 1. Return to Home 2. Open Review | 'Nothing due right now'; due count 0 | | | |

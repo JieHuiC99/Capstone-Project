@@ -5,8 +5,8 @@ proposal's ERD (Figure 3.2), so the report figure can be updated. Rationale for
 the main decisions is in [ADR-001](adr/001-identity-and-authorization.md) and
 [ADR-002](adr/002-primary-keys-and-fsrs-card-state.md).
 
-> Tables are created sprint by sprint. Sprint 1 creates `profiles` only; the
-> others are the agreed target design.
+> Tables are created sprint by sprint. Implemented so far: `profiles` (Sprint 1);
+> `items`, `cards` and `review_logs` (Sprint 2). The others are the agreed target design.
 
 ## Entity-relationship diagram
 
@@ -35,7 +35,9 @@ erDiagram
     }
     ITEMS {
         bigint id PK
-        varchar type "vocab, kanji, grammar"
+        varchar kind "vocab, kanji, grammar"
+        varchar key "expression|reading, unique per kind and level"
+        int sequence "introduction order"
         varchar level "N5 or N4"
         jsonb content
         varchar source "where the item came from"
@@ -64,6 +66,7 @@ erDiagram
         smallint state_after
         float stability_after
         float difficulty_after
+        timestamptz due_after
         varchar scheduler_version "py-fsrs version"
     }
     SCENARIOS {
@@ -125,7 +128,7 @@ erDiagram
 | 2 | All other primary keys are **BIGINT** (Django `BigAutoField`), not INT. | Django's default; `review_logs` is append-only and grows fastest; negligible storage cost. Code and diagram now match. | ADR-002 |
 | 3 | New **`cards`** table, one row per user × item, holding the current FSRS state. Unique on (`user_id`, `item_id`); index on (`user_id`, `due`). | CP1 kept FSRS state only in the review history, so finding due cards meant replaying logs. The due-queue query becomes a single index range scan. | ADR-002 |
 | 4 | **`review_logs`** now references `card_id` (not `item_id`) and adds `review_duration_ms`, `retrievability_before`, the post-review state and `scheduler_version`. | Keeps a complete, reproducible history; `retrievability_before` allows predicted recall to be compared with actual recall when evaluating FSRS (NFR-EVAL-01). | ADR-002 |
-| 5 | **`items`** gains `source` and `licence`. | Content provenance must be recorded because JLPT lists are community-compiled (FR-CONT-01, L-02). | — |
+| 5 | **`items`** gains `source`, `licence`, a natural `key` and an introduction `sequence`; `type` is renamed `kind`. | Content provenance must be recorded because JLPT lists are community-compiled (FR-CONT-01, L-02). | — |
 | 6 | New **`cert_attempts`** table. | The certification module scores answers but CP1 had nowhere to store them (FR-CERT-01). | — |
 | 7 | New **`voice_attempts`** table with per-stage and total latency, CER, model versions and device info. | The Results chapter depends on this data (NFR-PERF-01, NFR-ACC-01). | — |
 | 8 | `conversations` gains `mode`; `scenarios` gains `version`. | Distinguishes free chat, voice and roleplay; scenario edits stay traceable to results. | — |

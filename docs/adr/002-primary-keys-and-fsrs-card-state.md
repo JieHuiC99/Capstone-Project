@@ -1,6 +1,6 @@
 # ADR-002: Primary-key type and FSRS card state
 
-- **Status:** Accepted (developer); to be reviewed with the supervisor
+- **Status:** Accepted (developer); amended 2026-10-30; to be reviewed with the supervisor
 - **Date:** 2026-10-14
 - **Deciders:** Developer; supervisor review pending
 - **Related requirements:** FR-FSRS-01, FR-FSRS-02, FR-FSRS-03, NFR-EVAL-01
@@ -84,3 +84,27 @@
 - py-fsrs (Open Spaced Repetition), GitHub.
 - Ye, Su & Cao (2022); Su et al. (2023), as cited in the CP1 proposal, Section 2.4.
 - CP1 proposal, Figure 3.2 and Section 3.5.3.
+
+## Amendment (2026-10-30, Sprint 2 implementation)
+
+- **py-fsrs version confirmed:** 6.3.2. Its `Card` fields are `card_id`,
+  `state` (Learning=1, Review=2, Relearning=3), `step`, `stability`,
+  `difficulty`, `due` and `last_review`, as assumed. A new card has `step=0`
+  and no stability or difficulty. `review_duration` is in milliseconds.
+  Retrievability comes from `Scheduler.get_card_retrievability(card, now)`.
+- **Fuzzing:** on in the app (`FSRS_ENABLE_FUZZING=True`), so cards do not
+  cluster on the same day. Off in tests, so stored state can be compared
+  exactly with py-fsrs output.
+- **New cards:** up to 10 a day (`FSRS_NEW_CARDS_PER_DAY`) for the learner's
+  level. They are introduced in Genki lesson order, then list order. A
+  learner who has not chosen a level gets none. Days are counted in UTC
+  (a simplification; local-time days are future work).
+- **Locking:** `select_for_update(of=("self",))` locks only the card row,
+  not the learner's profile row.
+- **Extra fields:**
+  - `review_logs.due_after` (the scheduled due date) makes interval analysis
+    possible without replaying history.
+  - `items.key` (expression|reading) provides idempotent seeding.
+  - `items.sequence` sets the introduction order.
+- **Verified by:** `tests/test_fsrs.py`. Stored state equals py-fsrs output
+  across a Good, Good, Again, Good, Easy sequence.

@@ -35,6 +35,27 @@ runs were on the laptop's CPU (i5-1240P, 7.7 GB RAM, no NVIDIA GPU).
 Estimated compute per voice turn with Whisper base + Qwen2.5-1.5B + Piper:
 3.4–3.9 s. Proposed architecture: [ADR-003](../adr/003-inference-placement.md).
 
+### Sprint 2: FSRS flashcards (30 Oct; device test pending)
+- **Backend `learning` app:**
+  - `items`, `cards` and `review_logs` tables, as designed in ADR-002 (amended).
+  - py-fsrs 6.3.2 scheduler built from each learner's desired retention.
+  - Ratings applied in one transaction with a lock on the card row.
+- **API:**
+  - `GET /api/reviews/due/` introduces up to 10 new cards a day.
+  - `POST /api/reviews/` rates a card; another learner's card returns 404.
+- **Content:**
+  - `seed_n5` loads 718 JLPT N5 words, each recording source and licence.
+  - The list is Jonathan Waller's (tanos.co.uk), via MIT-licensed GitHub
+    repositories; licence of the original still to verify, because
+    tanos.co.uk was unreachable on 30 Oct.
+- **Tests:** 41 pass, 2 PostgreSQL-only skipped locally. Stored card state
+  equals py-fsrs output across a five-rating sequence.
+- **Mobile:**
+  - Review screen: reveal, then Again/Hard/Good/Easy, with answer time
+    recorded.
+  - Home screen shows the live due count.
+  - `tsc` clean; Android bundle exports.
+
 ## Decisions and reasons
 
 | Decision | Reason | Record |
@@ -44,6 +65,8 @@ Estimated compute per voice turn with Whisper base + Qwen2.5-1.5B + Piper:
 | Ollama installed for the spike only | On CPU it served a 1.5B model 4× faster than Transformers served a 0.5B model | ADR-003 (proposed) |
 | XTTS-v2 licence (CPML, non-commercial) accepted for benchmarking | Needed to measure the proposal's primary TTS | L-08 |
 | Proposed: Piper as primary TTS, Ollama runtime, Whisper base | Only combination measured within the 3–5 s budget | ADR-003 (awaiting approval) |
+| N5 content from Jonathan Waller's lists | Community standard for JLPT levels; provenance recorded per item (FR-CONT-01, L-02) | `learning/data/SOURCES.md` |
+| Fuzzing on in the app, off in tests; 10 new cards a day | Real scheduling behaviour; exact comparison with py-fsrs in tests; a steady pace that builds review history | ADR-002 amendment |
 | Kana-normalised CER alongside raw CER | Raw CER counts spelling variants (私/わたし) as errors; normalisation scores them 0 while real errors still count | `eval/spike/kana.py` |
 
 ## Problems and how they were resolved
@@ -85,5 +108,7 @@ Estimated compute per voice turn with Whisper base + Qwen2.5-1.5B + Piper:
    - rate the 15 dialogue replies in `eval/results/spike_llm_replies.csv`.
 2. Supervisor: agree the requirements baseline and questions 1–11, including
    ethics (deadline 1 Nov if an application is needed) and ADR-003.
-3. Sprint 2: FSRS flashcards (py-fsrs, `cards` and `review_logs`, N5 seed
-   content).
+3. Developer: once the app runs on the phone, review cards daily to build the
+   review log for NFR-EVAL-01.
+4. Sprint 3: chatbot and roleplay (dialogue core, output language filter, and
+   a grammar-feedback approach to replace LanguageTool).
