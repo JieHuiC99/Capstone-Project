@@ -5,10 +5,18 @@ asgiref==3.12.1
     #   -c requirements.txt
     #   django
     #   django-cors-headers
+certifi==2026.10.23
+    # via
+    #   -c requirements.txt
+    #   requests
 cffi==2.1.1 ; platform_python_implementation != 'PyPy'
     # via
     #   -c requirements.txt
     #   cryptography
+charset-normalizer==3.5.2
+    # via
+    #   -c requirements.txt
+    #   requests
 colorama==0.4.6 ; sys_platform == 'win32'
     # via pytest
 cryptography==50.0.2
@@ -37,6 +45,14 @@ fsrs==6.3.2
     # via
     #   -c requirements.txt
     #   -r requirements.in
+fugashi==1.5.2
+    # via
+    #   -c requirements.txt
+    #   -r requirements.in
+idna==3.20
+    # via
+    #   -c requirements.txt
+    #   requests
 iniconfig==2.3.1
     # via pytest
 packaging==26.3
@@ -67,12 +83,24 @@ pytest==9.1.1
     #   pytest-django
 pytest-django==4.14.0
     # via -r requirements-dev.in
+requests==2.34.2
+    # via
+    #   -c requirements.txt
+    #   -r requirements.in
 ruff==0.17.0
     # via -r requirements-dev.in
+six==1.17.0
+    # via
+    #   -c requirements.txt
+    #   transitions
 sqlparse==0.6.0
     # via
     #   -c requirements.txt
     #   django
+transitions==0.9.3
+    # via
+    #   -c requirements.txt
+    #   -r requirements.in
 typing-extensions==4.16.0
     # via
     #   -c requirements.txt
@@ -83,3 +111,11 @@ tzdata==2026.5 ; sys_platform == 'win32'
     #   -c requirements.txt
     #   django
     #   psycopg
+unidic-lite==1.0.8
+    # via
+    #   -c requirements.txt
+    #   -r requirements.in
+urllib3==2.8.0
+    # via
+    #   -c requirements.txt
+    #   requests

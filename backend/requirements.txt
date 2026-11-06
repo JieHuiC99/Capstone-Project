@@ -4,8 +4,12 @@ asgiref==3.12.1
     # via
     #   django
     #   django-cors-headers
+certifi==2026.10.23
+    # via requests
 cffi==2.1.1 ; platform_python_implementation != 'PyPy'
     # via cryptography
+charset-normalizer==3.5.2
+    # via requests
 cryptography==50.0.2
     # via pyjwt
 django==5.2.18
@@ -21,6 +25,10 @@ djangorestframework==3.18.3
     # via -r requirements.in
 fsrs==6.3.2
     # via -r requirements.in
+fugashi==1.5.2
+    # via -r requirements.in
+idna==3.20
+    # via requests
 psycopg==3.3.6
     # via -r requirements.in
 psycopg-binary==3.3.6 ; implementation_name != 'pypy'
@@ -29,8 +37,14 @@ pycparser==3.11 ; implementation_name != 'PyPy' and platform_python_implementati
     # via cffi
 pyjwt==2.15.1
     # via -r requirements.in
+requests==2.34.2
+    # via -r requirements.in
+six==1.17.0
+    # via transitions
 sqlparse==0.6.0
     # via django
+transitions==0.9.3
+    # via -r requirements.in
 typing-extensions==4.16.0
     # via
     #   fsrs
@@ -39,3 +53,7 @@ tzdata==2026.5 ; sys_platform == 'win32'
     # via
     #   django
     #   psycopg
+unidic-lite==1.0.8
+    # via -r requirements.in
+urllib3==2.8.0
+    # via requests

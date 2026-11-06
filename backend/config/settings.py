@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     "core",
     "accounts",
     "learning",
+    "dialogue",
 ]
 
 MIDDLEWARE = [
@@ -112,6 +113,16 @@ FSRS_ENABLE_FUZZING = env.bool("FSRS_ENABLE_FUZZING", default=True)
 FSRS_NEW_CARDS_PER_DAY = env.int("FSRS_NEW_CARDS_PER_DAY", default=10)
 
 # ---------------------------------------------------------------------------
+# Dialogue model (docs/adr/003): a local Ollama server reached over HTTP
+# ---------------------------------------------------------------------------
+DIALOGUE_CLIENT = env("DIALOGUE_CLIENT", default="dialogue.llm.OllamaClient")
+OLLAMA_URL = env("OLLAMA_URL", default="http://127.0.0.1:11434")
+DIALOGUE_MODEL = env("DIALOGUE_MODEL", default="qwen2.5:1.5b")
+DIALOGUE_MAX_TOKENS = env.int("DIALOGUE_MAX_TOKENS", default=64)
+DIALOGUE_TIMEOUT_S = env.int("DIALOGUE_TIMEOUT_S", default=60)
+DIALOGUE_KEEP_ALIVE = env("DIALOGUE_KEEP_ALIVE", default="30m")
+
+# ---------------------------------------------------------------------------
 # Django REST Framework
 # ---------------------------------------------------------------------------
 # Secure by default: every endpoint requires a verified Supabase access token
@@ -167,5 +178,6 @@ LOGGING = {
         "accounts": {"handlers": ["console"], "level": "INFO"},
         "core": {"handlers": ["console"], "level": "INFO"},
         "learning": {"handlers": ["console"], "level": "INFO"},
+        "dialogue": {"handlers": ["console"], "level": "INFO"},
     },
 }

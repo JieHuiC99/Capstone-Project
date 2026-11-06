@@ -7,3 +7,7 @@ psycopg[binary]>=3.2          # PostgreSQL driver (Supabase)
 django-cors-headers>=4.7      # development-only CORS for Expo web
 PyJWT[crypto]>=2.10          # Supabase access-token verification (ES256/RS256 via JWKS, HS256 legacy)
 fsrs>=6.0                     # py-fsrs: FSRS spaced-repetition scheduler (ADR-002)
+requests>=2.32                # HTTP client for the local Ollama dialogue server (ADR-003)
+transitions>=0.9              # finite-state machines for roleplay scenarios (FR-RP-01)
+fugashi>=1.4                  # MeCab tokeniser: word segmentation and readings (FR-CHAT-03)
+unidic-lite>=1.0.8            # small UniDic dictionary for fugashi

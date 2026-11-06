@@ -30,3 +30,6 @@ FSRS_NEW_CARDS_PER_DAY = 10
 
 # Fast hashing for any test that creates Django admin users.
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
+
+# Tests never call a real model; FakeClient returns fixed Japanese replies.
+DIALOGUE_CLIENT = "dialogue.llm.FakeClient"

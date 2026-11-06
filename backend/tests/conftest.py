@@ -78,3 +78,14 @@ def client_for(make_token):
         return client
 
     return _client
+
+
+@pytest.fixture(autouse=True)
+def fake_llm():
+    """A fresh FakeClient per test (the test settings select it; see dialogue/llm.py)."""
+    from dialogue.llm import get_client
+
+    get_client.cache_clear()
+    client = get_client()
+    yield client
+    get_client.cache_clear()
