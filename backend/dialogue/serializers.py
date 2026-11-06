@@ -1,0 +1,57 @@
+from rest_framework import serializers
+
+from .models import Conversation, Scenario
+
+MAX_MESSAGE_CHARS = 300
+
+
+class ScenarioSerializer(serializers.ModelSerializer):
+    description = serializers.CharField(source="script.description", read_only=True)
+
+    class Meta:
+        model = Scenario
+        fields = ["id", "slug", "title", "level", "description", "version"]
+        read_only_fields = fields
+
+
+class ConversationSerializer(serializers.ModelSerializer):
+    scenario = ScenarioSerializer(read_only=True)
+
+    class Meta:
+        model = Conversation
+        fields = [
+            "id",
+            "mode",
+            "scenario",
+            "state",
+            "completed_at",
+            "transcript",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = fields
+
+
+class ConversationSummarySerializer(serializers.ModelSerializer):
+    last_message = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Conversation
+        fields = ["id", "mode", "scenario_id", "completed_at", "updated_at", "last_message"]
+        read_only_fields = fields
+
+    def get_last_message(self, conversation) -> str:
+        return conversation.transcript[-1]["text"] if conversation.transcript else ""
+
+
+class ConversationCreateSerializer(serializers.Serializer):
+    mode = serializers.ChoiceField(choices=[Conversation.Mode.CHAT], default=Conversation.Mode.CHAT)
+
+
+class MessageInputSerializer(serializers.Serializer):
+    text = serializers.CharField(max_length=MAX_MESSAGE_CHARS, trim_whitespace=True)
+
+
+class ReportInputSerializer(serializers.Serializer):
+    message_index = serializers.IntegerField(min_value=0)
+    note = serializers.CharField(max_length=500, required=False, allow_blank=True, default="")

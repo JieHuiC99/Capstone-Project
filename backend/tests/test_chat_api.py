@@ -1,0 +1,140 @@
+"""Free chat, feedback, reports and data isolation (FR-CHAT-01, 02, 04; NFR-SEC-01)."""
+
+import uuid
+
+import pytest
+
+from dialogue.llm import DialogueUnavailable
+from dialogue.models import AIReport, Conversation
+
+pytestmark = pytest.mark.django_db
+
+LIST_URL = "/api/conversations/"
+
+
+def start_chat(client) -> int:
+    response = client.post(LIST_URL, {}, format="json")
+    assert response.status_code == 201
+    return response.data["id"]
+
+
+def send(client, conversation_id, text):
+    return client.post(
+        f"/api/conversations/{conversation_id}/messages/", {"text": text}, format="json"
+    )
+
+
+def test_FR_CHAT_01_message_gets_japanese_reply_saved_with_latency(client_for, fake_llm):
+    client = client_for(uuid.uuid4())
+    cid = start_chat(client)
+    fake_llm.replies = ['{"errors": []}', "いいですね。何の映画を見ましたか。"]
+
+    response = send(client, cid, "週末に映画を見ました。")
+
+    assert response.status_code == 201
+    learner, partner = response.data["messages"]
+    assert learner["role"] == "user" and learner["text"] == "週末に映画を見ました。"
+    assert partner["role"] == "assistant"
+    assert partner["text"] == "いいですね。何の映画を見ましたか。"
+    assert partner["latency_ms"] >= 0 and partner["total_ms"] >= 0
+    assert partner["filter"] == "ok"
+    assert response.data["first_new_index"] == 0
+
+    stored = Conversation.objects.get(pk=cid).transcript
+    assert [m["role"] for m in stored] == ["user", "assistant"]
+
+
+def test_FR_CHAT_01_history_is_sent_to_the_model(client_for, fake_llm):
+    client = client_for(uuid.uuid4())
+    cid = start_chat(client)
+    send(client, cid, "こんにちは。")
+    send(client, cid, "映画が好きです。")
+    reply_call = fake_llm.calls[-1]["messages"]
+    assert [m["role"] for m in reply_call] == ["system", "user", "assistant", "user"]
+    assert reply_call[-1]["content"] == "映画が好きです。"
+
+
+def test_FR_CHAT_02_feedback_shown_for_learner_message(client_for):
+    client = client_for(uuid.uuid4())
+    cid = start_chat(client)
+    response = send(client, cid, "日本語は難しいでした。")
+    learner = response.data["messages"][0]
+    assert [f["rule"] for f in learner["feedback"]] == ["IADJ_PAST"]
+    assert learner["feedback"][0]["fix"] == "難しかったです"
+
+
+def test_FR_CHAT_01_model_down_returns_503_and_saves_nothing(client_for, monkeypatch):
+    from dialogue import conversation as conversation_module
+
+    def down(*args, **kwargs):
+        raise DialogueUnavailable("connection refused")
+
+    monkeypatch.setattr(conversation_module, "generate_reply", down)
+    client = client_for(uuid.uuid4())
+    cid = start_chat(client)
+    response = send(client, cid, "こんにちは。")
+    assert response.status_code == 503
+    assert response.data["code"] == "dialogue_unavailable"
+    assert Conversation.objects.get(pk=cid).transcript == []
+
+
+@pytest.mark.parametrize("text", ["", "   ", "あ" * 301])
+def test_FR_CHAT_01_invalid_message_rejected(client_for, text):
+    client = client_for(uuid.uuid4())
+    cid = start_chat(client)
+    assert send(client, cid, text).status_code == 400
+
+
+def test_FR_CHAT_01_list_shows_own_conversations_only(client_for):
+    alice, bob = client_for(uuid.uuid4()), client_for(uuid.uuid4())
+    alice_id = start_chat(alice)
+    start_chat(bob)
+    listed = alice.get(LIST_URL).data
+    assert [c["id"] for c in listed] == [alice_id]
+
+
+def test_FR_CHAT_04_report_partner_message(client_for):
+    user_id = uuid.uuid4()
+    client = client_for(user_id)
+    cid = start_chat(client)
+    send(client, cid, "こんにちは。")
+    url = f"/api/conversations/{cid}/reports/"
+
+    first = client.post(url, {"message_index": 1, "note": "unnatural"}, format="json")
+    assert first.status_code == 201
+    again = client.post(url, {"message_index": 1, "note": "really unnatural"}, format="json")
+    assert again.status_code == 200
+
+    report = AIReport.objects.get()
+    assert report.user_id == user_id
+    assert report.message_index == 1 and report.note == "really unnatural"
+    assert report.created_at is not None
+
+
+@pytest.mark.parametrize("index", [0, 2, 99])
+def test_FR_CHAT_04_only_partner_messages_can_be_reported(client_for, index):
+    client = client_for(uuid.uuid4())
+    cid = start_chat(client)
+    send(client, cid, "こんにちは。")
+    response = client.post(
+        f"/api/conversations/{cid}/reports/", {"message_index": index}, format="json"
+    )
+    assert response.status_code == 400
+    assert not AIReport.objects.exists()
+
+
+def test_NFR_SEC_01_other_learners_conversation_is_not_found(client_for):
+    alice, bob = client_for(uuid.uuid4()), client_for(uuid.uuid4())
+    cid = start_chat(alice)
+    send(alice, cid, "こんにちは。")
+
+    assert bob.get(f"/api/conversations/{cid}/").status_code == 404
+    assert send(bob, cid, "こんにちは。").status_code == 404
+    report = bob.post(f"/api/conversations/{cid}/reports/", {"message_index": 1}, format="json")
+    assert report.status_code == 404
+    assert len(Conversation.objects.get(pk=cid).transcript) == 2
+
+
+def test_NFR_SEC_01_chat_requires_token(api_client):
+    assert api_client.get(LIST_URL).status_code == 401
+    assert api_client.post(LIST_URL, {}, format="json").status_code == 401

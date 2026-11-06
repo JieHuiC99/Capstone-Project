@@ -3,6 +3,7 @@
 /api/health/  public liveness check (core)
 /api/me/      the signed-in learner's profile (accounts)
 /api/reviews/ FSRS due queue and ratings (learning)
+/api/conversations/, /api/scenarios/  free chat and roleplay (dialogue)
 /admin/       Django admin, developer only
 """
 
@@ -13,5 +14,6 @@ urlpatterns = [
     path("api/", include("core.urls")),
     path("api/", include("accounts.urls")),
     path("api/", include("learning.urls")),
+    path("api/", include("dialogue.urls")),
     path("admin/", admin.site.urls),
 ]
