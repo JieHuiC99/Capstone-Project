@@ -17,6 +17,8 @@ export class ApiError extends Error {
 
 type ApiRequestInit = Omit<RequestInit, "headers" | "signal"> & {
   headers?: Record<string, string>;
+  /** Override the default timeout, e.g. for calls that wait on the dialogue model. */
+  timeoutMs?: number;
 };
 
 const TIMEOUT_MS = 10_000;
@@ -25,12 +27,13 @@ const TIMEOUT_MS = 10_000;
  * Call the Django API with the signed-in user's Supabase access token.
  * Django verifies the token on every request (NFR-SEC-01).
  */
-export async function apiFetch<T>(path: string, init: ApiRequestInit = {}): Promise<T> {
+export async function apiFetch<T>(path: string, options: ApiRequestInit = {}): Promise<T> {
+  const { timeoutMs = TIMEOUT_MS, ...init } = options;
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   let response: Response;
   try {
     response = await fetch(`${config.apiBaseUrl}${path}`, {

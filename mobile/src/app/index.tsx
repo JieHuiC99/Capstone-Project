@@ -35,10 +35,11 @@ export default function HomeScreen() {
       </Body>
 
       <Button title={reviewLabel} onPress={() => router.push("/review")} />
+      <Button title="Conversation practice" onPress={() => router.push("/chat")} />
+      <Button title="Roleplay scenarios" onPress={() => router.push("/roleplay")} />
 
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Coming next</Text>
-        <Text style={styles.cardItem}>• Conversation practice with grammar feedback</Text>
         <Text style={styles.cardItem}>• Speaking practice with instant feedback</Text>
       </View>
 

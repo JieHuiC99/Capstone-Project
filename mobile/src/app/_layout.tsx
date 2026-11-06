@@ -57,6 +57,9 @@ function RootNavigator() {
         <Stack.Screen name="index" options={{ title: "Language Coach" }} />
         <Stack.Screen name="profile" options={{ title: "Profile" }} />
         <Stack.Screen name="review" options={{ title: "Review" }} />
+        <Stack.Screen name="chat" options={{ title: "Conversation" }} />
+        <Stack.Screen name="roleplay/index" options={{ title: "Roleplay" }} />
+        <Stack.Screen name="roleplay/[id]" options={{ title: "Roleplay" }} />
       </Stack.Protected>
 
       {/* Available in every state: verifying a code signs the user in part-way through. */}
