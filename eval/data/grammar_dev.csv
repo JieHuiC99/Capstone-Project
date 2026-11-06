@@ -1,0 +1,11 @@
+error_type,learner_sentence,corrected_sentence
+double copula,私は学生だです。,私は学生です。
+object particle が/を,昨日、本が読みました。,昨日、本を読みました。
+destination particle を/に,毎日学校を行きます。,毎日学校に行きます。
+i-adjective past,日本語は難しいでした。,日本語は難しかったです。
+na-adjective with い,この部屋は静かいです。,この部屋は静かです。
+tense vs time word,明日、友達と映画を見ました。,明日、友達と映画を見ます。
+missing nominaliser,私の趣味は本を読むです。,私の趣味は本を読むことです。
+location particle で/に,東京で住んでいます。,東京に住んでいます。
+i-adjective with な,大きいな犬がいます。,大きい犬がいます。
+wrong counter,りんごを三人買いました。,りんごを三つ買いました。

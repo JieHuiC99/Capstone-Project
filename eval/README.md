@@ -10,6 +10,7 @@ script in this folder.
 | Voice round-trip latency, per stage and total (p50/p90) | NFR-PERF-01 | `results/*.csv` |
 | FSRS measured retention vs desired retention | NFR-EVAL-01 | `results/*.csv` |
 | System Usability Scale (SUS) summary | NFR-USAB-01 | `results/*.csv` |
+| Grammar feedback detection and false-alarm rate (rules / LLM / hybrid) | FR-CHAT-02 | `results/grammar_detection_<model>.csv` (`grammar_eval.py`) |
 
 ## Rules
 
@@ -20,3 +21,11 @@ script in this folder.
   only anonymised aggregates may be committed.
 - Each CSV records the model name/version, hardware (CPU/GPU) and date, so a
   result can be traced to the configuration that produced it.
+
+## Grammar feedback sets (`data/`)
+
+- `grammar_dev.csv`: the 10 spike sentences. The rule categories were written
+  from them, so results on this set are **development figures, not a test**.
+- `grammar_heldout.csv`: the developer writes N5/N4 learner errors and their
+  corrections **without consulting the rule list**, and verifies each one.
+  Only this set gives a fair detection rate for FR-CHAT-02.

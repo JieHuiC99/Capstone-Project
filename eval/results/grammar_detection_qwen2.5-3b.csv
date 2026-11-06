@@ -1,0 +1,4 @@
+set,method,n_sentences,detected,detection_rate,exact_fix,false_alarms,false_alarm_rate,llm_median_ms,model,cpu,date
+dev,rules,10,8,0.8,8,0,0.0,0,qwen2.5:3b,"Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",2026-11-06
+dev,llm,10,2,0.2,1,0,0.0,1223,qwen2.5:3b,"Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",2026-11-06
+dev,hybrid,10,8,0.8,8,0,0.0,1223,qwen2.5:3b,"Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",2026-11-06
