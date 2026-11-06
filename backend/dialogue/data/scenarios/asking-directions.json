@@ -1,0 +1,137 @@
+{
+  "slug": "asking-directions",
+  "title": "道を聞く (Asking for directions)",
+  "level": "N5",
+  "version": 1,
+  "description": "You stopped someone in the street. Ask where the station, the post office or a toilet is, check how far it is, and thank them.",
+  "partner_role": "通行人 (a passer-by)",
+  "start": "approach",
+  "states": {
+    "approach": {
+      "line": "はい、どうしましたか。",
+      "hint": "Ask where a place is, e.g. 駅はどこですか。 (郵便局 = post office, トイレ = toilet)",
+      "redirect": "すみません、どこに行きたいですか。",
+      "intents": [
+        {
+          "name": "ask_station",
+          "description": "asks where the station is",
+          "examples": ["駅はどこですか。"],
+          "patterns": ["駅", "えき"],
+          "next": "station"
+        },
+        {
+          "name": "ask_post_office",
+          "description": "asks where the post office is",
+          "examples": ["郵便局はどこですか。"],
+          "patterns": ["郵便局", "ゆうびんきょく"],
+          "next": "post_office"
+        },
+        {
+          "name": "ask_toilet",
+          "description": "asks where a toilet is",
+          "examples": ["トイレはどこですか。"],
+          "patterns": ["トイレ", "といれ", "お手洗い", "おてあらい"],
+          "next": "toilet"
+        }
+      ]
+    },
+    "station": {
+      "line": "駅ですか。この道をまっすぐ行って、二つ目の角を右に曲がってください。",
+      "hint": "Ask if it is far (遠いですか), or say thank you (ありがとうございます).",
+      "redirect": "わかりましたか。この道をまっすぐ行って、二つ目の角を右です。",
+      "intents": [
+        {
+          "name": "ask_distance",
+          "description": "asks how far it is",
+          "examples": ["遠いですか。", "何分ぐらいですか。"],
+          "patterns": ["遠い", "とおい", "近い", "ちかい", "何分", "なんぷん", "どのぐらい", "どのくらい"],
+          "next": "station_distance"
+        },
+        {
+          "name": "thank",
+          "description": "says thank you",
+          "examples": ["ありがとうございます。"],
+          "patterns": ["ありがと", "有難", "どうも"],
+          "next": "done"
+        }
+      ]
+    },
+    "station_distance": {
+      "line": "いいえ、遠くないですよ。歩いて五分ぐらいです。",
+      "hint": "Say thank you: ありがとうございます。",
+      "redirect": "歩いて五分ぐらいですよ。",
+      "intents": [
+        {
+          "name": "thank",
+          "description": "says thank you",
+          "examples": ["ありがとうございます。"],
+          "patterns": ["ありがと", "有難", "どうも", "わかりました", "分かりました"],
+          "next": "done"
+        }
+      ]
+    },
+    "post_office": {
+      "line": "郵便局は、あの銀行のとなりですよ。",
+      "hint": "Ask if it is far (遠いですか), or say thank you (ありがとうございます).",
+      "redirect": "郵便局は、あの銀行のとなりです。",
+      "intents": [
+        {
+          "name": "ask_distance",
+          "description": "asks how far it is",
+          "examples": ["遠いですか。"],
+          "patterns": ["遠い", "とおい", "近い", "ちかい", "何分", "なんぷん", "どのぐらい", "どのくらい"],
+          "next": "post_office_distance"
+        },
+        {
+          "name": "thank",
+          "description": "says thank you",
+          "examples": ["ありがとうございます。"],
+          "patterns": ["ありがと", "有難", "どうも"],
+          "next": "done"
+        }
+      ]
+    },
+    "post_office_distance": {
+      "line": "すぐそこです。歩いて二分ぐらいです。",
+      "hint": "Say thank you: ありがとうございます。",
+      "redirect": "歩いて二分ぐらいですよ。",
+      "intents": [
+        {
+          "name": "thank",
+          "description": "says thank you",
+          "examples": ["ありがとうございます。"],
+          "patterns": ["ありがと", "有難", "どうも", "わかりました", "分かりました"],
+          "next": "done"
+        }
+      ]
+    },
+    "toilet": {
+      "line": "トイレは、あのコンビニの中にありますよ。",
+      "hint": "Say thank you: ありがとうございます。",
+      "redirect": "トイレは、あのコンビニの中です。",
+      "intents": [
+        {
+          "name": "thank",
+          "description": "says thank you",
+          "examples": ["ありがとうございます。"],
+          "patterns": ["ありがと", "有難", "どうも", "わかりました", "分かりました"],
+          "next": "done"
+        }
+      ]
+    },
+    "done": {
+      "final": true,
+      "line": "どういたしまして。気をつけて。"
+    }
+  },
+  "vocabulary": [
+    {"expression": "駅", "reading": "えき", "meaning": "station"},
+    {"expression": "道", "reading": "みち", "meaning": "road, street"},
+    {"expression": "まっすぐ", "reading": "まっすぐ", "meaning": "straight ahead"},
+    {"expression": "右", "reading": "みぎ", "meaning": "right"},
+    {"expression": "角", "reading": "かど", "meaning": "corner"},
+    {"expression": "曲がる", "reading": "まがる", "meaning": "to turn"},
+    {"expression": "遠い", "reading": "とおい", "meaning": "far"},
+    {"expression": "郵便局", "reading": "ゆうびんきょく", "meaning": "post office"}
+  ]
+}

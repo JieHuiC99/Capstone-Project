@@ -10,7 +10,7 @@ from accounts.models import Profile
 
 from .models import Card, Item
 
-LEARNER_SOURCE = "Added by the learner from a conversation"
+LEARNER_SOURCE = "Added from a conversation or roleplay (not in the curated list)"
 LEARNER_LICENCE = "n/a (learner-added)"
 KANA_ONLY = re.compile(r"^[぀-ヿー]+$")
 

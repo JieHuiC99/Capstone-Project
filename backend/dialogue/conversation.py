@@ -5,7 +5,9 @@ import time
 from django.db import transaction
 from django.utils import timezone
 
-from . import grammar
+from learning.vocab import add_word
+
+from . import grammar, roleplay
 from .models import Conversation
 from .prompts import chat_system_prompt
 from .replies import generate_reply
@@ -63,6 +65,45 @@ def append(conversation_id: int, entries: list[dict], **fields) -> Conversation:
             setattr(locked, name, value)
         locked.save()
     return locked
+
+
+def roleplay_turn(conversation: Conversation, text: str) -> tuple[Conversation, list[dict]]:
+    """Roleplay: the scenario's state machine decides the partner's authored line.
+
+    On reaching a final state, the scenario's vocabulary becomes flashcards
+    (FR-RP-02; adding is idempotent, so no duplicates).
+    """
+    started = time.perf_counter()
+    script = conversation.scenario.script
+    user = learner_entry(text)
+    step = roleplay.advance(script, conversation.state, text)
+    fields = {"state": step.state_after}
+    added = []
+    if step.completed:
+        fields["completed_at"] = timezone.now()
+        for word in script.get("vocabulary", []):
+            result = add_word(conversation.user, **word)
+            if result.card_created:
+                added.append(word["expression"])
+    partner = {
+        "role": "assistant",
+        "text": step.line,
+        "model": "script",
+        "latency_ms": step.classify_ms,
+        "filter": "authored",
+        "rejected": [],
+        "tokens": tokens(step.line),
+        "state": step.state_after,
+        "intent": step.intent,
+        "matched_by": step.matched_by,
+        "hint": step.hint,
+        "completed": step.completed,
+        "vocabulary_added": added,
+        "total_ms": round((time.perf_counter() - started) * 1000),
+        "created_at": _now_iso(),
+    }
+    updated = append(conversation.pk, [user, partner], **fields)
+    return updated, [user, partner]
 
 
 def chat_turn(conversation: Conversation, text: str) -> tuple[Conversation, list[dict]]:

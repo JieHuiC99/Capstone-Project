@@ -5,16 +5,19 @@ from rest_framework.response import Response
 from accounts.models import Profile
 from core.mixins import UserScopedQuerysetMixin
 
-from .conversation import chat_turn
+from .conversation import chat_turn, roleplay_turn
 from .llm import DialogueUnavailable
-from .models import AIReport, Conversation
+from .models import AIReport, Conversation, Scenario
+from .roleplay import opening_entry
 from .serializers import (
     ConversationCreateSerializer,
     ConversationSerializer,
     ConversationSummarySerializer,
     MessageInputSerializer,
     ReportInputSerializer,
+    ScenarioSerializer,
 )
+from .words import tokens
 
 UNAVAILABLE = {
     "detail": "The conversation partner is not available right now. Please try again shortly.",
@@ -70,6 +73,8 @@ class MessageView(UserScopedQuerysetMixin, generics.GenericAPIView):
         )
 
     def respond(self, conversation, text):
+        if conversation.mode == Conversation.Mode.ROLEPLAY:
+            return roleplay_turn(conversation, text)
         return chat_turn(conversation, text)
 
 
@@ -96,3 +101,32 @@ class ReportView(UserScopedQuerysetMixin, generics.GenericAPIView):
             {"id": report.pk, "message_index": index, "created_at": report.created_at},
             status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
         )
+
+
+class ScenarioListView(generics.ListAPIView):
+    """GET the available roleplay scenarios (shared content, FR-RP-01)."""
+
+    queryset = Scenario.objects.all()
+    serializer_class = ScenarioSerializer
+    pagination_class = None
+
+
+class ScenarioStartView(generics.GenericAPIView):
+    """POST to start a new roleplay conversation; the partner speaks first."""
+
+    queryset = Scenario.objects.all()
+
+    def post(self, request, pk):
+        scenario = self.get_object()
+        profile, _ = Profile.objects.get_or_create(user_id=request.user.id)
+        opening = opening_entry(scenario.script)
+        opening["tokens"] = tokens(opening["text"])
+        conversation = Conversation.objects.create(
+            user=profile,
+            mode=Conversation.Mode.ROLEPLAY,
+            scenario=scenario,
+            scenario_version=scenario.version,
+            state=scenario.script["start"],
+            transcript=[opening],
+        )
+        return Response(ConversationSerializer(conversation).data, status=status.HTTP_201_CREATED)

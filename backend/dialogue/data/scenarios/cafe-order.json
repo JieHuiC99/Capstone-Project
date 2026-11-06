@@ -1,0 +1,186 @@
+{
+  "slug": "cafe-order",
+  "title": "カフェで注文 (Ordering at a café)",
+  "level": "N5",
+  "version": 1,
+  "description": "You walk into a café. Tell the staff how many people you are, order a drink, decide on cake and pay.",
+  "partner_role": "店員 (café staff)",
+  "start": "greet",
+  "states": {
+    "greet": {
+      "line": "いらっしゃいませ。何名様ですか。",
+      "hint": "Say how many people you are, e.g. 一人です。",
+      "redirect": "すみません。何名様ですか。",
+      "intents": [
+        {
+          "name": "say_count",
+          "description": "says how many people",
+          "examples": ["一人です。", "二人です。"],
+          "patterns": ["一人", "ひとり", "1人", "二人", "ふたり", "2人", "三人", "さんにん", "3人"],
+          "next": "order_drink"
+        }
+      ]
+    },
+    "order_drink": {
+      "line": "こちらの席へどうぞ。お飲み物は何にしますか。",
+      "hint": "Order a drink, e.g. コーヒーをください。 (紅茶 = tea, ジュース = juice)",
+      "redirect": "すみません、お飲み物は何にしますか。コーヒーと紅茶とジュースがあります。",
+      "intents": [
+        {
+          "name": "order_coffee",
+          "description": "orders coffee",
+          "examples": ["コーヒーをください。"],
+          "patterns": ["コーヒー", "こーひー"],
+          "next": "coffee_type"
+        },
+        {
+          "name": "order_tea",
+          "description": "orders tea",
+          "examples": ["紅茶をお願いします。"],
+          "patterns": ["紅茶", "こうちゃ", "お茶", "おちゃ", "ティー"],
+          "next": "ask_cake"
+        },
+        {
+          "name": "order_juice",
+          "description": "orders juice",
+          "examples": ["ジュースをください。"],
+          "patterns": ["ジュース", "じゅーす"],
+          "next": "ask_cake"
+        }
+      ]
+    },
+    "coffee_type": {
+      "line": "コーヒーですね。ホットとアイス、どちらがいいですか。",
+      "hint": "Choose hot (ホット) or iced (アイス), e.g. ホットをお願いします。",
+      "redirect": "すみません、ホットとアイス、どちらがいいですか。",
+      "intents": [
+        {
+          "name": "hot",
+          "description": "wants hot coffee",
+          "examples": ["ホットをお願いします。"],
+          "patterns": ["ホット", "ほっと", "あたたかい", "温かい", "暖かい", "あつい", "熱い"],
+          "next": "ask_cake"
+        },
+        {
+          "name": "iced",
+          "description": "wants iced coffee",
+          "examples": ["アイスをください。"],
+          "patterns": ["アイス", "あいす", "つめたい", "冷たい"],
+          "next": "ask_cake"
+        }
+      ]
+    },
+    "ask_cake": {
+      "line": "かしこまりました。ケーキもいかがですか。チョコレートケーキとチーズケーキがあります。",
+      "hint": "Say no with いいえ、けっこうです, or ask for a cake, e.g. チーズケーキをください。",
+      "redirect": "ケーキはいかがですか。いりませんか。",
+      "intents": [
+        {
+          "name": "decline",
+          "description": "does not want cake",
+          "examples": ["いいえ、けっこうです。"],
+          "patterns": ["いいえ", "けっこう", "結構", "いりません", "要りません", "だいじょうぶです", "大丈夫です"],
+          "next": "confirm"
+        },
+        {
+          "name": "chocolate",
+          "description": "orders the chocolate cake",
+          "examples": ["チョコレートケーキをください。"],
+          "patterns": ["チョコ"],
+          "next": "confirm"
+        },
+        {
+          "name": "cheese",
+          "description": "orders the cheesecake",
+          "examples": ["チーズケーキをお願いします。"],
+          "patterns": ["チーズ"],
+          "next": "confirm"
+        },
+        {
+          "name": "accept",
+          "description": "wants cake but has not said which",
+          "examples": ["はい、お願いします。"],
+          "patterns": ["はい", "ください", "お願い", "おねがい", "ケーキ"],
+          "next": "which_cake"
+        }
+      ]
+    },
+    "which_cake": {
+      "line": "どちらにしますか。チョコレートケーキとチーズケーキがあります。",
+      "hint": "Choose one, e.g. チョコレートケーキにします。",
+      "redirect": "すみません、チョコレートケーキとチーズケーキ、どちらにしますか。",
+      "intents": [
+        {
+          "name": "chocolate",
+          "description": "chooses the chocolate cake",
+          "examples": ["チョコレートケーキにします。"],
+          "patterns": ["チョコ"],
+          "next": "confirm"
+        },
+        {
+          "name": "cheese",
+          "description": "chooses the cheesecake",
+          "examples": ["チーズケーキにします。"],
+          "patterns": ["チーズ"],
+          "next": "confirm"
+        }
+      ]
+    },
+    "confirm": {
+      "line": "かしこまりました。ご注文は以上でよろしいですか。",
+      "hint": "Say はい if that is all, or ask for water: お水をください。",
+      "redirect": "ご注文は以上でよろしいですか。",
+      "intents": [
+        {
+          "name": "water",
+          "description": "asks for water",
+          "examples": ["お水をください。"],
+          "patterns": ["水", "みず"],
+          "reply": "お水ですね。すぐお持ちします。ほかにご注文はありますか。",
+          "next": "confirm"
+        },
+        {
+          "name": "that_is_all",
+          "description": "says that is everything",
+          "examples": ["はい、以上です。"],
+          "patterns": ["はい", "以上", "いじょう", "ええ", "大丈夫", "だいじょうぶ", "ありません"],
+          "next": "pay"
+        }
+      ]
+    },
+    "pay": {
+      "line": "お会計はこちらです。お支払いはカードですか、現金ですか。",
+      "hint": "Say how you will pay: カードでお願いします or 現金で。",
+      "redirect": "すみません、カードですか、現金ですか。",
+      "intents": [
+        {
+          "name": "card",
+          "description": "pays by card",
+          "examples": ["カードでお願いします。"],
+          "patterns": ["カード", "かーど"],
+          "next": "done"
+        },
+        {
+          "name": "cash",
+          "description": "pays in cash",
+          "examples": ["現金で。"],
+          "patterns": ["現金", "げんきん", "お金", "おかね"],
+          "next": "done"
+        }
+      ]
+    },
+    "done": {
+      "final": true,
+      "line": "ありがとうございました。またお越しください。"
+    }
+  },
+  "vocabulary": [
+    {"expression": "一人", "reading": "ひとり", "meaning": "one person"},
+    {"expression": "コーヒー", "reading": "コーヒー", "meaning": "coffee"},
+    {"expression": "紅茶", "reading": "こうちゃ", "meaning": "black tea"},
+    {"expression": "ケーキ", "reading": "ケーキ", "meaning": "cake"},
+    {"expression": "水", "reading": "みず", "meaning": "water"},
+    {"expression": "冷たい", "reading": "つめたい", "meaning": "cold (to the touch)"},
+    {"expression": "現金", "reading": "げんきん", "meaning": "cash"}
+  ]
+}

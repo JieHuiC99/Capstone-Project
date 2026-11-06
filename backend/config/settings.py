@@ -121,6 +121,8 @@ DIALOGUE_MODEL = env("DIALOGUE_MODEL", default="qwen2.5:1.5b")
 DIALOGUE_MAX_TOKENS = env.int("DIALOGUE_MAX_TOKENS", default=64)
 DIALOGUE_TIMEOUT_S = env.int("DIALOGUE_TIMEOUT_S", default=60)
 DIALOGUE_KEEP_ALIVE = env("DIALOGUE_KEEP_ALIVE", default="30m")
+# Let the model classify roleplay input that no authored pattern matches (off: see L-15).
+ROLEPLAY_MODEL_FALLBACK = env.bool("ROLEPLAY_MODEL_FALLBACK", default=False)
 
 # ---------------------------------------------------------------------------
 # Django REST Framework
