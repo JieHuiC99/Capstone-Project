@@ -54,12 +54,10 @@ def partner_entry(reply, **extra) -> dict:
 
 def append(conversation_id: int, entries: list[dict], **fields) -> Conversation:
     """Append entries atomically under a row lock; returns the updated conversation."""
+    # No select_related here: PostgreSQL refuses FOR UPDATE on the nullable side
+    # of an outer join (scenario is nullable); the scenario loads lazily if needed.
     with transaction.atomic():
-        locked = (
-            Conversation.objects.select_for_update()
-            .select_related("scenario")
-            .get(pk=conversation_id)
-        )
+        locked = Conversation.objects.select_for_update().get(pk=conversation_id)
         locked.transcript = [*locked.transcript, *entries]
         for name, value in fields.items():
             setattr(locked, name, value)
