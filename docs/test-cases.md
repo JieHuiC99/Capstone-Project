@@ -23,3 +23,10 @@ Expo Go version).
 | TC-FSRS-01 | FSRS | FR-FSRS-01 | Onboarded user (N5), no cards yet; content seeded | 1. Open Home 2. Note the due count 3. Open Review | Up to 10 new N5 words shown; count matches | | | |
 | TC-FSRS-02 | FSRS | FR-FSRS-02 | Review session open | 1. Tap the card to reveal 2. Rate Good 3. Rate the next card Again | The next card appears each time; a summary at the end; a card rated Again returns within minutes | | | |
 | TC-FSRS-03 | FSRS | FR-FSRS-01 | All of today's cards reviewed | 1. Return to Home 2. Open Review | 'Nothing due right now'; due count 0 | | | |
+| TC-CHAT-01 | Chat | FR-CHAT-01 | Onboarded user; Ollama running with `qwen2.5:1.5b`; backend on LAN | 1. Home → Conversation practice 2. Send 週末に映画を見ました。 | A Japanese reply appears; reopening the conversation shows both messages | | | |
+| TC-CHAT-02 | Chat | FR-CHAT-02 | Conversation open | 1. Send 日本語は難しいでした。 2. Send 私は学生です。 | 1: "Grammar" card 難しいでした → 難しかったです. 2: "No grammar issues found" | | | |
+| TC-CHAT-03 | Chat | FR-CHAT-03 | A partner reply is shown | 1. Tap an underlined word 2. Choose Add 3. Tap the same word again and Add | 1–2: "Added … to your flashcards"; 3: "already in your flashcards"; the word appears in Review | | | |
+| TC-CHAT-04 | Chat | FR-CHAT-04 | A partner reply is shown | 1. Tap Report 2. Choose "Not natural" 3. Open Django admin → AI reports | Confirmation shown; the report lists the reply text and time | | | |
+| TC-CHAT-05 | Chat | FR-CHAT-01 | Ollama stopped | 1. Send a message | "The conversation partner is not available right now" shown; the app does not crash; message can be resent after restarting Ollama | | | |
+| TC-RP-01 | Roleplay | FR-RP-01, FR-RP-02 | Scenarios seeded (`seed_scenarios`) | 1. Home → Roleplay → カフェで注文 2. Answer 一人です → 紅茶をお願いします → いいえ、けっこうです → はい → カードで | Each partner line follows the script; tip updates; completion screen lists new flashcards; Review shows them | | | |
+| TC-RP-02 | Roleplay | FR-RP-01 | Café roleplay at the drink question | 1. Send 今日はいい天気ですね。 | Partner repeats the drink question (redirect); state does not change | | | |

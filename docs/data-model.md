@@ -6,7 +6,8 @@ the main decisions is in [ADR-001](adr/001-identity-and-authorization.md) and
 [ADR-002](adr/002-primary-keys-and-fsrs-card-state.md).
 
 > Tables are created sprint by sprint. Implemented so far: `profiles` (Sprint 1);
-> `items`, `cards` and `review_logs` (Sprint 2). The others are the agreed target design.
+> `items`, `cards` and `review_logs` (Sprint 2); `scenarios`, `conversations` and
+> `ai_reports` (Sprint 3). The others are the agreed target design.
 
 ## Entity-relationship diagram
 
@@ -42,6 +43,7 @@ erDiagram
         jsonb content
         varchar source "where the item came from"
         varchar licence "licence of the source list"
+        uuid added_by FK "nullable: learner-added word (Sprint 3)"
     }
     CARDS {
         bigint id PK
@@ -71,6 +73,7 @@ erDiagram
     }
     SCENARIOS {
         bigint id PK
+        varchar slug "unique"
         varchar title
         varchar level
         jsonb script "states and transitions"
@@ -80,9 +83,13 @@ erDiagram
         bigint id PK
         uuid user_id FK
         bigint scenario_id FK "nullable: free chat"
+        int scenario_version "nullable: script version used"
         varchar mode "chat, voice, roleplay"
-        jsonb transcript
+        varchar state "current roleplay state"
+        jsonb transcript "messages with feedback, latency, filter outcome"
+        timestamptz completed_at "nullable"
         timestamptz created_at
+        timestamptz updated_at
     }
     VOICE_ATTEMPTS {
         bigint id PK
@@ -134,6 +141,8 @@ erDiagram
 | 8 | `conversations` gains `mode`; `scenarios` gains `version`. | Distinguishes free chat, voice and roleplay; scenario edits stay traceable to results. | — |
 | 9 | New **`ai_reports`** table. | Stores in-app reports of incorrect AI output, a mitigation named in proposal 4.4.3 (FR-CHAT-04). | — |
 | 10 | **`progress` removed** (proposed; supervisor question 9). | It stored values derivable from `review_logs`, `voice_attempts` and `cert_attempts`. Storing them twice risks inconsistency; the dashboard computes them with queries instead. Can be reintroduced as a cache if performance requires. | — |
+| 11 | **`items.added_by`** (nullable FK to `profiles`), with uniqueness split into curated items (kind, level, key) and learner items (added_by, kind, key). | Words tapped in a conversation that are not in the curated list (FR-CHAT-03) belong to that learner only and never enter other learners' new-card queues. Deleting the learner deletes them. | — |
+| 12 | `conversations` gains `state`, `scenario_version`, `completed_at`, `updated_at`; `scenarios` gains `slug`. | The roleplay state machine's current state and the exact script version are stored with each conversation, so results stay traceable (FR-RP-01). | — |
 
 ## Notes
 

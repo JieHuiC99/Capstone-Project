@@ -48,6 +48,8 @@ docs/      Requirements, traceability, test cases, data model, ADRs, sprint note
 - **Node.js 24 LTS** and npm
 - **Expo Go** on an Android phone, on the same Wi-Fi network as the laptop
 - A Supabase project (URL and keys go in `.env` files, never in git)
+- **[Ollama](https://ollama.com/)** for the conversation partner (runs locally on
+  the CPU; see ADR-003), with the model pulled once: `ollama pull qwen2.5:1.5b`
 
 > The Python virtual environment lives **outside** the repository, at
 > `%USERPROFILE%\.venvs\capstone-project`, so that environment files are never
@@ -123,6 +125,9 @@ laptop's LAN IP (for example `http://192.168.1.20:8000`), not `localhost`.
    cd backend
    python manage.py migrate
    python manage.py check_rls
+   python manage.py seed_n5          # N5 vocabulary (idempotent)
+   python manage.py seed_scenarios   # roleplay scripts (idempotent)
+   python manage.py dialogue_check   # Ollama reachable? prints a reply and latency
    python manage.py runserver 0.0.0.0:8000
    ```
 5. On the phone's browser, open `http://<IP>:8000/api/health/`; expect
