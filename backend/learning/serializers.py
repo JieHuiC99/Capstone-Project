@@ -23,3 +23,16 @@ class ReviewInputSerializer(serializers.Serializer):
     duration_ms = serializers.IntegerField(
         min_value=0, max_value=MAX_REVIEW_DURATION_MS, required=False, allow_null=True
     )
+
+
+JAPANESE = r"[぀-ヿ一-鿿]"
+
+
+class AddWordSerializer(serializers.Serializer):
+    """A word tapped in a conversation (FR-CHAT-03)."""
+
+    expression = serializers.RegexField(rf"^.*{JAPANESE}.*$", max_length=60)
+    reading = serializers.RegexField(
+        r"^[぀-ヿー]*$", max_length=60, required=False, allow_blank=True, default=""
+    )
+    meaning = serializers.CharField(max_length=200, required=False, allow_blank=True, default="")

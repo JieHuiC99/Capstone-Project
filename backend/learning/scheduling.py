@@ -58,7 +58,7 @@ def introduce_new_cards(profile: Profile, now: datetime | None = None) -> int:
     if allowance <= 0:
         return 0
     items = (
-        Item.objects.filter(level=profile.level)
+        Item.objects.filter(level=profile.level, added_by__isnull=True)
         .exclude(cards__user=profile)
         .order_by("sequence", "id")[:allowance]
     )

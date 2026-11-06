@@ -24,11 +24,30 @@ class Item(models.Model):
     # Provenance is mandatory: JLPT lists are community-compiled (FR-CONT-01).
     source = models.CharField(max_length=300)
     licence = models.CharField(max_length=200)
+    # Set when a learner added a word that is not in the content bank (FR-CHAT-03).
+    # Such items belong to that learner only and never enter anyone's new-card queue.
+    added_by = models.ForeignKey(
+        Profile,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        db_column="added_by",
+        related_name="added_items",
+    )
 
     class Meta:
         db_table = "items"
         constraints = [
-            models.UniqueConstraint(fields=["kind", "level", "key"], name="items_unique_key"),
+            models.UniqueConstraint(
+                fields=["kind", "level", "key"],
+                condition=models.Q(added_by__isnull=True),
+                name="items_unique_key",
+            ),
+            models.UniqueConstraint(
+                fields=["added_by", "kind", "key"],
+                condition=models.Q(added_by__isnull=False),
+                name="items_unique_learner_key",
+            ),
         ]
         indexes = [models.Index(fields=["level", "sequence"], name="items_level_sequence_idx")]
 

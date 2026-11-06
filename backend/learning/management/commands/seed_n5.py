@@ -27,6 +27,7 @@ class Command(BaseCommand):
                     kind=Item.Kind.VOCAB,
                     level="N5",
                     key=f"{row['expression']}|{row['reading']}",
+                    added_by=None,  # never touch a learner's own items (FR-CHAT-03)
                     defaults={
                         "content": {
                             "expression": row["expression"],

@@ -9,6 +9,7 @@ from . import grammar
 from .models import Conversation
 from .prompts import chat_system_prompt
 from .replies import generate_reply
+from .words import tokens
 
 # Messages of context sent to the model; small models degrade on long prompts.
 HISTORY_MESSAGES = 10
@@ -43,6 +44,7 @@ def partner_entry(reply, **extra) -> dict:
         "latency_ms": reply.latency_ms,
         "filter": reply.filter,
         "rejected": list(reply.rejected),
+        "tokens": tokens(reply.text),
         "created_at": _now_iso(),
         **extra,
     }
