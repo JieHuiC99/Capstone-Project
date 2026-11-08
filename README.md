@@ -129,6 +129,19 @@ laptop's LAN IP (for example `http://192.168.1.20:8000`), not `localhost`.
 6. Fill in `backend/.env` (session-pooler `DATABASE_URL`, `SUPABASE_URL`) and
    `mobile/.env` (URL, publishable key, API base URL).
 
+## Google sign-in (optional, FR-AUTH-04)
+
+1. Google Cloud Console → APIs & Services → Credentials → **Create credentials →
+   OAuth client ID** → type **Web application**. Under *Authorized redirect
+   URIs* add `https://<project-ref>.supabase.co/auth/v1/callback`. (First set up
+   the OAuth consent screen as *External*, in testing mode, and add your own
+   Google account as a test user.)
+2. Supabase → Authentication → Sign In / Providers → **Google**: enable it and
+   paste the client ID and client secret. Never put these in the repository.
+3. Supabase → Authentication → URL Configuration → **Redirect URLs**: add
+   `exp://**` (Expo Go during development) and `languagecoach://**` (a
+   standalone build).
+
 ## Run on an Android phone
 
 1. Find the laptop's Wi-Fi IPv4 address with `ipconfig`, and make sure the

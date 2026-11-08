@@ -12,13 +12,13 @@ are in [test-cases.md](test-cases.md).
 | FR-AUTH-01 | Auth & profile | TC-AUTH-01..04 | Not started | |
 | FR-AUTH-02 | Auth & profile | `test_FR_AUTH_02_*` (7); TC-PROF-02 | In progress | Automated tests pass locally (15 Oct); device test pending |
 | FR-AUTH-03 | Auth & profile | TC-PROF-01 | Not started | |
-| FR-AUTH-04 | Auth & profile | | Not started | |
+| FR-AUTH-04 | Auth & profile | TC-AUTH-05 | In progress | Google sign-in via Supabase PKCE + expo-web-browser (8 Nov); needs the provider configured (README, M5) before it can be tested |
 | FR-CONT-01 | Content | `test_FR_CONT_01_seed_loads_n5_items_with_provenance` | In progress | 718 N5 items seeded with source and licence (30 Oct); licence verification of the original list pending |
 | FR-FSRS-01 | FSRS | `test_FR_FSRS_01_*` (4); TC-FSRS-01, TC-FSRS-03 | In progress | Automated tests pass locally (30 Oct); device test pending |
 | FR-FSRS-02 | FSRS | `test_FR_FSRS_02_*` (6); TC-FSRS-02 | In progress | Stored state equals py-fsrs 6.3.2 output (30 Oct); device test pending |
 | FR-FSRS-03 | FSRS | `test_FR_FSRS_03_higher_desired_retention_gives_shorter_interval`; TC-PROF-02 | In progress | Automated test passes locally (30 Oct) |
-| FR-FSRS-04 | FSRS | | Not started | |
-| FR-FSRS-05 | FSRS | | Not started | |
+| FR-FSRS-04 | FSRS | `test_FR_FSRS_04_*` (1), `test_FR_UI_01_and_FR_FSRS_04_*`; TC-FSRS-04 | In progress | Local notification at the chosen time on the first day cards are due (`next_due` from the queue); device test pending |
+| FR-FSRS-05 | FSRS | `test_FR_FSRS_05_*` (5); TC-FSRS-05 | In progress | Re-sent rating with the same `client_review_id` applied once; offline time bounded to 7 days and the card's last review (8 Nov); device test pending |
 | FR-CHAT-01 | Chatbot | `test_FR_CHAT_01_*` (8), language-filter tests `test_L14_*` (9); TC-CHAT-01, TC-CHAT-05 | In progress | Automated tests pass (6 Nov); live HTTP run with Qwen2.5-1.5B: warm turns 1.0–1.3 s total; device test pending |
 | FR-CHAT-02 | Chatbot | `test_FR_CHAT_02_*` (42); `eval/grammar_eval.py`; TC-CHAT-02 | In progress | Dev set: rules 8/10 exact fixes, 0/10 false alarms; LLM-only 1/10 (1.5B), 2/10 (3B) (`eval/results/grammar_detection_*.csv`, 6 Nov). Held-out set pending (developer); target not yet fixed |
 | FR-CHAT-03 | Chatbot | `test_FR_CHAT_03_*` (10); TC-CHAT-03 | In progress | Automated tests pass (6 Nov); live run added 本 from a reply (matched the N5 bank); device test pending |
@@ -34,7 +34,7 @@ are in [test-cases.md](test-cases.md).
 | FR-DASH-01 | Dashboard | `test_FR_DASH_01_*` (4), `test_NFR_EVAL_01_*` (2); TC-DASH-01 | In progress | Retention, reviews per day and card counts equal an independent recomputation from review logs in tests (8 Nov); device test pending |
 | FR-DASH-02 | Dashboard | `test_FR_DASH_02_*` (2); TC-DASH-01 | In progress | Readiness = weighted mean of coverage (0.4), retention (0.3, n ≥ 10) and latest mock (0.3); formula shown in the app and in `dashboard/stats.py` |
 | FR-PRIV-01 | Auth & profile | `test_FR_PRIV_01_*` (8); TC-PRIV-01, TC-PRIV-02 | In progress | Voice-data deletion and full account deletion (Supabase Admin API mocked in tests); old token → 401 via `deleted_accounts` (8 Nov); live Supabase deletion pending the secret key (M1) |
-| FR-UI-01 | Cross-cutting | | Not started | |
+| FR-UI-01 | Cross-cutting | `test_FR_UI_01_and_FR_FSRS_04_preferences_persist`; TC-UI-01 | In progress | Setting stored on the server; readings for conjugated forms checked on real tokens (行っ→いっ, 食べ→たべ) (8 Nov); device test pending |
 | NFR-PERF-01 | Voice | `eval/voice_latency.py`; `test_NFR_PERF_01_*` (6); TC-VOICE-03 | In progress | Laptop-only HTTP run (8 Nov): warm spoken chat turn 2.1–3.2 s, first (cold) turn 13 s, hence warm-up on runserver; ≥ 30 phone utterances pending |
 | NFR-PERF-02 | Voice | `eval/voice_latency.py` (tts stage) | In progress | TTS ms stored per attempt; phone measurements pending |
 | NFR-PERF-03 | Backend | `eval/api_latency.py` | In progress | Script ready (test account only); to run after M1 against the LAN server |
@@ -48,5 +48,5 @@ are in [test-cases.md](test-cases.md).
 | NFR-USAB-01 | Whole app | UAT (SUS); `eval/sus_summary.py` | Not started | Scoring script ready (t-interval, benchmarks 70.09 / 73.62); awaits UAT |
 | NFR-COST-01 | Cross-cutting | Component/cost inventory in ADRs | Not started | |
 | NFR-COMPAT-01 | Mobile | TC-M1-01 | Not started | |
-| NFR-COMPAT-02 | Mobile | | Not started | |
+| NFR-COMPAT-02 | Mobile | Must flows in Expo Go on iOS | Not started | Needs an iPhone (developer to arrange, M7); otherwise reported as not verified |
 | NFR-MAINT-01 | Backend | `test_NFR_MAINT_01_django_system_check_passes`, `test_NFR_MAINT_01_tests_use_isolated_database`; CI workflow | In progress | 2/2 smoke tests pass locally (14 Oct 2026); CI configured on every push |

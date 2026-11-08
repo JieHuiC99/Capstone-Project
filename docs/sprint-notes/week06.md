@@ -293,3 +293,53 @@ before device testing, and created the Supabase project
 - **The first load of the similarity model took 90 s** (download). Later loads
   come from the cache; the first free-text submission after a server start is
   slower.
+
+---
+
+# Sprint 6: the remaining Could requirements (8 Nov 2026)
+
+## Work done
+
+- **FR-UI-01 furigana:** profile setting stored on the server; readings shown
+  above kanji in partner replies and in the practice result. Conjugated forms
+  are matched from the dictionary-form reading (`mobile/src/lib/furigana.ts`):
+  checked on real tokens, e.g. 行っ → いっ, 食べ → たべ, 飲み → のみ.
+- **FR-FSRS-04 reminders:** reminder on/off and time in the profile. The due
+  queue now returns `next_due`. The app schedules one local notification
+  (`expo-notifications`, works in Expo Go) at the chosen time on the first day
+  cards are due, and re-schedules whenever Home opens.
+- **FR-FSRS-05 offline review:** the due queue is cached in AsyncStorage, and
+  ratings made offline are queued with a client UUID and the time they
+  happened. They are synced in order when the app next reaches the server.
+  The server applies each `client_review_id` once (unique per learner) and
+  bounds the review time to the last 7 days and the card's latest review.
+- **FR-AUTH-04 Google sign-in:** the Supabase client uses the PKCE flow;
+  Google consent opens in an in-app browser and the one-time code is
+  exchanged for a session. An `auth-callback` route catches the deep link.
+  Setup steps are in the README.
+- **Tests:** 243 pass, 2 PostgreSQL-only skipped. `tsc` clean,
+  `expo-doctor` 21/21, Android bundle exports.
+
+## Problems and how they were resolved
+
+- **py-fsrs rejected an offline review time** because DRF returns it in the
+  zoneinfo `UTC` zone, while py-fsrs requires `datetime.UTC` itself. The time
+  is now converted explicitly (caught by a test).
+- **Offline time edge case:** a rating made offline but older than a newer
+  review from another device would give FSRS a negative elapsed time. It is
+  clamped to the last review.
+- **`expo install` did not add the `expo-notifications` config plugin;** it
+  was added to `app.json` as the SDK 57 docs require.
+
+## State of the requirements after Sprint 6
+
+Every functional requirement in the baseline now has an implementation and
+automated tests, except NFR-COMPAT-02 (needs an iPhone). What remains is
+evidence that only the developer, participants or a device can provide:
+
+- device tests;
+- recordings;
+- human labels;
+- UAT and SUS;
+- latency on the phone;
+- the supervisor's agreement to the baseline.
