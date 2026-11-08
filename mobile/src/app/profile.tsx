@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { StyleSheet, Text } from "react-native";
+import { Alert, StyleSheet, Text } from "react-native";
 
 import {
   Body,
@@ -14,6 +14,7 @@ import {
 import { ApiError, errorMessage } from "@/lib/api";
 import { LEVELS, type Level } from "@/lib/profile";
 import { supabase } from "@/lib/supabase";
+import { deleteAccount, deleteVoiceData } from "@/lib/voice";
 import { useProfile } from "@/providers/profile-provider";
 
 const RETENTION_OPTIONS = [
@@ -32,6 +33,55 @@ export default function ProfileScreen() {
   const [error, setError] = useState<ApiError | string | null>(null);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [privacyNote, setPrivacyNote] = useState<string | null>(null);
+
+  /** FR-PRIV-01: erase recordings' data, spoken-message transcripts and reply audio. */
+  function confirmDeleteVoiceData() {
+    Alert.alert(
+      "Delete voice data?",
+      "This removes your speaking-practice results, the text of messages you spoke, and any stored reply audio. It cannot be undone.",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              const result = await deleteVoiceData();
+              setPrivacyNote(
+                `Deleted ${result.attempts} voice attempt(s) and ${result.transcripts} spoken message(s).`,
+              );
+            } catch (e) {
+              setPrivacyNote(errorMessage(e));
+            }
+          },
+        },
+      ],
+    );
+  }
+
+  /** FR-PRIV-01: delete the account and all data, then sign out. */
+  function confirmDeleteAccount() {
+    Alert.alert(
+      "Delete your account?",
+      "Your account, flashcards, review history, conversations and voice data will be permanently deleted. This cannot be undone.",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete account",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await deleteAccount();
+              await supabase.auth.signOut({ scope: "local" });
+            } catch (e) {
+              setPrivacyNote(errorMessage(e));
+            }
+          },
+        },
+      ],
+    );
+  }
 
   if (!profile) return null;
   const fieldError = (field: string) =>
@@ -82,6 +132,15 @@ export default function ProfileScreen() {
         variant="secondary"
         onPress={() => void supabase.auth.signOut()}
       />
+
+      <Text style={styles.section}>Privacy</Text>
+      <Body>
+        Recordings are processed on the server and not kept. Spoken replies are deleted after 24
+        hours.
+      </Body>
+      {privacyNote ? <Text style={styles.saved}>{privacyNote}</Text> : null}
+      <Button title="Delete voice data" variant="secondary" onPress={confirmDeleteVoiceData} />
+      <Button title="Delete account" variant="secondary" onPress={confirmDeleteAccount} />
     </Screen>
   );
 }

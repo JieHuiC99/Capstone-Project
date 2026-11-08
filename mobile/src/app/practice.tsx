@@ -1,0 +1,183 @@
+import { useEffect, useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+
+import { RecordButton } from "@/components/record-button";
+import { Body, Button, CenteredLoading, colors, ErrorMessage, Screen, Title } from "@/components/ui";
+import { useApiAudio } from "@/hooks/use-api-audio";
+import { useVoiceRecorder } from "@/hooks/use-voice-recorder";
+import { errorMessage } from "@/lib/api";
+import {
+  listSentences,
+  practise,
+  reportTiming,
+  sentenceAudioPath,
+  type PracticeResult,
+  type PracticeSentence,
+  type WordFeedback,
+} from "@/lib/voice";
+
+/** Read a sentence aloud and get a pronunciation score (FR-VOICE-01, 03, 04). */
+export default function PracticeScreen() {
+  const [sentences, setSentences] = useState<PracticeSentence[] | null>(null);
+  const [index, setIndex] = useState(0);
+  const [result, setResult] = useState<PracticeResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const recorder = useVoiceRecorder();
+  const audio = useApiAudio();
+
+  useEffect(() => {
+    listSentences()
+      .then(setSentences)
+      .catch((e) => setError(errorMessage(e)));
+  }, []);
+
+  if (!sentences) {
+    return error ? (
+      <Screen>
+        <ErrorMessage message={error} />
+      </Screen>
+    ) : (
+      <CenteredLoading />
+    );
+  }
+  const sentence = sentences[index];
+  if (!sentence) {
+    return (
+      <Screen>
+        <Body>No practice sentences are available yet.</Body>
+      </Screen>
+    );
+  }
+
+  async function toggle() {
+    setError(null);
+    if (!recorder.isRecording) {
+      setResult(null);
+      await recorder.start();
+      return;
+    }
+    const take = await recorder.stop();
+    if (!take) return;
+    setBusy(true);
+    try {
+      const scored = await practise(sentence.id, take.uri);
+      setResult(scored);
+      void reportTiming(scored.attempt.id, Date.now() - take.stoppedAt).catch(() => undefined);
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function next(step: number) {
+    setResult(null);
+    setError(null);
+    setIndex((i) => (i + step + sentences!.length) % sentences!.length);
+  }
+
+  return (
+    <Screen>
+      <Title>Speaking practice</Title>
+      <Body>
+        Sentence {index + 1} of {sentences.length}. Listen, then read it aloud.
+      </Body>
+
+      <View style={styles.card}>
+        {result ? (
+          <HighlightedSentence words={result.words} />
+        ) : (
+          <Text style={styles.sentence}>{sentence.text}</Text>
+        )}
+        <Text style={styles.meaning}>{sentence.meaning}</Text>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => void audio.play(sentenceAudioPath(sentence.id))}
+        >
+          <Text style={styles.link}>{audio.playing ? "Playing…" : "▶ Listen to a model reading"}</Text>
+        </Pressable>
+      </View>
+
+      <RecordButton
+        recording={recorder.isRecording}
+        busy={busy}
+        seconds={recorder.seconds}
+        onPress={() => void toggle()}
+      />
+      <ErrorMessage message={error ?? recorder.error} />
+
+      {result ? (
+        <View style={styles.card}>
+          <Text style={styles.score}>{result.score} / 100</Text>
+          <Text style={styles.heard}>We heard: {result.transcript}</Text>
+          {result.words.some((w) => !w.ok) ? (
+            <Text style={styles.meaning}>Words in red were not recognised as expected.</Text>
+          ) : (
+            <Text style={styles.meaning}>Every word was recognised. よくできました!</Text>
+          )}
+          {result.extra ? (
+            <Text style={styles.meaning}>Extra sounds heard: {result.extra}</Text>
+          ) : null}
+          <Text style={styles.note}>
+            The score compares what the speech recogniser heard with the sentence (kana-level). It
+            is a guide, not an exact pronunciation measure.
+          </Text>
+        </View>
+      ) : null}
+
+      <View style={styles.row}>
+        <View style={styles.flex}>
+          <Button title="Previous" variant="secondary" onPress={() => next(-1)} />
+        </View>
+        <View style={styles.flex}>
+          <Button title="Next sentence" variant="secondary" onPress={() => next(1)} />
+        </View>
+      </View>
+    </Screen>
+  );
+}
+
+/** Each word in red if it differed, with its reading and the mismatched kana marked (FR-VOICE-04). */
+function HighlightedSentence({ words }: { words: WordFeedback[] }) {
+  return (
+    <View style={styles.words}>
+      {words.map((word, i) => (
+        <View key={i} style={styles.word}>
+          <Text style={[styles.reading, !word.ok && styles.wrong]}>
+            {[...word.reading].map((kana, k) => (
+              <Text key={k} style={word.wrong.includes(k) ? styles.wrongKana : undefined}>
+                {kana}
+              </Text>
+            ))}
+          </Text>
+          <Text style={[styles.sentence, !word.ok && styles.wrong]}>{word.surface}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 16,
+    gap: 8,
+  },
+  sentence: { fontSize: 24, color: colors.text, fontWeight: "600" },
+  meaning: { fontSize: 15, color: colors.muted },
+  link: { color: colors.primary, fontSize: 15, fontWeight: "600" },
+  score: { fontSize: 32, fontWeight: "700", color: colors.text },
+  heard: { fontSize: 17, color: colors.text },
+  note: { fontSize: 12, color: colors.muted },
+  words: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-end" },
+  word: { alignItems: "center", marginRight: 2 },
+  reading: { fontSize: 11, color: colors.muted },
+  wrong: { color: colors.danger },
+  wrongKana: { textDecorationLine: "underline", fontWeight: "700" },
+  row: { flexDirection: "row", gap: 10 },
+  flex: { flex: 1 },
+});

@@ -28,6 +28,8 @@ export type LearnerMessage = {
   role: "user";
   text: string;
   feedback: Finding[];
+  via?: "text" | "voice";
+  deleted?: boolean; // a voice transcript erased on request (FR-PRIV-01)
   created_at: string;
 };
 

@@ -41,7 +41,8 @@ export async function apiFetch<T>(path: string, options: ApiRequestInit = {}): P
       signal: controller.signal,
       headers: {
         Accept: "application/json",
-        ...(init.body ? { "Content-Type": "application/json" } : {}),
+        // JSON bodies are strings; FormData (file uploads) sets its own multipart boundary.
+        ...(typeof init.body === "string" ? { "Content-Type": "application/json" } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...init.headers,
       },
@@ -63,6 +64,12 @@ export async function apiFetch<T>(path: string, options: ApiRequestInit = {}): P
     await supabase.auth.signOut({ scope: "local" });
   }
   throw toApiError(response.status, body);
+}
+
+/** The current access token, for requests made outside apiFetch (e.g. audio playback). */
+export async function accessToken(): Promise<string | null> {
+  const { data } = await supabase.auth.getSession();
+  return data.session?.access_token ?? null;
 }
 
 /** A short, human-readable message for any error thrown by the API or auth calls. */

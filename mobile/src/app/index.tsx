@@ -1,8 +1,7 @@
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
 
-import { Body, Button, colors, Screen, Title } from "@/components/ui";
+import { Body, Button, Screen, Title } from "@/components/ui";
 import { getDueQueue } from "@/lib/reviews";
 import { useProfile } from "@/providers/profile-provider";
 
@@ -37,11 +36,7 @@ export default function HomeScreen() {
       <Button title={reviewLabel} onPress={() => router.push("/review")} />
       <Button title="Conversation practice" onPress={() => router.push("/chat")} />
       <Button title="Roleplay scenarios" onPress={() => router.push("/roleplay")} />
-
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>Coming next</Text>
-        <Text style={styles.cardItem}>• Speaking practice with instant feedback</Text>
-      </View>
+      <Button title="Speaking practice" onPress={() => router.push("/practice")} />
 
       <Button
         title="Profile and settings"
@@ -51,16 +46,3 @@ export default function HomeScreen() {
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: 16,
-    gap: 6,
-  },
-  cardTitle: { fontSize: 16, fontWeight: "600", color: colors.text },
-  cardItem: { fontSize: 15, color: colors.muted },
-});

@@ -12,7 +12,10 @@ import {
   View,
 } from "react-native";
 
+import { RecordButton } from "@/components/record-button";
 import { colors, ErrorMessage } from "@/components/ui";
+import { useApiAudio } from "@/hooks/use-api-audio";
+import { useVoiceRecorder } from "@/hooks/use-voice-recorder";
 import { errorMessage } from "@/lib/api";
 import {
   addWord,
@@ -25,6 +28,7 @@ import {
   type PartnerMessage,
   type Token,
 } from "@/lib/chat";
+import { replyAudioPath, reportTiming, speakTurn } from "@/lib/voice";
 
 type Props = {
   conversation: Conversation;
@@ -47,6 +51,32 @@ export function ConversationView({ conversation, onChange, header, footer, place
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const list = useRef<FlatList<Message>>(null);
+  const recorder = useVoiceRecorder();
+  const audio = useApiAudio();
+
+  /** FR-VOICE-01/02: tap to record, tap to send; the spoken reply plays automatically. */
+  async function toggleSpeech() {
+    setError(null);
+    setNotice(null);
+    if (!recorder.isRecording) {
+      await recorder.start();
+      return;
+    }
+    const take = await recorder.stop();
+    if (!take) return;
+    setSending(true);
+    try {
+      const result = await speakTurn(conversation.id, take.uri);
+      onChange(result.conversation);
+      await audio.play(replyAudioPath(result.attempt.id));
+      // End of the learner's utterance -> reply starting to play (NFR-PERF-01).
+      void reportTiming(result.attempt.id, Date.now() - take.stoppedAt).catch(() => undefined);
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setSending(false);
+    }
+  }
 
   async function send() {
     const text = draft.trim();
@@ -137,10 +167,17 @@ export function ConversationView({ conversation, onChange, header, footer, place
       />
       <View style={styles.bottom}>
         {notice ? <Text style={styles.notice}>{notice}</Text> : null}
-        <ErrorMessage message={error} />
+        <ErrorMessage message={error ?? recorder.error} />
         {header}
         {footer ?? (
           <View style={styles.inputRow}>
+            <RecordButton
+              compact
+              recording={recorder.isRecording}
+              busy={sending && !recorder.isRecording}
+              seconds={recorder.seconds}
+              onPress={() => void toggleSpeech()}
+            />
             <TextInput
               style={styles.input}
               value={draft}
@@ -172,12 +209,22 @@ export function ConversationView({ conversation, onChange, header, footer, place
 }
 
 function LearnerBubble({ message }: { message: LearnerMessage }) {
+  if (message.deleted) {
+    return (
+      <View style={styles.learnerGroup}>
+        <Text style={styles.feedbackOk}>Voice message deleted</Text>
+      </View>
+    );
+  }
   const errors = message.feedback.filter((f) => f.severity === "error");
   const hints = message.feedback.filter((f) => f.severity === "hint");
   return (
     <View style={styles.learnerGroup}>
       <View style={[styles.bubble, styles.learner]}>
-        <Text style={styles.learnerText}>{message.text}</Text>
+        <Text style={styles.learnerText}>
+          {message.via === "voice" ? "🎤 " : ""}
+          {message.text}
+        </Text>
       </View>
       <View style={styles.feedback}>
         {errors.length === 0 && hints.length === 0 ? (
