@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.http import FileResponse, Http404
 from rest_framework import generics, status
 from rest_framework.exceptions import ValidationError
@@ -6,6 +7,7 @@ from rest_framework.views import APIView
 
 from accounts.models import Profile
 from core.mixins import UserScopedQuerysetMixin
+from dialogue.conversation import ConversationFinished
 from dialogue.llm import DialogueUnavailable
 from dialogue.models import Conversation
 from dialogue.serializers import ConversationSerializer
@@ -26,6 +28,26 @@ VOICE_UNAVAILABLE = {
     "detail": "Speech features are not available on the server right now.",
     "code": "voice_unavailable",
 }
+
+
+# Multipart overhead (boundaries, the device field) on top of the audio itself.
+FORM_OVERHEAD_BYTES = 64 * 1024
+
+
+def too_large(request) -> Response | None:
+    """413 before parsing, so an oversized upload never reaches Django's temp files.
+
+    Keeps the "recordings are never written to disk" guarantee (NFR-PRIV-01).
+    """
+    try:
+        length = int(request.META.get("CONTENT_LENGTH") or 0)
+    except ValueError:
+        length = 0
+    if length > settings.VOICE_MAX_UPLOAD_BYTES + FORM_OVERHEAD_BYTES:
+        return Response(
+            {"detail": "The recording is too large.", "code": "audio_too_large"}, status=413
+        )
+    return None
 
 
 def audio_error(exc: AudioError) -> Response:
@@ -63,6 +85,8 @@ class PracticeView(APIView):
     """POST a recording of a practice sentence; returns transcript, score and highlights."""
 
     def post(self, request):
+        if rejected := too_large(request):
+            return rejected
         data = PracticeUploadSerializer(data=request.data)
         data.is_valid(raise_exception=True)
         sentence = generics.get_object_or_404(
@@ -98,6 +122,8 @@ class ConversationVoiceView(UserScopedQuerysetMixin, generics.GenericAPIView):
     queryset = Conversation.objects.select_related("user", "scenario")
 
     def post(self, request, pk):
+        if rejected := too_large(request):
+            return rejected
         conversation = self.get_object()
         data = UploadSerializer(data=request.data)
         data.is_valid(raise_exception=True)
@@ -113,6 +139,8 @@ class ConversationVoiceView(UserScopedQuerysetMixin, generics.GenericAPIView):
             return Response(VOICE_UNAVAILABLE, status=503)
         except DialogueUnavailable:
             return Response(DIALOGUE_UNAVAILABLE, status=503)
+        except ConversationFinished:
+            raise ValidationError({"detail": "This conversation has finished."}) from None
         return Response(
             {
                 "conversation": ConversationSerializer(updated).data,

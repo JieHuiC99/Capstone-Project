@@ -56,12 +56,22 @@ def partner_entry(reply, **extra) -> dict:
     }
 
 
+class ConversationFinished(Exception):
+    """The conversation was completed (e.g. by a concurrent message) before this append."""
+
+
 def append(conversation_id: int, entries: list[dict], **fields) -> Conversation:
-    """Append entries atomically under a row lock; returns the updated conversation."""
+    """Append entries atomically under a row lock; returns the updated conversation.
+
+    Raises ConversationFinished if the conversation has been completed meanwhile:
+    two simultaneous messages at a roleplay's last step must not both be added.
+    """
     # No select_related here: PostgreSQL refuses FOR UPDATE on the nullable side
     # of an outer join (scenario is nullable); the scenario loads lazily if needed.
     with transaction.atomic():
         locked = Conversation.objects.select_for_update().get(pk=conversation_id)
+        if locked.completed_at:
+            raise ConversationFinished()
         locked.transcript = [*locked.transcript, *entries]
         for name, value in fields.items():
             setattr(locked, name, value)

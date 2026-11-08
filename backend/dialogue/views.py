@@ -5,7 +5,7 @@ from rest_framework.response import Response
 from accounts.models import Profile
 from core.mixins import UserScopedQuerysetMixin
 
-from .conversation import take_turn
+from .conversation import ConversationFinished, take_turn
 from .llm import DialogueUnavailable
 from .models import AIReport, Conversation, Scenario
 from .roleplay import opening_entry
@@ -63,6 +63,8 @@ class MessageView(UserScopedQuerysetMixin, generics.GenericAPIView):
             updated, entries = self.respond(conversation, data.validated_data["text"])
         except DialogueUnavailable:
             return Response(UNAVAILABLE, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        except ConversationFinished:
+            raise ValidationError({"detail": "This conversation has finished."}) from None
         return Response(
             {
                 "conversation": ConversationSerializer(updated).data,

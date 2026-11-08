@@ -308,3 +308,36 @@ def test_NFR_ACC_01_normalisation_matches_the_spike():
     assert kana.kana_cer("コーヒーを一杯ください。", "好費をいっぱいください。") == pytest.approx(
         1 / 11
     )
+
+
+def test_FR_VOICE_02_tts_failure_after_saved_turn_returns_text_not_error(client_for, fake_asr):
+    """Review fix F1: the turn is already saved; a TTS failure must not look like a failed turn."""
+    from voice import engines
+
+    client = client_for(uuid.uuid4())
+    cid = start_chat(client)
+
+    def broken(text):
+        raise RuntimeError("piper crashed")
+
+    engines.tts().synthesize = broken
+    response = client.post(
+        f"/api/conversations/{cid}/voice/", {"audio": recording()}, format="multipart"
+    )
+    assert response.status_code == 201
+    assert response.data["attempt"]["has_audio"] is False
+    assert len(response.data["conversation"]["transcript"]) == 2  # saved exactly once
+    attempt = VoiceAttempt.objects.get()
+    assert attempt.tts_ms is None and attempt.model_versions["tts"] == "unavailable"
+
+
+def test_NFR_PRIV_01_oversized_upload_rejected_before_parsing(client_for, sentences, settings):
+    """Review fix F3: rejected from Content-Length, so Django never spools it to a temp file."""
+    settings.VOICE_MAX_UPLOAD_BYTES = 1000
+    response = client_for(uuid.uuid4()).post(
+        "/api/voice/practice/",
+        {"audio": recording(data=b"x" * 200_000), "sentence_id": sentences[0].pk},
+        format="multipart",
+    )
+    assert response.status_code == 413 and response.data["code"] == "audio_too_large"
+    assert not VoiceAttempt.objects.exists()

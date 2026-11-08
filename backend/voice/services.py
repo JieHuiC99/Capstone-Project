@@ -1,6 +1,7 @@
 """Voice practice and spoken conversation turns (FR-VOICE-01..04, FR-PRIV-01)."""
 
 import hashlib
+import logging
 import time
 import uuid
 from datetime import timedelta
@@ -16,6 +17,8 @@ from dialogue.models import Conversation
 
 from . import engines, kana
 from .models import PracticeSentence, VoiceAttempt
+
+logger = logging.getLogger(__name__)
 
 
 def media_root() -> Path:
@@ -73,7 +76,10 @@ def save_reply_audio(wav: bytes) -> str:
 def converse(conversation: Conversation, data: bytes, device: dict):
     """A spoken conversation turn: ASR -> chat or roleplay turn -> TTS (FR-VOICE-01/02).
 
-    Raises AudioError, VoiceUnavailable or DialogueUnavailable; nothing is saved then.
+    Raises AudioError, VoiceUnavailable or DialogueUnavailable before the turn is
+    saved, so nothing changes. If speech synthesis fails *after* the turn was
+    saved, the turn is still returned (as text, without audio) rather than an
+    error, so a retry cannot duplicate it.
     """
     started = time.perf_counter()
     transcript, timings = _recognise(data)
@@ -83,22 +89,27 @@ def converse(conversation: Conversation, data: bytes, device: dict):
     dialogue_ms = round((time.perf_counter() - turn_started) * 1000)
 
     reply_text = entries[-1]["text"]
-    spoken = engines.synthesize(reply_text)
+    try:
+        spoken = engines.synthesize(reply_text)
+        tts_name = engines.tts().name
+    except Exception:  # any TTS failure: keep the saved turn, just without audio
+        logger.exception("Speech synthesis failed after a saved turn; returning text only")
+        spoken, tts_name = None, "unavailable"
     attempt = VoiceAttempt.objects.create(
         user=conversation.user,
         kind=VoiceAttempt.Kind.CONVERSATION,
         conversation=conversation,
         transcript=transcript,
         dialogue_ms=dialogue_ms,
-        tts_ms=spoken.ms,
+        tts_ms=spoken.ms if spoken else None,
         server_ms=round((time.perf_counter() - started) * 1000),
         model_versions={
             **_models_used(),
             "dialogue": entries[-1].get("model", ""),
-            "tts": engines.tts().name,
+            "tts": tts_name,
         },
         device=device,
-        reply_audio=save_reply_audio(spoken.value),
+        reply_audio=save_reply_audio(spoken.value) if spoken else "",
         **timings,
     )
     return updated, entries, attempt

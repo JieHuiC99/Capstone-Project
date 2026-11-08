@@ -243,3 +243,18 @@ def test_FR_RP_01_model_fallback_is_off_by_default(fake_llm):
     fake_llm.json_reply = '{"intent": "order_coffee"}'
     step = roleplay.advance(script, "order_drink", "ラテがほしいです。")
     assert step.matched_by == roleplay.MATCH_NONE and fake_llm.calls == []
+
+
+@pytest.mark.django_db
+def test_FR_RP_01_no_message_is_added_after_completion_even_if_racing(client_for, scenarios):
+    """Review fix F5: completion is re-checked under the row lock."""
+    from dialogue.conversation import ConversationFinished, append
+
+    client = client_for(uuid.uuid4())
+    cid, _, _ = play(
+        client, scenarios["asking-directions"], ["トイレはどこですか。", "ありがとう。"]
+    )
+    before = len(Conversation.objects.get(pk=cid).transcript)
+    with pytest.raises(ConversationFinished):
+        append(cid, [{"role": "user", "text": "late"}])
+    assert len(Conversation.objects.get(pk=cid).transcript) == before

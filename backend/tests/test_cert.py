@@ -155,3 +155,28 @@ def test_FR_CERT_02_falls_back_when_bert_cannot_load(settings):
         assert similarity.engine().name == "kana-cer"
     finally:
         similarity.engine.cache_clear()
+
+
+@pytest.mark.parametrize(
+    "answers",
+    [
+        {"t01": "あ" * 201},  # over-long free text
+        {f"q{i}": 0 for i in range(51)},  # too many answers
+        {"g01": True},  # wrong type
+        {"g01": [1, 2]},
+    ],
+)
+def test_FR_CERT_01_oversized_or_malformed_answers_rejected(client_for, n5_bank, answers):
+    """Review fix F2: free text goes through an O(n*m) alignment, so its size is bounded."""
+    client = client_for(uuid.uuid4())
+    attempt_id = client.post(URL, {}, format="json").data["id"]
+    response = client.post(f"{URL}{attempt_id}/submit/", {"answers": answers}, format="json")
+    assert response.status_code == 400
+    assert CertAttempt.objects.get(pk=attempt_id).submitted_at is None
+
+
+def test_FR_CERT_01_unanswered_questions_may_be_null(client_for, n5_bank):
+    client = client_for(uuid.uuid4())
+    attempt_id = client.post(URL, {}, format="json").data["id"]
+    response = client.post(f"{URL}{attempt_id}/submit/", {"answers": {"g01": None}}, format="json")
+    assert response.status_code == 200

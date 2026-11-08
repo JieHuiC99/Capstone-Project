@@ -67,14 +67,18 @@ export default function ReviewScreen() {
     // Time from showing the card to answering: stored for evaluation (review_duration_ms).
     const pending = newRating(card.id, rating, Date.now() - shownAt.current);
     try {
-      if (offline) throw new Error("offline");
+      // Always try the server first, so the app notices when the connection is back.
       const result = await submitReview(card.id, rating, pending.durationMs, {
         clientReviewId: pending.clientReviewId,
         reviewedAt: pending.reviewedAt,
       });
       setLastNextDue(result.next_due);
+      if (offline) {
+        setOffline(false);
+        void syncPending().catch(() => undefined); // send ratings queued while offline
+      }
     } catch (e) {
-      if (!offline && !isOffline(e)) {
+      if (!isOffline(e)) {
         setError(errorMessage(e));
         setBusy(false);
         return;

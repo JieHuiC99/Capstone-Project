@@ -15,9 +15,25 @@ class StartSerializer(serializers.Serializer):
     level = serializers.ChoiceField(choices=Profile.Level.choices, required=False)
 
 
+MAX_ANSWERS = 50
+MAX_FREE_TEXT_CHARS = 200  # free text goes through an O(n*m) alignment: keep it short
+
+
 class SubmitSerializer(serializers.Serializer):
     # {question_id: option index (objective) or text (free text)}
-    answers = serializers.DictField(child=serializers.JSONField(), allow_empty=True)
+    answers = serializers.DictField(child=serializers.JSONField(allow_null=True), allow_empty=True)
+
+    def validate_answers(self, answers):
+        if len(answers) > MAX_ANSWERS:
+            raise serializers.ValidationError("Too many answers.")
+        for value in answers.values():
+            if isinstance(value, str) and len(value) > MAX_FREE_TEXT_CHARS:
+                raise serializers.ValidationError(
+                    f"Answers must be at most {MAX_FREE_TEXT_CHARS} characters."
+                )
+            if value is not None and (not isinstance(value, str | int) or isinstance(value, bool)):
+                raise serializers.ValidationError("Each answer must be an option number or text.")
+        return answers
 
 
 class AttemptSummarySerializer(serializers.ModelSerializer):
