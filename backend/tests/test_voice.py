@@ -301,3 +301,10 @@ def test_NFR_PERF_01_models_warm_up_only_in_the_serving_process(argv, environ, e
     from voice.apps import should_warm_up
 
     assert should_warm_up(argv, environ) is expected
+
+
+def test_NFR_ACC_01_normalisation_matches_the_spike():
+    """The long-vowel mark is ignored, as in eval/spike/kana.py (ADR-003 figures)."""
+    assert kana.kana_cer("コーヒーを一杯ください。", "好費をいっぱいください。") == pytest.approx(
+        1 / 11
+    )

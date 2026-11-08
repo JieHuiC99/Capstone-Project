@@ -18,7 +18,10 @@ from dataclasses import dataclass
 
 from dialogue.grammar import _tagger
 
-_PUNCT = re.compile(r"[\s、。．，,.!?！？「」『』・〜~]")
+# Punctuation and the long-vowel mark are ignored, exactly as in the Phase 3 spike
+# (eval/spike/kana.py), so app scores and reported CER figures stay comparable.
+# Consequence: vowel length (コーヒー vs コヒー) is not scored (limitation L-18).
+_PUNCT = re.compile(r"[\s、。．，,.!?！？「」『』・ー〜~]")
 # UniDic picks the formal reading for some words; learners use the everyday one.
 READING_OVERRIDES = {"私": "ワタシ"}
 

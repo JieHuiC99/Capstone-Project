@@ -135,3 +135,98 @@ test result. `eval/data/grammar_heldout.csv` is the empty held-out set.
 3. Align Expo SDK 57 patch versions (`npx expo install --fix`).
 4. Sprint 4: voice pipeline (Whisper base → dialogue → Piper), voice attempts
    with per-stage latency, and CER feedback (FR-VOICE-01..03, NFR-PERF-01).
+
+---
+
+# Sprint 4: voice practice and privacy (8 Nov 2026)
+
+Factual record. The developer decided on 8 Nov to finish the remaining build
+before device testing, and created the Supabase project
+(`eivofdqlfeensrfkjdow`, Seoul region). Its tables are not migrated yet.
+
+## Work done
+
+- **Housekeeping:**
+  - Expo SDK 57 patch versions aligned (`expo-doctor` 21/21).
+  - `mobile/.env` filled with public values only.
+  - The Supabase connector was re-authorised for the right organisation and is
+    used read-only.
+- **Audio spike → ADR-005 (accepted 8 Nov).**
+  - **Recording format:** expo-audio records only AAC, AMR or WebM on Android.
+    PyAV and torchcodec cannot load on the laptop.
+  - **Decoder:** the FFmpeg binary bundled in `imageio-ffmpeg` runs under Smart
+    App Control. It decodes m4a in 55–73 ms, with identical Whisper base CER to
+    WAV on all 5 clips.
+  - **Memory:** with all three models loaded, the system used 7.4–7.6 of 7.7 GB
+    (`eval/results/spike_audio.csv`).
+- **Backend `voice` app:**
+  - optional `requirements-voice.txt` (torch CPU, transformers, piper-tts,
+    pyopenjtalk-plus, imageio-ffmpeg); fake engines in tests;
+  - `practice_sentences` (20 authored sentences, p01–p05 = s1–s5),
+    `voice_attempts` (per-stage ms, models, device) and `deleted_accounts`;
+  - practice scoring with kana-normalised CER and per-word / per-kana
+    highlights (FR-VOICE-03/04), using one module shared with
+    `eval/asr_cer.py`;
+  - spoken chat and roleplay turns: ASR → existing turn logic → Piper reply
+    audio (FR-VOICE-01/02);
+  - the phone reports its end-to-end time afterwards (NFR-PERF-01);
+  - reply audio kept outside the repo and purged after 24 h
+    (`purge_voice_audio`); uploads are never written to disk (NFR-PRIV-01);
+  - `DELETE /api/me/voice-data/` and `DELETE /api/me/`, which deletes the
+    Supabase Auth user via the Admin API and then all rows, with a token
+    blocklist so the old token gets 401 (FR-PRIV-01);
+  - models warm up in the serving process only (the autoreloader would
+    otherwise load two copies).
+- **Mobile:**
+  - speaking-practice screen (record, score, highlighted words, model reading);
+  - 🎤 button in chat and roleplay that plays the spoken reply;
+  - profile: delete voice data / delete account;
+  - `expo-audio` and its `expo-asset` peer installed.
+- **Evaluation:** `eval/asr_cer.py` (runs the app's own decode + ASR path on
+  `eval/audio/pNN.*`) and `eval/voice_latency.py` (p50/p90 per stage from
+  `voice_attempts`). Both were smoke-tested.
+- **Tests:** 209 pass, 2 PostgreSQL-only skipped.
+
+## Live checks (laptop only, real models, 8 Nov)
+
+| Check | Result |
+|---|---|
+| Practice over HTTP, m4a upload (warm) | 0.77–0.87 s per attempt; scores 100, 81, 100, 100, 85 on the 5 synthetic clips |
+| Spoken chat turn (warm) | 2.1–3.2 s end to end (decode ~0.06, ASR 0.7–1.0, dialogue 0.8–1.0, TTS 0.25–1.0 s) |
+| First spoken turn after start (cold) | 13 s → background warm-up added (~29 s at start-up) |
+| Delete voice data | 14 attempts, 4 audio files and 4 spoken transcripts removed |
+
+## Decisions and reasons
+
+| Decision | Reason | Record |
+|---|---|---|
+| Bundled FFmpeg via `imageio-ffmpeg` to decode AAC | Only format option on Android; PyAV blocked; measured fast and lossless for ASR | ADR-005 |
+| Voice dependencies optional, fakes in tests | Keeps CI light (no torch download) while the voice code paths stay tested | ADR-005 |
+| Account deletion calls Supabase first, then deletes local rows | If Supabase fails, nothing changes and the learner can retry; a 404 from Supabase counts as already deleted | `accounts/deletion.py` |
+| One database lookup per request against `deleted_accounts` | Access tokens stay valid until expiry; FR-PRIV-01 requires the old token to get 401 | `accounts/authentication.py` |
+| Same normalisation as the spike (punctuation and ー ignored) | App scores and the ADR-003 CER figures must be comparable; the cost is that vowel length isn't scored | L-18 |
+| One practice sentence labelled N4 (〜てもいい) | It uses N4 grammar | `practice_sentences.json` |
+
+## Problems and how they were resolved
+
+- **Piper needed `pyopenjtalk`.** It does not build on this laptop; added the
+  prebuilt `pyopenjtalk-plus`, as in the spike.
+- **Two bugs caught by tests before commit:**
+  - a model field named `models` shadowed Django's `models` module;
+  - the PATCH view passed `partial` twice.
+- **Two wrong test assumptions:** N4 sorts before N5, so the first sentence was
+  not s1; and 映画 vs 永遠が is aligned as an insertion, not a substitution.
+- **Reply quality:** the model again copied a learner error in its reply
+  (お見ましたか) (L-14).
+- **`expo-doctor` flagged the missing `expo-asset` peer** of expo-audio;
+  installed.
+
+## Next steps
+
+1. Developer (manual):
+   - M1: Supabase dashboard settings and `backend/.env`, including
+     `SUPABASE_SECRET_KEY`;
+   - M3: record p01–p20 into `eval/audio/` (an m4a from the phone's recorder is
+     fine).
+2. Sprint 5: certification prep (FR-CERT-01/02) and dashboard (FR-DASH-01/02),
+   plus the remaining evaluation scripts.

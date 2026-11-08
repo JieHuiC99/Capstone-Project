@@ -81,6 +81,25 @@ pytest
 Tests never connect to Supabase: they use `TEST_DATABASE_URL` (PostgreSQL in
 CI, SQLite locally by default).
 
+### Voice (optional dependencies, ADR-005)
+
+Speech recognition (Whisper base), speech synthesis (Piper) and audio decoding
+(a bundled FFmpeg) are installed only on the machine that serves voice; CI and
+the tests run without them.
+
+```powershell
+cd backend
+uv pip install -r requirements-voice.txt --python $env:USERPROFILE\.venvs\capstone-project\Scripts\python.exe --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match
+python manage.py seed_practice_sentences
+python manage.py voice_check        # downloads the models once, then speaks and recognises a sentence
+```
+
+`runserver` loads the voice models in the background at start-up (about 30 s).
+Reply audio is stored outside the repository (`VOICE_MEDIA_ROOT`) and deleted
+after 24 hours; run `python manage.py purge_voice_audio` daily or before a
+session. With all models loaded the laptop's 7.7 GB RAM is nearly full: close
+browsers during demos.
+
 ## Mobile setup
 
 ```powershell
@@ -127,6 +146,7 @@ laptop's LAN IP (for example `http://192.168.1.20:8000`), not `localhost`.
    python manage.py check_rls
    python manage.py seed_n5          # N5 vocabulary (idempotent)
    python manage.py seed_scenarios   # roleplay scripts (idempotent)
+   python manage.py seed_practice_sentences  # speaking-practice sentences (idempotent)
    python manage.py dialogue_check   # Ollama reachable? prints a reply and latency
    python manage.py runserver 0.0.0.0:8000
    ```

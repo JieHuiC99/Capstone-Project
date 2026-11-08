@@ -7,7 +7,8 @@ the main decisions is in [ADR-001](adr/001-identity-and-authorization.md) and
 
 > Tables are created sprint by sprint. Implemented so far: `profiles` (Sprint 1);
 > `items`, `cards` and `review_logs` (Sprint 2); `scenarios`, `conversations` and
-> `ai_reports` (Sprint 3). The others are the agreed target design.
+> `ai_reports` (Sprint 3); `voice_attempts`, `practice_sentences` and
+> `deleted_accounts` (Sprint 4). The others are the agreed target design.
 
 ## Entity-relationship diagram
 
@@ -95,17 +96,23 @@ erDiagram
         bigint id PK
         uuid user_id FK
         bigint conversation_id FK "nullable"
-        text reference_text "nullable: free speech"
+        bigint sentence_id FK "nullable: practice sentence"
+        varchar kind "practice or conversation"
+        text reference_text "empty for free speech"
         text transcript
         float cer "kana-normalised, nullable"
-        int upload_ms
+        smallint score "0-100, practice only"
+        float audio_seconds
+        int decode_ms
         int asr_ms
         int dialogue_ms "nullable"
         int tts_ms "nullable"
-        int total_ms
+        int server_ms "all server-side work"
+        int client_total_ms "phone: end of recording to reply playing"
         jsonb models "model names and versions"
         jsonb device "device and OS info"
-        boolean audio_retained
+        boolean audio_retained "always false: uploads are not stored"
+        varchar reply_audio "file name; deleted after 24 h"
         timestamptz created_at
     }
     CERT_ATTEMPTS {
@@ -143,6 +150,7 @@ erDiagram
 | 10 | **`progress` removed** (proposed; supervisor question 9). | It stored values derivable from `review_logs`, `voice_attempts` and `cert_attempts`. Storing them twice risks inconsistency; the dashboard computes them with queries instead. Can be reintroduced as a cache if performance requires. | — |
 | 11 | **`items.added_by`** (nullable FK to `profiles`), with uniqueness split into curated items (kind, level, key) and learner items (added_by, kind, key). | Words tapped in a conversation that are not in the curated list (FR-CHAT-03) belong to that learner only and never enter other learners' new-card queues. Deleting the learner deletes them. | — |
 | 12 | `conversations` gains `state`, `scenario_version`, `completed_at`, `updated_at`; `scenarios` gains `slug`. | The roleplay state machine's current state and the exact script version are stored with each conversation, so results stay traceable (FR-RP-01). | — |
+| 13 | `voice_attempts`: `upload_ms` and `total_ms` replaced by `decode_ms`, `server_ms` and `client_total_ms`; adds `kind`, `sentence_id`, `score`, `audio_seconds`, `reply_audio`. New **`practice_sentences`** and **`deleted_accounts`** tables. | The server cannot time the upload itself; the phone reports its end-to-end time and the network share is derived (client − server). Account deletion must invalidate tokens that are still unexpired (FR-PRIV-01). | ADR-005 |
 
 ## Notes
 

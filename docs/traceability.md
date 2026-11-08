@@ -23,28 +23,28 @@ are in [test-cases.md](test-cases.md).
 | FR-CHAT-02 | Chatbot | `test_FR_CHAT_02_*` (42); `eval/grammar_eval.py`; TC-CHAT-02 | In progress | Dev set: rules 8/10 exact fixes, 0/10 false alarms; LLM-only 1/10 (1.5B), 2/10 (3B) (`eval/results/grammar_detection_*.csv`, 6 Nov). Held-out set pending (developer); target not yet fixed |
 | FR-CHAT-03 | Chatbot | `test_FR_CHAT_03_*` (10); TC-CHAT-03 | In progress | Automated tests pass (6 Nov); live run added 本 from a reply (matched the N5 bank); device test pending |
 | FR-CHAT-04 | Chatbot | `test_FR_CHAT_04_*` (4); TC-CHAT-04 | In progress | Reports stored and listed in Django admin with the reported text (6 Nov); device test pending |
-| FR-VOICE-01 | Voice | | Not started | |
-| FR-VOICE-02 | Voice | | Not started | |
-| FR-VOICE-03 | Voice | | Not started | |
-| FR-VOICE-04 | Voice | | Not started | |
+| FR-VOICE-01 | Voice | `test_FR_VOICE_01_*` (8); TC-VOICE-01, TC-VOICE-03 | In progress | m4a upload → FFmpeg → Whisper base over HTTP: practice ≈0.8 s per attempt; attempts store transcript, models and per-stage ms (8 Nov); device test pending |
+| FR-VOICE-02 | Voice | `test_FR_VOICE_02_*` (2); TC-VOICE-03 | In progress | Piper reply audio served per attempt; TTS 0.25–2.1 s warm in the live run (8 Nov); device test pending |
+| FR-VOICE-03 | Voice | `test_FR_VOICE_03_*` (5), `test_NFR_ACC_01_*` (8); TC-VOICE-01, TC-VOICE-02 | In progress | 0–100 score from kana-normalised CER (same module as `eval/asr_cer.py`), mismatched words highlighted (8 Nov); device test pending |
+| FR-VOICE-04 | Voice | `test_FR_VOICE_04_*` (1), `test_FR_VOICE_03_feedback_marks_the_wrong_word_and_mora`; TC-VOICE-02 | In progress | Per-word and per-kana (≈ mora) highlighting from the CER alignment; recognition-based, not acoustic (L-18) |
 | FR-RP-01 | Roleplay | `test_FR_RP_01_*` (46, incl. one test per authored transition); TC-RP-01, TC-RP-02 | In progress | 2 branching N5 scenarios; every transition tested; live café run completed (6 Nov); device test pending |
 | FR-RP-02 | Roleplay | `test_FR_RP_02_completion_adds_vocabulary_once`; TC-RP-01 | In progress | Live run added 7 café words once (6 Nov) |
 | FR-CERT-01 | Certification | | Not started | |
 | FR-CERT-02 | Certification | | Not started | |
 | FR-DASH-01 | Dashboard | | Not started | |
 | FR-DASH-02 | Dashboard | | Not started | |
-| FR-PRIV-01 | Auth & profile | | Not started | |
+| FR-PRIV-01 | Auth & profile | `test_FR_PRIV_01_*` (8); TC-PRIV-01, TC-PRIV-02 | In progress | Voice-data deletion and full account deletion (Supabase Admin API mocked in tests); old token → 401 via `deleted_accounts` (8 Nov); live Supabase deletion pending the secret key (M1) |
 | FR-UI-01 | Cross-cutting | | Not started | |
-| NFR-PERF-01 | Voice | `eval/` latency script | Not started | |
-| NFR-PERF-02 | Voice | `eval/` latency script | Not started | |
+| NFR-PERF-01 | Voice | `eval/voice_latency.py`; `test_NFR_PERF_01_*` (6); TC-VOICE-03 | In progress | Laptop-only HTTP run (8 Nov): warm spoken chat turn 2.1–3.2 s, first (cold) turn 13 s, hence warm-up on runserver; ≥ 30 phone utterances pending |
+| NFR-PERF-02 | Voice | `eval/voice_latency.py` (tts stage) | In progress | TTS ms stored per attempt; phone measurements pending |
 | NFR-PERF-03 | Backend | | Not started | |
-| NFR-ACC-01 | Voice | `eval/` CER script | Not started | |
+| NFR-ACC-01 | Voice | `eval/asr_cer.py`; `test_NFR_ACC_01_*` (8) | In progress | Script runs the app's decode + ASR path on `eval/audio/pNN.*`; synthetic smoke test kana CER 0.068 (n=5, 8 Nov). Developer recordings pending (M3) |
 | NFR-ACC-02 | Voice | UAT questionnaire | Not started | |
 | NFR-EVAL-01 | FSRS | `eval/` retention script | Not started | |
-| NFR-SEC-01 | Backend | `test_NFR_SEC_01_*` (19); TC-SEC-01, TC-SEC-02 | In progress | Automated tests pass locally, including cross-user rating, conversation, roleplay and report attempts (6 Nov); manual cases pending |
+| NFR-SEC-01 | Backend | `test_NFR_SEC_01_*` (21); TC-SEC-01, TC-SEC-02 | In progress | Automated tests pass locally, including cross-user rating, conversation, roleplay and report attempts (6 Nov); manual cases pending |
 | NFR-SEC-02 | Cross-cutting | Secret scan; bundle inspection | Not started | |
 | NFR-SEC-03 | Database | `test_NFR_SEC_03_*` (CI, PostgreSQL); `check_rls`; TC-SEC-03 | In progress | Hardening implemented; Supabase verification pending |
-| NFR-PRIV-01 | Cross-cutting | | Not started | |
+| NFR-PRIV-01 | Cross-cutting | `test_NFR_PRIV_01_reply_audio_is_purged_after_retention`; `purge_voice_audio`; TC-PRIV-01 | In progress | Uploads never stored; reply audio outside the repo, deleted after 24 h or on request (ADR-005). Consent capture before UAT still to do |
 | NFR-USAB-01 | Whole app | UAT (SUS) | Not started | |
 | NFR-COST-01 | Cross-cutting | Component/cost inventory in ADRs | Not started | |
 | NFR-COMPAT-01 | Mobile | TC-M1-01 | Not started | |
