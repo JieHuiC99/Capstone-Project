@@ -8,8 +8,11 @@ script in this folder.
 |---|---|---|
 | ASR character error rate (CER) on learner speech | NFR-ACC-01 | `results/asr_cer.csv` (`asr_cer.py`, recordings in `audio/pNN.*`) |
 | Voice round-trip latency, per stage and total (p50/p90) | NFR-PERF-01/02 | `results/voice_latency_<kind>.csv` (`voice_latency.py`, from the app's `voice_attempts`) |
-| FSRS measured retention vs desired retention | NFR-EVAL-01 | `results/*.csv` |
-| System Usability Scale (SUS) summary | NFR-USAB-01 | `results/*.csv` |
+| FSRS measured retention vs desired retention, with calibration | NFR-EVAL-01 | `results/fsrs_retention.csv`, `results/fsrs_calibration.csv` (`fsrs_retention.py`) |
+| System Usability Scale (SUS) summary | NFR-USAB-01 | `results/sus_summary.csv` (`sus_summary.py`, from `data/sus_responses.csv`) |
+| Non-voice API latency (p50/p95) | NFR-PERF-03 | `results/api_latency.csv` (`api_latency.py`, test account only) |
+| Free-text answer scoring vs human judgement | FR-CERT-02 | `results/cert_similarity_probe.csv`, `results/cert_similarity.csv` (`cert_similarity.py`) |
+| Secrets in history, mobile env and app bundle | NFR-SEC-02 | `results/security_scan.csv` (`security_scan.py --bundle <export dir>`) |
 | Grammar feedback detection and false-alarm rate (rules / LLM / hybrid) | FR-CHAT-02 | `results/grammar_detection_<model>.csv` (`grammar_eval.py`) |
 
 ## Rules
@@ -36,3 +39,11 @@ Record each practice sentence (`backend/voice/data/practice_sentences.json`) as
 `audio/p01.m4a` … `audio/p20.m4a` (WAV, MP3 and FLAC also work); p01–p05 are
 the reference sentences s1–s5. To report CER by proficiency, put each
 speaker group in a subfolder, e.g. `audio/developer/p01.m4a`.
+
+## Data files that only the developer fills in (`data/`)
+
+- `sus_responses.csv`: copy `sus_responses.template.csv`; one row per UAT
+  participant with an anonymous code (P01, P02, …) and answers q1–q10 (1–5).
+- `cert_similarity_labels.csv`: copy `cert_similarity_labels.template.csv`;
+  write learners' (or your own varied) translation answers with the reference,
+  and score each 0–5 for meaning **before** looking at the automatic scores.
