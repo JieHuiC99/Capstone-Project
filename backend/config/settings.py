@@ -42,6 +42,8 @@ INSTALLED_APPS = [
     "learning",
     "dialogue",
     "voice",
+    "cert",
+    "dashboard",
 ]
 
 MIDDLEWARE = [
@@ -146,6 +148,12 @@ VOICE_MEDIA_ROOT = env(
     "VOICE_MEDIA_ROOT", default=str(Path.home() / ".capstone-project" / "voice-media")
 )
 VOICE_REPLY_RETENTION_HOURS = env.int("VOICE_REPLY_RETENTION_HOURS", default=24)
+# Mock tests: free-text similarity (FR-CERT-02). Thresholds are provisional until
+# calibrated against human judgements (eval/cert_similarity.py).
+CERT_SIMILARITY = env("CERT_SIMILARITY", default="cert.similarity.HybridSimilarity")
+CERT_BERT_MODEL = env("CERT_BERT_MODEL", default="sonoisa/sentence-bert-base-ja-mean-tokens-v2")
+CERT_FULL_CREDIT = env.float("CERT_FULL_CREDIT", default=0.85)
+CERT_HALF_CREDIT = env.float("CERT_HALF_CREDIT", default=0.70)
 # Load the voice models when runserver starts, so the first spoken turn is not a cold start.
 VOICE_WARMUP = env.bool("VOICE_WARMUP", default=True)
 

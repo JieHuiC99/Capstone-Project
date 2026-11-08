@@ -1,0 +1,17 @@
+case,reference,answer,bert,kana,hybrid,hybrid_points,model,date
+correct,私は毎日学校に行きます。,私は毎日学校に行きます。,1.0,1.0,1.0,1.0,sonoisa/sentence-bert-base-ja-mean-tokens-v2,2026-11-08
+"correct, all kana",私は毎日学校に行きます。,わたしはまいにちがっこうにいきます,0.502,1.0,1.0,1.0,sonoisa/sentence-bert-base-ja-mean-tokens-v2,2026-11-08
+"correct, kana, subject dropped",私は毎日学校に行きます。,まいにち がっこうへ いきます,0.427,0.706,0.706,0.5,sonoisa/sentence-bert-base-ja-mean-tokens-v2,2026-11-08
+particle error,私は毎日学校に行きます。,私は毎日学校で行きます,0.988,0.941,0.941,1.0,sonoisa/sentence-bert-base-ja-mean-tokens-v2,2026-11-08
+wrong noun,私は毎日学校に行きます。,私は毎日会社に行きます,0.679,0.765,0.765,0.5,sonoisa/sentence-bert-base-ja-mean-tokens-v2,2026-11-08
+negation,私は毎日学校に行きます。,私は毎日学校に行きません,0.59,0.882,0.716,0.5,sonoisa/sentence-bert-base-ja-mean-tokens-v2,2026-11-08
+fragment,私は毎日学校に行きます。,学校,0.465,0.235,0.235,0.0,sonoisa/sentence-bert-base-ja-mean-tokens-v2,2026-11-08
+unrelated,私は毎日学校に行きます。,猫が好きです,0.028,0.176,0.161,0.0,sonoisa/sentence-bert-base-ja-mean-tokens-v2,2026-11-08
+"correct, all kana",昨日友達と映画を見ました。,きのうともだちとえいがをみました,0.297,1.0,1.0,1.0,sonoisa/sentence-bert-base-ja-mean-tokens-v2,2026-11-08
+tense error,昨日友達と映画を見ました。,昨日友達と映画を見ます,0.97,0.875,0.875,1.0,sonoisa/sentence-bert-base-ja-mean-tokens-v2,2026-11-08
+wrong noun,昨日友達と映画を見ました。,昨日家族と映画を見ました,0.858,0.75,0.75,0.5,sonoisa/sentence-bert-base-ja-mean-tokens-v2,2026-11-08
+time word dropped,昨日友達と映画を見ました。,友達と映画を見ました,0.952,0.812,0.812,0.5,sonoisa/sentence-bert-base-ja-mean-tokens-v2,2026-11-08
+"correct, all kana",雨が降ったら、家にいます。,あめがふったら、いえにいます,0.506,1.0,1.0,1.0,sonoisa/sentence-bert-base-ja-mean-tokens-v2,2026-11-08
+different verb,雨が降ったら、家にいます。,雨が降ったら家に帰ります,0.78,0.769,0.769,0.5,sonoisa/sentence-bert-base-ja-mean-tokens-v2,2026-11-08
+negated condition,雨が降ったら、家にいます。,雨が降らなかったら家にいます,0.814,0.769,0.769,0.5,sonoisa/sentence-bert-base-ja-mean-tokens-v2,2026-11-08
+valid paraphrase,雨が降ったら、家にいます。,雨なら家にいます,0.899,0.692,0.692,0.0,sonoisa/sentence-bert-base-ja-mean-tokens-v2,2026-11-08

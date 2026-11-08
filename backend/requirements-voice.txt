@@ -41,6 +41,8 @@ idna==3.20
     #   httpx2
 imageio-ffmpeg==0.8.1
     # via -r requirements-voice.in
+ipadic==1.0.0
+    # via -r requirements-voice.in
 jinja2==3.1.6
     # via torch
 markdown-it-py==4.2.0

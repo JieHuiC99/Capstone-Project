@@ -40,3 +40,4 @@ VOICE_ASR = "voice.engines.FakeASR"
 VOICE_TTS = "voice.engines.FakeTTS"
 SUPABASE_SECRET_KEY = "sb_secret_test_only"
 VOICE_WARMUP = False
+CERT_SIMILARITY = "cert.similarity.KanaSimilarity"

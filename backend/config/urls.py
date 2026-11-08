@@ -5,6 +5,8 @@
 /api/reviews/ FSRS due queue and ratings (learning)
 /api/conversations/, /api/scenarios/  free chat and roleplay (dialogue)
 /api/voice/, /api/me/voice-data/  voice practice and spoken turns (voice)
+/api/cert/    mock certification tests (cert)
+/api/stats/   progress dashboard figures (dashboard)
 /admin/       Django admin, developer only
 """
 
@@ -17,5 +19,7 @@ urlpatterns = [
     path("api/", include("learning.urls")),
     path("api/", include("dialogue.urls")),
     path("api/", include("voice.urls")),
+    path("api/", include("cert.urls")),
+    path("api/", include("dashboard.urls")),
     path("admin/", admin.site.urls),
 ]

@@ -92,6 +92,7 @@ def apply_rating(
         )
         scheduler = scheduler_for(card.user)
         before = to_fsrs(card)
+        state_before = card.state
         retrievability = (
             scheduler.get_card_retrievability(before, now) if card.last_review else None
         )
@@ -112,6 +113,7 @@ def apply_rating(
             reviewed_at=now,
             review_duration_ms=duration_ms,
             retrievability_before=retrievability,
+            state_before=state_before,
             state_after=card.state,
             stability_after=card.stability,
             difficulty_after=card.difficulty,

@@ -12,5 +12,6 @@ torch==2.15.0+cpu             # CPU-only build (no NVIDIA GPU on the laptop, ADR
 transformers>=5.0             # Whisper base ASR (ADR-003)
 piper-tts>=1.8                # Japanese TTS, ja_JP-hi_fi_captain-medium (ADR-003)
 pyopenjtalk-plus>=0.4        # prebuilt Japanese phonemiser Piper needs (pyopenjtalk won't build here)
+ipadic>=1.0                   # MeCab dictionary for the Japanese Sentence-BERT tokenizer (FR-CERT-02)
 imageio-ffmpeg>=0.8           # bundled FFmpeg binary to decode the phone's AAC (ADR-005)
 numpy>=2.0

@@ -110,6 +110,11 @@ class ReviewLog(models.Model):
     # Probability of recall the scheduler predicted just before this review;
     # compared with the actual rating to evaluate FSRS (ADR-002).
     retrievability_before = models.FloatField(null=True, blank=True)
+    # The card's state when it was rated. Measured retention counts only reviews of
+    # cards that were in the Review state (NFR-EVAL-01, FR-DASH-01).
+    state_before = models.PositiveSmallIntegerField(
+        choices=Card.State.choices, null=True, blank=True
+    )
     state_after = models.PositiveSmallIntegerField(choices=Card.State.choices)
     stability_after = models.FloatField()
     difficulty_after = models.FloatField()
