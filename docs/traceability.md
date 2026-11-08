@@ -29,23 +29,23 @@ are in [test-cases.md](test-cases.md).
 | FR-VOICE-04 | Voice | `test_FR_VOICE_04_*` (1), `test_FR_VOICE_03_feedback_marks_the_wrong_word_and_mora`; TC-VOICE-02 | In progress | Per-word and per-kana (≈ mora) highlighting from the CER alignment; recognition-based, not acoustic (L-18) |
 | FR-RP-01 | Roleplay | `test_FR_RP_01_*` (46, incl. one test per authored transition); TC-RP-01, TC-RP-02 | In progress | 2 branching N5 scenarios; every transition tested; live café run completed (6 Nov); device test pending |
 | FR-RP-02 | Roleplay | `test_FR_RP_02_completion_adds_vocabulary_once`; TC-RP-01 | In progress | Live run added 7 café words once (6 Nov) |
-| FR-CERT-01 | Certification | | Not started | |
-| FR-CERT-02 | Certification | | Not started | |
-| FR-DASH-01 | Dashboard | | Not started | |
-| FR-DASH-02 | Dashboard | | Not started | |
+| FR-CERT-01 | Certification | `test_FR_CERT_01_*` (7); TC-CERT-01 | In progress | 20 objective questions per test (10 vocabulary generated from 718 N5 items, 10 from 22 authored N5 grammar questions); answer key withheld until submission; one submission only (8 Nov); device test pending |
+| FR-CERT-02 | Certification | `test_FR_CERT_02_*` (11); `eval/cert_similarity.py`; TC-CERT-02 | In progress | Probe set: hybrid fixes all-kana answers (BERT alone 0.30–0.51 → 1.00) but tense errors still score 0.88 (`eval/results/cert_similarity_probe.csv`, 8 Nov). Correlation with human judgements pending (M3) |
+| FR-DASH-01 | Dashboard | `test_FR_DASH_01_*` (4), `test_NFR_EVAL_01_*` (2); TC-DASH-01 | In progress | Retention, reviews per day and card counts equal an independent recomputation from review logs in tests (8 Nov); device test pending |
+| FR-DASH-02 | Dashboard | `test_FR_DASH_02_*` (2); TC-DASH-01 | In progress | Readiness = weighted mean of coverage (0.4), retention (0.3, n ≥ 10) and latest mock (0.3); formula shown in the app and in `dashboard/stats.py` |
 | FR-PRIV-01 | Auth & profile | `test_FR_PRIV_01_*` (8); TC-PRIV-01, TC-PRIV-02 | In progress | Voice-data deletion and full account deletion (Supabase Admin API mocked in tests); old token → 401 via `deleted_accounts` (8 Nov); live Supabase deletion pending the secret key (M1) |
 | FR-UI-01 | Cross-cutting | | Not started | |
 | NFR-PERF-01 | Voice | `eval/voice_latency.py`; `test_NFR_PERF_01_*` (6); TC-VOICE-03 | In progress | Laptop-only HTTP run (8 Nov): warm spoken chat turn 2.1–3.2 s, first (cold) turn 13 s, hence warm-up on runserver; ≥ 30 phone utterances pending |
 | NFR-PERF-02 | Voice | `eval/voice_latency.py` (tts stage) | In progress | TTS ms stored per attempt; phone measurements pending |
-| NFR-PERF-03 | Backend | | Not started | |
+| NFR-PERF-03 | Backend | `eval/api_latency.py` | In progress | Script ready (test account only); to run after M1 against the LAN server |
 | NFR-ACC-01 | Voice | `eval/asr_cer.py`; `test_NFR_ACC_01_*` (8) | In progress | Script runs the app's decode + ASR path on `eval/audio/pNN.*`; synthetic smoke test kana CER 0.068 (n=5, 8 Nov). Developer recordings pending (M3) |
 | NFR-ACC-02 | Voice | UAT questionnaire | Not started | |
-| NFR-EVAL-01 | FSRS | `eval/` retention script | Not started | |
-| NFR-SEC-01 | Backend | `test_NFR_SEC_01_*` (21); TC-SEC-01, TC-SEC-02 | In progress | Automated tests pass locally, including cross-user rating, conversation, roleplay and report attempts (6 Nov); manual cases pending |
-| NFR-SEC-02 | Cross-cutting | Secret scan; bundle inspection | Not started | |
+| NFR-EVAL-01 | FSRS | `eval/fsrs_retention.py`; `test_NFR_EVAL_01_*` (2) | In progress | Retention with Wilson CI and FSRS calibration bins from `review_logs.state_before` (backfilled); needs the developer's and participants' review history |
+| NFR-SEC-01 | Backend | `test_NFR_SEC_01_*` (22); TC-SEC-01, TC-SEC-02 | In progress | Automated tests pass locally, including cross-user rating, conversation, roleplay and report attempts (6 Nov); manual cases pending |
+| NFR-SEC-02 | Cross-cutting | `eval/security_scan.py --bundle` | Passed (re-run before submission) | 0 findings across 34 commits, mobile/.env and the exported Android bundle (`eval/results/security_scan.csv`, 8 Nov) |
 | NFR-SEC-03 | Database | `test_NFR_SEC_03_*` (CI, PostgreSQL); `check_rls`; TC-SEC-03 | In progress | Hardening implemented; Supabase verification pending |
 | NFR-PRIV-01 | Cross-cutting | `test_NFR_PRIV_01_reply_audio_is_purged_after_retention`; `purge_voice_audio`; TC-PRIV-01 | In progress | Uploads never stored; reply audio outside the repo, deleted after 24 h or on request (ADR-005). Consent capture before UAT still to do |
-| NFR-USAB-01 | Whole app | UAT (SUS) | Not started | |
+| NFR-USAB-01 | Whole app | UAT (SUS); `eval/sus_summary.py` | Not started | Scoring script ready (t-interval, benchmarks 70.09 / 73.62); awaits UAT |
 | NFR-COST-01 | Cross-cutting | Component/cost inventory in ADRs | Not started | |
 | NFR-COMPAT-01 | Mobile | TC-M1-01 | Not started | |
 | NFR-COMPAT-02 | Mobile | | Not started | |

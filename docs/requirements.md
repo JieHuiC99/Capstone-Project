@@ -1,6 +1,6 @@
 # Requirements Baseline
 
-> **Status: DRAFT v0.4 (8 Nov 2026). Not yet agreed with the supervisor.**
+> **Status: DRAFT v0.5 (8 Nov 2026). Not yet agreed with the supervisor.**
 > This is the list that Verification & Validation is measured against. Once
 > agreed, changes are recorded in the change log at the bottom.
 
@@ -144,5 +144,6 @@ motivates the requirement.
 |---|---|---|
 | 0.1 | 14 Oct 2026 | First draft from the CP1 proposal and the kickoff seed list. |
 | 0.2 | 28 Oct 2026 | FR-AUTH-01 reset uses an emailed code; questions 10 (UAT email) and 11 (ADR-003 stack changes) added. |
+| 0.5 | 8 Nov 2026 | FR-CERT-02 uses a Japanese Sentence-BERT model combined with kana similarity (pure BERT scored correct all-kana answers 0.30–0.51); thresholds provisional until compared with human judgements (L-20). Measured retention (NFR-EVAL-01, FR-DASH-01) uses the new `review_logs.state_before`. FR-DASH-02 readiness formula documented in `backend/dashboard/stats.py`. |
 | 0.4 | 8 Nov 2026 | ADR-005: the phone records AAC, decoded on the server with a bundled FFmpeg. FR-VOICE-03/04 feedback is recognition-based (kana-level CER alignment), not acoustic phoneme scoring; long-vowel length is not scored (L-18). FR-PRIV-01 account deletion uses the Supabase Auth Admin API with a backend-only secret key, and a token blocklist so the old token gets 401. |
 | 0.3 | 6 Nov 2026 | ADR-003 accepted by the developer (Q11 still open for the supervisor). FR-CHAT-02 uses curated rules plus a constrained LLM check instead of LanguageTool (ADR-004); its detection-rate target is fixed after the held-out grammar evaluation. |

@@ -8,7 +8,7 @@ the main decisions is in [ADR-001](adr/001-identity-and-authorization.md) and
 > Tables are created sprint by sprint. Implemented so far: `profiles` (Sprint 1);
 > `items`, `cards` and `review_logs` (Sprint 2); `scenarios`, `conversations` and
 > `ai_reports` (Sprint 3); `voice_attempts`, `practice_sentences` and
-> `deleted_accounts` (Sprint 4). The others are the agreed target design.
+> `deleted_accounts` (Sprint 4); `cert_attempts` (Sprint 5). All tables are now implemented.
 
 ## Entity-relationship diagram
 
@@ -66,6 +66,7 @@ erDiagram
         timestamptz reviewed_at
         int review_duration_ms "nullable"
         float retrievability_before "predicted recall at review time"
+        smallint state_before "card state when rated (Sprint 5)"
         smallint state_after
         float stability_after
         float difficulty_after
@@ -119,10 +120,14 @@ erDiagram
         bigint id PK
         uuid user_id FK
         varchar level
-        numeric score
+        jsonb questions "as generated, incl. answer key"
+        jsonb answers
+        numeric score "nullable until submitted"
         numeric max_score
         jsonb breakdown "per-question results"
-        timestamptz submitted_at
+        varchar scorer "scorer and similarity model"
+        timestamptz started_at
+        timestamptz submitted_at "nullable"
     }
     AI_REPORTS {
         bigint id PK
@@ -151,6 +156,7 @@ erDiagram
 | 11 | **`items.added_by`** (nullable FK to `profiles`), with uniqueness split into curated items (kind, level, key) and learner items (added_by, kind, key). | Words tapped in a conversation that are not in the curated list (FR-CHAT-03) belong to that learner only and never enter other learners' new-card queues. Deleting the learner deletes them. | — |
 | 12 | `conversations` gains `state`, `scenario_version`, `completed_at`, `updated_at`; `scenarios` gains `slug`. | The roleplay state machine's current state and the exact script version are stored with each conversation, so results stay traceable (FR-RP-01). | — |
 | 13 | `voice_attempts`: `upload_ms` and `total_ms` replaced by `decode_ms`, `server_ms` and `client_total_ms`; adds `kind`, `sentence_id`, `score`, `audio_seconds`, `reply_audio`. New **`practice_sentences`** and **`deleted_accounts`** tables. | The server cannot time the upload itself; the phone reports its end-to-end time and the network share is derived (client − server). Account deletion must invalidate tokens that are still unexpired (FR-PRIV-01). | ADR-005 |
+| 14 | `review_logs` gains `state_before`; `cert_attempts` gains `questions`, `answers`, `scorer`, `started_at` (`submitted_at` nullable). | Measured retention counts only reviews of cards already in the Review state (NFR-EVAL-01). Storing the generated questions with their answer key keeps every score reproducible even if the item bank changes. | — |
 
 ## Notes
 
