@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "accounts",
     "learning",
     "dialogue",
+    "voice",
 ]
 
 MIDDLEWARE = [
@@ -104,6 +105,9 @@ SUPABASE_URL = env("SUPABASE_URL", default="")
 SUPABASE_JWT_AUDIENCE = env("SUPABASE_JWT_AUDIENCE", default="authenticated")
 # Only for projects still on the legacy HS256 shared secret; empty otherwise.
 SUPABASE_JWT_SECRET = env("SUPABASE_JWT_SECRET", default="")
+# Backend-only secret key (sb_secret_...), used solely to delete Auth users
+# (FR-PRIV-01). Never sent to the mobile app.
+SUPABASE_SECRET_KEY = env("SUPABASE_SECRET_KEY", default="")
 
 # ---------------------------------------------------------------------------
 # FSRS revision (docs/adr/002)
@@ -123,6 +127,27 @@ DIALOGUE_TIMEOUT_S = env.int("DIALOGUE_TIMEOUT_S", default=60)
 DIALOGUE_KEEP_ALIVE = env("DIALOGUE_KEEP_ALIVE", default="30m")
 # Let the model classify roleplay input that no authored pattern matches (off: see L-15).
 ROLEPLAY_MODEL_FALLBACK = env.bool("ROLEPLAY_MODEL_FALLBACK", default=False)
+
+# ---------------------------------------------------------------------------
+# Voice (docs/adr/003, 005). The real engines need requirements-voice.txt.
+# ---------------------------------------------------------------------------
+VOICE_DECODER = env("VOICE_DECODER", default="voice.engines.FFmpegDecoder")
+VOICE_ASR = env("VOICE_ASR", default="voice.engines.WhisperASR")
+VOICE_TTS = env("VOICE_TTS", default="voice.engines.PiperTTS")
+WHISPER_MODEL = env("WHISPER_MODEL", default="openai/whisper-base")
+PIPER_REPO = "rhasspy/piper-voices"
+PIPER_VOICE = env("PIPER_VOICE", default="ja/ja_JP/hi_fi_captain/medium/ja_JP-hi_fi_captain-medium")
+VOICE_TORCH_THREADS = env.int("VOICE_TORCH_THREADS", default=4)
+VOICE_MAX_UPLOAD_BYTES = env.int("VOICE_MAX_UPLOAD_BYTES", default=2_000_000)
+VOICE_MIN_SECONDS = 0.3
+VOICE_MAX_SECONDS = env.int("VOICE_MAX_SECONDS", default=15)
+# Reply audio is learner data: kept outside the repository and deleted after this period.
+VOICE_MEDIA_ROOT = env(
+    "VOICE_MEDIA_ROOT", default=str(Path.home() / ".capstone-project" / "voice-media")
+)
+VOICE_REPLY_RETENTION_HOURS = env.int("VOICE_REPLY_RETENTION_HOURS", default=24)
+# Load the voice models when runserver starts, so the first spoken turn is not a cold start.
+VOICE_WARMUP = env.bool("VOICE_WARMUP", default=True)
 
 # ---------------------------------------------------------------------------
 # Django REST Framework
@@ -181,5 +206,6 @@ LOGGING = {
         "core": {"handlers": ["console"], "level": "INFO"},
         "learning": {"handlers": ["console"], "level": "INFO"},
         "dialogue": {"handlers": ["console"], "level": "INFO"},
+        "voice": {"handlers": ["console"], "level": "INFO"},
     },
 }

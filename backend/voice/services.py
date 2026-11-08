@@ -1,0 +1,158 @@
+"""Voice practice and spoken conversation turns (FR-VOICE-01..04, FR-PRIV-01)."""
+
+import hashlib
+import time
+import uuid
+from datetime import timedelta
+from pathlib import Path
+
+from django.conf import settings
+from django.db import transaction
+from django.utils import timezone
+
+from accounts.models import Profile
+from dialogue.conversation import take_turn
+from dialogue.models import Conversation
+
+from . import engines, kana
+from .models import PracticeSentence, VoiceAttempt
+
+
+def media_root() -> Path:
+    root = Path(settings.VOICE_MEDIA_ROOT)
+    root.mkdir(parents=True, exist_ok=True)
+    return root
+
+
+def _models_used() -> dict:
+    return {"decoder": "ffmpeg (imageio-ffmpeg)", "asr": engines.asr().name}
+
+
+def _recognise(data: bytes) -> tuple[str, dict]:
+    """Decode and transcribe an upload; returns the transcript and stage timings."""
+    decoded = engines.decode_upload(data)
+    heard = engines.transcribe(decoded.value)
+    transcript = (heard.value or "").strip()
+    timings = {
+        "decode_ms": decoded.ms,
+        "asr_ms": heard.ms,
+        "audio_seconds": round(len(decoded.value) / engines.SAMPLE_RATE, 2),
+    }
+    if not kana.clean(transcript):
+        raise engines.AudioError("No speech was recognised. Please try again, a little louder.")
+    return transcript, timings
+
+
+def practise(profile: Profile, sentence: PracticeSentence, data: bytes, device: dict):
+    """Score a reading of a reference sentence (FR-VOICE-01, FR-VOICE-03)."""
+    started = time.perf_counter()
+    transcript, timings = _recognise(data)
+    result = kana.feedback(sentence.text, transcript)
+    attempt = VoiceAttempt.objects.create(
+        user=profile,
+        kind=VoiceAttempt.Kind.PRACTICE,
+        sentence=sentence,
+        reference_text=sentence.text,
+        transcript=transcript,
+        cer=round(result.cer, 4),
+        score=result.score,
+        server_ms=round((time.perf_counter() - started) * 1000),
+        model_versions=_models_used(),
+        device=device,
+        **timings,
+    )
+    return attempt, result
+
+
+def save_reply_audio(wav: bytes) -> str:
+    name = f"{uuid.uuid4().hex}.wav"
+    (media_root() / name).write_bytes(wav)
+    return name
+
+
+def converse(conversation: Conversation, data: bytes, device: dict):
+    """A spoken conversation turn: ASR -> chat or roleplay turn -> TTS (FR-VOICE-01/02).
+
+    Raises AudioError, VoiceUnavailable or DialogueUnavailable; nothing is saved then.
+    """
+    started = time.perf_counter()
+    transcript, timings = _recognise(data)
+
+    turn_started = time.perf_counter()
+    updated, entries = take_turn(conversation, transcript, via="voice")
+    dialogue_ms = round((time.perf_counter() - turn_started) * 1000)
+
+    reply_text = entries[-1]["text"]
+    spoken = engines.synthesize(reply_text)
+    attempt = VoiceAttempt.objects.create(
+        user=conversation.user,
+        kind=VoiceAttempt.Kind.CONVERSATION,
+        conversation=conversation,
+        transcript=transcript,
+        dialogue_ms=dialogue_ms,
+        tts_ms=spoken.ms,
+        server_ms=round((time.perf_counter() - started) * 1000),
+        model_versions={
+            **_models_used(),
+            "dialogue": entries[-1].get("model", ""),
+            "tts": engines.tts().name,
+        },
+        device=device,
+        reply_audio=save_reply_audio(spoken.value),
+        **timings,
+    )
+    return updated, entries, attempt
+
+
+def reference_audio(sentence: PracticeSentence) -> Path:
+    """Synthesised model reading of a practice sentence, cached on disk (not user data)."""
+    digest = hashlib.sha256(f"{engines.tts().name}|{sentence.text}".encode()).hexdigest()[:16]
+    path = media_root() / "reference" / f"{sentence.pk}-{digest}.wav"
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(engines.synthesize(sentence.text).value)
+    return path
+
+
+def _delete_files(attempts) -> int:
+    removed = 0
+    for name in attempts.exclude(reply_audio="").values_list("reply_audio", flat=True):
+        path = media_root() / Path(name).name  # never follow a stored path outside the root
+        if path.exists():
+            path.unlink()
+            removed += 1
+    return removed
+
+
+def purge_expired_reply_audio(now=None) -> int:
+    """Delete reply audio older than the retention period (NFR-PRIV-01)."""
+    now = now or timezone.now()
+    cutoff = now - timedelta(hours=settings.VOICE_REPLY_RETENTION_HOURS)
+    expired = VoiceAttempt.objects.filter(created_at__lt=cutoff).exclude(reply_audio="")
+    removed = _delete_files(expired)
+    expired.update(reply_audio="")
+    return removed
+
+
+def delete_voice_data(user_id) -> dict:
+    """Erase a learner's voice data: attempts, reply audio and voice transcripts (FR-PRIV-01).
+
+    Learner messages that came from speech are blanked in conversation
+    transcripts; typed messages and partner replies are kept.
+    """
+    attempts = VoiceAttempt.objects.filter(user_id=user_id)
+    files = _delete_files(attempts)
+    with transaction.atomic():
+        count, _ = attempts.delete()
+        erased = 0
+        for conversation in Conversation.objects.select_for_update().filter(user_id=user_id):
+            changed = False
+            for message in conversation.transcript:
+                if message.get("role") == "user" and message.get("via") == "voice":
+                    if message.get("text") or message.get("feedback"):
+                        message.update(text="", feedback=[], deleted=True)
+                        erased += 1
+                        changed = True
+            if changed:
+                conversation.save(update_fields=["transcript", "updated_at"])
+    return {"attempts": count, "audio_files": files, "transcripts": erased}

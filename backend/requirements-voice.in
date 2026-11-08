@@ -1,0 +1,16 @@
+# Optional voice dependencies (ADR-005). Installed ONLY on the machine that serves voice;
+# CI and tests run without them (fake ASR/TTS/decoder clients).
+# Pin with:
+#   uv pip compile requirements-voice.in -o requirements-voice.txt --python-version 3.12
+#     --python-platform windows --extra-index-url https://download.pytorch.org/whl/cpu
+#     --index-strategy unsafe-best-match
+# Install with:
+#   uv pip install -r requirements-voice.txt --python <venv python>
+#     --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match
+-c requirements.txt
+torch==2.15.0+cpu             # CPU-only build (no NVIDIA GPU on the laptop, ADR-003)
+transformers>=5.0             # Whisper base ASR (ADR-003)
+piper-tts>=1.8                # Japanese TTS, ja_JP-hi_fi_captain-medium (ADR-003)
+pyopenjtalk-plus>=0.4        # prebuilt Japanese phonemiser Piper needs (pyopenjtalk won't build here)
+imageio-ffmpeg>=0.8           # bundled FFmpeg binary to decode the phone's AAC (ADR-005)
+numpy>=2.0

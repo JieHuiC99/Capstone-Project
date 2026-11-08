@@ -1,0 +1,161 @@
+from django.http import FileResponse, Http404
+from rest_framework import generics, status
+from rest_framework.exceptions import ValidationError
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from accounts.models import Profile
+from core.mixins import UserScopedQuerysetMixin
+from dialogue.llm import DialogueUnavailable
+from dialogue.models import Conversation
+from dialogue.serializers import ConversationSerializer
+from dialogue.views import UNAVAILABLE as DIALOGUE_UNAVAILABLE
+
+from . import services
+from .engines import AudioError, VoiceUnavailable
+from .models import PracticeSentence, VoiceAttempt
+from .serializers import (
+    AttemptSerializer,
+    AttemptTimingSerializer,
+    PracticeSentenceSerializer,
+    PracticeUploadSerializer,
+    UploadSerializer,
+)
+
+VOICE_UNAVAILABLE = {
+    "detail": "Speech features are not available on the server right now.",
+    "code": "voice_unavailable",
+}
+
+
+def audio_error(exc: AudioError) -> Response:
+    return Response({"detail": str(exc), "code": "audio_invalid"}, status=400)
+
+
+def wav_response(path) -> FileResponse:
+    return FileResponse(open(path, "rb"), content_type="audio/wav")  # noqa: SIM115 (closed by Django)
+
+
+class SentenceListView(generics.ListAPIView):
+    """GET practice sentences for the learner's level (FR-VOICE-03)."""
+
+    serializer_class = PracticeSentenceSerializer
+    pagination_class = None
+
+    def get_queryset(self):
+        profile, _ = Profile.objects.get_or_create(user_id=self.request.user.id)
+        sentences = PracticeSentence.objects.all()
+        return sentences.filter(level=profile.level) if profile.level else sentences
+
+
+class SentenceAudioView(APIView):
+    """GET a model reading of a practice sentence (synthesised once, then cached)."""
+
+    def get(self, request, pk):
+        sentence = generics.get_object_or_404(PracticeSentence, pk=pk)
+        try:
+            return wav_response(services.reference_audio(sentence))
+        except VoiceUnavailable:
+            return Response(VOICE_UNAVAILABLE, status=503)
+
+
+class PracticeView(APIView):
+    """POST a recording of a practice sentence; returns transcript, score and highlights."""
+
+    def post(self, request):
+        data = PracticeUploadSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        sentence = generics.get_object_or_404(
+            PracticeSentence, pk=data.validated_data["sentence_id"]
+        )
+        profile, _ = Profile.objects.get_or_create(user_id=request.user.id)
+        try:
+            attempt, result = services.practise(
+                profile, sentence, data.validated_data["audio"].read(),
+                data.validated_data["device"],
+            )  # fmt: skip
+        except AudioError as exc:
+            return audio_error(exc)
+        except VoiceUnavailable:
+            return Response(VOICE_UNAVAILABLE, status=503)
+        return Response(
+            {
+                "attempt": AttemptSerializer(attempt).data,
+                "sentence": PracticeSentenceSerializer(sentence).data,
+                "transcript": attempt.transcript,
+                "score": result.score,
+                "cer": round(result.cer, 4),
+                "words": result.words,
+                "extra": result.extra,
+            },
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class ConversationVoiceView(UserScopedQuerysetMixin, generics.GenericAPIView):
+    """POST a spoken message to a chat or roleplay; returns the turn plus the reply audio id."""
+
+    queryset = Conversation.objects.select_related("user", "scenario")
+
+    def post(self, request, pk):
+        conversation = self.get_object()
+        data = UploadSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        if conversation.completed_at:
+            raise ValidationError({"detail": "This conversation has finished."})
+        try:
+            updated, entries, attempt = services.converse(
+                conversation, data.validated_data["audio"].read(), data.validated_data["device"]
+            )
+        except AudioError as exc:
+            return audio_error(exc)
+        except VoiceUnavailable:
+            return Response(VOICE_UNAVAILABLE, status=503)
+        except DialogueUnavailable:
+            return Response(DIALOGUE_UNAVAILABLE, status=503)
+        return Response(
+            {
+                "conversation": ConversationSerializer(updated).data,
+                "first_new_index": len(updated.transcript) - len(entries),
+                "messages": entries,
+                "attempt": AttemptSerializer(attempt).data,
+            },
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class AttemptView(UserScopedQuerysetMixin, generics.RetrieveUpdateAPIView):
+    """GET one of the learner's attempts; PATCH adds the phone's end-to-end time."""
+
+    queryset = VoiceAttempt.objects.all()
+    http_method_names = ["get", "patch", "head", "options"]
+
+    def get_serializer_class(self):
+        return AttemptTimingSerializer if self.request.method == "PATCH" else AttemptSerializer
+
+    def update(self, request, *args, **kwargs):
+        kwargs["partial"] = True
+        super().update(request, *args, **kwargs)
+        return Response(AttemptSerializer(self.get_object()).data)
+
+
+class AttemptAudioView(UserScopedQuerysetMixin, generics.GenericAPIView):
+    """GET the synthesised reply for one of the learner's spoken turns."""
+
+    queryset = VoiceAttempt.objects.all()
+
+    def get(self, request, pk):
+        attempt = self.get_object()
+        if not attempt.reply_audio:
+            raise Http404
+        path = services.media_root() / attempt.reply_audio
+        if not path.exists():
+            raise Http404
+        return wav_response(path)
+
+
+class VoiceDataView(APIView):
+    """DELETE all of the learner's voice data (FR-PRIV-01)."""
+
+    def delete(self, request):
+        return Response(services.delete_voice_data(request.user.id))

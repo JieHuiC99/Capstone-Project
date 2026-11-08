@@ -51,3 +51,21 @@ class Profile(models.Model):
 
     def __str__(self) -> str:
         return f"Profile {self.user_id}"
+
+
+class DeletedAccount(models.Model):
+    """Marks a Supabase user id whose account was deleted (FR-PRIV-01).
+
+    Access tokens stay cryptographically valid until they expire, so the
+    authentication class rejects any token whose ``sub`` is listed here. Only
+    the pseudonymous id and the time are kept; no personal data.
+    """
+
+    user_id = models.UUIDField(primary_key=True)
+    deleted_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "deleted_accounts"
+
+    def __str__(self) -> str:
+        return f"Deleted {self.user_id}"

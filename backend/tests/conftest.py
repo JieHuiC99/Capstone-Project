@@ -89,3 +89,21 @@ def fake_llm():
     client = get_client()
     yield client
     get_client.cache_clear()
+
+
+@pytest.fixture(autouse=True)
+def voice_sandbox(settings, tmp_path):
+    """Fresh fake voice engines and a temporary media folder for each test."""
+    from voice import engines
+
+    settings.VOICE_MEDIA_ROOT = str(tmp_path / "voice-media")
+    engines.reset_engines()
+    yield
+    engines.reset_engines()
+
+
+@pytest.fixture
+def fake_asr():
+    from voice import engines
+
+    return engines.asr()

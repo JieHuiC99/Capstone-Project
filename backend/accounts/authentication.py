@@ -10,8 +10,9 @@ view runs (docs/adr/001-identity-and-authorization.md, NFR-SEC-01):
 * a fixed algorithm allow-list (never ``none``, never "whatever the token says");
 * ``exp``, ``aud`` and ``iss`` claims, and a ``sub`` that is a valid UUID.
 
-Authentication never touches the database: the caller is identified purely
-by the verified ``sub`` claim.
+The caller is identified purely by the verified ``sub`` claim. The only
+database access is one primary-key lookup that rejects tokens of deleted
+accounts (FR-PRIV-01), which would otherwise stay valid until they expire.
 """
 
 import logging
@@ -133,6 +134,11 @@ class SupabaseJWTAuthentication(authentication.BaseAuthentication):
         except (jwt.InvalidTokenError, UnicodeDecodeError, ValueError, TypeError):
             # One generic message: do not tell an attacker which check failed.
             raise exceptions.AuthenticationFailed("Invalid or expired token.") from None
+
+        from .models import DeletedAccount
+
+        if DeletedAccount.objects.filter(pk=user_id).exists():
+            raise exceptions.AuthenticationFailed("Invalid or expired token.")
 
         _note_signing_method(token)
         return SupabaseUser(id=user_id, email=claims.get("email")), claims

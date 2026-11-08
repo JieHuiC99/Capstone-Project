@@ -1,0 +1,26 @@
+{
+  "source": "Authored for this project from JLPT N5 vocabulary and grammar (s1-s5 are the evaluation reference sentences in eval/spike/common.py)",
+  "licence": "Project-authored; same licence as the repository",
+  "sentences": [
+    {"level": "N5", "text": "私は毎日学校に行きます。", "meaning": "I go to school every day."},
+    {"level": "N5", "text": "昨日友達と映画を見ました。", "meaning": "Yesterday I watched a film with a friend."},
+    {"level": "N5", "text": "このりんごはいくらですか。", "meaning": "How much is this apple?"},
+    {"level": "N5", "text": "週末に何をしますか。", "meaning": "What will you do at the weekend?"},
+    {"level": "N5", "text": "コーヒーを一杯ください。", "meaning": "One cup of coffee, please."},
+    {"level": "N5", "text": "はじめまして、よろしくお願いします。", "meaning": "Nice to meet you."},
+    {"level": "N5", "text": "駅はどこですか。", "meaning": "Where is the station?"},
+    {"level": "N5", "text": "今、何時ですか。", "meaning": "What time is it now?"},
+    {"level": "N5", "text": "日本語を勉強しています。", "meaning": "I am studying Japanese."},
+    {"level": "N5", "text": "私の家は駅から近いです。", "meaning": "My house is close to the station."},
+    {"level": "N5", "text": "朝ごはんを食べましたか。", "meaning": "Did you eat breakfast?"},
+    {"level": "N5", "text": "明日は雨が降るでしょう。", "meaning": "It will probably rain tomorrow."},
+    {"level": "N5", "text": "水を飲みたいです。", "meaning": "I want to drink water."},
+    {"level": "N5", "text": "この本はとてもおもしろいです。", "meaning": "This book is very interesting."},
+    {"level": "N5", "text": "バスで会社に行きます。", "meaning": "I go to the office by bus."},
+    {"level": "N5", "text": "母は料理が上手です。", "meaning": "My mother is good at cooking."},
+    {"level": "N5", "text": "すみません、もう一度お願いします。", "meaning": "Sorry, once more please."},
+    {"level": "N5", "text": "私は猫が好きです。", "meaning": "I like cats."},
+    {"level": "N5", "text": "先週、東京へ行きました。", "meaning": "I went to Tokyo last week."},
+    {"level": "N4", "text": "ここで写真を撮ってもいいですか。", "meaning": "May I take a photo here?"}
+  ]
+}

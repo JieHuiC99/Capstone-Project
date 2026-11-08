@@ -5,7 +5,7 @@ from rest_framework.response import Response
 from accounts.models import Profile
 from core.mixins import UserScopedQuerysetMixin
 
-from .conversation import chat_turn, roleplay_turn
+from .conversation import take_turn
 from .llm import DialogueUnavailable
 from .models import AIReport, Conversation, Scenario
 from .roleplay import opening_entry
@@ -73,9 +73,7 @@ class MessageView(UserScopedQuerysetMixin, generics.GenericAPIView):
         )
 
     def respond(self, conversation, text):
-        if conversation.mode == Conversation.Mode.ROLEPLAY:
-            return roleplay_turn(conversation, text)
-        return chat_turn(conversation, text)
+        return take_turn(conversation, text)
 
 
 class ReportView(UserScopedQuerysetMixin, generics.GenericAPIView):

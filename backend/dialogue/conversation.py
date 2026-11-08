@@ -26,12 +26,16 @@ def model_history(transcript: list[dict]) -> list[dict]:
     return [{"role": m["role"], "content": m["text"]} for m in recent]
 
 
-def learner_entry(text: str) -> dict:
-    """The learner's message with grammar feedback (rules + LLM, ADR-004)."""
+def learner_entry(text: str, via: str = "text") -> dict:
+    """The learner's message with grammar feedback (rules + LLM, ADR-004).
+
+    ``via`` is "text" or "voice"; voice transcripts can be erased on request (FR-PRIV-01).
+    """
     feedback = grammar.check(text)
     return {
         "role": "user",
         "text": text,
+        "via": via,
         "feedback": feedback.findings,
         "feedback_ms": feedback.llm_ms,
         "created_at": _now_iso(),
@@ -65,7 +69,9 @@ def append(conversation_id: int, entries: list[dict], **fields) -> Conversation:
     return locked
 
 
-def roleplay_turn(conversation: Conversation, text: str) -> tuple[Conversation, list[dict]]:
+def roleplay_turn(
+    conversation: Conversation, text: str, via: str = "text"
+) -> tuple[Conversation, list[dict]]:
     """Roleplay: the scenario's state machine decides the partner's authored line.
 
     On reaching a final state, the scenario's vocabulary becomes flashcards
@@ -73,7 +79,7 @@ def roleplay_turn(conversation: Conversation, text: str) -> tuple[Conversation, 
     """
     started = time.perf_counter()
     script = conversation.scenario.script
-    user = learner_entry(text)
+    user = learner_entry(text, via)
     step = roleplay.advance(script, conversation.state, text)
     fields = {"state": step.state_after}
     added = []
@@ -104,17 +110,26 @@ def roleplay_turn(conversation: Conversation, text: str) -> tuple[Conversation, 
     return updated, [user, partner]
 
 
-def chat_turn(conversation: Conversation, text: str) -> tuple[Conversation, list[dict]]:
+def chat_turn(
+    conversation: Conversation, text: str, via: str = "text"
+) -> tuple[Conversation, list[dict]]:
     """Free chat: grammar feedback on the learner's text, then the partner's reply.
 
     The model is called outside any database transaction so no row stays locked
     while it runs. Raises ``DialogueUnavailable`` if the model is unreachable.
     """
     started = time.perf_counter()
-    user = learner_entry(text)
+    user = learner_entry(text, via)
     history = [*model_history(conversation.transcript), {"role": "user", "content": text}]
     reply = generate_reply(chat_system_prompt(conversation.user.level), history)
     total_ms = round((time.perf_counter() - started) * 1000)
     partner = partner_entry(reply, total_ms=total_ms)
     updated = append(conversation.pk, [user, partner])
     return updated, [user, partner]
+
+
+def take_turn(conversation: Conversation, text: str, via: str = "text"):
+    """Dispatch to free chat or roleplay according to the conversation's mode."""
+    if conversation.mode == Conversation.Mode.ROLEPLAY:
+        return roleplay_turn(conversation, text, via)
+    return chat_turn(conversation, text, via)

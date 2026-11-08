@@ -4,6 +4,7 @@
 /api/me/      the signed-in learner's profile (accounts)
 /api/reviews/ FSRS due queue and ratings (learning)
 /api/conversations/, /api/scenarios/  free chat and roleplay (dialogue)
+/api/voice/, /api/me/voice-data/  voice practice and spoken turns (voice)
 /admin/       Django admin, developer only
 """
 
@@ -15,5 +16,6 @@ urlpatterns = [
     path("api/", include("accounts.urls")),
     path("api/", include("learning.urls")),
     path("api/", include("dialogue.urls")),
+    path("api/", include("voice.urls")),
     path("admin/", admin.site.urls),
 ]

@@ -33,3 +33,10 @@ PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 
 # Tests never call a real model; FakeClient returns fixed Japanese replies.
 DIALOGUE_CLIENT = "dialogue.llm.FakeClient"
+
+# Tests never load ML models or FFmpeg; fakes stand in (voice/engines.py).
+VOICE_DECODER = "voice.engines.FakeDecoder"
+VOICE_ASR = "voice.engines.FakeASR"
+VOICE_TTS = "voice.engines.FakeTTS"
+SUPABASE_SECRET_KEY = "sb_secret_test_only"
+VOICE_WARMUP = False
