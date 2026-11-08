@@ -62,7 +62,7 @@ jobs:
         run: pytest
 
   mobile:
-    name: mobile (type-check)
+    name: mobile (type-check and unit tests)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -81,6 +81,9 @@ jobs:
 
       - name: Type-check (tsc)
         run: npx tsc --noEmit
+
+      - name: Unit tests (jest-expo)
+        run: npm test -- --ci
 
   commit-message-hygiene:
     name: commit-message hygiene
