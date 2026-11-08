@@ -2,6 +2,8 @@ import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 
 import { Body, Button, Screen, Title } from "@/components/ui";
+import { cacheQueue, syncPending } from "@/lib/offline";
+import { scheduleReviewReminder } from "@/lib/reminders";
 import { getDueQueue } from "@/lib/reviews";
 import { useProfile } from "@/providers/profile-provider";
 
@@ -13,10 +15,22 @@ export default function HomeScreen() {
   // Refresh the due count whenever the learner returns to this screen.
   useFocusEffect(
     useCallback(() => {
-      getDueQueue()
-        .then((queue) => setDueCount(queue.due_count))
+      syncPending()
+        .catch(() => undefined)
+        .then(() => getDueQueue())
+        .then((queue) => {
+          setDueCount(queue.due_count);
+          void cacheQueue(queue.cards); // for offline review (FR-FSRS-05)
+          // FR-FSRS-04: reminder at the chosen time on the first day cards are due.
+          void scheduleReviewReminder({
+            enabled: Boolean(profile?.reminder_enabled),
+            time: profile?.reminder_time ?? null,
+            dueCount: queue.due_count,
+            nextDue: queue.next_due,
+          }).catch(() => undefined);
+        })
         .catch(() => setDueCount(null));
-    }, []),
+    }, [profile?.reminder_enabled, profile?.reminder_time]),
   );
 
   if (!profile) return null;

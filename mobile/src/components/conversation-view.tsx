@@ -12,6 +12,7 @@ import {
   View,
 } from "react-native";
 
+import { FuriganaText } from "@/components/furigana";
 import { RecordButton } from "@/components/record-button";
 import { colors, ErrorMessage } from "@/components/ui";
 import { useApiAudio } from "@/hooks/use-api-audio";
@@ -29,6 +30,7 @@ import {
   type Token,
 } from "@/lib/chat";
 import { replyAudioPath, reportTiming, speakTurn } from "@/lib/voice";
+import { useProfile } from "@/providers/profile-provider";
 
 type Props = {
   conversation: Conversation;
@@ -53,6 +55,7 @@ export function ConversationView({ conversation, onChange, header, footer, place
   const list = useRef<FlatList<Message>>(null);
   const recorder = useVoiceRecorder();
   const audio = useApiAudio();
+  const showFurigana = useProfile().profile?.show_furigana ?? true;
 
   /** FR-VOICE-01/02: tap to record, tap to send; the spoken reply plays automatically. */
   async function toggleSpeech() {
@@ -152,6 +155,7 @@ export function ConversationView({ conversation, onChange, header, footer, place
           ) : (
             <PartnerBubble
               message={item}
+              furigana={showFurigana}
               onWord={confirmAddWord}
               onReport={() => confirmReport(index)}
             />
@@ -258,10 +262,12 @@ function FeedbackItem({ finding }: { finding: Finding }) {
 
 function PartnerBubble({
   message,
+  furigana,
   onWord,
   onReport,
 }: {
   message: PartnerMessage;
+  furigana: boolean;
   onWord: (token: Token) => void;
   onReport: () => void;
 }) {
@@ -269,6 +275,9 @@ function PartnerBubble({
   return (
     <View style={styles.partnerGroup}>
       <View style={[styles.bubble, styles.partner]}>
+        {furigana && message.tokens?.length ? (
+          <FuriganaText tokens={message.tokens} onWord={onWord} />
+        ) : (
         <Text style={styles.partnerText}>
           {message.tokens?.length
             ? message.tokens.map((token, i) =>
@@ -288,6 +297,7 @@ function PartnerBubble({
               )
             : message.text}
         </Text>
+        )}
       </View>
       <View style={styles.partnerMeta}>
         <Text style={styles.meta}>Tap a word to save it</Text>

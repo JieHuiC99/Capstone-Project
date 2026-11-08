@@ -17,6 +17,8 @@ export const supabase = createClient(config.supabaseUrl, config.supabasePublisha
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: false,
+    // PKCE: OAuth redirects carry a one-time code, not tokens (FR-AUTH-04).
+    flowType: "pkce",
   },
 });
 

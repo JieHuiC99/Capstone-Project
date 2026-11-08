@@ -5,6 +5,14 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Body, Button, CenteredLoading, colors, ErrorMessage, Screen, Title } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
 import {
+  cachedQueue,
+  cacheQueue,
+  isOffline,
+  newRating,
+  queueRating,
+  syncPending,
+} from "@/lib/offline";
+import {
   describeNextDue,
   getDueQueue,
   RATINGS,
@@ -22,19 +30,29 @@ export default function ReviewScreen() {
   const [lastNextDue, setLastNextDue] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [offline, setOffline] = useState(false);
   const shownAt = useRef(Date.now());
 
   const load = useCallback(async () => {
     setError(null);
     try {
+      await syncPending(); // send ratings made offline before fetching the queue
       const data = await getDueQueue();
+      void cacheQueue(data.cards);
+      setOffline(false);
       setQueue(data.cards);
-      setIndex(0);
-      setRevealed(false);
-      shownAt.current = Date.now();
     } catch (e) {
-      setError(errorMessage(e));
+      if (!isOffline(e)) {
+        setError(errorMessage(e));
+        return;
+      }
+      // FR-FSRS-05: no connection, so review the cards cached last time.
+      setOffline(true);
+      setQueue(await cachedQueue());
     }
+    setIndex(0);
+    setRevealed(false);
+    shownAt.current = Date.now();
   }, []);
 
   useEffect(() => {
@@ -46,19 +64,31 @@ export default function ReviewScreen() {
     const card = queue[index];
     setBusy(true);
     setError(null);
+    // Time from showing the card to answering: stored for evaluation (review_duration_ms).
+    const pending = newRating(card.id, rating, Date.now() - shownAt.current);
     try {
-      // Time from showing the card to answering: stored for evaluation (review_duration_ms).
-      const result = await submitReview(card.id, rating, Date.now() - shownAt.current);
+      if (offline) throw new Error("offline");
+      const result = await submitReview(card.id, rating, pending.durationMs, {
+        clientReviewId: pending.clientReviewId,
+        reviewedAt: pending.reviewedAt,
+      });
       setLastNextDue(result.next_due);
-      setReviewed((n) => n + 1);
-      setIndex((i) => i + 1);
-      setRevealed(false);
-      shownAt.current = Date.now();
     } catch (e) {
-      setError(errorMessage(e));
-    } finally {
-      setBusy(false);
+      if (!offline && !isOffline(e)) {
+        setError(errorMessage(e));
+        setBusy(false);
+        return;
+      }
+      // Saved on the phone; sent automatically when the connection returns.
+      await queueRating(pending);
+      setOffline(true);
+      setLastNextDue(null);
     }
+    setReviewed((n) => n + 1);
+    setIndex((i) => i + 1);
+    setRevealed(false);
+    shownAt.current = Date.now();
+    setBusy(false);
   }
 
   if (!queue) {
@@ -90,6 +120,11 @@ export default function ReviewScreen() {
 
   return (
     <Screen>
+      {offline ? (
+        <Text style={styles.offline}>
+          Offline: ratings are saved on this phone and sent when you reconnect.
+        </Text>
+      ) : null}
       <Text style={styles.progress}>
         Card {index + 1} of {queue.length}
         {lastNextDue ? ` · last card due again ${describeNextDue(lastNextDue)}` : ""}
@@ -136,6 +171,7 @@ export default function ReviewScreen() {
 
 const styles = StyleSheet.create({
   progress: { color: colors.muted, fontSize: 14 },
+  offline: { color: "#B54708", fontSize: 14, fontWeight: "600" },
   card: {
     backgroundColor: colors.surface,
     borderRadius: 16,

@@ -41,6 +41,7 @@
           "recordAudioAndroid": true
         }
       ],
+      "expo-notifications",
       "expo-asset"
     ],
     "experiments": {

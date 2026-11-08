@@ -17,6 +17,7 @@ export type DueQueue = {
   due_count: number;
   new_per_day: number;
   desired_retention: number;
+  next_due: string | null; // earliest future due time (FR-FSRS-04)
   cards: ReviewCard[];
 };
 
@@ -31,10 +32,22 @@ export const RATINGS: { value: Rating; label: string }[] = [
 export const getDueQueue = () => apiFetch<DueQueue>("/api/reviews/due/");
 
 /** FR-FSRS-02: rate a card; the server schedules it with FSRS. */
-export const submitReview = (cardId: number, rating: Rating, durationMs: number) =>
+export const submitReview = (
+  cardId: number,
+  rating: Rating,
+  durationMs: number,
+  offline?: { clientReviewId: string; reviewedAt: string },
+) =>
   apiFetch<{ card: ReviewCard; next_due: string }>("/api/reviews/", {
     method: "POST",
-    body: JSON.stringify({ card_id: cardId, rating, duration_ms: Math.round(durationMs) }),
+    body: JSON.stringify({
+      card_id: cardId,
+      rating,
+      duration_ms: Math.round(durationMs),
+      // FR-FSRS-05: idempotent resend of ratings made offline.
+      client_review_id: offline?.clientReviewId,
+      reviewed_at: offline?.reviewedAt,
+    }),
   });
 
 /** A short human description of when a card is next due, e.g. "in 10 min". */

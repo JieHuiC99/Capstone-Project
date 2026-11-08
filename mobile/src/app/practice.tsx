@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useProfile } from "@/providers/profile-provider";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { RecordButton } from "@/components/record-button";
@@ -25,6 +26,7 @@ export default function PracticeScreen() {
   const [busy, setBusy] = useState(false);
   const recorder = useVoiceRecorder();
   const audio = useApiAudio();
+  const showFurigana = useProfile().profile?.show_furigana ?? true;
 
   useEffect(() => {
     listSentences()
@@ -86,7 +88,7 @@ export default function PracticeScreen() {
 
       <View style={styles.card}>
         {result ? (
-          <HighlightedSentence words={result.words} />
+          <HighlightedSentence words={result.words} furigana={showFurigana} />
         ) : (
           <Text style={styles.sentence}>{sentence.text}</Text>
         )}
@@ -139,12 +141,12 @@ export default function PracticeScreen() {
 }
 
 /** Each word in red if it differed, with its reading and the mismatched kana marked (FR-VOICE-04). */
-function HighlightedSentence({ words }: { words: WordFeedback[] }) {
+function HighlightedSentence({ words, furigana }: { words: WordFeedback[]; furigana: boolean }) {
   return (
     <View style={styles.words}>
       {words.map((word, i) => (
         <View key={i} style={styles.word}>
-          <Text style={[styles.reading, !word.ok && styles.wrong]}>
+          <Text style={[styles.reading, !word.ok && styles.wrong, !furigana && word.ok && styles.hidden]}>
             {[...word.reading].map((kana, k) => (
               <Text key={k} style={word.wrong.includes(k) ? styles.wrongKana : undefined}>
                 {kana}
@@ -178,6 +180,7 @@ const styles = StyleSheet.create({
   reading: { fontSize: 11, color: colors.muted },
   wrong: { color: colors.danger },
   wrongKana: { textDecorationLine: "underline", fontWeight: "700" },
+  hidden: { opacity: 0 },
   row: { flexDirection: "row", gap: 10 },
   flex: { flex: 1 },
 });

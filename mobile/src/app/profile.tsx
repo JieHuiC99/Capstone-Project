@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Alert, StyleSheet, Text } from "react-native";
+import { Alert, StyleSheet, Switch, Text, View } from "react-native";
 
 import {
   Body,
@@ -14,8 +14,16 @@ import {
 import { ApiError, errorMessage } from "@/lib/api";
 import { LEVELS, type Level } from "@/lib/profile";
 import { supabase } from "@/lib/supabase";
+import { requestReminderPermission } from "@/lib/reminders";
 import { deleteAccount, deleteVoiceData } from "@/lib/voice";
 import { useProfile } from "@/providers/profile-provider";
+
+const REMINDER_TIMES = [
+  { value: "07:30:00", label: "07:30", description: "Before school or work" },
+  { value: "12:30:00", label: "12:30", description: "Lunch break" },
+  { value: "19:00:00", label: "19:00", description: "Evening" },
+  { value: "21:30:00", label: "21:30", description: "Before bed" },
+];
 
 const RETENTION_OPTIONS = [
   { value: 0.8, label: "80%", description: "Fewer reviews; you will forget more often." },
@@ -30,6 +38,9 @@ export default function ProfileScreen() {
   const [name, setName] = useState(profile?.display_name ?? "");
   const [level, setLevel] = useState<Level | undefined>(profile?.level || undefined);
   const [retention, setRetention] = useState(profile?.desired_retention ?? 0.9);
+  const [furigana, setFurigana] = useState(profile?.show_furigana ?? true);
+  const [reminders, setReminders] = useState(profile?.reminder_enabled ?? false);
+  const [reminderTime, setReminderTime] = useState(profile?.reminder_time ?? "19:00:00");
   const [error, setError] = useState<ApiError | string | null>(null);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -92,7 +103,19 @@ export default function ProfileScreen() {
     setSaved(false);
     setBusy(true);
     try {
-      await update({ display_name: name.trim(), level, desired_retention: retention });
+      if (reminders && !(await requestReminderPermission())) {
+        setError("Notifications are turned off for this app in Android settings.");
+        setReminders(false);
+        return;
+      }
+      await update({
+        display_name: name.trim(),
+        level,
+        desired_retention: retention,
+        show_furigana: furigana,
+        reminder_enabled: reminders,
+        reminder_time: reminderTime,
+      });
       setSaved(true);
     } catch (e) {
       setError(e instanceof ApiError ? e : errorMessage(e));
@@ -124,6 +147,21 @@ export default function ProfileScreen() {
       </Body>
       <ChoiceGroup options={RETENTION_OPTIONS} value={retention} onChange={setRetention} />
 
+      <Text style={styles.section}>Display</Text>
+      <View style={styles.switchRow}>
+        <Body>Show furigana (readings above kanji)</Body>
+        <Switch value={furigana} onValueChange={setFurigana} accessibilityLabel="Show furigana" />
+      </View>
+
+      <Text style={styles.section}>Review reminders</Text>
+      <View style={styles.switchRow}>
+        <Body>Remind me when cards are due</Body>
+        <Switch value={reminders} onValueChange={setReminders} accessibilityLabel="Review reminders" />
+      </View>
+      {reminders ? (
+        <ChoiceGroup options={REMINDER_TIMES} value={reminderTime} onChange={setReminderTime} />
+      ) : null}
+
       <ErrorMessage message={typeof error === "string" ? error : error?.message} />
       {saved ? <Text style={styles.saved}>Saved.</Text> : null}
       <Button title="Save changes" onPress={save} loading={busy} />
@@ -148,4 +186,5 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   section: { fontSize: 16, fontWeight: "600", color: colors.text, marginTop: 8 },
   saved: { color: "#067647", fontSize: 14 },
+  switchRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
 });

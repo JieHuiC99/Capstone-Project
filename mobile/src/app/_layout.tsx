@@ -68,6 +68,7 @@ function RootNavigator() {
 
       {/* Available in every state: verifying a code signs the user in part-way through. */}
       <Stack.Screen name="verify-code" options={{ title: "Enter code" }} />
+      <Stack.Screen name="auth-callback" options={{ headerShown: false }} />
     </Stack>
   );
 }

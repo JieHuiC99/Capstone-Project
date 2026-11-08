@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 
 import { Body, Button, ErrorMessage, Field, LinkText, Screen, Title } from "@/components/ui";
+import { signInWithGoogle } from "@/lib/oauth";
 import { supabase } from "@/lib/supabase";
 
 /** FR-AUTH-01: sign in with email and password (Supabase Auth). */
@@ -10,6 +11,19 @@ export default function SignInScreen() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  /** FR-AUTH-04: Google via Supabase; the navigator moves on when the session arrives. */
+  async function google() {
+    setError(null);
+    setBusy(true);
+    try {
+      await signInWithGoogle();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Google sign-in failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function signIn() {
     setError(null);
@@ -50,6 +64,7 @@ export default function SignInScreen() {
       />
       <ErrorMessage message={error} />
       <Button title="Sign in" onPress={signIn} loading={busy} />
+      <Button title="Continue with Google" variant="secondary" onPress={google} disabled={busy} />
       <LinkText title="Forgot your password?" onPress={() => router.push("/forgot-password")} />
       <LinkText title="New here? Create an account" onPress={() => router.push("/sign-up")} />
     </Screen>

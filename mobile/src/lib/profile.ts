@@ -10,6 +10,9 @@ export type Profile = {
   target_cert: "JLPT";
   level: Level | ""; // "" until onboarding is completed (FR-AUTH-03)
   desired_retention: number;
+  show_furigana: boolean; // FR-UI-01
+  reminder_enabled: boolean; // FR-FSRS-04
+  reminder_time: string | null; // "HH:MM:SS", device local time
   created_at: string;
   updated_at: string;
 };
@@ -18,6 +21,9 @@ export type ProfileChanges = Partial<{
   display_name: string;
   level: Level;
   desired_retention: number;
+  show_furigana: boolean;
+  reminder_enabled: boolean;
+  reminder_time: string | null;
 }>;
 
 export const LEVELS: { value: Level; label: string; description: string }[] = [
