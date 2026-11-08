@@ -77,19 +77,29 @@ def apply_rating(
     rating: int,
     duration_ms: int | None = None,
     now: datetime | None = None,
+    client_review_id: UUID | None = None,
 ) -> tuple[Card, ReviewLog]:
     """Rate one of the learner's cards and log it, in a single transaction (FR-FSRS-02).
 
-    Raises Card.DoesNotExist if the card does not belong to ``user_id``.
+    Raises Card.DoesNotExist if the card does not belong to ``user_id``. If
+    ``client_review_id`` was already applied, the earlier result is returned
+    and nothing changes (offline sync may resend a rating, FR-FSRS-05).
     """
     now = now or timezone.now()
     with transaction.atomic():
+        if client_review_id:
+            done = ReviewLog.objects.filter(user_id=user_id, client_review_id=client_review_id)
+            existing = done.select_related("card").first()
+            if existing:
+                return existing.card, existing
         # Row lock: two simultaneous ratings of the same card are applied one at a time.
         card = (
             Card.objects.select_for_update(of=("self",))
             .select_related("user")
             .get(pk=card_id, user_id=user_id)
         )
+        if card.last_review and now < card.last_review:
+            now = card.last_review  # an offline rating older than a newer review elsewhere
         scheduler = scheduler_for(card.user)
         before = to_fsrs(card)
         state_before = card.state
@@ -119,5 +129,6 @@ def apply_rating(
             difficulty_after=card.difficulty,
             due_after=card.due,
             scheduler_version=SCHEDULER_VERSION,
+            client_review_id=client_review_id,
         )
     return card, log

@@ -1,3 +1,5 @@
+from datetime import UTC, timedelta
+
 from django.conf import settings
 from django.http import Http404
 from django.utils import timezone
@@ -12,6 +14,16 @@ from .serializers import AddWordSerializer, CardSerializer, ReviewInputSerialize
 from .vocab import add_word
 
 QUEUE_LIMIT = 100
+MAX_OFFLINE_AGE = timedelta(days=7)
+
+
+def offline_review_time(reviewed_at):
+    """When an offline rating happened: never in the future, at most 7 days back."""
+    now = timezone.now()
+    if reviewed_at is None or reviewed_at > now:
+        return now
+    # py-fsrs needs datetime.UTC itself, not an equivalent zone such as ZoneInfo("UTC").
+    return max(reviewed_at.astimezone(UTC), now - MAX_OFFLINE_AGE)
 
 
 class DueQueueView(APIView):
@@ -31,11 +43,19 @@ class DueQueueView(APIView):
             .order_by("due", "id")
         )
         total = due.count()
+        upcoming = (
+            Card.objects.filter(user=profile, due__gt=now)
+            .order_by("due")
+            .values_list("due", flat=True)
+            .first()
+        )
         return Response(
             {
                 "due_count": total,
                 "new_per_day": settings.FSRS_NEW_CARDS_PER_DAY,
                 "desired_retention": profile.desired_retention,
+                # Earliest future due time: lets the app schedule a reminder (FR-FSRS-04).
+                "next_due": upcoming,
                 "cards": CardSerializer(due[:QUEUE_LIMIT], many=True).data,
             }
         )
@@ -53,6 +73,8 @@ class ReviewView(APIView):
                 card_id=data.validated_data["card_id"],
                 rating=data.validated_data["rating"],
                 duration_ms=data.validated_data.get("duration_ms"),
+                now=offline_review_time(data.validated_data.get("reviewed_at")),
+                client_review_id=data.validated_data.get("client_review_id"),
             )
         except Card.DoesNotExist:
             # Another learner's card and a missing card look the same (ADR-001).

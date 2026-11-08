@@ -18,6 +18,9 @@ class ProfileSerializer(serializers.ModelSerializer):
             "target_cert",
             "level",
             "desired_retention",
+            "show_furigana",
+            "reminder_enabled",
+            "reminder_time",
             "created_at",
             "updated_at",
         ]

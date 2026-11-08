@@ -120,9 +120,18 @@ class ReviewLog(models.Model):
     difficulty_after = models.FloatField()
     due_after = models.DateTimeField()
     scheduler_version = models.CharField(max_length=40)
+    # Set by the app for every rating; makes re-sent offline ratings idempotent (FR-FSRS-05).
+    client_review_id = models.UUIDField(null=True, blank=True)
 
     class Meta:
         db_table = "review_logs"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "client_review_id"],
+                condition=models.Q(client_review_id__isnull=False),
+                name="review_logs_unique_client_id",
+            )
+        ]
         indexes = [
             models.Index(fields=["user", "reviewed_at"], name="review_logs_user_time_idx"),
         ]

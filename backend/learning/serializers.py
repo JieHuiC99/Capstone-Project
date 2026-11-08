@@ -23,6 +23,10 @@ class ReviewInputSerializer(serializers.Serializer):
     duration_ms = serializers.IntegerField(
         min_value=0, max_value=MAX_REVIEW_DURATION_MS, required=False, allow_null=True
     )
+    # Offline review (FR-FSRS-05): a client-generated id makes a re-sent rating a no-op,
+    # and reviewed_at is when the learner actually rated the card while offline.
+    client_review_id = serializers.UUIDField(required=False, allow_null=True)
+    reviewed_at = serializers.DateTimeField(required=False, allow_null=True)
 
 
 JAPANESE = r"[぀-ヿ一-鿿]"

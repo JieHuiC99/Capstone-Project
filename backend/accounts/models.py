@@ -32,6 +32,10 @@ class Profile(models.Model):
         validators=[MinValueValidator(MIN_RETENTION), MaxValueValidator(MAX_RETENTION)],
         help_text="Target probability of recall used by the FSRS scheduler.",
     )
+    # Interface preferences, stored on the server so they persist across devices.
+    show_furigana = models.BooleanField(default=True)  # FR-UI-01
+    reminder_enabled = models.BooleanField(default=False)  # FR-FSRS-04
+    reminder_time = models.TimeField(null=True, blank=True)  # learner's local time
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
