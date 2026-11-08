@@ -10,3 +10,4 @@ fugashi[unidic-lite]    # Japanese morphological analysis for kana-normalised CE
 jiwer                   # error-rate computation
 psutil                  # peak memory measurement
 requests                # Ollama and LanguageTool HTTP APIs
+imageio-ffmpeg

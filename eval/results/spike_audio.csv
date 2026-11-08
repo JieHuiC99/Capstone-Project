@@ -1,0 +1,6 @@
+clip,m4a_kb,duration_s,decode_ms,asr_ms_m4a,kana_cer_wav,kana_cer_m4a,system_total_gb,system_used_start_gb,backend_rss_whisper_piper_mb,system_used_all_models_gb,cpu,logical_cores,ram_gb,device,date,ffmpeg
+s1,40,2.54,67.1,727.5,0.0,0.0,7.71,7.12,934,7.41,"Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",16,7.7,cpu,2026-11-08,win-x86_64-v9.0.2.exe
+s2,39,2.41,57.9,682.5,0.188,0.188,7.71,7.12,934,7.41,"Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",16,7.7,cpu,2026-11-08,win-x86_64-v9.0.2.exe
+s3,32,2.01,55.0,631.6,0.0,0.0,7.71,7.12,934,7.41,"Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",16,7.7,cpu,2026-11-08,win-x86_64-v9.0.2.exe
+s4,35,2.15,58.6,614.5,0.0,0.0,7.71,7.12,934,7.41,"Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",16,7.7,cpu,2026-11-08,win-x86_64-v9.0.2.exe
+s5,31,2.01,72.9,594.4,0.091,0.091,7.71,7.12,934,7.41,"Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",16,7.7,cpu,2026-11-08,win-x86_64-v9.0.2.exe
