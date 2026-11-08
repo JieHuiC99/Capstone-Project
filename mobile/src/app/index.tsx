@@ -37,6 +37,8 @@ export default function HomeScreen() {
       <Button title="Conversation practice" onPress={() => router.push("/chat")} />
       <Button title="Roleplay scenarios" onPress={() => router.push("/roleplay")} />
       <Button title="Speaking practice" onPress={() => router.push("/practice")} />
+      <Button title="Mock test" onPress={() => router.push("/cert")} />
+      <Button title="Progress" variant="secondary" onPress={() => router.push("/progress")} />
 
       <Button
         title="Profile and settings"
