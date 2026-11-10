@@ -1,0 +1,5 @@
+# PostgreSQL driver for Supabase / CI (ADR-006). Not needed for the local SQLite demo.
+# psycopg's binary wheel contains unsigned native code, so it is kept out of the core install.
+# Pin with:  uv pip compile requirements-postgres.in -o requirements-postgres.txt --python-version 3.12 --universal
+-c requirements.txt
+psycopg[binary]>=3.2

@@ -47,7 +47,8 @@ jobs:
           cache-dependency-path: backend/requirements-dev.txt
 
       - name: Install dependencies
-        run: python -m pip install -r requirements-dev.txt
+        # Core is pure Python (ADR-006); CI's PostgreSQL service needs the separate driver.
+        run: python -m pip install -r requirements-dev.txt -r requirements-postgres.txt
 
       - name: Lint (ruff)
         run: ruff check .

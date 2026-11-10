@@ -303,11 +303,10 @@ def test_NFR_PERF_01_models_warm_up_only_in_the_serving_process(argv, environ, e
     assert should_warm_up(argv, environ) is expected
 
 
-def test_NFR_ACC_01_normalisation_matches_the_spike():
-    """The long-vowel mark is ignored, as in eval/spike/kana.py (ADR-003 figures)."""
-    assert kana.kana_cer("コーヒーを一杯ください。", "好費をいっぱいください。") == pytest.approx(
-        1 / 11
-    )
+def test_NFR_ACC_01_long_vowel_mark_and_spelling_are_normalised():
+    """As in the spike's normaliser, ー is ignored and kanji/kana spellings compare equal (L-18)."""
+    assert kana.kana_cer("コーヒーを一杯ください。", "コヒーをいっぱいください") == 0.0
+    assert kana.kana_cer("コーヒーを一杯ください。", "紅茶をいっぱいください") > 0
 
 
 def test_FR_VOICE_02_tts_failure_after_saved_turn_returns_text_not_error(client_for, fake_asr):

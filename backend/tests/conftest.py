@@ -1,48 +1,74 @@
 """Shared test fixtures.
 
 Access tokens are signed locally with a throwaway P-256 key (ES256, the
-algorithm Supabase recommends), and the JWKS lookup is stubbed to return its
-public key, so no test ever contacts Supabase.
+algorithm Supabase uses), and the JWKS fetch is stubbed to return its public
+key, so no test ever contacts Supabase. Signing uses pure-Python ``ecdsa``
+(ADR-006), matching the verifier.
 """
 
+import base64
+import hashlib
+import json
 import time
 import uuid
-from types import SimpleNamespace
 
+import ecdsa
+import ecdsa.util
 import jwt
 import pytest
-from cryptography.hazmat.primitives.asymmetric import ec
 from rest_framework.test import APIClient
 
 from accounts import authentication
 
 TEST_ISSUER = "https://test-project.supabase.co/auth/v1"
+TEST_KID = "test-key"
+
+
+def _b64(data: bytes) -> str:
+    return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
+
+
+def public_jwk(key: ecdsa.SigningKey, kid: str = TEST_KID) -> dict:
+    point = key.get_verifying_key().to_string()  # x || y, 32 bytes each
+    return {"kty": "EC", "crv": "P-256", "alg": "ES256", "kid": kid,
+            "x": _b64(point[:32]), "y": _b64(point[32:])}  # fmt: skip
+
+
+def sign_es256(claims: dict, key: ecdsa.SigningKey, kid: str = TEST_KID) -> str:
+    """Build a compact JWS exactly as Supabase does: header.payload.base64url(r || s)."""
+    header = _b64(json.dumps({"alg": "ES256", "typ": "JWT", "kid": kid}).encode())
+    payload = _b64(json.dumps(claims).encode())
+    signature = key.sign_deterministic(
+        f"{header}.{payload}".encode(), hashfunc=hashlib.sha256,
+        sigencode=ecdsa.util.sigencode_string,
+    )  # fmt: skip
+    return f"{header}.{payload}.{_b64(signature)}"
 
 
 @pytest.fixture(scope="session")
 def signing_key():
-    return ec.generate_private_key(ec.SECP256R1())
+    return ecdsa.SigningKey.generate(curve=ecdsa.NIST256p)
 
 
 @pytest.fixture(scope="session")
 def attacker_key():
-    return ec.generate_private_key(ec.SECP256R1())
+    return ecdsa.SigningKey.generate(curve=ecdsa.NIST256p)
 
 
 @pytest.fixture(autouse=True)
 def stub_jwks(monkeypatch, signing_key):
     """Serve the test public key instead of fetching Supabase's JWKS."""
-    client = SimpleNamespace(
-        get_signing_key_from_jwt=lambda token: SimpleNamespace(key=signing_key.public_key())
-    )
-    monkeypatch.setattr(authentication, "get_jwks_client", lambda: client)
+    authentication.reset_jwks_cache()
+    monkeypatch.setattr(authentication, "fetch_jwks", lambda: {TEST_KID: public_jwk(signing_key)})
+    yield
+    authentication.reset_jwks_cache()
 
 
 @pytest.fixture
 def make_token(signing_key):
     """Build a Supabase-style access token; override or omit claims per test."""
 
-    def _make(user_id=None, *, key=None, algorithm="ES256", omit=(), **overrides):
+    def _make(user_id=None, *, key=None, algorithm="ES256", omit=(), kid=TEST_KID, **overrides):
         now = int(time.time())
         claims = {
             "sub": str(user_id or uuid.uuid4()),
@@ -56,9 +82,9 @@ def make_token(signing_key):
         claims.update(overrides)
         for name in omit:
             claims.pop(name, None)
-        return jwt.encode(
-            claims, key or signing_key, algorithm=algorithm, headers={"kid": "test-key"}
-        )
+        if algorithm == "ES256":
+            return sign_es256(claims, key or signing_key, kid=kid)
+        return jwt.encode(claims, key, algorithm=algorithm, headers={"kid": kid})
 
     return _make
 

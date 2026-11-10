@@ -93,3 +93,61 @@ def test_NFR_SEC_01_token_without_subject_rejected(api_client, make_token):
 
 def test_NFR_SEC_01_non_uuid_subject_rejected(api_client, make_token):
     assert _get_me(api_client, make_token(sub="not-a-uuid")).status_code == 401
+
+
+# --- ADR-006: pure-Python ES256 verification ---------------------------------------
+
+
+def test_NFR_SEC_01_tampered_payload_rejected(api_client, make_token):
+    """A valid signature over different claims must not verify."""
+    token = make_token()
+    header, payload, signature = token.split(".")
+    claims = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
+    claims["sub"] = str(uuid.uuid4())
+    forged = base64.urlsafe_b64encode(json.dumps(claims).encode()).rstrip(b"=").decode()
+    assert _get_me(api_client, f"{header}.{forged}.{signature}").status_code == 401
+
+
+def test_NFR_SEC_01_unknown_key_id_rejected(api_client, make_token):
+    assert _get_me(api_client, make_token(kid="rotated-away")).status_code == 401
+
+
+def test_NFR_SEC_01_truncated_signature_rejected(api_client, make_token):
+    token = make_token()
+    assert _get_me(api_client, token[:-10]).status_code == 401
+
+
+def test_NFR_SEC_01_rs256_not_accepted(api_client, make_token):
+    header = base64.urlsafe_b64encode(b'{"alg":"RS256","kid":"test-key"}').rstrip(b"=").decode()
+    _, payload, signature = make_token().split(".")
+    assert _get_me(api_client, f"{header}.{payload}.{signature}").status_code == 401
+
+
+def test_NFR_SEC_01_jwks_unreachable_returns_503(api_client, make_token, monkeypatch):
+    from accounts import authentication
+
+    def down():
+        raise authentication.JWKSUnavailable("connection refused")
+
+    authentication.reset_jwks_cache()
+    monkeypatch.setattr(authentication, "fetch_jwks", down)
+    assert _get_me(api_client, make_token()).status_code == 503
+
+
+def test_NFR_SEC_01_jwks_is_cached_between_requests(
+    api_client, make_token, monkeypatch, signing_key
+):
+    from accounts import authentication
+    from tests.conftest import public_jwk
+
+    calls = []
+    authentication.reset_jwks_cache()
+
+    def counting():
+        calls.append(1)
+        return {"test-key": public_jwk(signing_key)}
+
+    monkeypatch.setattr(authentication, "fetch_jwks", counting)
+    for _ in range(3):
+        assert _get_me(api_client, make_token()).status_code == 200
+    assert len(calls) == 1

@@ -1,13 +1,14 @@
 # Runtime dependencies for the Django API (direct dependencies only).
-# Pin with:  uv pip compile requirements.in -o requirements.txt --python-version 3.12
+# PURE PYTHON ONLY (ADR-006): Windows Smart App Control blocks unsigned native extensions
+# unpredictably, so the core API must run on the signed python.org interpreter alone.
+# Pin with:  uv pip compile requirements.in -o requirements.txt --python-version 3.12 --universal
 Django>=5.2,<5.3              # 5.2 is an LTS release, supported until April 2028
 djangorestframework>=3.16
 django-environ>=0.12          # reads settings from environment variables / .env
-psycopg[binary]>=3.2          # PostgreSQL driver (Supabase)
 django-cors-headers>=4.7      # development-only CORS for Expo web
-PyJWT[crypto]>=2.10          # Supabase access-token verification (ES256/RS256 via JWKS, HS256 legacy)
+PyJWT>=2.10                   # Supabase access-token claims (exp/aud/iss); no [crypto] extra
+ecdsa>=0.19                   # pure-Python ES256 signature check for Supabase tokens (ADR-006)
 fsrs>=6.0                     # py-fsrs: FSRS spaced-repetition scheduler (ADR-002)
-requests>=2.32                # HTTP client for the local Ollama dialogue server (ADR-003)
+requests>=2.32                # HTTP client: local Ollama, Supabase JWKS and Admin API
 transitions>=0.9              # finite-state machines for roleplay scenarios (FR-RP-01)
-fugashi>=1.4                  # MeCab tokeniser: word segmentation and readings (FR-CHAT-03)
-unidic-lite>=1.0.8            # small UniDic dictionary for fugashi
+janome>=0.5                   # pure-Python Japanese tokeniser with IPADIC (ADR-006; was fugashi)

@@ -4,7 +4,7 @@ Two sources, merged:
 
 1. **Rules**: curated checks for common N5/N4 learner errors. Each rule is
    deterministic and unit-tested. Rules that depend on the part of speech
-   (e.g. i-adjective vs na-adjective) use fugashi/UniDic tokens; the rest are
+   (e.g. i-adjective vs na-adjective) use tokens from core.japanese; the rest are
    regular expressions.
 2. **LLM check**: the dialogue model is asked for JSON corrections. Its output
    is validated (the span must occur in the message, the fix must differ) and
@@ -20,7 +20,8 @@ import logging
 import re
 import time
 from dataclasses import dataclass, field
-from functools import cache
+
+from core import japanese
 
 from .llm import DialogueUnavailable, get_client
 from .prompts import GRAMMAR_SYSTEM_PROMPT
@@ -32,43 +33,11 @@ ERROR = "error"
 HINT = "hint"  # style advice, not a grammar error
 
 
-@cache
-def _tagger():
-    import fugashi  # imported lazily: loading the dictionary takes ~0.2 s
-
-    return fugashi.Tagger()
-
-
-@dataclass
-class Token:
-    surface: str
-    pos: str  # UniDic pos1, e.g. 名詞, 動詞, 形容詞, 形状詞, 助動詞
-    form: str  # conjugation form, e.g. 終止形-一般
-    base: str  # dictionary form (orthBase)
-    start: int
-    end: int
+Token = japanese.Token
 
 
 def tokenize(text: str) -> list[Token]:
-    tokens, pos = [], 0
-    for word in _tagger()(text):
-        start = text.find(word.surface, pos)
-        if start < 0:  # should not happen; fall back to running position
-            start = pos
-        end = start + len(word.surface)
-        feature = word.feature
-        tokens.append(
-            Token(
-                surface=word.surface,
-                pos=feature.pos1 or "",
-                form=feature.cForm or "",
-                base=feature.orthBase or word.surface,
-                start=start,
-                end=end,
-            )
-        )
-        pos = end
-    return tokens
+    return japanese.tokenize(text)
 
 
 def _finding(rule, category, span, fix, explain, start, severity=ERROR):
@@ -152,7 +121,8 @@ def rule_naadj_i(text, tokens):
     """静かいです → 静かです (na-adjectives do not take い)."""
     out = []
     for adj, extra in zip(tokens, tokens[1:], strict=False):
-        if adj.pos == "形状詞" and extra.surface == "い" and extra.pos != "動詞":
+        # IPADIC tags this い as a verb (いる); after a na-adjective stem it is always wrong.
+        if adj.pos == "形状詞" and extra.surface == "い":
             span = text[adj.start : extra.end]
             out.append(
                 _finding(
@@ -259,6 +229,13 @@ def rule_polite_mix(text, tokens):
 # Path nouns legitimately take を with motion verbs (道を行く = go along the road).
 _PATH_NOUNS = "道|みち|橋|はし|川|かわ|通り|とおり|廊下|角|かど|空|そら|公園の中"
 
+# Common N5/N4 na-adjectives (kanji and kana spellings).
+_NA_ADJECTIVES = (
+    "静か|しずか|有名|ゆうめい|元気|げんき|好き|すき|便利|べんり|不便|ふべん|上手|じょうず|"
+    "下手|へた|暇|ひま|簡単|かんたん|親切|しんせつ|大変|たいへん|大切|たいせつ|丈夫|じょうぶ|"
+    "賑やか|にぎやか|綺麗|きれい"
+)
+
 REGEX_RULES = [
     {
         "rule": "MOTION_WO",
@@ -271,6 +248,15 @@ REGEX_RULES = [
         "fix": lambda m: "に" + m.group("verb"),
         "explain": "Use に (or へ) for the place you go to, come to or return to.",
         "unless_before": re.compile(rf"({_PATH_NOUNS})$"),
+    },
+    {
+        # Fallback for na-adjectives the tokeniser splits oddly (静かい -> 静 + かい).
+        "rule": "NAADJ_I",
+        "category": "na-adjective with い",
+        "pattern": re.compile(r"(?P<span>(?P<adj>" + _NA_ADJECTIVES + r")い)(?![っるまらりれろ])"),
+        "fix": lambda m: m.group("adj"),
+        "explain": "This is a na-adjective, so it does not end in い. Say …です, or …な before a "
+        "noun.",
     },
     {
         "rule": "SUMU_DE",
@@ -329,7 +315,9 @@ def rule_findings(text: str) -> list[dict]:
     findings = _regex_findings(text)
     for rule in TOKEN_RULES:
         findings.extend(rule(text, tokens))
-    return sorted(findings, key=lambda f: (f["start"], f["rule"]))
+    # The token rule and its regex fallback can both catch the same na-adjective error.
+    unique = {(f["rule"], f["start"]): f for f in findings}
+    return sorted(unique.values(), key=lambda f: (f["start"], f["rule"]))
 
 
 # ---------------------------------------------------------------------------

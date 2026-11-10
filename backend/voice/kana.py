@@ -2,7 +2,7 @@
 
 Japanese has no spaces, so ASR accuracy is measured as character error rate
 (CER). Raw CER penalises legitimate spelling variation (私 vs わたし), so both
-texts are converted to katakana readings with fugashi + UniDic and stripped of
+texts are converted to katakana readings (core.japanese, janome/IPADIC) and stripped of
 punctuation first. This is the same normalisation the evaluation scripts use
 (``eval/asr_cer.py`` imports this module), so the score a learner sees and the
 figure in the report are computed identically.
@@ -16,7 +16,7 @@ import re
 import unicodedata
 from dataclasses import dataclass
 
-from dialogue.grammar import _tagger
+from core import japanese
 
 # Punctuation and the long-vowel mark are ignored, exactly as in the Phase 3 spike
 # (eval/spike/kana.py), so app scores and reported CER figures stay comparable.
@@ -48,12 +48,8 @@ class Word:
 
 def words(text: str) -> list[Word]:
     out = []
-    for token in _tagger()(clean(text)):
-        kana = (
-            READING_OVERRIDES.get(token.surface)
-            or getattr(token.feature, "kana", None)
-            or token.surface
-        )
+    for token in japanese.tokenize(clean(text)):
+        kana = READING_OVERRIDES.get(token.surface) or token.reading or token.surface
         out.append(Word(token.surface, hira_to_kata(kana)))
     return out
 

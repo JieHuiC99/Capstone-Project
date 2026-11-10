@@ -25,7 +25,8 @@ from django.conf import settings
 from django.utils import timezone
 from transitions import Machine, MachineError
 
-from .grammar import _tagger
+from core import japanese
+
 from .llm import DialogueUnavailable, get_client
 
 MATCH_PATTERN = "pattern"
@@ -144,7 +145,7 @@ def _hits(pattern: str, norm: str, words: set[str]) -> bool:
 
 def match_pattern(state: dict, text: str) -> str | None:
     norm = normalise(text)
-    words = {w.surface for w in _tagger()(norm)}
+    words = japanese.surfaces(norm)
     for intent in state.get("intents", []):
         if any(_hits(p, norm, words) for p in intent["patterns"]):
             return intent["name"]
