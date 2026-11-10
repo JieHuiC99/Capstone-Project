@@ -133,6 +133,11 @@ ROLEPLAY_MODEL_FALLBACK = env.bool("ROLEPLAY_MODEL_FALLBACK", default=False)
 # ---------------------------------------------------------------------------
 # Voice (docs/adr/003, 005). The real engines need requirements-voice.txt.
 # ---------------------------------------------------------------------------
+# Off by default (ADR-006): the speech models need unsigned native libraries that
+# Windows Smart App Control can block. The app hides the microphone when off and
+# speaks replies with the phone's own text-to-speech instead.
+VOICE_ASR_ENABLED = env.bool("VOICE_ASR_ENABLED", default=False)
+VOICE_SERVER_TTS_ENABLED = env.bool("VOICE_SERVER_TTS_ENABLED", default=False)
 VOICE_DECODER = env("VOICE_DECODER", default="voice.engines.FFmpegDecoder")
 VOICE_ASR = env("VOICE_ASR", default="voice.engines.WhisperASR")
 VOICE_TTS = env("VOICE_TTS", default="voice.engines.PiperTTS")
@@ -150,12 +155,14 @@ VOICE_MEDIA_ROOT = env(
 VOICE_REPLY_RETENTION_HOURS = env.int("VOICE_REPLY_RETENTION_HOURS", default=24)
 # Mock tests: free-text similarity (FR-CERT-02). Thresholds are provisional until
 # calibrated against human judgements (eval/cert_similarity.py).
-CERT_SIMILARITY = env("CERT_SIMILARITY", default="cert.similarity.HybridSimilarity")
+# Pure-Python kana similarity by default (ADR-006); set to
+# cert.similarity.HybridSimilarity to use the Japanese BERT model (needs requirements-voice).
+CERT_SIMILARITY = env("CERT_SIMILARITY", default="cert.similarity.KanaSimilarity")
 CERT_BERT_MODEL = env("CERT_BERT_MODEL", default="sonoisa/sentence-bert-base-ja-mean-tokens-v2")
 CERT_FULL_CREDIT = env.float("CERT_FULL_CREDIT", default=0.85)
 CERT_HALF_CREDIT = env.float("CERT_HALF_CREDIT", default=0.70)
 # Load the voice models when runserver starts, so the first spoken turn is not a cold start.
-VOICE_WARMUP = env.bool("VOICE_WARMUP", default=True)
+VOICE_WARMUP = env.bool("VOICE_WARMUP", default=True)  # only acts when ASR/TTS are enabled
 
 # ---------------------------------------------------------------------------
 # Django REST Framework

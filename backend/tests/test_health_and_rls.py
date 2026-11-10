@@ -30,3 +30,32 @@ def test_NFR_SEC_03_rls_enabled_on_all_public_tables():
 def test_NFR_SEC_03_hardening_is_idempotent():
     assert harden_public_schema(connection) == []  # nothing left to change
     call_command("check_rls")  # raises CommandError if any table is exposed
+
+
+@pytest.mark.django_db
+def test_NFR_COST_01_features_endpoint_reports_switched_off_voice(client_for, settings):
+    """ADR-006: the app learns which features this server offers, without loading models."""
+    import sys
+    import uuid
+
+    settings.VOICE_ASR_ENABLED = False
+    settings.VOICE_SERVER_TTS_ENABLED = False
+    settings.CERT_SIMILARITY = "cert.similarity.KanaSimilarity"
+    data = client_for(uuid.uuid4()).get("/api/features/").data
+    assert data["speech_input"] is False and data["server_speech"] is False
+    assert data["free_text_scoring"] == "KanaSimilarity"
+    assert "torch" not in sys.modules
+
+
+@pytest.mark.django_db
+def test_FR_VOICE_01_voice_endpoints_refuse_when_switched_off(client_for, settings):
+    import uuid
+
+    settings.VOICE_ASR_ENABLED = False
+    settings.VOICE_SERVER_TTS_ENABLED = False
+    client = client_for(uuid.uuid4())
+    assert client.post("/api/voice/practice/", {}, format="multipart").status_code == 503
+    assert client.get("/api/voice/sentences/1/audio/").status_code == 503
+    cid = client.post("/api/conversations/", {}, format="json").data["id"]
+    response = client.post(f"/api/conversations/{cid}/voice/", {}, format="multipart")
+    assert response.status_code == 503 and response.data["code"] == "voice_unavailable"

@@ -1,6 +1,6 @@
 # Requirements Baseline
 
-> **Status: DRAFT v0.6 (8 Nov 2026). Not yet agreed with the supervisor.**
+> **Status: DRAFT v0.7 (10 Nov 2026). Not yet agreed with the supervisor.**
 > This is the list that Verification & Validation is measured against. Once
 > agreed, changes are recorded in the change log at the bottom.
 
@@ -144,6 +144,7 @@ motivates the requirement.
 |---|---|---|
 | 0.1 | 14 Oct 2026 | First draft from the CP1 proposal and the kickoff seed list. |
 | 0.2 | 28 Oct 2026 | FR-AUTH-01 reset uses an emailed code; questions 10 (UAT email) and 11 (ADR-003 stack changes) added. |
+| 0.7 | 10 Nov 2026 | ADR-006: core API is pure Python on the signed python.org interpreter (Smart App Control). FR-VOICE-02 spoken replies use the phone's text-to-speech; speech input (FR-VOICE-01/03/04) is off by default and enabled only where Whisper can load. Local demo database is SQLite; Supabase remains the login provider. |
 | 0.6 | 8 Nov 2026 | All Could requirements implemented except NFR-COMPAT-02 (needs an iPhone). FR-FSRS-04 uses local notifications scheduled when the app is opened; FR-FSRS-05 reviews only cards cached at the last online fetch; FR-AUTH-04 uses Supabase's Google provider with PKCE and needs the provider configured by the developer. |
 | 0.5 | 8 Nov 2026 | FR-CERT-02 uses a Japanese Sentence-BERT model combined with kana similarity (pure BERT scored correct all-kana answers 0.30–0.51); thresholds provisional until compared with human judgements (L-20). Measured retention (NFR-EVAL-01, FR-DASH-01) uses the new `review_logs.state_before`. FR-DASH-02 readiness formula documented in `backend/dashboard/stats.py`. |
 | 0.4 | 8 Nov 2026 | ADR-005: the phone records AAC, decoded on the server with a bundled FFmpeg. FR-VOICE-03/04 feedback is recognition-based (kana-level CER alignment), not acoustic phoneme scoring; long-vowel length is not scored (L-18). FR-PRIV-01 account deletion uses the Supabase Auth Admin API with a backend-only secret key, and a token blocklist so the old token gets 401. |

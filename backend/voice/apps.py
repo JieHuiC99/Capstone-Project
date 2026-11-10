@@ -40,5 +40,6 @@ class VoiceConfig(AppConfig):
     def ready(self):
         from django.conf import settings
 
-        if settings.VOICE_WARMUP and should_warm_up(sys.argv, os.environ):
+        voice_on = settings.VOICE_ASR_ENABLED or settings.VOICE_SERVER_TTS_ENABLED
+        if voice_on and settings.VOICE_WARMUP and should_warm_up(sys.argv, os.environ):
             threading.Thread(target=warm_up, name="voice-warmup", daemon=True).start()

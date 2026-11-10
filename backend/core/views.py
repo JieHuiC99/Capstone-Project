@@ -19,3 +19,21 @@ def health(request):
         logger.exception("Health check could not connect to the database.")
         return Response({"status": "degraded", "database": "unavailable"}, status=503)
     return Response({"status": "ok", "database": "ok"})
+
+
+@api_view(["GET"])
+def features(request):
+    """What this server offers, so the app can hide what is switched off (ADR-006).
+
+    Answered from settings only: nothing here imports or loads a model.
+    """
+    from django.conf import settings
+
+    return Response(
+        {
+            "speech_input": settings.VOICE_ASR_ENABLED,
+            "server_speech": settings.VOICE_SERVER_TTS_ENABLED,
+            "dialogue_model": settings.DIALOGUE_MODEL,
+            "free_text_scoring": settings.CERT_SIMILARITY.rsplit(".", 1)[-1],
+        }
+    )

@@ -57,17 +57,24 @@ docs/      Requirements, traceability, test cases, data model, ADRs, sprint note
 
 ## Backend setup
 
+Windows Smart App Control can block unsigned native code, so the core API runs on the **signed
+python.org interpreter** with pure-Python packages only (ADR-006):
+
 ```powershell
-uv python install 3.12
-uv venv $env:USERPROFILE\.venvs\capstone-project --python 3.12
-& $env:USERPROFILE\.venvs\capstone-project\Scripts\Activate.ps1
+winget install -e --id Python.Python.3.12 --scope user
+& "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe" -m venv $env:USERPROFILE\.venvs\capstone-core
+$py = "$env:USERPROFILE\.venvs\capstone-core\Scripts\python.exe"
 
 cd backend
-uv pip install -r requirements-dev.txt
+& $py -m pip install --no-binary charset-normalizer -r requirements-dev.txt
+& $py manage.py sac_check          # every native module must show a valid signature
 Copy-Item .env.example .env      # then fill in the values
-python manage.py check
-python manage.py runserver 0.0.0.0:8000
+& $py manage.py check
+& $py manage.py runserver 0.0.0.0:8000
 ```
+
+Speech input (Whisper) and server speech (Piper) are optional and off by default
+(`VOICE_ASR_ENABLED`, `VOICE_SERVER_TTS_ENABLED`); see "Voice" below.
 
 Run the checks that CI runs:
 

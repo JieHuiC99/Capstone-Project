@@ -50,6 +50,11 @@ def too_large(request) -> Response | None:
     return None
 
 
+def feature_off(enabled: bool) -> Response | None:
+    """503 without touching the speech engines when the feature is switched off (ADR-006)."""
+    return None if enabled else Response(VOICE_UNAVAILABLE, status=503)
+
+
 def audio_error(exc: AudioError) -> Response:
     return Response({"detail": str(exc), "code": "audio_invalid"}, status=400)
 
@@ -74,6 +79,8 @@ class SentenceAudioView(APIView):
     """GET a model reading of a practice sentence (synthesised once, then cached)."""
 
     def get(self, request, pk):
+        if off := feature_off(settings.VOICE_SERVER_TTS_ENABLED):
+            return off
         sentence = generics.get_object_or_404(PracticeSentence, pk=pk)
         try:
             return wav_response(services.reference_audio(sentence))
@@ -85,6 +92,8 @@ class PracticeView(APIView):
     """POST a recording of a practice sentence; returns transcript, score and highlights."""
 
     def post(self, request):
+        if off := feature_off(settings.VOICE_ASR_ENABLED):
+            return off
         if rejected := too_large(request):
             return rejected
         data = PracticeUploadSerializer(data=request.data)
@@ -122,6 +131,8 @@ class ConversationVoiceView(UserScopedQuerysetMixin, generics.GenericAPIView):
     queryset = Conversation.objects.select_related("user", "scenario")
 
     def post(self, request, pk):
+        if off := feature_off(settings.VOICE_ASR_ENABLED):
+            return off
         if rejected := too_large(request):
             return rejected
         conversation = self.get_object()
