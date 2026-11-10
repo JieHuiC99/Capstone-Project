@@ -136,3 +136,17 @@ def test_NFR_EVAL_01_backfill_migration_logic():
 
     migration.backfill(apps, None)
     assert dict(ReviewLog.objects.values_list("id", "state_before")) == recorded
+
+
+def test_FR_DASH_01_demo_seed_fills_progress_and_refuses_twice():
+    from django.core.management import call_command
+    from django.core.management.base import CommandError
+
+    profile = Profile.objects.create(user_id=uuid.uuid4(), level="N5")
+    call_command("seed_demo", "--latest")
+    figures = stats.learner_stats(profile.pk)
+    assert figures["retention"]["n"] > 0
+    assert sum(d["count"] for d in figures["reviews_per_day"]) > 20
+    assert len(figures["mock_tests"]) == 1
+    with pytest.raises(CommandError, match="already has reviews"):
+        call_command("seed_demo", "--latest")
