@@ -32,6 +32,14 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T | typeof TIM
   });
 }
 
+/**
+ * React Native uploads a file only from a URI with a scheme; Android recorders can report a
+ * bare path (/data/...), which makes the upload fail as a network error.
+ */
+export function fileUri(uri: string): string {
+  return uri.startsWith("/") ? `file://${uri}` : uri;
+}
+
 function describe(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
@@ -129,7 +137,8 @@ export function useVoiceRecorder(onTake: (take: Take) => Promise<void>) {
       );
     }
     try {
-      await onTakeRef.current({ uri, stoppedAt });
+      console.log(`[voice] recorded ${uri.split(":")[0] || "path"} file, uploading`);
+      await onTakeRef.current({ uri: fileUri(uri), stoppedAt });
     } catch (e) {
       // Screens show their own upload errors; this only catches the unexpected.
       setError(describe(e));

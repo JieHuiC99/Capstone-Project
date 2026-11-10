@@ -47,7 +47,12 @@ export async function apiFetch<T>(path: string, options: ApiRequestInit = {}): P
         ...init.headers,
       },
     });
-  } catch {
+  } catch (e) {
+    // Visible in the Expo terminal; never includes the token.
+    console.warn(`[api] ${init.method ?? "GET"} ${path} failed:`, e instanceof Error ? e.message : e);
+    if (controller.signal.aborted) {
+      throw new ApiError(0, "The server took too long to answer. Please try again.");
+    }
     throw new ApiError(
       0,
       `Cannot reach the server at ${config.apiBaseUrl}. Check that the backend is running and the phone is on the same network.`,

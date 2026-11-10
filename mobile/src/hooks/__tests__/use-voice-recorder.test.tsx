@@ -160,3 +160,13 @@ describe("FR-VOICE-01 mockRecorder hook", () => {
     expect(hook.result.current.phase).toBe("idle");
   });
 });
+
+describe("FR-VOICE-01 upload URI", () => {
+  test("test_FR_VOICE_01_bare_android_path_gets_a_file_scheme", () => {
+    const { fileUri } = jest.requireActual("../use-voice-recorder");
+    expect(fileUri("/data/user/0/host.exp.exponent/cache/rec.m4a")).toBe(
+      "file:///data/user/0/host.exp.exponent/cache/rec.m4a",
+    );
+    expect(fileUri("file:///x.m4a")).toBe("file:///x.m4a");
+  });
+});

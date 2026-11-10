@@ -16,9 +16,13 @@ const server = http.createServer((req, res) => {
   // One line per request (method, path without query, status, time). No headers, tokens or bodies.
   const started = Date.now();
   const path = (req.url ?? "").split("?")[0];
-  res.on("finish", () => {
+  const log = (status) => {
     const time = new Date().toTimeString().slice(0, 8);
-    console.log(`${time} ${req.method} ${path} ${res.statusCode} ${Date.now() - started} ms`);
+    console.log(`${time} ${req.method} ${path} ${status} ${Date.now() - started} ms`);
+  };
+  res.on("finish", () => log(res.statusCode));
+  res.on("close", () => {
+    if (!res.writableFinished) log("aborted (connection closed early)");
   });
   const upstream = http.request(
     {
