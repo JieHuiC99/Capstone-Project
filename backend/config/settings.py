@@ -138,8 +138,11 @@ ROLEPLAY_MODEL_FALLBACK = env.bool("ROLEPLAY_MODEL_FALLBACK", default=False)
 # speaks replies with the phone's own text-to-speech instead.
 VOICE_ASR_ENABLED = env.bool("VOICE_ASR_ENABLED", default=False)
 VOICE_SERVER_TTS_ENABLED = env.bool("VOICE_SERVER_TTS_ENABLED", default=False)
-VOICE_DECODER = env("VOICE_DECODER", default="voice.engines.FFmpegDecoder")
-VOICE_ASR = env("VOICE_ASR", default="voice.engines.WhisperASR")
+# Default: the local ASR service (services/asr, WebAssembly, ADR-008). The in-process
+# engines (voice.engines.FFmpegDecoder / WhisperASR) need requirements-voice.txt.
+VOICE_DECODER = env("VOICE_DECODER", default="voice.engines.ServiceDecoder")
+VOICE_ASR = env("VOICE_ASR", default="voice.engines.ServiceASR")
+VOICE_ASR_URL = env("VOICE_ASR_URL", default="http://127.0.0.1:8002")
 VOICE_TTS = env("VOICE_TTS", default="voice.engines.PiperTTS")
 WHISPER_MODEL = env("WHISPER_MODEL", default="openai/whisper-base")
 PIPER_REPO = "rhasspy/piper-voices"

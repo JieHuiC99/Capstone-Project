@@ -2,7 +2,7 @@
 
 A 10-minute walk-through of the working prototype on an Android phone (Expo Go), then questions.
 Everything runs on the laptop and phone, at zero cost, with nothing Smart App Control can block
-(ADR-006).
+(ADR-006, ADR-008).
 
 ## Before the meeting (once, ~10 min)
 
@@ -12,8 +12,8 @@ Everything runs on the laptop and phone, at zero cost, with nothing Smart App Co
 3. **Phone:** install **Expo Go**; join the same Wi-Fi as the laptop (or the phone's hotspot if campus
    Wi-Fi blocks device-to-device traffic). Make sure a Japanese text-to-speech voice is installed
    (Android Settings → Accessibility → Text-to-speech → Google → Install voice data → 日本語).
-4. **Start:** in the repo, `.\scripts\demo.ps1`, then scan the
-   QR code in the Expo window with Expo Go. If Windows shows an "Allow access?" prompt, choose Cancel.
+4. **Start:** in the repo, `.\scripts\demo.ps1` (first run downloads the 160 MB speech model), then
+   scan the QR code in the Expo window with Expo Go. Four windows open: speech, API, relay, Expo. If Windows shows an "Allow access?" prompt, choose Cancel.
 5. **Account:** sign up in the app on the phone and choose N5. Then give it realistic history:
    `& $env:USERPROFILE\.venvs\capstone-core\Scripts\python.exe backend\manage.py seed_demo --latest`
 6. Do a full rehearsal of the script below.
@@ -31,19 +31,22 @@ open each tab once.
 | 4 | Learn → Roleplay → カフェで注文 to the end | Human-authored state machine: the AI cannot take the conversation off-script; vocabulary is added at the end. | FR-RP-01/02 (one test per transition) |
 | 5 | Learn → Mock test: answer a few, submit | Scored on the server; answer key never sent before submission. | FR-CERT-01/02 |
 | 6 | Progress tab | Every figure is computed from the review logs (no stored progress table); recall has n and a 95% interval; readiness formula is shown. | FR-DASH-01/02, NFR-EVAL-01 |
+| 6b | Learn → Speaking practice: read 私は毎日学校に行きます aloud | Whisper base runs on the laptop in WebAssembly (no native code, so SAC can't block it); score from kana CER, wrong kana highlighted; stage timings stored. Then a spoken turn in Conversation (mic button). | FR-VOICE-01/03/04, NFR-PERF-01, ADR-008 |
 | 7 | Profile: furigana, speaking speed, reminders, delete data | Furigana toggle, phone voice speed, local reminders, privacy controls. | FR-UI-01, FR-FSRS-04, FR-PRIV-01 |
 
 ## What to say about voice (be upfront)
 
 - **Measured:** Whisper base + Qwen2.5-1.5B + Piper on this CPU-only laptop: about 2–3 s per spoken
   turn when warm (spike, 28 Oct / 8 Nov; ADR-003, ADR-005).
+- **Now (ADR-008):** Whisper base int8 in WebAssembly: kana CER 0.025 on the 5-sentence smoke set
+  (PyTorch: 0.068), ASR ≈1.5 s per sentence, 236–404 MB RAM, zero unsigned native files.
 - **Problem:** Windows Smart App Control on this laptop blocks unsigned native libraries, and its
   verdicts change daily. On 9–10 Nov it blocked libraries Whisper and Piper need.
 - **Response (ADR-006):** the core runs on a signed interpreter with pure-Python packages;
   - spoken replies use the phone's own TTS;
   - speech input is implemented and tested, but switched off unless the machine can load it.
-- **Ask:** can a faculty machine without SAC, or any GPU machine (Q3), run the voice evaluation
-  (CER, latency)?
+- **Ask (Q3, now with evidence):** approve ADR-008 (Whisper base through ONNX/WebAssembly instead
+  of PyTorch) for the CER and latency evaluation?
 
 ## Fallbacks
 
@@ -57,7 +60,7 @@ open each tab once.
 
 1. Agree the requirements baseline (`docs/requirements.md`, Q1), including roleplay as Must.
 2. **Ethics (Q2):** is clearance needed for the UAT? (The draft pack is in `docs/uat/`.)
-3. A machine for voice evaluation (Q3), given SAC (ADR-006).
+3. Approve ADR-008 (Whisper in WebAssembly) for the voice evaluation (Q3).
 4. A 7–10 day UAT window for retention data (Q5); MOS item for voice (Q7).
 5. Approval of the deviations: Piper/phone TTS instead of XTTS, Ollama, rules instead of LanguageTool,
    SQLite for local demos (`docs/report-evidence.md` §4).

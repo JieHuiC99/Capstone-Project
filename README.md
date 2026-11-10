@@ -14,12 +14,12 @@ Final-year capstone project (BSc Computer Science). Private academic repository.
 
 | # | Module | Core / reducible | Status |
 |---|---|---|---|
-| 1 | Authentication and profile (Supabase Auth) | Core | In progress (Sprint 1) |
-| 2 | AI chatbot and voice assistant (Whisper ASR → dialogue model → TTS) | **Protected core** | Planned |
-| 3 | FSRS flashcards and revision (py-fsrs) | **Protected core** | Planned |
-| 4 | Roleplay scenarios (human-authored, finite-state) | Core | Planned |
-| 5 | Certification preparation (N5/N4 mock questions) | Reducible | Planned |
-| 6 | Progress dashboard | Reducible | Planned |
+| 1 | Authentication and profile (Supabase Auth) | Core | Implemented; device tests in progress |
+| 2 | AI chatbot and voice assistant (Whisper ASR → dialogue model → TTS) | **Protected core** | Implemented; evaluation in progress |
+| 3 | FSRS flashcards and revision (py-fsrs) | **Protected core** | Implemented; retention data from UAT |
+| 4 | Roleplay scenarios (human-authored, finite-state) | Core | Implemented |
+| 5 | Certification preparation (N5/N4 mock questions) | Reducible | Implemented |
+| 6 | Progress dashboard | Reducible | Implemented |
 
 Requirement IDs, priorities and acceptance criteria are in
 [docs/requirements.md](docs/requirements.md).
@@ -73,8 +73,8 @@ Copy-Item .env.example .env      # then fill in the values
 & $py manage.py runserver 127.0.0.1:8001   # localhost only (see below)
 ```
 
-Speech input (Whisper) and server speech (Piper) are optional and off by default
-(`VOICE_ASR_ENABLED`, `VOICE_SERVER_TTS_ENABLED`); see "Voice" below.
+Speech input (Whisper) runs in a separate local service and is off unless
+`VOICE_ASR_ENABLED=true`; server speech (Piper) is off by default. See "Voice" below.
 
 Run the checks that CI runs:
 
@@ -88,11 +88,27 @@ pytest
 Tests never connect to Supabase: they use `TEST_DATABASE_URL` (PostgreSQL in
 CI, SQLite locally by default).
 
-### Voice (optional dependencies, ADR-005)
+### Speech input: local ASR service (ADR-008)
 
-Speech recognition (Whisper base), speech synthesis (Piper) and audio decoding
-(a bundled FFmpeg) are installed only on the machine that serves voice; CI and
-the tests run without them.
+Whisper base (int8 ONNX) and the AAC decoder run as **WebAssembly** inside Node, in
+`services/asr`, so Smart App Control has no native file to block. The service listens on
+127.0.0.1 only. `scripts/demo.ps1` does all of this for you; by hand:
+
+```powershell
+cd services\asr
+npm ci --ignore-scripts
+npm run fetch-model     # ~160 MB once, to ~/.cache/capstone, checksums verified
+npm test                # 9 tests, no model needed
+node server.mjs 8002    # then start Django with VOICE_ASR_ENABLED=true
+```
+
+`python manage.py sac_check` also checks the modules the running service has loaded.
+
+### Server speech and in-process voice (optional dependencies, ADR-005)
+
+Speech synthesis (Piper) and the older in-process engines (PyTorch Whisper, a bundled
+FFmpeg) are installed only on a machine that serves them and where Smart App Control
+allows them; CI and the tests run without them.
 
 ```powershell
 cd backend

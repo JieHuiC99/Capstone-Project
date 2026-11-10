@@ -1,7 +1,10 @@
-"""Audio decoding, speech recognition and speech synthesis (ADR-003, ADR-005).
+"""Audio decoding, speech recognition and speech synthesis (ADR-003, ADR-005, ADR-008).
 
-The real engines need the optional voice dependencies (``requirements-voice.txt``)
-and are imported lazily, so Django, CI and the test-suite run without them.
+Default: decoding and Whisper run in the local ASR service (``services/asr``, WebAssembly
+in Node, ADR-008), which Smart App Control cannot block; Django talks to it over
+localhost HTTP with ``requests``. The older in-process engines (FFmpeg, Transformers,
+Piper) need the optional ``requirements-voice.txt`` and are imported lazily, so
+Django, CI and the test-suite run without them.
 Which engines are used is set in settings (``VOICE_DECODER``, ``VOICE_ASR``,
 ``VOICE_TTS``); the test settings select the fakes.
 
@@ -11,9 +14,11 @@ not concurrency, is the constraint on the 7.7 GB laptop (ADR-005).
 
 import io
 import subprocess
+import sys
 import threading
 import time
 import wave
+from array import array
 from dataclasses import dataclass
 from functools import cache
 
@@ -58,7 +63,75 @@ def pcm16_wav(samples, rate: int) -> bytes:
 
 
 # ---------------------------------------------------------------------------
-# Decoding: phone AAC/m4a -> 16 kHz mono float32 (ADR-005)
+# Local ASR service (ADR-008): decoding and Whisper in WebAssembly, on 127.0.0.1
+# ---------------------------------------------------------------------------
+
+
+def _float32_bytes(samples) -> bytes:
+    pcm = samples if isinstance(samples, array) and samples.typecode == "f" else array("f", samples)
+    if sys.byteorder != "little":
+        pcm = array("f", pcm)
+        pcm.byteswap()
+    return pcm.tobytes()
+
+
+def _service_post(path: str, body: bytes, timeout: float):
+    import requests
+
+    try:
+        return requests.post(
+            f"{settings.VOICE_ASR_URL.rstrip('/')}{path}",
+            data=body,
+            headers={"Content-Type": "application/octet-stream"},
+            timeout=timeout,
+        )
+    except requests.RequestException as exc:
+        raise VoiceUnavailable("The speech service is not running.") from exc
+
+
+class ServiceDecoder:
+    """Phone AAC/m4a (or WAV) -> 16 kHz mono float32, decoded by the ASR service.
+
+    The upload is sent over localhost and never written to disk (NFR-PRIV-01).
+    """
+
+    name = "faad2-wasm (services/asr)"
+
+    def decode(self, data: bytes):
+        response = _service_post("/decode", data, timeout=30)
+        if response.status_code in (413, 422):
+            raise AudioError("The recording could not be read.")
+        if response.status_code != 200:
+            raise VoiceUnavailable(f"Speech service error {response.status_code}.")
+        samples = array("f")
+        samples.frombytes(response.content[: len(response.content) // 4 * 4])
+        if sys.byteorder != "little":
+            samples.byteswap()
+        return samples
+
+
+class ServiceASR:
+    """Whisper base (int8 ONNX) in WebAssembly, run by the ASR service."""
+
+    def __init__(self):
+        import requests
+
+        try:
+            health = requests.get(f"{settings.VOICE_ASR_URL.rstrip('/')}/health", timeout=5)
+            health.raise_for_status()
+            self.name = health.json()["model"]
+        except (requests.RequestException, ValueError, KeyError) as exc:
+            raise VoiceUnavailable("The speech service is not running.") from exc
+
+    def transcribe(self, samples) -> str:
+        response = _service_post("/transcribe", _float32_bytes(samples), timeout=60)
+        if response.status_code != 200:
+            raise VoiceUnavailable(f"Speech service error {response.status_code}.")
+        return str(response.json().get("text", "")).strip()
+
+
+# ---------------------------------------------------------------------------
+# In-process decoding: phone AAC/m4a -> 16 kHz mono float32 (ADR-005; optional)
 # ---------------------------------------------------------------------------
 
 
@@ -67,6 +140,8 @@ class FFmpegDecoder:
 
     The upload is passed on stdin and never written to disk (NFR-PRIV-01).
     """
+
+    name = "ffmpeg (imageio-ffmpeg)"
 
     def __init__(self):
         try:
@@ -97,6 +172,7 @@ class FFmpegDecoder:
 class FakeDecoder:
     """Test stand-in: any non-empty upload decodes to ``seconds`` of silence."""
 
+    name = "fake-decoder"
     seconds = 2.0
 
     def decode(self, data: bytes):

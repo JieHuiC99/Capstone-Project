@@ -28,7 +28,7 @@ def media_root() -> Path:
 
 
 def _models_used() -> dict:
-    return {"decoder": "ffmpeg (imageio-ffmpeg)", "asr": engines.asr().name}
+    return {"decoder": getattr(engines.decoder(), "name", "unknown"), "asr": engines.asr().name}
 
 
 def _recognise(data: bytes) -> tuple[str, dict]:
@@ -89,12 +89,15 @@ def converse(conversation: Conversation, data: bytes, device: dict):
     dialogue_ms = round((time.perf_counter() - turn_started) * 1000)
 
     reply_text = entries[-1]["text"]
-    try:
-        spoken = engines.synthesize(reply_text)
-        tts_name = engines.tts().name
-    except Exception:  # any TTS failure: keep the saved turn, just without audio
-        logger.exception("Speech synthesis failed after a saved turn; returning text only")
-        spoken, tts_name = None, "unavailable"
+    if not settings.VOICE_SERVER_TTS_ENABLED:
+        spoken, tts_name = None, "device"  # the phone speaks the reply itself (ADR-006)
+    else:
+        try:
+            spoken = engines.synthesize(reply_text)
+            tts_name = engines.tts().name
+        except Exception:  # any TTS failure: keep the saved turn, just without audio
+            logger.exception("Speech synthesis failed after a saved turn; returning text only")
+            spoken, tts_name = None, "unavailable"
     attempt = VoiceAttempt.objects.create(
         user=conversation.user,
         kind=VoiceAttempt.Kind.CONVERSATION,

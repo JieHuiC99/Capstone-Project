@@ -1,0 +1,4 @@
+engine,runtime,input,n,kana_cer_mean,asr_ms_median,load_ms,rss_mb,unsigned_native_files,cpu,date,note
+openai/whisper-base,PyTorch (Transformers) + FFmpeg,synthetic m4a s1-s5,5,0.068,751,~30000,~930,several (torch; SAC-blocked 9-10 Nov),i5-1240P,2026-11-08,previous path (ADR-005); 4 torch threads
+sherpa-onnx whisper-base int8,WebAssembly in Node 24 (sherpa-onnx 2.0.1),synthetic wav s1-s5,5,0.025,1427,925,401,0,i5-1240P,2026-11-10,Phase A spike; 1 thread (4 threads: same speed)
+sherpa-onnx whisper-base int8,WebAssembly in Node 24 + FAAD2 WebAssembly decoder,synthetic m4a s1-s5 via Django (eval/asr_cer.py),5,0.025,1446,~900,236-404,0,i5-1240P,2026-11-10,services/asr (ADR-008); decode 4-26 ms; all 44 loaded modules signed

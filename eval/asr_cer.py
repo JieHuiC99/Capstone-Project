@@ -1,7 +1,8 @@
 """Speech-recognition accuracy on real recordings (NFR-ACC-01).
 
-Runs each recording through exactly the app's path: the bundled FFmpeg decoder,
-then Whisper base (backend/voice/engines.py). It scores with the same
+Runs each recording through exactly the app's path: the engines set in settings
+(default: the local ASR service, services/asr, ADR-008: FAAD2 + Whisper base in
+WebAssembly; see backend/voice/engines.py). It scores with the same
 kana-normalised CER the learner sees (backend/voice/kana.py).
 
 Recordings: eval/audio/p01.<ext> ... p20.<ext> (git-ignored; m4a, wav, mp3 or
@@ -10,7 +11,7 @@ p01-p05 are also the reference sentences s1-s5. Optional speaker groups:
 eval/audio/<group>/pNN.<ext>, e.g. eval/audio/developer/, eval/audio/N5/
 (reported separately, as NFR-ACC-01 asks for CER by proficiency).
 
-Usage (backend venv with requirements-voice.txt):
+Usage (start the ASR service first: node services/asr/server.mjs):
   python eval/asr_cer.py
 Outputs:
   eval/results/asr_cer.csv          aggregate per group and overall (committed)
@@ -87,8 +88,8 @@ def main():
         print(f"{items[-1]['file']:24} kana CER {items[-1]['kana_cer']:.3f}  {heard.value}")
 
     meta = {
-        "asr_model": settings.WHISPER_MODEL,
-        "decoder": "ffmpeg (imageio-ffmpeg)",
+        "asr_model": engines.asr().name,
+        "decoder": getattr(engines.decoder(), "name", settings.VOICE_DECODER),
         "cpu": platform.processor() or platform.machine(),
         "date": dt.date.today().isoformat(),
     }

@@ -215,6 +215,25 @@ def test_FR_VOICE_02_spoken_turn_replies_with_audio_and_stage_timings(client_for
     assert audio.status_code == 200 and audio["Content-Type"] == "audio/wav"
 
 
+def test_FR_VOICE_02_server_speech_off_leaves_the_reply_to_the_phone(
+    client_for, fake_asr, settings
+):
+    """ADR-006/008: speech input on, server TTS off -> no synthesis, phone speaks."""
+    settings.VOICE_SERVER_TTS_ENABLED = False
+    user_id = uuid.uuid4()
+    client = client_for(user_id)
+    cid = start_chat(client)
+
+    response = client.post(
+        f"/api/conversations/{cid}/voice/", {"audio": recording()}, format="multipart"
+    )
+
+    assert response.status_code == 201, response.data
+    attempt = VoiceAttempt.objects.get(user_id=user_id)
+    assert attempt.model_versions["tts"] == "device" and attempt.tts_ms is None
+    assert response.data["attempt"]["has_audio"] is False
+
+
 def test_FR_VOICE_01_spoken_roleplay_turn_advances_the_scenario(client_for, fake_asr):
     call_command("seed_scenarios")
     from dialogue.models import Scenario

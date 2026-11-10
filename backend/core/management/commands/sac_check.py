@@ -7,6 +7,9 @@ standard-library modules. This command loads every app and the request-handling
 code paths, then lists each native module (.pyd/.dll) Python has imported with its
 Authenticode status, so a demo machine can be checked in seconds.
 
+If the local ASR service (services/asr, ADR-008) is listening on VOICE_ASR_URL's
+port, the modules loaded by that process are checked too.
+
 Usage: python manage.py sac_check   (exit code 1 if an unsigned native module is loaded)
 """
 
@@ -29,6 +32,7 @@ CORE_IMPORTS = [
     "dialogue.roleplay",
     "voice.views",
     "voice.kana",
+    "voice.engines",
     "cert.views",
     "dashboard.views",
     "core.japanese",
@@ -62,6 +66,29 @@ def signatures(files: list[Path]) -> dict[str, str]:
     return {row["p"]: row["s"] for row in rows}
 
 
+def asr_service_files() -> list[Path]:
+    """Modules loaded by the process listening on the ASR service port (Windows only)."""
+    from urllib.parse import urlparse
+
+    from django.conf import settings
+
+    port = urlparse(settings.VOICE_ASR_URL).port
+    if sys.platform != "win32" or not port:
+        return []
+    script = (
+        f"$c = Get-NetTCPConnection -State Listen -LocalPort {int(port)}"
+        " -ErrorAction SilentlyContinue"
+        " | Select-Object -First 1; if ($c) { (Get-Process -Id $c.OwningProcess).Modules"
+        " | ForEach-Object { $_.FileName } | ConvertTo-Json -Compress }"
+    )
+    result = subprocess.run(
+        ["powershell", "-NoProfile", "-Command", script],
+        capture_output=True, text=True, timeout=60, check=False,
+    )  # fmt: skip
+    data = json.loads(result.stdout or "[]")
+    return sorted({Path(p) for p in (data if isinstance(data, list) else [data])})
+
+
 class Command(BaseCommand):
     help = "List native modules loaded by the core API and their code-signing status."
 
@@ -73,6 +100,21 @@ class Command(BaseCommand):
         japanese.tokenize("私は学校に行きます。")  # exercise the tokeniser end to end
 
         files = loaded_native_files()
+        unsigned = self.report(files)
+        service = asr_service_files()
+        if service:
+            self.stdout.write(f"ASR service process ({len(service)} module(s)):")
+            unsigned += self.report(service)
+            files += service
+        else:
+            self.stdout.write("ASR service not running (speech input off or not started).")
+        if unsigned:
+            raise CommandError(f"{len(unsigned)} native module(s) without a valid signature.")
+        self.stdout.write(
+            self.style.SUCCESS(f"OK: {len(files)} native file(s), all with a valid signature.")
+        )
+
+    def report(self, files: list[Path]) -> list[Path]:
         status = signatures(files)
         unsigned = []
         for path in files:
@@ -80,8 +122,4 @@ class Command(BaseCommand):
             self.stdout.write(f"{state:>10}  {path}")
             if state not in ("Valid", "n/a"):
                 unsigned.append(path)
-        if unsigned:
-            raise CommandError(f"{len(unsigned)} native module(s) without a valid signature.")
-        self.stdout.write(
-            self.style.SUCCESS(f"OK: {len(files)} native file(s), all with a valid signature.")
-        )
+        return unsigned

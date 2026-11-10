@@ -8,24 +8,32 @@
   - A tiny Node.js relay (scripts\api-relay.mjs) listens on Wi-Fi and forwards to Django;
     Node already has its own inbound rule from installation.
   - Expo (also Node) serves the app to Expo Go and shows the QR code.
+  - The speech-recognition service (services\asr, Whisper base in WebAssembly, ADR-008) listens
+    on 127.0.0.1 only; speech input is switched on when its model is present.
   Uses only signed programs (python.org Python, Node, Ollama), so Windows Smart App
-  Control cannot block it (ADR-006). Speech input stays off; the phone speaks replies.
+  Control cannot block it (ADR-006, ADR-008). The phone speaks replies.
 
   Run from the repository root (your RemoteSigned policy already allows local scripts):
-      .\scripts\demo.ps1               prepare, then open three windows (API, relay, Expo + QR code)
-      .\scripts\demo.ps1 -Prepare      only warm up Ollama and prepare the database
-      .\scripts\demo.ps1 -Only api     run one part in the current window: api, relay or expo
+      .\scripts\demo.ps1               prepare, then open four windows (speech, API, relay, Expo + QR code)
+      .\scripts\demo.ps1 -Prepare      only warm up Ollama and prepare the database and speech model
+      .\scripts\demo.ps1 -NoVoice      as above, but with speech input off
+      .\scripts\demo.ps1 -Only api     run one part in the current window: asr, api, relay or expo
   Close the windows (or press Ctrl-C) to stop.
 #>
 param(
   [switch]$Prepare,
-  [ValidateSet("", "api", "relay", "expo")][string]$Only = ""
+  [switch]$NoVoice,
+  [ValidateSet("", "asr", "api", "relay", "expo")][string]$Only = ""
 )
 $ErrorActionPreference = "Stop"
 $repo = Split-Path -Parent $PSScriptRoot
 $py = Join-Path $env:USERPROFILE ".venvs\capstone-core\Scripts\python.exe"
 $djangoPort = 8001
 $relayPort = 8000
+$asrPort = 8002
+$asrDir = Join-Path $repo "services\asr"
+$asrModel = Join-Path $env:USERPROFILE ".cache\capstone\sherpa-onnx-whisper-base\base-decoder.int8.onnx"
+$voiceReady = (-not $NoVoice) -and (Test-Path $asrModel) -and (Test-Path (Join-Path $asrDir "node_modules"))
 
 function Step($text) { Write-Host "`n== $text" -ForegroundColor Cyan }
 function Warn($text) { Write-Host "  ! $text" -ForegroundColor Yellow }
@@ -36,9 +44,23 @@ $ip = (Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue |
 if (-not $ip) { throw "No Wi-Fi IPv4 address found. Connect to Wi-Fi (or a phone hotspot)." }
 
 # --- Single parts, run in the current window ----------------------------------------------
+if ($Only -eq "asr") {
+  Set-Location $asrDir
+  Write-Host "Speech recognition on 127.0.0.1:$asrPort (localhost only). Ctrl-C to stop." -ForegroundColor Cyan
+  node server.mjs $asrPort
+  return
+}
 if ($Only -eq "api") {
   Set-Location (Join-Path $repo "backend")
   $env:DJANGO_ALLOWED_HOSTS = "localhost,127.0.0.1,$ip"
+  if ($voiceReady) {
+    $env:VOICE_ASR_ENABLED = "true"
+    $env:VOICE_ASR_URL = "http://127.0.0.1:$asrPort"
+    Write-Host "Speech input on (ASR service on 127.0.0.1:$asrPort)." -ForegroundColor Cyan
+  } else {
+    $env:VOICE_ASR_ENABLED = "false"
+    Write-Host "Speech input off." -ForegroundColor Yellow
+  }
   Write-Host "API on 127.0.0.1:$djangoPort (localhost only). Ctrl-C to stop." -ForegroundColor Cyan
   & $py manage.py runserver "127.0.0.1:$djangoPort" --noreload
   return
@@ -80,13 +102,27 @@ $env:DJANGO_ALLOWED_HOSTS = "localhost,127.0.0.1,$ip"
 & $py manage.py seed_practice_sentences
 & $py manage.py sac_check | Select-Object -Last 1
 Pop-Location
+
+if (-not $NoVoice) {
+  Step "Preparing speech recognition (WebAssembly, no native code)"
+  Push-Location $asrDir
+  if (-not (Test-Path "node_modules")) { npm ci --ignore-scripts --no-audit --no-fund }
+  node fetch-model.mjs   # ~160 MB once, to your user cache; checksums verified
+  Pop-Location
+  $voiceReady = (Test-Path $asrModel) -and (Test-Path (Join-Path $asrDir "node_modules"))
+  if (-not $voiceReady) { Warn "Speech model not available: speech input stays off." }
+}
 if ($Prepare) { return }
 
 # --- Start the three parts in their own windows --------------------------------------------
 $self = Join-Path $repo "scripts\demo.ps1"
-foreach ($part in @("api", "relay", "expo")) {
+$parts = @("api", "relay", "expo")
+if ($voiceReady) { $parts = @("asr") + $parts }
+$extra = if ($NoVoice) { @("-NoVoice") } else { @() }
+foreach ($part in $parts) {
   Step "Starting '$part' in a new window"
-  Start-Process powershell -ArgumentList "-NoExit", "-File", $self, "-Only", $part
+  Start-Process powershell -ArgumentList (@("-NoExit", "-File", $self, "-Only", $part) + $extra)
+  if ($part -eq "asr") { Start-Sleep -Seconds 3 }   # let the model load before Django checks it
 }
 
 Start-Sleep -Seconds 12
@@ -97,7 +133,7 @@ try {
 
 # Read-only check: only Node should be reachable from the network.
 $exposed = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
-  Where-Object { $_.LocalAddress -notin @("127.0.0.1", "::1") -and $_.LocalPort -in @($relayPort, $djangoPort, 8081, 11434) } |
+  Where-Object { $_.LocalAddress -notin @("127.0.0.1", "::1") -and $_.LocalPort -in @($relayPort, $djangoPort, $asrPort, 8081, 11434) } |
   ForEach-Object { (Get-Process -Id $_.OwningProcess).ProcessName } | Sort-Object -Unique
 if ($exposed | Where-Object { $_ -ne "node" }) { Warn "Non-Node programs listening on the network: $($exposed -join ', ')" }
 Write-Host "Demo account history (once, after signing up on the phone):  & '$py' backend\manage.py seed_demo --latest"

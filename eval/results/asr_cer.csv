@@ -1,0 +1,3 @@
+group,n,kana_cer_mean,kana_cer_ci95,kana_cer_median,raw_cer_mean,asr_ms_median,asr_model,decoder,cpu,date
+smoketest,5,0.025,0.049,0.0,0.1889,1446,sherpa-onnx-wasm:whisper-base-int8,faad2-wasm (services/asr),"Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",2026-11-10
+ALL,5,0.025,0.049,0.0,0.1889,1446,sherpa-onnx-wasm:whisper-base-int8,faad2-wasm (services/asr),"Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",2026-11-10

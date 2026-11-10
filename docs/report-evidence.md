@@ -117,6 +117,7 @@ Each row needs the proposal section it changes, the reason with evidence, and a 
 | D8 | Pronunciation feedback (2.5.7) | Recognition-based kana alignment (word/mora highlight) | No acoustic phoneme model within scope | L-18, Q6 | Feng et al. (2021) on ASR and non-native speech |
 | D9 | Japanese-BERT similarity scoring | Sentence-BERT ja + kana hybrid | BERT alone penalised kana-only answers (0.30–0.51) | L-20 | Sentence-BERT (Reimers & Gurevych) *(verify citation)* |
 | D10 | Roleplay with AI interpretation | Authored FSM; model fallback off | 1.5B misread 3/8 off-script inputs | L-15 | Bounded/scripted dialogue for beginners *(source to find)* |
+| D12 | Whisper via HF Transformers (PyTorch) in the Django process | Whisper base int8 (ONNX) in WebAssembly via sherpa-onnx, in a localhost Node service; AAC decoded by FAAD2 in WebAssembly | Smart App Control blocked torch/FFmpeg-dependent libraries (9–10 Nov); WebAssembly loads no native code. Smoke set kana CER 0.025 vs 0.068, ASR 1.45 s vs 0.75 s, RAM 236–404 MB vs ~930 MB (`eval/results/asr_wasm_spike.csv`) | ADR-006, ADR-008, L-13, L-25 | Radford et al. (2023); WebAssembly (Haas et al., 2017) *(verify citation)* |
 | D11 | INT primary keys, users table | UUID profile key + BIGINT elsewhere; Supabase identity | Supabase Auth ids are UUIDs | ADR-001/002 | — |
 
 ## 5. Limitations for the discussion chapter

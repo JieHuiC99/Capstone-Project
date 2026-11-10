@@ -21,13 +21,17 @@ def should_warm_up(argv: list[str], environ) -> bool:
 
 
 def warm_up() -> None:
-    """Load the decoder, ASR and TTS and synthesise once, so the first turn is fast."""
+    """Load the enabled engines (and synthesise once), so the first turn is fast."""
+    from django.conf import settings
+
     from . import engines
 
     try:
-        engines.decoder()
-        engines.asr()
-        engines.synthesize("こんにちは。")
+        if settings.VOICE_ASR_ENABLED:
+            engines.decoder()
+            engines.asr()
+        if settings.VOICE_SERVER_TTS_ENABLED:
+            engines.synthesize("こんにちは。")
         logger.info("Voice engines loaded and warm.")
     except Exception as exc:  # voice is optional: the rest of the API still works
         logger.warning("Voice warm-up skipped: %s", exc)

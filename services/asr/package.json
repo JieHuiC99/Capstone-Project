@@ -1,0 +1,20 @@
+{
+  "name": "language-coach-asr",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local speech recognition for the backend: Whisper base in WebAssembly (ADR-008).",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs",
+    "fetch-model": "node fetch-model.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@audio/aac-decode": "1.0.2",
+    "sherpa-onnx": "2.0.1"
+  }
+}
