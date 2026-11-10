@@ -1,0 +1,85 @@
+# Week 7 (9–15 Nov 2026): prototype for the supervisor, SAC-proof runtime, speech input
+
+Factual record of work, decisions and problems. Recorded 10 Nov 2026.
+
+## Work done
+
+### Decisions recorded
+- **ADR-006 (accepted 10 Nov).** The core API runs on the signed python.org interpreter with
+  pure-Python packages, because Windows Smart App Control (SAC) blocked unsigned native libraries,
+  with verdicts changing daily.
+  - ES256 is checked with `ecdsa`;
+  - janome replaces MeCab;
+  - SQLite for local demos;
+  - `manage.py sac_check` lists every native file and its signature.
+- **No firewall or security setting is changed (developer's rule, 10 Nov).**
+  - Django listens on 127.0.0.1 only.
+  - A relay using only Node's built-in `http` (`scripts/api-relay.mjs`) carries the phone's requests,
+    under Node's existing inbound rule.
+  - Inbound rules that Windows had created for Python 3.12 were removed by the developer; rule count
+    afterwards: 682.
+- **ADR-007 (accepted 10 Nov).** Expo SDK 57 → 58, because the store's Expo Go supports only SDK 58.
+- **ADR-008 (accepted 10 Nov, plan approved).** Speech recognition runs as WebAssembly in a localhost
+  Node service (`services/asr`): sherpa-onnx Whisper base int8 + FAAD2 AAC decoder.
+
+### Built
+- **Supervisor demo kit:**
+  - `scripts/demo.ps1` starts four parts (speech, API, relay, Expo) in their own windows;
+  - `seed_demo` gives an account 14 days of history;
+  - the talk track is in `docs/demo/supervisor-demo.md`.
+- **Mobile:**
+  - tab navigation;
+  - spoken replies with the phone's own text-to-speech (`expo-speech`), with a speaking-speed setting;
+  - the microphone appears only when `/api/features/` reports speech input on.
+- **Speech input (ADR-008):**
+  - `ServiceDecoder` / `ServiceASR` engines;
+  - `sac_check` also checks the ASR service process;
+  - CI job "ASR service".
+- **Fixes from the phone run:**
+  - café roleplay accepts 1–10 people and shows an example when it doesn't understand (script v2);
+  - the Chat screen reopens the latest conversation, with a New button.
+- **Documents:**
+  - `docs/cost-inventory.md` (NFR-COST-01);
+  - test-case results from the first phone run;
+  - traceability updated.
+
+### Measurements
+- **Phone run, 10 Nov (Android, Expo Go SDK 58, Wi-Fi):**
+  - sign-up, 10 reviews, chat, a completed roleplay and a mock test; every request 200/201;
+  - chat warm turns 1.6–2.1 s;
+  - the first turn took 11.3 s because Ollama had unloaded the model after 60 idle minutes.
+- **ASR speed test (5 synthetic m4a clips, `eval/results/asr_wasm_spike.csv`):**
+
+  | Path | Kana CER | Median ASR | Load | RAM |
+  |---|---|---|---|---|
+  | WebAssembly (new) | 0.025 | 1,446 ms | ~0.9 s | 236–404 MB |
+  | PyTorch, 8 Nov | 0.068 | 751 ms | ~30 s | ~930 MB |
+
+  All 44 modules the service loads are signed.
+- **End to end through Django:** an m4a practice upload scored 100, with decode 175 ms, ASR 1,516 ms and
+  server total 1,854 ms.
+- **Tests:** 278 backend tests pass (2 PostgreSQL-only skipped), 36 jest and 9 Node tests.
+
+## Problems and how they were resolved
+
+- **SAC blocked the venv launcher and `regex` (9 Nov), then `pyopenjtalk` (10 Nov):** ADR-006.
+- **Binding Django to 0.0.0.0 made Windows add firewall rules:** localhost-only Django plus the Node
+  relay; the developer removed the rules.
+- **Expo Go reported "project is incompatible" (SDK 57 vs 58):** upgraded (ADR-007).
+  - Network resets during `npm install` were handled by regenerating `node_modules` and the lock file.
+- **Transformers.js would pull in native `onnxruntime-node` and `sharp`:** sherpa-onnx's WebAssembly
+  build was used instead.
+- **Android records only AAC/AMR/WebM (no Opus encoder):** FAAD2 compiled to WebAssembly decodes it.
+
+## Open (needs the developer, participants or the supervisor)
+
+- Recordings p01–p20 (NFR-ACC-01) and ≥ 30 spoken phone turns (NFR-PERF-01).
+- Grammar held-out set (FR-CHAT-02) and similarity labels (FR-CERT-02).
+- API latency run with a test account (NFR-PERF-03).
+- RLS check on Supabase (NFR-SEC-03).
+- Re-test the café roleplay and the unobserved steps of the phone test cases.
+- Supervisor (13 Nov):
+  - requirements baseline (Q1);
+  - ethics (Q2);
+  - ADR-008 for the voice evaluation (Q3);
+  - the deviation list.

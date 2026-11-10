@@ -1,0 +1,59 @@
+# Cost and licence inventory (NFR-COST-01)
+
+**Requirement:** every component is free and open-source, with zero recurring cost and no usage-capped
+paid service. Where a free tier has quotas, the quota and the project's use of it are stated.
+
+Checked 10 Nov 2026:
+- Python licences from the installed package metadata (`capstone-core` venv);
+- Node licences from `package.json`;
+- Supabase limits from the Supabase documentation.
+
+## Runtime components
+
+| Component | Version | Role | Licence | Cost | Quota / cap that applies |
+|---|---|---|---|---|---|
+| Python (python.org, signed) | 3.12 | Backend runtime | PSF-2.0 | Free | — |
+| Django | 5.2.18 LTS | API | BSD-3-Clause | Free | — |
+| Django REST framework | 3.18.3 | API | BSD-3-Clause | Free | — |
+| django-environ, django-cors-headers | 0.14.0, 4.9.0 | Settings, CORS | MIT | Free | — |
+| PyJWT, ecdsa | 2.15.1, 0.19.2 | Token claims, ES256 signature | MIT | Free | — |
+| fsrs (py-fsrs) | 6.3.2 | Scheduler | MIT | Free | — |
+| transitions | 0.9.3 | Roleplay FSM | MIT | Free | — |
+| janome (IPADIC) | 0.5.1 | Japanese tokeniser | Apache-2.0 (IPADIC: permissive NAIST licence) | Free | — |
+| requests (+ urllib3, idna, certifi, charset-normalizer) | 2.34.2 | HTTP to JWKS, Ollama, ASR service | Apache-2.0 / MIT / BSD / MPL-2.0 | Free | — |
+| SQLite (standard library) | — | Local demo database | Public domain | Free | — |
+| PostgreSQL driver psycopg (CI and Supabase only) | 3.x | Database | LGPL-3.0 | Free | — |
+| Node.js | 24 LTS | Relay, ASR service, Expo tooling | MIT | Free | — |
+| sherpa-onnx (WebAssembly) | 2.0.1 | Whisper inference (ADR-008) | Apache-2.0 | Free | — |
+| @audio/aac-decode (FAAD2, WebAssembly) | 1.0.2 | AAC decoding | GPL-2.0 | Free | Copyleft: fine for this non-distributed prototype; a distributed build would need GPL-compatible terms or another decoder |
+| Whisper base weights (OpenAI; sherpa-onnx int8 export) | — | Speech recognition | MIT | Free | — |
+| Ollama | — | Local LLM runtime | MIT | Free | — |
+| Qwen2.5-1.5B-Instruct | — | Dialogue model | Apache-2.0 | Free | — (the 3B variant used only in the 6 Nov comparison has the Qwen Research licence) |
+| Piper TTS (optional, off by default) | — | Server speech | Open source (MIT for the original release; check the version installed) | Free | Japanese voice dataset licence to verify before any use beyond the spike |
+| Expo SDK / React Native | 58 / 0.88 | Mobile app | MIT | Free | — |
+| Expo Go (Play Store) | SDK 58 | Runs the app on test phones | Free app | Free | No EAS Build/Update services are used |
+| supabase-js | 2.x | Sign-in on the phone | MIT | Free | — |
+| Phone text-to-speech (expo-speech → Android/iOS TTS) | — | Spoken replies | Part of the OS | Free | Voice quality varies by device (L-25) |
+
+## Hosted services (free tiers)
+
+| Service | Use | Free-tier limit | Project's expected use | Risk |
+|---|---|---|---|---|
+| **Supabase Free** (Auth + Postgres) | Sign-in; optional hosted DB | 500 MB database per project (then read-only); 50,000 MAU; 5 GB egress; 2 free projects | < 20 accounts; DB tens of MB | **Paused after 7 days of low activity** (warning email first; restore within 90 days). Built-in email ≈2/hour to team addresses only (L-12). |
+| GitHub (private repository) + Actions | Code, CI | Monthly Actions minutes on private repositories (GitHub Free plan) | 4 short jobs per push | CI can stop for the rest of the month if minutes run out. It is a development tool, not part of the product. |
+| Hugging Face Hub | One-off model downloads | Free, no account needed | ~160 MB once (ASR model), checksummed | — |
+
+No paid API, no card on file, and no usage-capped *product* dependency. A Supabase pause or the Actions
+minute limit affects development only, not running costs.
+
+## Content
+
+| Content | Source | Licence |
+|---|---|---|
+| N5 vocabulary (718 items) | elzup/jlpt-word-list via open-anki-jlpt-decks, from the tanos.co.uk list | Repo MIT; underlying list Creative Commons Attribution, **to verify** (`backend/learning/data/SOURCES.md`) |
+| Practice sentences, grammar questions, roleplay scripts | Authored for this project | Repository licence |
+
+## Actions before UAT
+- **Supabase:** open the dashboard or use the app at least every few days, so the project isn't paused
+  during the 7–10 day UAT window.
+- **Content:** verify the N5 list's Creative Commons attribution (FR-CONT-01).
