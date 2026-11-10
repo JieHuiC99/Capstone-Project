@@ -175,7 +175,7 @@ export function ConversationView({ conversation, onChange, header, footer, place
             <View style={[styles.bubble, styles.partner]}>
               <ActivityIndicator color={colors.primary} />
             </View>
-          ) : null
+          ) : undefined
         }
       />
       <View style={styles.bottom}>

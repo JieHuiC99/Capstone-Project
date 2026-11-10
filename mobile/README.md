@@ -1,6 +1,6 @@
 # Mobile app (Expo, TypeScript)
 
-React Native client for the language-learning prototype, built with Expo SDK 57
+React Native client for the language-learning prototype, built with Expo SDK 58 (ADR-007)
 and Expo Router. Screens live in `src/app/` (one file per route); other code
 (components, hooks, API client) lives elsewhere under `src/`.
 

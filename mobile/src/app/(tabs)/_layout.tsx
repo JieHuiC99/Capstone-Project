@@ -34,7 +34,10 @@ export default function TabsLayout() {
             title: tab.title,
             headerTitle: tab.header,
             tabBarAccessibilityLabel: tab.title,
-            tabBarIcon: ({ color, size }) => <Ionicons name={tab.icon} color={color} size={size} />,
+            // SDK 58 types allow a null colour; fall back to the theme's muted colour.
+            tabBarIcon: ({ color, size }) => (
+              <Ionicons name={tab.icon} color={typeof color === "string" ? color : colors.muted} size={size} />
+            ),
           }}
         />
       ))}
