@@ -27,7 +27,12 @@ RECENT_CONVERSATIONS = 20
 
 
 class ConversationListCreateView(UserScopedQuerysetMixin, generics.GenericAPIView):
-    """GET the learner's recent conversations; POST starts a free chat (FR-CHAT-01)."""
+    """GET the learner's recent conversations; POST starts a free chat (FR-CHAT-01).
+
+    POST {"resume": true} reopens the learner's most recent free chat (200) and only
+    creates one (201) if there is none, so opening the Chat screen does not pile up
+    empty conversations.
+    """
 
     queryset = Conversation.objects.all()
 
@@ -38,8 +43,18 @@ class ConversationListCreateView(UserScopedQuerysetMixin, generics.GenericAPIVie
     def post(self, request):
         data = ConversationCreateSerializer(data=request.data)
         data.is_valid(raise_exception=True)
+        mode = data.validated_data["mode"]
+        if data.validated_data["resume"]:
+            latest = (
+                self.get_queryset()
+                .filter(mode=mode, scenario__isnull=True)
+                .order_by("-updated_at")
+                .first()
+            )
+            if latest is not None:
+                return Response(ConversationSerializer(latest).data)
         profile, _ = Profile.objects.get_or_create(user_id=request.user.id)
-        conversation = Conversation.objects.create(user=profile, mode=data.validated_data["mode"])
+        conversation = Conversation.objects.create(user=profile, mode=mode)
         return Response(ConversationSerializer(conversation).data, status=status.HTTP_201_CREATED)
 
 

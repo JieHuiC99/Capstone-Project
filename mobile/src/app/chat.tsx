@@ -1,7 +1,9 @@
+import { Stack } from "expo-router";
 import { useEffect, useState } from "react";
+import { Pressable, Text } from "react-native";
 
 import { ConversationView } from "@/components/conversation-view";
-import { Button, CenteredLoading, ErrorMessage, Screen } from "@/components/ui";
+import { Button, CenteredLoading, colors, ErrorMessage, Screen } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
 import { startChat, type Conversation } from "@/lib/chat";
 
@@ -10,17 +12,18 @@ export default function ChatScreen() {
   const [conversation, setConversation] = useState<Conversation | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [fresh, setFresh] = useState(false);
 
   useEffect(() => {
     let active = true;
     setError(null);
-    startChat()
+    startChat({ fresh })
       .then((created) => active && setConversation(created))
       .catch((e) => active && setError(errorMessage(e)));
     return () => {
       active = false;
     };
-  }, [attempt]);
+  }, [attempt, fresh]);
 
   if (error) {
     return (
@@ -32,11 +35,33 @@ export default function ChatScreen() {
   }
   if (!conversation) return <CenteredLoading />;
 
+  const startNew = () => {
+    setConversation(null);
+    setFresh(true);
+    setAttempt((n) => n + 1);
+  };
+
   return (
-    <ConversationView
-      conversation={conversation}
-      onChange={setConversation}
-      placeholder="日本語で話しましょう (e.g. 週末に映画を見ました。)"
-    />
+    <>
+      <Stack.Screen
+        options={{
+          headerRight: () => (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Start a new conversation"
+              onPress={startNew}
+              hitSlop={12}
+            >
+              <Text style={{ color: colors.primary, fontSize: 16, fontWeight: "600" }}>New</Text>
+            </Pressable>
+          ),
+        }}
+      />
+      <ConversationView
+        conversation={conversation}
+        onChange={setConversation}
+        placeholder="日本語で話しましょう (e.g. 週末に映画を見ました。)"
+      />
+    </>
   );
 }

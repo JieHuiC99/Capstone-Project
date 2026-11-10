@@ -93,6 +93,26 @@ def test_FR_CHAT_01_list_shows_own_conversations_only(client_for):
     assert [c["id"] for c in listed] == [alice_id]
 
 
+def test_FR_CHAT_01_resume_reopens_latest_chat(client_for):
+    client = client_for(uuid.uuid4())
+    first = client.post(LIST_URL, {"resume": True}, format="json")
+    assert first.status_code == 201
+    again = client.post(LIST_URL, {"resume": True}, format="json")
+    assert again.status_code == 200 and again.data["id"] == first.data["id"]
+    fresh = client.post(LIST_URL, {}, format="json")
+    assert fresh.status_code == 201 and fresh.data["id"] != first.data["id"]
+    latest = client.post(LIST_URL, {"resume": True}, format="json")
+    assert latest.data["id"] == fresh.data["id"]
+    assert Conversation.objects.count() == 2
+
+
+def test_NFR_SEC_01_resume_never_returns_another_learners_chat(client_for):
+    alice = client_for(uuid.uuid4())
+    alice_id = alice.post(LIST_URL, {"resume": True}, format="json").data["id"]
+    bob = client_for(uuid.uuid4()).post(LIST_URL, {"resume": True}, format="json")
+    assert bob.status_code == 201 and bob.data["id"] != alice_id
+
+
 def test_FR_CHAT_04_report_partner_message(client_for):
     user_id = uuid.uuid4()
     client = client_for(user_id)

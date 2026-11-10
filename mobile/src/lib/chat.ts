@@ -77,11 +77,14 @@ export type TurnResult = {
   messages: Message[];
 };
 
-/** FR-CHAT-01: start a free conversation. */
-export const startChat = () =>
+/**
+ * FR-CHAT-01: open a free conversation. By default the learner's latest chat is
+ * reopened; `{ fresh: true }` always starts a new one.
+ */
+export const startChat = ({ fresh = false }: { fresh?: boolean } = {}) =>
   apiFetch<Conversation>("/api/conversations/", {
     method: "POST",
-    body: JSON.stringify({ mode: "chat" }),
+    body: JSON.stringify({ mode: "chat", resume: !fresh }),
   });
 
 export const getConversation = (id: number) =>
