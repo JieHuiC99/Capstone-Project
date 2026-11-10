@@ -117,7 +117,7 @@ export default function ReviewScreen() {
             : "Come back later: cards appear when FSRS predicts you are about to forget them."}
         </Body>
         <Button title="Check for more cards" variant="secondary" onPress={load} />
-        <Button title="Back to home" onPress={() => router.back()} />
+        <Button title="Back to home" onPress={() => router.navigate("/")} />
       </Screen>
     );
   }

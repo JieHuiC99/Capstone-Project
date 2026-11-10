@@ -31,3 +31,10 @@ describe("FR-UI-01 furigana readings", () => {
     expect(readingFor(token("居", "いる", "いる"))).toBeNull();
   });
 });
+
+describe("FR-UI-01 surface readings from the server (ADR-006)", () => {
+  test("test_FR_UI_01_surface_reading_is_used_when_present", () => {
+    expect(readingFor({ surface: "飲み", base: "飲む", reading: "のむ", surface_reading: "ノミ" })).toBe("のみ");
+    expect(readingFor({ surface: "来", base: "来る", reading: "くる", surface_reading: "キ" })).toBe("き");
+  });
+});

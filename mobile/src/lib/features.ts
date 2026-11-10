@@ -1,0 +1,41 @@
+import { useEffect, useState } from "react";
+
+import { apiFetch } from "./api";
+
+/** What this server offers (GET /api/features/, ADR-006). */
+export type Features = {
+  speech_input: boolean; // Whisper speech recognition on the server
+  server_speech: boolean; // Piper audio from the server (otherwise the phone speaks)
+  dialogue_model: string;
+  free_text_scoring: string;
+};
+
+const OFF: Features = {
+  speech_input: false,
+  server_speech: false,
+  dialogue_model: "",
+  free_text_scoring: "",
+};
+
+let cached: Promise<Features> | null = null;
+
+/** Fetched once per app run; anything unknown counts as switched off. */
+export function getFeatures(): Promise<Features> {
+  cached ??= apiFetch<Features>("/api/features/").catch(() => {
+    cached = null; // retry next time
+    return OFF;
+  });
+  return cached;
+}
+
+export function useFeatures(): Features {
+  const [features, setFeatures] = useState<Features>(OFF);
+  useEffect(() => {
+    let active = true;
+    void getFeatures().then((f) => active && setFeatures(f));
+    return () => {
+      active = false;
+    };
+  }, []);
+  return features;
+}

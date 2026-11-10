@@ -18,7 +18,8 @@ export type Finding = {
 export type Token = {
   surface: string;
   base: string;
-  reading: string;
+  reading: string; // reading of the dictionary form (used for flashcards)
+  surface_reading?: string; // reading of the word as written (used for furigana)
   pos: string;
   addable: boolean;
   space: boolean;

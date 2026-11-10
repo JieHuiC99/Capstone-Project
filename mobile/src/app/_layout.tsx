@@ -54,12 +54,9 @@ function RootNavigator() {
       </Stack.Protected>
 
       <Stack.Protected guard={ready}>
-        <Stack.Screen name="index" options={{ title: "Language Coach" }} />
-        <Stack.Screen name="profile" options={{ title: "Profile" }} />
-        <Stack.Screen name="review" options={{ title: "Review" }} />
+        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: "Home" }} />
         <Stack.Screen name="chat" options={{ title: "Conversation" }} />
         <Stack.Screen name="practice" options={{ title: "Speaking practice" }} />
-        <Stack.Screen name="progress" options={{ title: "Progress" }} />
         <Stack.Screen name="cert/index" options={{ title: "Mock test" }} />
         <Stack.Screen name="cert/[id]" options={{ title: "Mock test" }} />
         <Stack.Screen name="roleplay/index" options={{ title: "Roleplay" }} />

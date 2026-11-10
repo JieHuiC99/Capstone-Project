@@ -1,7 +1,8 @@
 import { router } from "expo-router";
 import { useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
 
-import { Body, Button, ErrorMessage, Field, LinkText, Screen, Title } from "@/components/ui";
+import { Body, Button, colors, ErrorMessage, Field, LinkText, Screen, Title } from "@/components/ui";
 import { signInWithGoogle } from "@/lib/oauth";
 import { supabase } from "@/lib/supabase";
 
@@ -43,6 +44,10 @@ export default function SignInScreen() {
 
   return (
     <Screen>
+      <View style={styles.brand}>
+        <Text style={styles.brandMark}>日本語</Text>
+        <Text style={styles.brandName}>Language Coach</Text>
+      </View>
       <Title>Welcome back</Title>
       <Body>Practise Japanese conversation, speaking and revision for the JLPT.</Body>
       <Field
@@ -70,3 +75,9 @@ export default function SignInScreen() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  brand: { alignItems: "center", gap: 2, marginTop: 8, marginBottom: 8 },
+  brandMark: { fontSize: 34, fontWeight: "700", color: colors.primary },
+  brandName: { fontSize: 15, fontWeight: "600", color: colors.muted, letterSpacing: 0.5 },
+});

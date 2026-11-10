@@ -57,7 +57,7 @@ export default function RoleplayScreen() {
                 ? `${added.length} new flashcard${added.length === 1 ? "" : "s"} added.`
                 : "Its vocabulary is already in your flashcards."}
             </Text>
-            <Button title="Review flashcards" onPress={() => router.replace("/review")} />
+            <Button title="Review flashcards" onPress={() => router.navigate("/review")} />
             <Button title="Back to scenarios" variant="secondary" onPress={() => router.back()} />
           </View>
         ) : undefined

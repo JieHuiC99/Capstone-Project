@@ -7,6 +7,8 @@ import { Body, Button, CenteredLoading, colors, ErrorMessage, Screen, Title } fr
 import { useApiAudio } from "@/hooks/use-api-audio";
 import { useVoiceRecorder } from "@/hooks/use-voice-recorder";
 import { errorMessage } from "@/lib/api";
+import { useFeatures } from "@/lib/features";
+import { speakJapanese } from "@/lib/speech";
 import {
   listSentences,
   practise,
@@ -26,6 +28,8 @@ export default function PracticeScreen() {
   const [busy, setBusy] = useState(false);
   const recorder = useVoiceRecorder();
   const audio = useApiAudio();
+  const features = useFeatures();
+  const [speaking, setSpeaking] = useState(false);
   const showFurigana = useProfile().profile?.show_furigana ?? true;
 
   useEffect(() => {
@@ -95,18 +99,37 @@ export default function PracticeScreen() {
         <Text style={styles.meaning}>{sentence.meaning}</Text>
         <Pressable
           accessibilityRole="button"
-          onPress={() => void audio.play(sentenceAudioPath(sentence.id))}
+          onPress={() => {
+            if (features.server_speech) {
+              void audio.play(sentenceAudioPath(sentence.id));
+            } else {
+              setSpeaking(true);
+              void speakJapanese(sentence.text, () => setSpeaking(false));
+            }
+          }}
         >
-          <Text style={styles.link}>{audio.playing ? "Playing…" : "▶ Listen to a model reading"}</Text>
+          <Text style={styles.link}>
+            {audio.playing || speaking ? "Playing…" : "▶ Listen to a model reading"}
+          </Text>
         </Pressable>
       </View>
 
+      {!features.speech_input ? (
+        <View style={styles.card}>
+          <Text style={styles.meaning}>
+            Listen to the model reading and repeat it aloud. Scored speaking practice needs
+            speech recognition, which is switched off on this server.
+          </Text>
+        </View>
+      ) : null}
+      {features.speech_input ? (
       <RecordButton
         recording={recorder.isRecording}
         busy={busy}
         seconds={recorder.seconds}
         onPress={() => void toggle()}
       />
+      ) : null}
       <ErrorMessage message={error ?? recorder.error} />
 
       {result ? (

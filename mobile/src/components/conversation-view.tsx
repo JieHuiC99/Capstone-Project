@@ -29,6 +29,8 @@ import {
   type PartnerMessage,
   type Token,
 } from "@/lib/chat";
+import { useFeatures } from "@/lib/features";
+import { speakJapanese } from "@/lib/speech";
 import { replyAudioPath, reportTiming, speakTurn } from "@/lib/voice";
 import { useProfile } from "@/providers/profile-provider";
 
@@ -56,6 +58,7 @@ export function ConversationView({ conversation, onChange, header, footer, place
   const recorder = useVoiceRecorder();
   const audio = useApiAudio();
   const showFurigana = useProfile().profile?.show_furigana ?? true;
+  const features = useFeatures();
 
   /** FR-VOICE-01/02: tap to record, tap to send; the spoken reply plays automatically. */
   async function toggleSpeech() {
@@ -71,7 +74,13 @@ export function ConversationView({ conversation, onChange, header, footer, place
     try {
       const result = await speakTurn(conversation.id, take.uri);
       onChange(result.conversation);
-      await audio.play(replyAudioPath(result.attempt.id));
+      const reply = result.messages[result.messages.length - 1];
+      // Server audio if this server makes it, otherwise the phone speaks (ADR-006).
+      if (features.server_speech && result.attempt.has_audio) {
+        await audio.play(replyAudioPath(result.attempt.id));
+      } else {
+        await speakJapanese(reply.text);
+      }
       // End of the learner's utterance -> reply starting to play (NFR-PERF-01).
       void reportTiming(result.attempt.id, Date.now() - take.stoppedAt).catch(() => undefined);
     } catch (e) {
@@ -175,13 +184,15 @@ export function ConversationView({ conversation, onChange, header, footer, place
         {header}
         {footer ?? (
           <View style={styles.inputRow}>
-            <RecordButton
-              compact
-              recording={recorder.isRecording}
-              busy={sending && !recorder.isRecording}
-              seconds={recorder.seconds}
-              onPress={() => void toggleSpeech()}
-            />
+            {features.speech_input ? (
+              <RecordButton
+                compact
+                recording={recorder.isRecording}
+                busy={sending && !recorder.isRecording}
+                seconds={recorder.seconds}
+                onPress={() => void toggleSpeech()}
+              />
+            ) : null}
             <TextInput
               style={styles.input}
               value={draft}
@@ -300,6 +311,14 @@ function PartnerBubble({
         )}
       </View>
       <View style={styles.partnerMeta}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Listen to this reply"
+          onPress={() => void speakJapanese(message.text)}
+          hitSlop={8}
+        >
+          <Text style={styles.listen}>▶ Listen</Text>
+        </Pressable>
         <Text style={styles.meta}>Tap a word to save it</Text>
         {!authored ? (
           <Pressable accessibilityRole="button" onPress={onReport} hitSlop={8}>
@@ -330,6 +349,7 @@ const styles = StyleSheet.create({
   partnerMeta: { flexDirection: "row", gap: 16, paddingHorizontal: 4 },
   meta: { fontSize: 12, color: colors.muted },
   report: { fontSize: 12, color: colors.danger, fontWeight: "600" },
+  listen: { fontSize: 13, color: colors.primary, fontWeight: "700" },
   feedback: { maxWidth: "85%", gap: 6 },
   feedbackOk: { fontSize: 13, color: colors.muted },
   finding: {

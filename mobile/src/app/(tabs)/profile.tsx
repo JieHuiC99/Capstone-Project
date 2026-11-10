@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Alert, StyleSheet, Switch, Text, View } from "react-native";
 
 import {
@@ -15,6 +15,7 @@ import { ApiError, errorMessage } from "@/lib/api";
 import { LEVELS, type Level } from "@/lib/profile";
 import { supabase } from "@/lib/supabase";
 import { requestReminderPermission } from "@/lib/reminders";
+import { setSpeechRate, SPEECH_RATES, speakJapanese, speechRate } from "@/lib/speech";
 import { deleteAccount, deleteVoiceData } from "@/lib/voice";
 import { useProfile } from "@/providers/profile-provider";
 
@@ -45,6 +46,15 @@ export default function ProfileScreen() {
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
   const [privacyNote, setPrivacyNote] = useState<string | null>(null);
+  const [rate, setRate] = useState<number>(0.9);
+  useEffect(() => {
+    void speechRate().then(setRate);
+  }, []);
+
+  function chooseRate(value: number) {
+    setRate(value);
+    void setSpeechRate(value).then(() => speakJapanese("こんにちは。よろしくお願いします。"));
+  }
 
   /** FR-PRIV-01: erase recordings' data, spoken-message transcripts and reply audio. */
   function confirmDeleteVoiceData() {
@@ -152,6 +162,14 @@ export default function ProfileScreen() {
         <Body>Show furigana (readings above kanji)</Body>
         <Switch value={furigana} onValueChange={setFurigana} accessibilityLabel="Show furigana" />
       </View>
+
+      <Text style={styles.section}>Speaking speed</Text>
+      <Body>Replies are read aloud by your phone's Japanese voice.</Body>
+      <ChoiceGroup
+        options={SPEECH_RATES.map((r) => ({ value: r.value, label: r.label }))}
+        value={rate}
+        onChange={chooseRate}
+      />
 
       <Text style={styles.section}>Review reminders</Text>
       <View style={styles.switchRow}>
