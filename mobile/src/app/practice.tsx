@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useProfile } from "@/providers/profile-provider";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -26,7 +26,21 @@ export default function PracticeScreen() {
   const [result, setResult] = useState<PracticeResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const recorder = useVoiceRecorder();
+  const sentenceId = useRef<number | null>(null);
+  const recorder = useVoiceRecorder(async (take) => {
+    // Called after Stop (or the 15 s limit): upload and score (FR-VOICE-01/03).
+    if (sentenceId.current === null) return;
+    setBusy(true);
+    try {
+      const scored = await practise(sentenceId.current, take.uri);
+      setResult(scored);
+      void reportTiming(scored.attempt.id, Date.now() - take.stoppedAt).catch(() => undefined);
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  });
   const audio = useApiAudio();
   const features = useFeatures();
   const [speaking, setSpeaking] = useState(false);
@@ -58,22 +72,12 @@ export default function PracticeScreen() {
 
   async function toggle() {
     setError(null);
-    if (!recorder.isRecording) {
-      setResult(null);
-      await recorder.start();
-      return;
-    }
-    const take = await recorder.stop();
-    if (!take) return;
-    setBusy(true);
+    if (!recorder.isRecording) setResult(null);
+    sentenceId.current = sentence.id;
     try {
-      const scored = await practise(sentence.id, take.uri);
-      setResult(scored);
-      void reportTiming(scored.attempt.id, Date.now() - take.stoppedAt).catch(() => undefined);
+      await recorder.toggle();
     } catch (e) {
       setError(errorMessage(e));
-    } finally {
-      setBusy(false);
     }
   }
 
@@ -125,7 +129,7 @@ export default function PracticeScreen() {
       {features.speech_input ? (
       <RecordButton
         recording={recorder.isRecording}
-        busy={busy}
+        busy={busy || recorder.isBusy}
         seconds={recorder.seconds}
         onPress={() => void toggle()}
       />

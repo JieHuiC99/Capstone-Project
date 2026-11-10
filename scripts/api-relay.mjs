@@ -13,6 +13,13 @@ const DJANGO_PORT = Number(process.argv[3] ?? 8001);
 const DJANGO_HOST = "127.0.0.1";
 
 const server = http.createServer((req, res) => {
+  // One line per request (method, path without query, status, time). No headers, tokens or bodies.
+  const started = Date.now();
+  const path = (req.url ?? "").split("?")[0];
+  res.on("finish", () => {
+    const time = new Date().toTimeString().slice(0, 8);
+    console.log(`${time} ${req.method} ${path} ${res.statusCode} ${Date.now() - started} ms`);
+  });
   const upstream = http.request(
     {
       host: DJANGO_HOST,

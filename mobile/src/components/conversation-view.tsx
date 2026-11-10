@@ -55,21 +55,8 @@ export function ConversationView({ conversation, onChange, header, footer, place
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const list = useRef<FlatList<Message>>(null);
-  const recorder = useVoiceRecorder();
-  const audio = useApiAudio();
-  const showFurigana = useProfile().profile?.show_furigana ?? true;
-  const features = useFeatures();
-
-  /** FR-VOICE-01/02: tap to record, tap to send; the spoken reply plays automatically. */
-  async function toggleSpeech() {
-    setError(null);
-    setNotice(null);
-    if (!recorder.isRecording) {
-      await recorder.start();
-      return;
-    }
-    const take = await recorder.stop();
-    if (!take) return;
+  const recorder = useVoiceRecorder(async (take) => {
+    // Called after Stop (or the 15 s limit): send the spoken turn (FR-VOICE-01/02).
     setSending(true);
     try {
       const result = await speakTurn(conversation.id, take.uri);
@@ -87,6 +74,20 @@ export function ConversationView({ conversation, onChange, header, footer, place
       setError(errorMessage(e));
     } finally {
       setSending(false);
+    }
+  });
+  const audio = useApiAudio();
+  const showFurigana = useProfile().profile?.show_furigana ?? true;
+  const features = useFeatures();
+
+  /** FR-VOICE-01/02: tap to record, tap to send; the spoken reply plays automatically. */
+  async function toggleSpeech() {
+    setError(null);
+    setNotice(null);
+    try {
+      await recorder.toggle();
+    } catch (e) {
+      setError(errorMessage(e));
     }
   }
 
@@ -188,7 +189,7 @@ export function ConversationView({ conversation, onChange, header, footer, place
               <RecordButton
                 compact
                 recording={recorder.isRecording}
-                busy={sending && !recorder.isRecording}
+                busy={recorder.isBusy || (sending && !recorder.isRecording)}
                 seconds={recorder.seconds}
                 onPress={() => void toggleSpeech()}
               />
