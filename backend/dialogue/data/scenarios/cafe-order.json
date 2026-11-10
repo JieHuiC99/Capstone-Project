@@ -2,7 +2,7 @@
   "slug": "cafe-order",
   "title": "カフェで注文 (Ordering at a café)",
   "level": "N5",
-  "version": 1,
+  "version": 2,
   "description": "You walk into a café. Tell the staff how many people you are, order a drink, decide on cake and pay.",
   "partner_role": "店員 (café staff)",
   "start": "greet",
@@ -10,13 +10,73 @@
     "greet": {
       "line": "いらっしゃいませ。何名様ですか。",
       "hint": "Say how many people you are, e.g. 一人です。",
-      "redirect": "すみません。何名様ですか。",
+      "redirect": "すみません。何名様ですか。（例：二人です。）",
       "intents": [
         {
           "name": "say_count",
           "description": "says how many people",
-          "examples": ["一人です。", "二人です。"],
-          "patterns": ["一人", "ひとり", "1人", "二人", "ふたり", "2人", "三人", "さんにん", "3人"],
+          "examples": [
+            "一人です。",
+            "二人です。",
+            "四人です。",
+            "よにんです。",
+            "5人です。",
+            "よん"
+          ],
+          "patterns": [
+            "一人",
+            "二人",
+            "三人",
+            "四人",
+            "五人",
+            "六人",
+            "七人",
+            "八人",
+            "九人",
+            "十人",
+            "ひとり",
+            "ふたり",
+            "さんにん",
+            "よにん",
+            "ごにん",
+            "ろくにん",
+            "ななにん",
+            "しちにん",
+            "はちにん",
+            "きゅうにん",
+            "じゅうにん",
+            "1人",
+            "2人",
+            "3人",
+            "4人",
+            "5人",
+            "6人",
+            "7人",
+            "8人",
+            "9人",
+            "10人",
+            "1名",
+            "2名",
+            "3名",
+            "4名",
+            "5名",
+            "6名",
+            "7名",
+            "8名",
+            "9名",
+            "10名",
+            "一名",
+            "二名",
+            "三名",
+            "四名",
+            "五名",
+            "いちめい",
+            "にめい",
+            "さんめい",
+            "よんめい",
+            "ごめい",
+            "よん"
+          ],
           "next": "order_drink"
         }
       ]
@@ -29,22 +89,40 @@
         {
           "name": "order_coffee",
           "description": "orders coffee",
-          "examples": ["コーヒーをください。"],
-          "patterns": ["コーヒー", "こーひー"],
+          "examples": [
+            "コーヒーをください。"
+          ],
+          "patterns": [
+            "コーヒー",
+            "こーひー"
+          ],
           "next": "coffee_type"
         },
         {
           "name": "order_tea",
           "description": "orders tea",
-          "examples": ["紅茶をお願いします。"],
-          "patterns": ["紅茶", "こうちゃ", "お茶", "おちゃ", "ティー"],
+          "examples": [
+            "紅茶をお願いします。"
+          ],
+          "patterns": [
+            "紅茶",
+            "こうちゃ",
+            "お茶",
+            "おちゃ",
+            "ティー"
+          ],
           "next": "ask_cake"
         },
         {
           "name": "order_juice",
           "description": "orders juice",
-          "examples": ["ジュースをください。"],
-          "patterns": ["ジュース", "じゅーす"],
+          "examples": [
+            "ジュースをください。"
+          ],
+          "patterns": [
+            "ジュース",
+            "じゅーす"
+          ],
           "next": "ask_cake"
         }
       ]
@@ -57,15 +135,32 @@
         {
           "name": "hot",
           "description": "wants hot coffee",
-          "examples": ["ホットをお願いします。"],
-          "patterns": ["ホット", "ほっと", "あたたかい", "温かい", "暖かい", "あつい", "熱い"],
+          "examples": [
+            "ホットをお願いします。"
+          ],
+          "patterns": [
+            "ホット",
+            "ほっと",
+            "あたたかい",
+            "温かい",
+            "暖かい",
+            "あつい",
+            "熱い"
+          ],
           "next": "ask_cake"
         },
         {
           "name": "iced",
           "description": "wants iced coffee",
-          "examples": ["アイスをください。"],
-          "patterns": ["アイス", "あいす", "つめたい", "冷たい"],
+          "examples": [
+            "アイスをください。"
+          ],
+          "patterns": [
+            "アイス",
+            "あいす",
+            "つめたい",
+            "冷たい"
+          ],
           "next": "ask_cake"
         }
       ]
@@ -78,29 +173,55 @@
         {
           "name": "decline",
           "description": "does not want cake",
-          "examples": ["いいえ、けっこうです。"],
-          "patterns": ["いいえ", "けっこう", "結構", "いりません", "要りません", "だいじょうぶです", "大丈夫です"],
+          "examples": [
+            "いいえ、けっこうです。"
+          ],
+          "patterns": [
+            "いいえ",
+            "けっこう",
+            "結構",
+            "いりません",
+            "要りません",
+            "だいじょうぶです",
+            "大丈夫です"
+          ],
           "next": "confirm"
         },
         {
           "name": "chocolate",
           "description": "orders the chocolate cake",
-          "examples": ["チョコレートケーキをください。"],
-          "patterns": ["チョコ"],
+          "examples": [
+            "チョコレートケーキをください。"
+          ],
+          "patterns": [
+            "チョコ"
+          ],
           "next": "confirm"
         },
         {
           "name": "cheese",
           "description": "orders the cheesecake",
-          "examples": ["チーズケーキをお願いします。"],
-          "patterns": ["チーズ"],
+          "examples": [
+            "チーズケーキをお願いします。"
+          ],
+          "patterns": [
+            "チーズ"
+          ],
           "next": "confirm"
         },
         {
           "name": "accept",
           "description": "wants cake but has not said which",
-          "examples": ["はい、お願いします。"],
-          "patterns": ["はい", "ください", "お願い", "おねがい", "ケーキ"],
+          "examples": [
+            "はい、お願いします。"
+          ],
+          "patterns": [
+            "はい",
+            "ください",
+            "お願い",
+            "おねがい",
+            "ケーキ"
+          ],
           "next": "which_cake"
         }
       ]
@@ -113,15 +234,23 @@
         {
           "name": "chocolate",
           "description": "chooses the chocolate cake",
-          "examples": ["チョコレートケーキにします。"],
-          "patterns": ["チョコ"],
+          "examples": [
+            "チョコレートケーキにします。"
+          ],
+          "patterns": [
+            "チョコ"
+          ],
           "next": "confirm"
         },
         {
           "name": "cheese",
           "description": "chooses the cheesecake",
-          "examples": ["チーズケーキにします。"],
-          "patterns": ["チーズ"],
+          "examples": [
+            "チーズケーキにします。"
+          ],
+          "patterns": [
+            "チーズ"
+          ],
           "next": "confirm"
         }
       ]
@@ -134,16 +263,31 @@
         {
           "name": "water",
           "description": "asks for water",
-          "examples": ["お水をください。"],
-          "patterns": ["水", "みず"],
+          "examples": [
+            "お水をください。"
+          ],
+          "patterns": [
+            "水",
+            "みず"
+          ],
           "reply": "お水ですね。すぐお持ちします。ほかにご注文はありますか。",
           "next": "confirm"
         },
         {
           "name": "that_is_all",
           "description": "says that is everything",
-          "examples": ["はい、以上です。"],
-          "patterns": ["はい", "以上", "いじょう", "ええ", "大丈夫", "だいじょうぶ", "ありません"],
+          "examples": [
+            "はい、以上です。"
+          ],
+          "patterns": [
+            "はい",
+            "以上",
+            "いじょう",
+            "ええ",
+            "大丈夫",
+            "だいじょうぶ",
+            "ありません"
+          ],
           "next": "pay"
         }
       ]
@@ -156,15 +300,27 @@
         {
           "name": "card",
           "description": "pays by card",
-          "examples": ["カードでお願いします。"],
-          "patterns": ["カード", "かーど"],
+          "examples": [
+            "カードでお願いします。"
+          ],
+          "patterns": [
+            "カード",
+            "かーど"
+          ],
           "next": "done"
         },
         {
           "name": "cash",
           "description": "pays in cash",
-          "examples": ["現金で。"],
-          "patterns": ["現金", "げんきん", "お金", "おかね"],
+          "examples": [
+            "現金で。"
+          ],
+          "patterns": [
+            "現金",
+            "げんきん",
+            "お金",
+            "おかね"
+          ],
           "next": "done"
         }
       ]
@@ -175,12 +331,40 @@
     }
   },
   "vocabulary": [
-    {"expression": "一人", "reading": "ひとり", "meaning": "one person"},
-    {"expression": "コーヒー", "reading": "コーヒー", "meaning": "coffee"},
-    {"expression": "紅茶", "reading": "こうちゃ", "meaning": "black tea"},
-    {"expression": "ケーキ", "reading": "ケーキ", "meaning": "cake"},
-    {"expression": "水", "reading": "みず", "meaning": "water"},
-    {"expression": "冷たい", "reading": "つめたい", "meaning": "cold (to the touch)"},
-    {"expression": "現金", "reading": "げんきん", "meaning": "cash"}
+    {
+      "expression": "一人",
+      "reading": "ひとり",
+      "meaning": "one person"
+    },
+    {
+      "expression": "コーヒー",
+      "reading": "コーヒー",
+      "meaning": "coffee"
+    },
+    {
+      "expression": "紅茶",
+      "reading": "こうちゃ",
+      "meaning": "black tea"
+    },
+    {
+      "expression": "ケーキ",
+      "reading": "ケーキ",
+      "meaning": "cake"
+    },
+    {
+      "expression": "水",
+      "reading": "みず",
+      "meaning": "water"
+    },
+    {
+      "expression": "冷たい",
+      "reading": "つめたい",
+      "meaning": "cold (to the touch)"
+    },
+    {
+      "expression": "現金",
+      "reading": "げんきん",
+      "meaning": "cash"
+    }
   ]
 }

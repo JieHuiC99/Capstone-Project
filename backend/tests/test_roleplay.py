@@ -231,6 +231,18 @@ def test_FR_RP_01_short_kana_pattern_must_be_a_whole_word():
     assert roleplay.advance(script, "ask_cake", "はい。", use_model=False).intent == "accept"
 
 
+@pytest.mark.parametrize("text", ["四人です。", "よにんです。", "4人です", "5名です。", "よん"])
+def test_FR_RP_01_cafe_accepts_any_common_party_size(text):
+    """Phone test 10 Nov: よん / larger groups were not recognised at the greeting."""
+    step = roleplay.advance(SCRIPTS["cafe-order"], "greet", text, use_model=False)
+    assert step.intent == "say_count" and step.state_after == "order_drink"
+
+
+def test_FR_RP_01_cafe_redirect_shows_an_example():
+    step = roleplay.advance(SCRIPTS["cafe-order"], "greet", "さにんです", use_model=False)
+    assert step.state_after == "greet" and "例" in step.line
+
+
 def test_FR_RP_01_non_japanese_input_is_not_sent_to_the_model(fake_llm):
     script = SCRIPTS["asking-directions"]
     step = roleplay.advance(script, "station", "I want to go to Tokyo", use_model=True)
