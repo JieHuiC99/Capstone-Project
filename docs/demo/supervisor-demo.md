@@ -7,13 +7,13 @@ Everything runs on the laptop and phone, at zero cost, with nothing Smart App Co
 ## Before the meeting (once, ~10 min)
 
 1. **Supabase:** Authentication → Sign In / Providers → Email → *Confirm email* **off**.
-2. **Firewall** (admin PowerShell, once):
-   `New-NetFirewallRule -DisplayName "Capstone Django dev (8000)" -Direction Inbound -Action Allow -Protocol TCP -LocalPort 8000 -Profile Private`
+2. **No firewall or security change is needed:** Django listens on localhost only; a Node relay
+   (Node already has its own inbound rule) forwards the phone's requests (README).
 3. **Phone:** install **Expo Go**; join the same Wi-Fi as the laptop (or the phone's hotspot if campus
    Wi-Fi blocks device-to-device traffic). Make sure a Japanese text-to-speech voice is installed
    (Android Settings → Accessibility → Text-to-speech → Google → Install voice data → 日本語).
-4. **Start:** in the repo, `powershell -ExecutionPolicy Bypass -File scripts\demo.ps1`, then scan the
-   QR code in the Expo window with Expo Go.
+4. **Start:** in the repo, `.\scripts\demo.ps1`, then scan the
+   QR code in the Expo window with Expo Go. If Windows shows an "Allow access?" prompt, choose Cancel.
 5. **Account:** sign up in the app on the phone and choose N5. Then give it realistic history:
    `& $env:USERPROFILE\.venvs\capstone-core\Scripts\python.exe backend\manage.py seed_demo --latest`
 6. Do a full rehearsal of the script below.

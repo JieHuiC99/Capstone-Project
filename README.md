@@ -70,7 +70,7 @@ cd backend
 & $py manage.py sac_check          # every native module must show a valid signature
 Copy-Item .env.example .env      # then fill in the values
 & $py manage.py check
-& $py manage.py runserver 0.0.0.0:8000
+& $py manage.py runserver 127.0.0.1:8001   # localhost only (see below)
 ```
 
 Speech input (Whisper) and server speech (Piper) are optional and off by default
@@ -149,32 +149,26 @@ laptop's LAN IP (for example `http://192.168.1.20:8000`), not `localhost`.
    `exp://**` (Expo Go during development) and `languagecoach://**` (a
    standalone build).
 
-## Run on an Android phone
+## Run on an Android phone (no firewall or security changes)
 
-1. Find the laptop's Wi-Fi IPv4 address with `ipconfig`, and make sure the
-   Wi-Fi network profile is **Private**.
-2. Allow the API port through Windows Firewall (admin PowerShell, once):
+The project never changes firewall or security settings. Django listens on
+**localhost only**; the phone reaches it through a tiny relay written for Node.js
+(`scripts/api-relay.mjs`, built-in modules only), and Node already has its own
+inbound rule from its installation, as does Expo, which also runs on Node.
+
+1. Phone and laptop on the same Wi-Fi (or the phone's hotspot if the network blocks
+   device-to-device traffic). Install **Expo Go** on the phone.
+2. From the repository root:
    ```powershell
-   New-NetFirewallRule -DisplayName "Capstone Django dev (8000)" -Direction Inbound -Action Allow -Protocol TCP -LocalPort 8000 -Profile Private
+   .\scripts\demo.ps1
    ```
-3. Add the IP to `DJANGO_ALLOWED_HOSTS` in `backend/.env`, and set
-   `EXPO_PUBLIC_API_BASE_URL=http://<IP>:8000` in `mobile/.env`.
-4. Create the tables on Supabase and verify the database hardening:
-   ```powershell
-   cd backend
-   python manage.py migrate
-   python manage.py check_rls
-   python manage.py seed_n5          # N5 vocabulary (idempotent)
-   python manage.py seed_scenarios   # roleplay scripts (idempotent)
-   python manage.py seed_practice_sentences  # speaking-practice sentences (idempotent)
-   python manage.py dialogue_check   # Ollama reachable? prints a reply and latency
-   python manage.py runserver 0.0.0.0:8000
-   ```
-5. On the phone's browser, open `http://<IP>:8000/api/health/`; expect
-   `{"status": "ok", "database": "ok"}`.
-6. `cd mobile`, `npx expo start`, and scan the QR code with Expo Go. If the
-   network blocks device-to-device traffic (common on campus Wi-Fi), connect
-   both devices to a phone hotspot instead.
+   It warms up the model, prepares the database, and opens three windows: the API
+   (127.0.0.1:8001), the relay (Wi-Fi port 8000) and Expo with the **QR code**.
+3. Scan the QR code with Expo Go. On the phone's browser,
+   `http://<laptop IP>:8000/api/health/` should return `{"status": "ok", ...}`.
+
+If Windows ever shows an "Allow access?" prompt for this project, choose **Cancel**:
+nothing in the project should listen on the network except Node.
 
 ## Documentation
 

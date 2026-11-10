@@ -8,7 +8,8 @@ About 45 minutes per participant. Record task outcomes in `eval/data/uat_tasks.c
 - [ ] Laptop on mains power; close browsers and heavy apps (memory is tight, L-17).
 - [ ] Ollama running (`ollama list` shows `qwen2.5:1.5b`).
 - [ ] Backend started at least **1 minute** before the session, so the voice models have warmed up
-      (`python manage.py runserver 0.0.0.0:8000`); `/api/health/` returns ok on the phone's browser.
+      (`scripts\demo.ps1`: API on localhost, Node relay on Wi-Fi; no firewall change); `/api/health/`
+      returns ok on the phone's browser.
 - [ ] `python manage.py voice_check` gives a sensible transcript.
 - [ ] Phone: Expo Go open, same Wi-Fi (or hotspot), app loaded; note model, Android version and Expo
       Go version.

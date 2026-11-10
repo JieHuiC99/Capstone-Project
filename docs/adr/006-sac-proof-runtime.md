@@ -66,7 +66,12 @@ Adopt **Option C**.
      the microphone is hidden when it is off.
 4. **Free-text similarity:** pure kana similarity by default. The Japanese BERT hybrid is opt-in
    (`CERT_SIMILARITY`).
-5. **Checking a machine:** `python manage.py sac_check` lists every native module the core loads, with
+5. **No firewall or security setting is changed** (developer's requirement, 10 Nov). Django
+   listens on 127.0.0.1 only. The phone reaches it through `scripts/api-relay.mjs`, a relay using
+   only Node's built-in `http` module, under Node's own pre-existing inbound rule. Ollama also
+   listens on localhost only. An earlier run that bound Django to 0.0.0.0 caused Windows to create
+   inbound rules for Python 3.12; the developer removed them.
+6. **Checking a machine:** `python manage.py sac_check` lists every native module the core loads, with
    its signature status, and fails on any unsigned one.
 
 ## Consequences
