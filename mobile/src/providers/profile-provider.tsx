@@ -16,6 +16,8 @@ type ProfileState = {
   error: string | null;
   refresh: () => Promise<void>;
   update: (changes: ProfileChanges) => Promise<Profile>;
+  /** Replace the cached profile with one the API returned (e.g. after consent). */
+  replace: (profile: Profile) => void;
 };
 
 const ProfileContext = createContext<ProfileState | null>(null);
@@ -55,7 +57,9 @@ export function ProfileProvider({ children }: PropsWithChildren) {
   }, []);
 
   return (
-    <ProfileContext.Provider value={{ profile, isLoading, error, refresh, update }}>
+    <ProfileContext.Provider
+      value={{ profile, isLoading, error, refresh, update, replace: setProfile }}
+    >
       {children}
     </ProfileContext.Provider>
   );

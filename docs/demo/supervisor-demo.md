@@ -25,6 +25,7 @@ open each tab once.
 
 | # | Show | Say (key point) | Requirement / evidence |
 |---|---|---|---|
+| 0 | First open after sign-in: study consent screen | Consent is recorded in the app before any data is collected (version + time only; paper form stays offline); optional retention item. | NFR-PRIV-01, `docs/uat/consent-form.md` |
 | 1 | Sign-in → Home | Supabase is used only to sign in; every request goes to Django, which verifies the token itself and scopes all data to the user. | FR-AUTH-01..03, NFR-SEC-01 (24 auth/isolation tests), ADR-001 |
 | 2 | Review tab: rate 3 cards | FSRS schedules each card; the stored state equals py-fsrs output; desired retention is set per learner in Profile. | FR-FSRS-01..03, ADR-002 |
 | 3 | Learn → Conversation: type 週末に映画を見ました, then 日本語は難しいでした | Local LLM (Qwen2.5-1.5B via Ollama) replies; grammar feedback comes from curated rules first, with AI suggestions labelled. Tap ▶ Listen: the phone speaks the reply. Tap a word → flashcard. | FR-CHAT-01..04, FR-VOICE-02, ADR-003/004 |

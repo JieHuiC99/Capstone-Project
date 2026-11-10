@@ -1,9 +1,11 @@
+from django.utils import timezone
 from rest_framework import generics, status
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from .deletion import AccountDeletionError, delete_account
 from .models import Profile
-from .serializers import ProfileSerializer
+from .serializers import ConsentSerializer, ProfileSerializer
 
 
 class MeView(generics.RetrieveUpdateAPIView):
@@ -30,3 +32,24 @@ class MeView(generics.RetrieveUpdateAPIView):
                 status=status.HTTP_502_BAD_GATEWAY,
             )
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class ConsentView(APIView):
+    """POST the learner's research consent (NFR-PRIV-01).
+
+    Stores the consent version, the time (UTC) and the optional retention-study
+    choice on the caller's own profile. Withdrawal is account deletion
+    (DELETE /api/me/, FR-PRIV-01), which removes all of the learner's data.
+    """
+
+    def post(self, request):
+        data = ConsentSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        profile, _ = Profile.objects.get_or_create(user_id=request.user.id)
+        profile.consent_version = data.validated_data["version"]
+        profile.consented_at = timezone.now()
+        profile.retention_study = data.validated_data["retention_study"]
+        profile.save(
+            update_fields=["consent_version", "consented_at", "retention_study", "updated_at"]
+        )
+        return Response(ProfileSerializer(profile, context={"request": request}).data)

@@ -13,6 +13,10 @@ export type Profile = {
   show_furigana: boolean; // FR-UI-01
   reminder_enabled: boolean; // FR-FSRS-04
   reminder_time: string | null; // "HH:MM:SS", device local time
+  consent_version: number | null; // NFR-PRIV-01: study consent agreed in the app
+  consented_at: string | null;
+  retention_study: boolean; // optional consent item 7
+  consent_required: boolean; // true until the current consent version is agreed
   created_at: string;
   updated_at: string;
 };
@@ -32,6 +36,19 @@ export const LEVELS: { value: Level; label: string; description: string }[] = [
 ];
 
 export const getMyProfile = () => apiFetch<Profile>("/api/me/");
+
+/**
+ * The consent screen's text (app/consent.tsx) is this version of docs/uat/consent-form.md. If the
+ * text changes, bump this and the backend's STUDY_CONSENT_VERSION together, so everyone is asked again.
+ */
+export const CONSENT_VERSION = 1;
+
+/** NFR-PRIV-01: record the learner's agreement to consent `version`. */
+export const recordConsent = (version: number, retentionStudy: boolean) =>
+  apiFetch<Profile>("/api/me/consent/", {
+    method: "POST",
+    body: JSON.stringify({ version, agree: true, retention_study: retentionStudy }),
+  });
 
 export const updateMyProfile = (changes: ProfileChanges) =>
   apiFetch<Profile>("/api/me/", { method: "PATCH", body: JSON.stringify(changes) });

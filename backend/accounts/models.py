@@ -36,6 +36,11 @@ class Profile(models.Model):
     show_furigana = models.BooleanField(default=True)  # FR-UI-01
     reminder_enabled = models.BooleanField(default=False)  # FR-FSRS-04
     reminder_time = models.TimeField(null=True, blank=True)  # learner's local time
+    # NFR-PRIV-01: research consent given in the app (docs/uat/consent-form.md). Only the
+    # version and time are kept; the signed paper form stays offline, apart from study data.
+    consent_version = models.PositiveSmallIntegerField(null=True, blank=True)
+    consented_at = models.DateTimeField(null=True, blank=True)
+    retention_study = models.BooleanField(default=False)  # optional consent item 7
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

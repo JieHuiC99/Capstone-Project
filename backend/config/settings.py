@@ -130,6 +130,10 @@ DIALOGUE_KEEP_ALIVE = env("DIALOGUE_KEEP_ALIVE", default="30m")
 # Let the model classify roleplay input that no authored pattern matches (off: see L-15).
 ROLEPLAY_MODEL_FALLBACK = env.bool("ROLEPLAY_MODEL_FALLBACK", default=False)
 
+# NFR-PRIV-01: version of the in-app study consent (docs/uat/consent-form.md). Learners who
+# have not agreed to this version see the consent screen; 0 switches the screen off.
+STUDY_CONSENT_VERSION = env.int("STUDY_CONSENT_VERSION", default=1)
+
 # ---------------------------------------------------------------------------
 # Voice (docs/adr/003, 005). The real engines need requirements-voice.txt.
 # ---------------------------------------------------------------------------

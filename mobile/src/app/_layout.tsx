@@ -2,6 +2,7 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 
 import { CenteredLoading, colors } from "@/components/ui";
+import { journeyStage } from "@/lib/journey";
 import { AuthProvider, useAuth } from "@/providers/auth-provider";
 import { ProfileProvider, useProfile } from "@/providers/profile-provider";
 
@@ -27,10 +28,7 @@ function RootNavigator() {
 
   if (isLoading) return <CenteredLoading />; // reading the stored session
 
-  const signedIn = session !== null;
-  const profileLoading = signedIn && profile === null;
-  const needsOnboarding = signedIn && profile?.level === "";
-  const ready = signedIn && Boolean(profile?.level);
+  const stage = journeyStage(session !== null, profile);
 
   return (
     <Stack
@@ -39,21 +37,25 @@ function RootNavigator() {
         contentStyle: { backgroundColor: colors.background },
       }}
     >
-      <Stack.Protected guard={!signedIn}>
+      <Stack.Protected guard={stage === "signed-out"}>
         <Stack.Screen name="sign-in" options={{ title: "Sign in" }} />
         <Stack.Screen name="sign-up" options={{ title: "Create account" }} />
         <Stack.Screen name="forgot-password" options={{ title: "Reset password" }} />
       </Stack.Protected>
 
-      <Stack.Protected guard={profileLoading}>
+      <Stack.Protected guard={stage === "loading"}>
         <Stack.Screen name="loading" options={{ headerShown: false }} />
       </Stack.Protected>
 
-      <Stack.Protected guard={needsOnboarding}>
+      <Stack.Protected guard={stage === "consent"}>
+        <Stack.Screen name="consent" options={{ title: "Study consent", headerBackVisible: false }} />
+      </Stack.Protected>
+
+      <Stack.Protected guard={stage === "onboarding"}>
         <Stack.Screen name="onboarding" options={{ title: "Welcome", headerBackVisible: false }} />
       </Stack.Protected>
 
-      <Stack.Protected guard={ready}>
+      <Stack.Protected guard={stage === "ready"}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: "Home" }} />
         <Stack.Screen name="chat" options={{ title: "Conversation" }} />
         <Stack.Screen name="practice" options={{ title: "Speaking practice" }} />
