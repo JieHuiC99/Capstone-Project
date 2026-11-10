@@ -1,3 +1,4 @@
+import { File } from "expo-file-system";
 import { Platform } from "react-native";
 
 import { accessToken, apiFetch } from "./api";
@@ -49,8 +50,9 @@ export function deviceInfo(): Record<string, string | number> {
 
 function recordingForm(uri: string, extra: Record<string, string> = {}): FormData {
   const form = new FormData();
-  // React Native's FormData accepts a { uri, name, type } file descriptor.
-  form.append("audio", { uri, name: "recording.m4a", type: "audio/mp4" } as unknown as Blob);
+  // Expo's fetch (the global fetch since SDK 54) rejects React Native's { uri, name, type }
+  // descriptor ("Unsupported FormDataPart implementation"); expo-file-system's File is a Blob.
+  form.append("audio", new File(uri), "recording.m4a");
   form.append("device", JSON.stringify(deviceInfo()));
   for (const [key, value] of Object.entries(extra)) form.append(key, value);
   return form;
