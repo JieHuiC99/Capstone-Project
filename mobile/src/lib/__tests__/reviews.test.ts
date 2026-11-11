@@ -1,6 +1,4 @@
-import { answerDuration, MAX_ANSWER_MS } from "../reviews";
-
-jest.mock("../api", () => ({ apiFetch: jest.fn() }));
+import { answerDuration, MAX_ANSWER_MS } from "../answer-time";
 
 describe("FR-FSRS-02 answer time", () => {
   test("test_FR_FSRS_02_real_answer_times_are_kept", () => {
