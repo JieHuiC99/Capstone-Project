@@ -16,6 +16,7 @@ import {
 import { FuriganaText } from "@/components/furigana";
 import { FadeUp, PressableScale, TypingDots } from "@/components/motion";
 import { RecordButton } from "@/components/record-button";
+import { JapaneseVoiceNotice } from "@/components/voice-notice";
 import { Backdrop, colors, ErrorMessage } from "@/components/ui";
 import { fonts, gradients, palette, shadows } from "@/theme";
 import { useApiAudio } from "@/hooks/use-api-audio";
@@ -162,6 +163,7 @@ export function ConversationView({ conversation, onChange, header, footer, place
         contentContainerStyle={styles.list}
         data={conversation.transcript}
         keyExtractor={(_, index) => String(index)}
+        ListHeaderComponent={<JapaneseVoiceNotice />}
         onContentSizeChange={() => list.current?.scrollToEnd({ animated: true })}
         renderItem={({ item, index }) => (
           <FadeUp>

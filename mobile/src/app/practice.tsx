@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { CountUp, FadeUp, ProgressRing } from "@/components/motion";
 import { RecordButton } from "@/components/record-button";
+import { JapaneseVoiceNotice } from "@/components/voice-notice";
 import { Body, Button, CenteredLoading, ErrorMessage, Eyebrow, Screen } from "@/components/ui";
 import { fonts, palette, shadows, type } from "@/theme";
 import { useApiAudio } from "@/hooks/use-api-audio";
@@ -91,6 +92,7 @@ export default function PracticeScreen() {
 
   return (
     <Screen>
+      <JapaneseVoiceNotice />
       <Eyebrow>Speaking</Eyebrow>
       <Text style={type.h1}>Speaking practice</Text>
       <Body>

@@ -4,6 +4,7 @@ import { StyleSheet, Switch, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 
 import { Mascot } from "@/components/mascot";
+import { JapaneseVoiceNotice } from "@/components/voice-notice";
 import { AnimatedBar, Confetti, FadeUp, PressableScale, usePop, useShake } from "@/components/motion";
 import {
   Body,
@@ -79,6 +80,8 @@ export default function KanaScreen() {
           onPress={() => setMode(mode === "chart" ? "quiz" : "chart")}
         />
       </FadeUp>
+
+      <JapaneseVoiceNotice />
 
       {mode === "chart" ? (
         <>

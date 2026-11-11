@@ -11,6 +11,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { Mascot } from "@/components/mascot";
+import { JapaneseVoiceNotice } from "@/components/voice-notice";
 import { AnimatedBar, Confetti, FadeUp, PressableScale } from "@/components/motion";
 import {
   Body,
@@ -186,6 +187,8 @@ export default function ReviewScreen() {
         </View>
         <AnimatedBar value={index / queue.length} height={8} />
       </View>
+
+      {card.kana ? <JapaneseVoiceNotice /> : null}
 
       <FlipCard key={card.id} card={card} revealed={revealed} onReveal={() => setRevealed(true)} />
 
