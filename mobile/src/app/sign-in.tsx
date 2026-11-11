@@ -64,9 +64,9 @@ export default function SignInScreen() {
           <Text style={styles.brandName}>Language Coach</Text>
         </FadeUp>
         <FadeUp index={1} style={styles.chips}>
-          <Chip emoji="🗂️" label="Flashcards" tone="purple" />
-          <Chip emoji="💬" label="Conversation" tone="turquoise" />
-          <Chip emoji="🎤" label="Speaking" tone="sun" />
+          <Chip icon="albums-outline" label="Flashcards" tone="purple" />
+          <Chip icon="chatbubbles-outline" label="Conversation" tone="turquoise" />
+          <Chip icon="mic-outline" label="Speaking" tone="sun" />
         </FadeUp>
       </View>
       <FadeUp index={2}>

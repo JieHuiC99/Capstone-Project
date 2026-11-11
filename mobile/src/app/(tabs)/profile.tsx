@@ -219,7 +219,7 @@ export default function ProfileScreen() {
       />
 
       <ErrorMessage message={typeof error === "string" ? error : error?.message} />
-      {saved ? <Text style={styles.saved}>Saved ✓</Text> : null}
+      {saved ? <Text style={styles.saved}>Saved.</Text> : null}
       <Button title="Save changes" onPress={save} loading={busy} />
       <Button title="Sign out" variant="secondary" onPress={() => void supabase.auth.signOut()} />
 

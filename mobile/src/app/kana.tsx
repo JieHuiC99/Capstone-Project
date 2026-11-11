@@ -69,12 +69,12 @@ export default function KanaScreen() {
       </FadeUp>
 
       <FadeUp index={1} style={styles.switchRow}>
-        <Chip label="Hiragana" emoji="あ" selected={script === "hiragana"} onPress={() => setScript("hiragana")} />
-        <Chip label="Katakana" emoji="ア" selected={script === "katakana"} onPress={() => setScript("katakana")} />
+        <Chip label="Hiragana" glyph="あ" selected={script === "hiragana"} onPress={() => setScript("hiragana")} />
+        <Chip label="Katakana" glyph="ア" selected={script === "katakana"} onPress={() => setScript("katakana")} />
         <View style={{ flex: 1 }} />
         <Chip
           label={mode === "chart" ? "Quiz" : "Chart"}
-          emoji={mode === "chart" ? "🎯" : "🔤"}
+          icon={mode === "chart" ? "help-circle-outline" : "grid-outline"}
           tone="turquoise"
           onPress={() => setMode(mode === "chart" ? "quiz" : "chart")}
         />

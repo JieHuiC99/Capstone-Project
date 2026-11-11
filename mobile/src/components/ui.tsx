@@ -1,5 +1,6 @@
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { LinearGradient } from "expo-linear-gradient";
-import type { PropsWithChildren, ReactNode } from "react";
+import type { ComponentProps, PropsWithChildren, ReactNode } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -28,6 +29,8 @@ import {
 
 // Existing screens import the colour names from here.
 export { colors };
+
+export type IconName = ComponentProps<typeof Ionicons>["name"];
 
 /** The soft paper wash behind every screen (KenaScam's background, turquoise at the bottom). */
 export function Backdrop({ children, style }: PropsWithChildren<{ style?: StyleProp<ViewStyle> }>) {
@@ -107,16 +110,18 @@ export function PressCard({
   );
 }
 
-/** A pill chip, optionally with an emoji (paygap's job chips). */
+/** A pill chip with an optional line icon or a short glyph such as a kana (paygap-style pills). */
 export function Chip({
   label,
-  emoji,
+  icon,
+  glyph,
   onPress,
   selected,
   tone = "purple",
 }: {
   label: string;
-  emoji?: string;
+  icon?: IconName;
+  glyph?: string;
   onPress?: () => void;
   selected?: boolean;
   tone?: "purple" | "turquoise" | "sun";
@@ -131,7 +136,8 @@ export function Chip({
   const fg = selected ? "#FFFFFF" : palette.ink;
   const content = (
     <View style={[styles.chip, { backgroundColor: bg }]}>
-      {emoji ? <Text style={styles.chipEmoji}>{emoji}</Text> : null}
+      {icon ? <Ionicons name={icon} size={15} color={fg} /> : null}
+      {glyph ? <Text style={[styles.chipGlyph, { color: fg }]}>{glyph}</Text> : null}
       <Text style={[styles.chipText, { color: fg }]}>{label}</Text>
     </View>
   );
@@ -244,7 +250,13 @@ export function ErrorMessage({ message }: { message?: string | null }) {
   );
 }
 
-type Option<T extends string | number> = { value: T; label: string; description?: string; emoji?: string };
+type Option<T extends string | number> = {
+  value: T;
+  label: string;
+  description?: string;
+  icon?: IconName;
+  glyph?: string;
+};
 
 /** A vertical list of selectable cards (used for level and retention choices). */
 export function ChoiceGroup<T extends string | number>({
@@ -270,7 +282,15 @@ export function ChoiceGroup<T extends string | number>({
               style={[styles.choice, selected ? styles.choiceSelected : shadows.card]}
             >
               <View style={styles.choiceRow}>
-                {option.emoji ? <Text style={styles.choiceEmoji}>{option.emoji}</Text> : null}
+                {option.icon ? (
+                  <View style={styles.choiceIcon}>
+                    <Ionicons name={option.icon} size={20} color={palette.purpleDeep} />
+                  </View>
+                ) : option.glyph ? (
+                  <View style={styles.choiceIcon}>
+                    <Text style={styles.choiceGlyph}>{option.glyph}</Text>
+                  </View>
+                ) : null}
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={styles.choiceLabel}>{option.label}</Text>
                   {option.description ? (
@@ -336,7 +356,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: radius.pill,
   },
-  chipEmoji: { fontSize: 14 },
+  chipGlyph: { fontSize: 14, fontWeight: "700" },
   chipText: { fontFamily: fonts.semibold, fontSize: 13 },
   stat: { flex: 1, minWidth: 140, gap: 4 },
   statLabel: { ...type.micro, fontFamily: fonts.semibold },
@@ -381,7 +401,15 @@ const styles = StyleSheet.create({
   },
   choiceSelected: { borderColor: palette.purple, backgroundColor: palette.purpleSoft },
   choiceRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  choiceEmoji: { fontSize: 24 },
+  choiceIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: palette.purpleSoft,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  choiceGlyph: { fontSize: 20, fontWeight: "700", color: palette.purpleDeep },
   choiceLabel: { fontFamily: fonts.bold, fontSize: 16, color: palette.ink },
   choiceDescription: { ...type.body, fontSize: 14, lineHeight: 19 },
   radio: {

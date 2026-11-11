@@ -251,7 +251,10 @@ function LearnerBubble({ message }: { message: LearnerMessage }) {
         style={[styles.bubble, styles.learner]}
       >
         <Text style={styles.learnerText}>
-          {message.via === "voice" ? "🎤 " : ""}
+          {message.via === "voice" ? (
+            <Ionicons name="mic" size={15} color="#FFFFFF" accessibilityLabel="Spoken" />
+          ) : null}
+          {message.via === "voice" ? " " : ""}
           {message.text}
         </Text>
       </LinearGradient>

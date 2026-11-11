@@ -9,20 +9,20 @@ import { LEVELS, type Level } from "@/lib/profile";
 import { useProfile } from "@/providers/profile-provider";
 import { type } from "@/theme";
 
-const LEVEL_EMOJI: Record<Level, string> = { N5: "🌱", N4: "🌿" };
+const LEVEL_ICON = { N5: "leaf-outline", N4: "flower-outline" } as const;
 
 const KANA_OPTIONS = [
   {
     value: "yes" as const,
     label: "Yes, I can read hiragana",
     description: "Start with N5 words straight away.",
-    emoji: "👍",
+    icon: "checkmark-circle-outline" as const,
   },
   {
     value: "no" as const,
     label: "Not yet: start me with kana",
-    description: "Learn hiragana and katakana first, then words. (FR-CONT-02)",
-    emoji: "あ",
+    description: "Learn hiragana and katakana first, then words.",
+    glyph: "あ",
   },
 ];
 
@@ -63,7 +63,7 @@ export default function OnboardingScreen() {
         can change this later in your profile.
       </Body>
       <ChoiceGroup
-        options={LEVELS.map((l) => ({ ...l, emoji: LEVEL_EMOJI[l.value] }))}
+        options={LEVELS.map((l) => ({ ...l, icon: LEVEL_ICON[l.value] }))}
         value={level}
         onChange={setLevel}
       />

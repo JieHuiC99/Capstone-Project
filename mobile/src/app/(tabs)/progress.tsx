@@ -79,8 +79,8 @@ export default function ProgressScreen() {
       </FadeUp>
 
       <FadeUp index={2} style={styles.tiles}>
-        <StatTile label="Streak" hint="days in a row">
-          <CountUp value={stats.streak} suffix=" 🔥" style={styles.tileValue} />
+        <StatTile label="Streak" hint="in a row">
+          <CountUp value={stats.streak} suffix={stats.streak === 1 ? " day" : " days"} style={styles.tileValue} />
         </StatTile>
         <StatTile
           label="Measured recall"

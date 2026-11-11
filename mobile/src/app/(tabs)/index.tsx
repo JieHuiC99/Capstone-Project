@@ -64,8 +64,8 @@ export default function HomeScreen() {
           <Text style={type.h1}>こんにちは{name}!</Text>
           {stats ? (
             <View style={styles.chips}>
-              <Chip emoji="🔥" label={`${stats.streak}-day streak`} tone="sun" />
-              {today?.goal_met ? <Chip emoji="✅" label="Goal met" tone="turquoise" /> : null}
+              <Chip icon="flame-outline" label={`${stats.streak}-day streak`} tone="sun" />
+              {today?.goal_met ? <Chip icon="checkmark-circle-outline" label="Goal met" tone="turquoise" /> : null}
             </View>
           ) : null}
         </View>
@@ -144,11 +144,11 @@ export default function HomeScreen() {
         <Text style={type.h2}>Practise</Text>
       </FadeUp>
       <FadeUp index={6} style={styles.chipsWrap}>
-        <Chip emoji="💬" label="Conversation" onPress={() => router.push("/chat")} />
-        <Chip emoji="🎤" label="Speaking" tone="turquoise" onPress={() => router.push("/practice")} />
-        <Chip emoji="☕" label="Roleplay" tone="sun" onPress={() => router.push("/roleplay")} />
-        <Chip emoji="📝" label="Mock test" onPress={() => router.push("/cert")} />
-        <Chip emoji="あ" label="Kana" tone="turquoise" onPress={() => router.push(KANA)} />
+        <Chip icon="chatbubbles-outline" label="Conversation" onPress={() => router.push("/chat")} />
+        <Chip icon="mic-outline" label="Speaking" tone="turquoise" onPress={() => router.push("/practice")} />
+        <Chip icon="cafe-outline" label="Roleplay" tone="sun" onPress={() => router.push("/roleplay")} />
+        <Chip icon="document-text-outline" label="Mock test" onPress={() => router.push("/cert")} />
+        <Chip glyph="あ" label="Kana" tone="turquoise" onPress={() => router.push(KANA)} />
       </FadeUp>
     </Screen>
   );

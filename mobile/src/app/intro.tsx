@@ -11,33 +11,35 @@ import {
 import Animated, { useAnimatedStyle, withSpring } from "react-native-reanimated";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import Ionicons from "@expo/vector-icons/Ionicons";
+
 import { Mascot, type MascotMood } from "@/components/mascot";
 import { FadeUp, FloatingBlob } from "@/components/motion";
-import { Backdrop, Button, Eyebrow, LinkText } from "@/components/ui";
+import { Backdrop, Button, Eyebrow, LinkText, type IconName } from "@/components/ui";
 import { useIntro } from "@/providers/intro-provider";
 import { MAX_CONTENT_WIDTH, palette, type } from "@/theme";
 
-export const SLIDES: { eyebrow: string; title: string; body: string; mood: MascotMood; emoji: string }[] = [
+export const SLIDES: { eyebrow: string; title: string; body: string; mood: MascotMood; icon: IconName }[] = [
   {
     eyebrow: "Review",
     title: "A few cards a day, at the right time",
     body: "The scheduler shows each word just before you would forget it. Rate how well you remembered and it plans the next review.",
     mood: "wave",
-    emoji: "🗂️",
+    icon: "albums-outline",
   },
   {
     eyebrow: "Learn",
     title: "Talk, role-play and test yourself",
     body: "Chat in Japanese with grammar tips, act out a café order, practise speaking aloud, and try a mock JLPT test.",
     mood: "think",
-    emoji: "💬",
+    icon: "chatbubbles-outline",
   },
   {
     eyebrow: "Progress",
     title: "See yourself improve",
     body: "Your daily goal, streak, recall rate and readiness are worked out from what you actually do. New to Japanese? Start with kana.",
     mood: "cheer",
-    emoji: "📈",
+    icon: "stats-chart-outline",
   },
 ];
 
@@ -93,7 +95,9 @@ export default function IntroScreen() {
                   <Mascot mood={item.mood} size={150} />
                 </FadeUp>
                 <FadeUp index={1} style={styles.center}>
-                  <Text style={styles.emoji}>{item.emoji}</Text>
+                  <View style={styles.iconBadge}>
+                    <Ionicons name={item.icon} size={24} color={palette.purpleDeep} />
+                  </View>
                   <Eyebrow>{item.eyebrow}</Eyebrow>
                   <Text style={[type.h1, styles.text]}>{item.title}</Text>
                   <Text style={[type.body, styles.text]}>{item.body}</Text>
@@ -120,7 +124,14 @@ const styles = StyleSheet.create({
   top: { alignItems: "flex-end", paddingHorizontal: 20, paddingTop: 8 },
   slide: { flex: 1, justifyContent: "center", paddingHorizontal: 28, gap: 22 },
   center: { alignItems: "center", gap: 10 },
-  emoji: { fontSize: 30 },
+  iconBadge: {
+    width: 52,
+    height: 52,
+    borderRadius: 18,
+    backgroundColor: palette.purpleSoft,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   text: { textAlign: "center" },
   bottom: { padding: 24, gap: 18, width: "100%", maxWidth: MAX_CONTENT_WIDTH, alignSelf: "center" },
   dots: { flexDirection: "row", justifyContent: "center", gap: 8 },
