@@ -1,0 +1,504 @@
+{
+ "source": "Authored for this project",
+ "lessons": [
+  {
+   "id": "h01-a",
+   "script": "hiragana",
+   "title": "Vowels",
+   "kana": [
+    "あ",
+    "い",
+    "う",
+    "え",
+    "お"
+   ],
+   "order": 0
+  },
+  {
+   "id": "h02-ka",
+   "script": "hiragana",
+   "title": "K row",
+   "kana": [
+    "か",
+    "き",
+    "く",
+    "け",
+    "こ"
+   ],
+   "order": 1
+  },
+  {
+   "id": "h03-sa",
+   "script": "hiragana",
+   "title": "S row",
+   "kana": [
+    "さ",
+    "し",
+    "す",
+    "せ",
+    "そ"
+   ],
+   "order": 2
+  },
+  {
+   "id": "h04-ta",
+   "script": "hiragana",
+   "title": "T row",
+   "kana": [
+    "た",
+    "ち",
+    "つ",
+    "て",
+    "と"
+   ],
+   "order": 3
+  },
+  {
+   "id": "h05-na",
+   "script": "hiragana",
+   "title": "N row",
+   "kana": [
+    "な",
+    "に",
+    "ぬ",
+    "ね",
+    "の"
+   ],
+   "order": 4
+  },
+  {
+   "id": "h06-ha",
+   "script": "hiragana",
+   "title": "H row",
+   "kana": [
+    "は",
+    "ひ",
+    "ふ",
+    "へ",
+    "ほ"
+   ],
+   "order": 5
+  },
+  {
+   "id": "h07-ma",
+   "script": "hiragana",
+   "title": "M row",
+   "kana": [
+    "ま",
+    "み",
+    "む",
+    "め",
+    "も"
+   ],
+   "order": 6
+  },
+  {
+   "id": "h08-ya",
+   "script": "hiragana",
+   "title": "Y row",
+   "kana": [
+    "や",
+    "ゆ",
+    "よ"
+   ],
+   "order": 7
+  },
+  {
+   "id": "h09-ra",
+   "script": "hiragana",
+   "title": "R row",
+   "kana": [
+    "ら",
+    "り",
+    "る",
+    "れ",
+    "ろ"
+   ],
+   "order": 8
+  },
+  {
+   "id": "h10-wa",
+   "script": "hiragana",
+   "title": "W row and ん",
+   "kana": [
+    "わ",
+    "を",
+    "ん"
+   ],
+   "order": 9
+  },
+  {
+   "id": "h11-voiced-1",
+   "script": "hiragana",
+   "title": "Voiced G and Z",
+   "kana": [
+    "が",
+    "ぎ",
+    "ぐ",
+    "げ",
+    "ご",
+    "ざ",
+    "じ",
+    "ず",
+    "ぜ",
+    "ぞ"
+   ],
+   "order": 10
+  },
+  {
+   "id": "h12-voiced-2",
+   "script": "hiragana",
+   "title": "Voiced D and B",
+   "kana": [
+    "だ",
+    "ぢ",
+    "づ",
+    "で",
+    "ど",
+    "ば",
+    "び",
+    "ぶ",
+    "べ",
+    "ぼ"
+   ],
+   "order": 11
+  },
+  {
+   "id": "h13-voiced-3",
+   "script": "hiragana",
+   "title": "P sounds",
+   "kana": [
+    "ぱ",
+    "ぴ",
+    "ぷ",
+    "ぺ",
+    "ぽ"
+   ],
+   "order": 12
+  },
+  {
+   "id": "h14-combo-1",
+   "script": "hiragana",
+   "title": "Combinations: き し ち",
+   "kana": [
+    "きゃ",
+    "きゅ",
+    "きょ",
+    "しゃ",
+    "しゅ",
+    "しょ",
+    "ちゃ",
+    "ちゅ",
+    "ちょ"
+   ],
+   "order": 13
+  },
+  {
+   "id": "h15-combo-2",
+   "script": "hiragana",
+   "title": "Combinations: に ひ み り",
+   "kana": [
+    "にゃ",
+    "にゅ",
+    "にょ",
+    "ひゃ",
+    "ひゅ",
+    "ひょ",
+    "みゃ",
+    "みゅ",
+    "みょ",
+    "りゃ",
+    "りゅ",
+    "りょ"
+   ],
+   "order": 14
+  },
+  {
+   "id": "h16-combo-3",
+   "script": "hiragana",
+   "title": "Combinations: ぎ じ",
+   "kana": [
+    "ぎゃ",
+    "ぎゅ",
+    "ぎょ",
+    "じゃ",
+    "じゅ",
+    "じょ"
+   ],
+   "order": 15
+  },
+  {
+   "id": "h17-combo-4",
+   "script": "hiragana",
+   "title": "Combinations: び ぴ",
+   "kana": [
+    "びゃ",
+    "びゅ",
+    "びょ",
+    "ぴゃ",
+    "ぴゅ",
+    "ぴょ"
+   ],
+   "order": 16
+  },
+  {
+   "id": "h18-small",
+   "script": "hiragana",
+   "title": "Small っ",
+   "kana": [
+    "っ"
+   ],
+   "order": 17
+  },
+  {
+   "id": "k01-a",
+   "script": "katakana",
+   "title": "Vowels",
+   "kana": [
+    "ア",
+    "イ",
+    "ウ",
+    "エ",
+    "オ"
+   ],
+   "order": 18
+  },
+  {
+   "id": "k02-ka",
+   "script": "katakana",
+   "title": "K row",
+   "kana": [
+    "カ",
+    "キ",
+    "ク",
+    "ケ",
+    "コ"
+   ],
+   "order": 19
+  },
+  {
+   "id": "k03-sa",
+   "script": "katakana",
+   "title": "S row",
+   "kana": [
+    "サ",
+    "シ",
+    "ス",
+    "セ",
+    "ソ"
+   ],
+   "order": 20
+  },
+  {
+   "id": "k04-ta",
+   "script": "katakana",
+   "title": "T row",
+   "kana": [
+    "タ",
+    "チ",
+    "ツ",
+    "テ",
+    "ト"
+   ],
+   "order": 21
+  },
+  {
+   "id": "k05-na",
+   "script": "katakana",
+   "title": "N row",
+   "kana": [
+    "ナ",
+    "ニ",
+    "ヌ",
+    "ネ",
+    "ノ"
+   ],
+   "order": 22
+  },
+  {
+   "id": "k06-ha",
+   "script": "katakana",
+   "title": "H row",
+   "kana": [
+    "ハ",
+    "ヒ",
+    "フ",
+    "ヘ",
+    "ホ"
+   ],
+   "order": 23
+  },
+  {
+   "id": "k07-ma",
+   "script": "katakana",
+   "title": "M row",
+   "kana": [
+    "マ",
+    "ミ",
+    "ム",
+    "メ",
+    "モ"
+   ],
+   "order": 24
+  },
+  {
+   "id": "k08-ya",
+   "script": "katakana",
+   "title": "Y row",
+   "kana": [
+    "ヤ",
+    "ユ",
+    "ヨ"
+   ],
+   "order": 25
+  },
+  {
+   "id": "k09-ra",
+   "script": "katakana",
+   "title": "R row",
+   "kana": [
+    "ラ",
+    "リ",
+    "ル",
+    "レ",
+    "ロ"
+   ],
+   "order": 26
+  },
+  {
+   "id": "k10-wa",
+   "script": "katakana",
+   "title": "W row and ん",
+   "kana": [
+    "ワ",
+    "ヲ",
+    "ン"
+   ],
+   "order": 27
+  },
+  {
+   "id": "k11-voiced-1",
+   "script": "katakana",
+   "title": "Voiced G and Z",
+   "kana": [
+    "ガ",
+    "ギ",
+    "グ",
+    "ゲ",
+    "ゴ",
+    "ザ",
+    "ジ",
+    "ズ",
+    "ゼ",
+    "ゾ"
+   ],
+   "order": 28
+  },
+  {
+   "id": "k12-voiced-2",
+   "script": "katakana",
+   "title": "Voiced D and B",
+   "kana": [
+    "ダ",
+    "ヂ",
+    "ヅ",
+    "デ",
+    "ド",
+    "バ",
+    "ビ",
+    "ブ",
+    "ベ",
+    "ボ"
+   ],
+   "order": 29
+  },
+  {
+   "id": "k13-voiced-3",
+   "script": "katakana",
+   "title": "P sounds",
+   "kana": [
+    "パ",
+    "ピ",
+    "プ",
+    "ペ",
+    "ポ"
+   ],
+   "order": 30
+  },
+  {
+   "id": "k14-combo-1",
+   "script": "katakana",
+   "title": "Combinations: キ シ チ",
+   "kana": [
+    "キャ",
+    "キュ",
+    "キョ",
+    "シャ",
+    "シュ",
+    "ショ",
+    "チャ",
+    "チュ",
+    "チョ"
+   ],
+   "order": 31
+  },
+  {
+   "id": "k15-combo-2",
+   "script": "katakana",
+   "title": "Combinations: ニ ヒ ミ リ",
+   "kana": [
+    "ニャ",
+    "ニュ",
+    "ニョ",
+    "ヒャ",
+    "ヒュ",
+    "ヒョ",
+    "ミャ",
+    "ミュ",
+    "ミョ",
+    "リャ",
+    "リュ",
+    "リョ"
+   ],
+   "order": 32
+  },
+  {
+   "id": "k16-combo-3",
+   "script": "katakana",
+   "title": "Combinations: ギ ジ",
+   "kana": [
+    "ギャ",
+    "ギュ",
+    "ギョ",
+    "ジャ",
+    "ジュ",
+    "ジョ"
+   ],
+   "order": 33
+  },
+  {
+   "id": "k17-combo-4",
+   "script": "katakana",
+   "title": "Combinations: ビ ピ",
+   "kana": [
+    "ビャ",
+    "ビュ",
+    "ビョ",
+    "ピャ",
+    "ピュ",
+    "ピョ"
+   ],
+   "order": 34
+  },
+  {
+   "id": "k18-small",
+   "script": "katakana",
+   "title": "Small ッ and long ー",
+   "kana": [
+    "ッ",
+    "ー"
+   ],
+   "order": 35
+  }
+ ]
+}

@@ -8,6 +8,7 @@ from rest_framework.views import APIView
 
 from accounts.models import Profile
 
+from . import kana_lessons
 from .models import Card, Item
 from .scheduling import apply_rating, introduce_new_cards
 from .serializers import AddWordSerializer, CardSerializer, ReviewInputSerializer
@@ -121,7 +122,7 @@ class KanaView(APIView):
                 "id": item.pk,
                 **{
                     k: item.content.get(k)
-                    for k in ("char", "romaji", "script", "row", "group", "example")
+                    for k in ("char", "romaji", "script", "row", "group", "example", "hint")
                 },
                 "state": states.get(item.pk),
             }
@@ -130,3 +131,28 @@ class KanaView(APIView):
             )
         ]
         return Response({"kana": kana})
+
+
+class KanaLessonsView(APIView):
+    """GET the kana lessons with the caller's status for each (FR-CONT-03)."""
+
+    def get(self, request):
+        return Response({"lessons": kana_lessons.lesson_statuses(request.user.id)})
+
+
+class KanaLessonCompleteView(APIView):
+    """POST: the caller finished a lesson; its kana become flashcards (FR-CONT-03)."""
+
+    def post(self, request, lesson_id: str):
+        try:
+            added = kana_lessons.complete_lesson(request.user.id, lesson_id)
+        except KeyError:
+            raise Http404 from None
+        except kana_lessons.LessonLocked:
+            return Response(
+                {"detail": "Finish the previous lesson first.", "code": "lesson_locked"}, status=409
+            )
+        lesson = next(
+            s for s in kana_lessons.lesson_statuses(request.user.id) if s["id"] == lesson_id
+        )
+        return Response({"lesson": lesson, "added": added})

@@ -57,17 +57,14 @@ def introduce_new_cards(profile: Profile, now: datetime | None = None) -> int:
     allowance = settings.FSRS_NEW_CARDS_PER_DAY - created_today
     if allowance <= 0:
         return 0
-    curated = Item.objects.filter(added_by__isnull=True).exclude(cards__user=profile)
-    items = []
-    if profile.study_kana:
-        # FR-CONT-02: kana first, in teaching order (hiragana basic -> dakuten -> yoon -> katakana).
-        items = list(curated.filter(kind=Item.Kind.KANA).order_by("sequence", "id")[:allowance])
-    if len(items) < allowance:
-        items += list(
-            curated.filter(level=profile.level)
-            .exclude(kind=Item.Kind.KANA)
-            .order_by("sequence", "id")[: allowance - len(items)]
-        )
+    # Kana cards come only from completed kana lessons (FR-CONT-03, learning/kana_lessons.py),
+    # so a learner is never asked to recall a kana they have not been taught.
+    items = list(
+        Item.objects.filter(added_by__isnull=True, level=profile.level)
+        .exclude(kind=Item.Kind.KANA)
+        .exclude(cards__user=profile)
+        .order_by("sequence", "id")[:allowance]
+    )
     new_cards = [
         Card(user=profile, item=item, state=Card.State.LEARNING, step=0, due=now) for item in items
     ]

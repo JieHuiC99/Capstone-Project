@@ -12,7 +12,8 @@
    "example": {
     "word": "あめ",
     "meaning": "rain"
-   }
+   },
+   "hint": "A cross with a big swirl: say 'Ah!' as you draw it."
   },
   {
    "char": "い",
@@ -24,7 +25,8 @@
    "example": {
     "word": "いぬ",
     "meaning": "dog"
-   }
+   },
+   "hint": "Two short strokes side by side, like two people standing: 'ee'."
   },
   {
    "char": "う",
@@ -36,7 +38,8 @@
    "example": {
     "word": "うみ",
     "meaning": "sea"
-   }
+   },
+   "hint": "A dash over a curved back, someone bending to say 'oo'."
   },
   {
    "char": "え",
@@ -48,7 +51,8 @@
    "example": {
     "word": "えき",
     "meaning": "station"
-   }
+   },
+   "hint": "A dash on top, then a zig-zag leg: 'eh?'"
   },
   {
    "char": "お",
@@ -60,7 +64,8 @@
    "example": {
     "word": "おちゃ",
     "meaning": "green tea"
-   }
+   },
+   "hint": "Like あ with an extra dot flying off: 'oh!'"
   },
   {
    "char": "か",
@@ -72,7 +77,8 @@
    "example": {
     "word": "かさ",
     "meaning": "umbrella"
-   }
+   },
+   "hint": "A blade with a cut mark beside it: 'ka!', the sound of a cut."
   },
   {
    "char": "き",
@@ -84,7 +90,8 @@
    "example": {
     "word": "きって",
     "meaning": "stamp"
-   }
+   },
+   "hint": "Two crossbars like the teeth of a key: 'ki' as in key."
   },
   {
    "char": "く",
@@ -96,7 +103,8 @@
    "example": {
     "word": "くち",
     "meaning": "mouth"
-   }
+   },
+   "hint": "An open beak calling 'ku-ku'."
   },
   {
    "char": "け",
@@ -108,7 +116,8 @@
    "example": {
     "word": "けさ",
     "meaning": "this morning"
-   }
+   },
+   "hint": "A gate post and a fence: 'ke'."
   },
   {
    "char": "こ",
@@ -120,7 +129,8 @@
    "example": {
     "word": "こども",
     "meaning": "child"
-   }
+   },
+   "hint": "Two short lines, like two coins: 'ko'."
   },
   {
    "char": "さ",
@@ -132,7 +142,8 @@
    "example": {
     "word": "さかな",
     "meaning": "fish"
-   }
+   },
+   "hint": "Like き with one bar fewer: 'sa'."
   },
   {
    "char": "し",
@@ -144,7 +155,8 @@
    "example": {
     "word": "しお",
     "meaning": "salt"
-   }
+   },
+   "hint": "A fish hook: 'shi'."
   },
   {
    "char": "す",
@@ -156,7 +168,8 @@
    "example": {
     "word": "すし",
     "meaning": "sushi"
-   }
+   },
+   "hint": "A loop hanging from a line, like a swing: 'su'."
   },
   {
    "char": "せ",
@@ -168,7 +181,8 @@
    "example": {
     "word": "せんせい",
     "meaning": "teacher"
-   }
+   },
+   "hint": "A wide frame with a hook: 'se'."
   },
   {
    "char": "そ",
@@ -180,7 +194,8 @@
    "example": {
     "word": "そら",
     "meaning": "sky"
-   }
+   },
+   "hint": "A zig-zag like a sewing stitch: 'so'."
   },
   {
    "char": "た",
@@ -192,7 +207,8 @@
    "example": {
     "word": "たまご",
     "meaning": "egg"
-   }
+   },
+   "hint": "A cross with こ beside it: 'ta'."
   },
   {
    "char": "ち",
@@ -204,7 +220,8 @@
    "example": {
     "word": "ちず",
     "meaning": "map"
-   }
+   },
+   "hint": "Looks like the number 5: 'chi'."
   },
   {
    "char": "つ",
@@ -216,7 +233,8 @@
    "example": {
     "word": "つくえ",
     "meaning": "desk"
-   }
+   },
+   "hint": "A single wave, a tsunami: 'tsu'."
   },
   {
    "char": "て",
@@ -228,7 +246,8 @@
    "example": {
     "word": "て",
     "meaning": "hand"
-   }
+   },
+   "hint": "A bent arm reaching out a hand (te): 'te'."
   },
   {
    "char": "と",
@@ -240,7 +259,8 @@
    "example": {
     "word": "とけい",
     "meaning": "clock"
-   }
+   },
+   "hint": "A toe with a thorn stuck in it: 'to'."
   },
   {
    "char": "な",
@@ -252,7 +272,8 @@
    "example": {
     "word": "なつ",
     "meaning": "summer"
-   }
+   },
+   "hint": "A cross with a loop below: 'na'."
   },
   {
    "char": "に",
@@ -264,7 +285,8 @@
    "example": {
     "word": "にく",
     "meaning": "meat"
-   }
+   },
+   "hint": "A post next to こ: 'ni'."
   },
   {
    "char": "ぬ",
@@ -276,7 +298,8 @@
    "example": {
     "word": "いぬ",
     "meaning": "dog"
-   }
+   },
+   "hint": "Tangled noodles with a loop: 'nu'."
   },
   {
    "char": "ね",
@@ -288,7 +311,8 @@
    "example": {
     "word": "ねこ",
     "meaning": "cat"
-   }
+   },
+   "hint": "A line with a curly tail, like a cat (ねこ): 'ne'."
   },
   {
    "char": "の",
@@ -300,7 +324,8 @@
    "example": {
     "word": "のみもの",
     "meaning": "drink"
-   }
+   },
+   "hint": "A 'no entry' swirl: 'no'."
   },
   {
    "char": "は",
@@ -312,7 +337,8 @@
    "example": {
     "word": "はな",
     "meaning": "flower"
-   }
+   },
+   "hint": "Like け with a loop at the bottom: 'ha'."
   },
   {
    "char": "ひ",
@@ -324,7 +350,8 @@
    "example": {
     "word": "ひと",
     "meaning": "person"
-   }
+   },
+   "hint": "A wide grin: 'hi' (hee-hee)."
   },
   {
    "char": "ふ",
@@ -336,7 +363,8 @@
    "example": {
     "word": "ふゆ",
     "meaning": "winter"
-   }
+   },
+   "hint": "Pieces fluttering in a breeze: 'fu'."
   },
   {
    "char": "へ",
@@ -348,7 +376,8 @@
    "example": {
     "word": "へや",
     "meaning": "room"
-   }
+   },
+   "hint": "A small hill to climb: 'he'."
   },
   {
    "char": "ほ",
@@ -360,7 +389,8 @@
    "example": {
     "word": "ほん",
     "meaning": "book"
-   }
+   },
+   "hint": "Like は with an extra bar: 'ho'."
   },
   {
    "char": "ま",
@@ -372,7 +402,8 @@
    "example": {
     "word": "まど",
     "meaning": "window"
-   }
+   },
+   "hint": "Two bars and a loop: 'ma'."
   },
   {
    "char": "み",
@@ -384,7 +415,8 @@
    "example": {
     "word": "みみ",
     "meaning": "ear"
-   }
+   },
+   "hint": "A loop with a tail, like '21': 'mi'."
   },
   {
    "char": "む",
@@ -396,7 +428,8 @@
    "example": {
     "word": "むし",
     "meaning": "insect"
-   }
+   },
+   "hint": "A loop with a horn, a cow's 'moo': 'mu'."
   },
   {
    "char": "め",
@@ -408,7 +441,8 @@
    "example": {
     "word": "め",
     "meaning": "eye"
-   }
+   },
+   "hint": "Like ぬ without the end loop, an eye (め): 'me'."
   },
   {
    "char": "も",
@@ -420,7 +454,8 @@
    "example": {
     "word": "もの",
     "meaning": "thing"
-   }
+   },
+   "hint": "A fish hook with two bars: 'mo' (more bait)."
   },
   {
    "char": "や",
@@ -432,7 +467,8 @@
    "example": {
     "word": "やま",
     "meaning": "mountain"
-   }
+   },
+   "hint": "A slingshot: 'ya'."
   },
   {
    "char": "ゆ",
@@ -444,7 +480,8 @@
    "example": {
     "word": "ゆき",
     "meaning": "snow"
-   }
+   },
+   "hint": "A loop threaded on a line: 'yu'."
   },
   {
    "char": "よ",
@@ -456,7 +493,8 @@
    "example": {
     "word": "よる",
     "meaning": "night"
-   }
+   },
+   "hint": "A short cross with a loop at the bottom: 'yo'."
   },
   {
    "char": "ら",
@@ -468,7 +506,8 @@
    "example": {
     "word": "らいねん",
     "meaning": "next year"
-   }
+   },
+   "hint": "Like う with a tick on top: 'ra'."
   },
   {
    "char": "り",
@@ -480,7 +519,8 @@
    "example": {
     "word": "りんご",
     "meaning": "apple"
-   }
+   },
+   "hint": "Two strokes like a river flowing: 'ri'."
   },
   {
    "char": "る",
@@ -492,7 +532,8 @@
    "example": {
     "word": "はる",
     "meaning": "spring"
-   }
+   },
+   "hint": "Like ろ with a loop at the end: 'ru'."
   },
   {
    "char": "れ",
@@ -504,7 +545,8 @@
    "example": {
     "word": "れいぞうこ",
     "meaning": "fridge"
-   }
+   },
+   "hint": "Like ね but kicking out instead of looping: 're'."
   },
   {
    "char": "ろ",
@@ -516,7 +558,8 @@
    "example": {
     "word": "ろく",
     "meaning": "six"
-   }
+   },
+   "hint": "Like る without the loop: 'ro'."
   },
   {
    "char": "わ",
@@ -528,7 +571,8 @@
    "example": {
     "word": "わたし",
     "meaning": "I, me"
-   }
+   },
+   "hint": "Like れ but ending in a round belly: 'wa'."
   },
   {
    "char": "を",
@@ -540,7 +584,8 @@
    "example": {
     "word": "ほんをよむ",
     "meaning": "read a book (を marks the object)"
-   }
+   },
+   "hint": "Only used as a particle, read 'o': it marks the object."
   },
   {
    "char": "ん",
@@ -552,7 +597,8 @@
    "example": {
     "word": "ほん",
     "meaning": "book"
-   }
+   },
+   "hint": "Looks like a lowercase n: 'n'."
   },
   {
    "char": "が",
@@ -561,7 +607,8 @@
    "row": "ga",
    "group": "dakuten",
    "order": 46,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "ぎ",
@@ -570,7 +617,8 @@
    "row": "ga",
    "group": "dakuten",
    "order": 47,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "ぐ",
@@ -579,7 +627,8 @@
    "row": "ga",
    "group": "dakuten",
    "order": 48,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "げ",
@@ -588,7 +637,8 @@
    "row": "ga",
    "group": "dakuten",
    "order": 49,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "ご",
@@ -597,7 +647,8 @@
    "row": "ga",
    "group": "dakuten",
    "order": 50,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "ざ",
@@ -606,7 +657,8 @@
    "row": "za",
    "group": "dakuten",
    "order": 51,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "じ",
@@ -615,7 +667,8 @@
    "row": "za",
    "group": "dakuten",
    "order": 52,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "ず",
@@ -624,7 +677,8 @@
    "row": "za",
    "group": "dakuten",
    "order": 53,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "ぜ",
@@ -633,7 +687,8 @@
    "row": "za",
    "group": "dakuten",
    "order": 54,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "ぞ",
@@ -642,7 +697,8 @@
    "row": "za",
    "group": "dakuten",
    "order": 55,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "だ",
@@ -651,7 +707,8 @@
    "row": "da",
    "group": "dakuten",
    "order": 56,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "ぢ",
@@ -660,7 +717,8 @@
    "row": "da",
    "group": "dakuten",
    "order": 57,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "づ",
@@ -669,7 +727,8 @@
    "row": "da",
    "group": "dakuten",
    "order": 58,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "で",
@@ -678,7 +737,8 @@
    "row": "da",
    "group": "dakuten",
    "order": 59,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "ど",
@@ -687,7 +747,8 @@
    "row": "da",
    "group": "dakuten",
    "order": 60,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "ば",
@@ -696,7 +757,8 @@
    "row": "ba",
    "group": "dakuten",
    "order": 61,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "び",
@@ -705,7 +767,8 @@
    "row": "ba",
    "group": "dakuten",
    "order": 62,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "ぶ",
@@ -714,7 +777,8 @@
    "row": "ba",
    "group": "dakuten",
    "order": 63,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "べ",
@@ -723,7 +787,8 @@
    "row": "ba",
    "group": "dakuten",
    "order": 64,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "ぼ",
@@ -732,7 +797,8 @@
    "row": "ba",
    "group": "dakuten",
    "order": 65,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "ぱ",
@@ -741,7 +807,8 @@
    "row": "pa",
    "group": "dakuten",
    "order": 66,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "ぴ",
@@ -750,7 +817,8 @@
    "row": "pa",
    "group": "dakuten",
    "order": 67,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "ぷ",
@@ -759,7 +827,8 @@
    "row": "pa",
    "group": "dakuten",
    "order": 68,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "ぺ",
@@ -768,7 +837,8 @@
    "row": "pa",
    "group": "dakuten",
    "order": 69,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "ぽ",
@@ -777,7 +847,8 @@
    "row": "pa",
    "group": "dakuten",
    "order": 70,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "きゃ",
@@ -786,7 +857,8 @@
    "row": "き",
    "group": "yoon",
    "order": 71,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "きゅ",
@@ -795,7 +867,8 @@
    "row": "き",
    "group": "yoon",
    "order": 72,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "きょ",
@@ -804,7 +877,8 @@
    "row": "き",
    "group": "yoon",
    "order": 73,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "しゃ",
@@ -813,7 +887,8 @@
    "row": "し",
    "group": "yoon",
    "order": 74,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "しゅ",
@@ -822,7 +897,8 @@
    "row": "し",
    "group": "yoon",
    "order": 75,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "しょ",
@@ -831,7 +907,8 @@
    "row": "し",
    "group": "yoon",
    "order": 76,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "ちゃ",
@@ -840,7 +917,8 @@
    "row": "ち",
    "group": "yoon",
    "order": 77,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "ちゅ",
@@ -849,7 +927,8 @@
    "row": "ち",
    "group": "yoon",
    "order": 78,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "ちょ",
@@ -858,7 +937,8 @@
    "row": "ち",
    "group": "yoon",
    "order": 79,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "にゃ",
@@ -867,7 +947,8 @@
    "row": "に",
    "group": "yoon",
    "order": 80,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "にゅ",
@@ -876,7 +957,8 @@
    "row": "に",
    "group": "yoon",
    "order": 81,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "にょ",
@@ -885,7 +967,8 @@
    "row": "に",
    "group": "yoon",
    "order": 82,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "ひゃ",
@@ -894,7 +977,8 @@
    "row": "ひ",
    "group": "yoon",
    "order": 83,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "ひゅ",
@@ -903,7 +987,8 @@
    "row": "ひ",
    "group": "yoon",
    "order": 84,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "ひょ",
@@ -912,7 +997,8 @@
    "row": "ひ",
    "group": "yoon",
    "order": 85,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "みゃ",
@@ -921,7 +1007,8 @@
    "row": "み",
    "group": "yoon",
    "order": 86,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "みゅ",
@@ -930,7 +1017,8 @@
    "row": "み",
    "group": "yoon",
    "order": 87,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "みょ",
@@ -939,7 +1027,8 @@
    "row": "み",
    "group": "yoon",
    "order": 88,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "りゃ",
@@ -948,7 +1037,8 @@
    "row": "り",
    "group": "yoon",
    "order": 89,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "りゅ",
@@ -957,7 +1047,8 @@
    "row": "り",
    "group": "yoon",
    "order": 90,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "りょ",
@@ -966,7 +1057,8 @@
    "row": "り",
    "group": "yoon",
    "order": 91,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "ぎゃ",
@@ -975,7 +1067,8 @@
    "row": "ぎ",
    "group": "yoon",
    "order": 92,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "ぎゅ",
@@ -984,7 +1077,8 @@
    "row": "ぎ",
    "group": "yoon",
    "order": 93,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "ぎょ",
@@ -993,7 +1087,8 @@
    "row": "ぎ",
    "group": "yoon",
    "order": 94,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "じゃ",
@@ -1002,7 +1097,8 @@
    "row": "じ",
    "group": "yoon",
    "order": 95,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "じゅ",
@@ -1011,7 +1107,8 @@
    "row": "じ",
    "group": "yoon",
    "order": 96,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "じょ",
@@ -1020,7 +1117,8 @@
    "row": "じ",
    "group": "yoon",
    "order": 97,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "びゃ",
@@ -1029,7 +1127,8 @@
    "row": "び",
    "group": "yoon",
    "order": 98,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "びゅ",
@@ -1038,7 +1137,8 @@
    "row": "び",
    "group": "yoon",
    "order": 99,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "びょ",
@@ -1047,7 +1147,8 @@
    "row": "び",
    "group": "yoon",
    "order": 100,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "ぴゃ",
@@ -1056,7 +1157,8 @@
    "row": "ぴ",
    "group": "yoon",
    "order": 101,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "ぴゅ",
@@ -1065,7 +1167,8 @@
    "row": "ぴ",
    "group": "yoon",
    "order": 102,
-   "example": null
+   "example": null,
+   "hint": null
   },
   {
    "char": "ぴょ",
@@ -1074,7 +1177,21 @@
    "row": "ぴ",
    "group": "yoon",
    "order": 103,
-   "example": null
+   "example": null,
+   "hint": null
+  },
+  {
+   "char": "っ",
+   "romaji": "(double)",
+   "script": "hiragana",
+   "row": "small",
+   "group": "extra",
+   "example": {
+    "word": "きって",
+    "meaning": "stamp"
+   },
+   "order": 104,
+   "hint": "A small つ doubles the next consonant: きって (kitte)."
   },
   {
    "char": "ア",
@@ -1082,11 +1199,12 @@
    "script": "katakana",
    "row": "a",
    "group": "basic",
-   "order": 104,
+   "order": 105,
    "example": {
     "word": "アイス",
     "meaning": "ice cream"
-   }
+   },
+   "hint": "An axe swinging down: 'a'."
   },
   {
    "char": "イ",
@@ -1094,8 +1212,9 @@
    "script": "katakana",
    "row": "a",
    "group": "basic",
-   "order": 105,
-   "example": null
+   "order": 106,
+   "example": null,
+   "hint": "A person leaning on a stick: 'i'."
   },
   {
    "char": "ウ",
@@ -1103,8 +1222,9 @@
    "script": "katakana",
    "row": "a",
    "group": "basic",
-   "order": 106,
-   "example": null
+   "order": 107,
+   "example": null,
+   "hint": "Like う with a roof: 'u'."
   },
   {
    "char": "エ",
@@ -1112,8 +1232,9 @@
    "script": "katakana",
    "row": "a",
    "group": "basic",
-   "order": 107,
-   "example": null
+   "order": 108,
+   "example": null,
+   "hint": "An I-beam on a building site: 'e'."
   },
   {
    "char": "オ",
@@ -1121,8 +1242,9 @@
    "script": "katakana",
    "row": "a",
    "group": "basic",
-   "order": 108,
-   "example": null
+   "order": 109,
+   "example": null,
+   "hint": "A cross with a slash: 'o'."
   },
   {
    "char": "カ",
@@ -1130,11 +1252,12 @@
    "script": "katakana",
    "row": "ka",
    "group": "basic",
-   "order": 109,
+   "order": 110,
    "example": {
     "word": "カメラ",
     "meaning": "camera"
-   }
+   },
+   "hint": "Like か without the side mark: 'ka'."
   },
   {
    "char": "キ",
@@ -1142,8 +1265,9 @@
    "script": "katakana",
    "row": "ka",
    "group": "basic",
-   "order": 110,
-   "example": null
+   "order": 111,
+   "example": null,
+   "hint": "Two crossbars, a key again: 'ki'."
   },
   {
    "char": "ク",
@@ -1151,8 +1275,9 @@
    "script": "katakana",
    "row": "ka",
    "group": "basic",
-   "order": 111,
-   "example": null
+   "order": 112,
+   "example": null,
+   "hint": "A slanted roof: 'ku'."
   },
   {
    "char": "ケ",
@@ -1160,8 +1285,9 @@
    "script": "katakana",
    "row": "ka",
    "group": "basic",
-   "order": 112,
-   "example": null
+   "order": 113,
+   "example": null,
+   "hint": "A leaning K: 'ke'."
   },
   {
    "char": "コ",
@@ -1169,11 +1295,12 @@
    "script": "katakana",
    "row": "ka",
    "group": "basic",
-   "order": 113,
+   "order": 114,
    "example": {
     "word": "コーヒー",
     "meaning": "coffee"
-   }
+   },
+   "hint": "A box with one side open: 'ko'."
   },
   {
    "char": "サ",
@@ -1181,11 +1308,12 @@
    "script": "katakana",
    "row": "sa",
    "group": "basic",
-   "order": 114,
+   "order": 115,
    "example": {
     "word": "サラダ",
     "meaning": "salad"
-   }
+   },
+   "hint": "Two posts and a crossbar: 'sa'."
   },
   {
    "char": "シ",
@@ -1193,8 +1321,9 @@
    "script": "katakana",
    "row": "sa",
    "group": "basic",
-   "order": 115,
-   "example": null
+   "order": 116,
+   "example": null,
+   "hint": "Three drops climbing upward: 'shi' (strokes go up)."
   },
   {
    "char": "ス",
@@ -1202,8 +1331,9 @@
    "script": "katakana",
    "row": "sa",
    "group": "basic",
-   "order": 116,
-   "example": null
+   "order": 117,
+   "example": null,
+   "hint": "A person running: 'su'."
   },
   {
    "char": "セ",
@@ -1211,8 +1341,9 @@
    "script": "katakana",
    "row": "sa",
    "group": "basic",
-   "order": 117,
-   "example": null
+   "order": 118,
+   "example": null,
+   "hint": "An angular せ: 'se'."
   },
   {
    "char": "ソ",
@@ -1220,8 +1351,9 @@
    "script": "katakana",
    "row": "sa",
    "group": "basic",
-   "order": 118,
-   "example": null
+   "order": 119,
+   "example": null,
+   "hint": "Two strokes falling down: 'so' (compare ン)."
   },
   {
    "char": "タ",
@@ -1229,11 +1361,12 @@
    "script": "katakana",
    "row": "ta",
    "group": "basic",
-   "order": 119,
+   "order": 120,
    "example": {
     "word": "タクシー",
     "meaning": "taxi"
-   }
+   },
+   "hint": "Like ク with a line inside: 'ta'."
   },
   {
    "char": "チ",
@@ -1241,8 +1374,9 @@
    "script": "katakana",
    "row": "ta",
    "group": "basic",
-   "order": 120,
-   "example": null
+   "order": 121,
+   "example": null,
+   "hint": "A T with a cap: 'chi'."
   },
   {
    "char": "ツ",
@@ -1250,8 +1384,9 @@
    "script": "katakana",
    "row": "ta",
    "group": "basic",
-   "order": 121,
-   "example": null
+   "order": 122,
+   "example": null,
+   "hint": "Three drops falling down: 'tsu' (compare シ)."
   },
   {
    "char": "テ",
@@ -1259,11 +1394,12 @@
    "script": "katakana",
    "row": "ta",
    "group": "basic",
-   "order": 122,
+   "order": 123,
    "example": {
     "word": "テレビ",
     "meaning": "television"
-   }
+   },
+   "hint": "A T with an extra bar on top: 'te'."
   },
   {
    "char": "ト",
@@ -1271,8 +1407,9 @@
    "script": "katakana",
    "row": "ta",
    "group": "basic",
-   "order": 123,
-   "example": null
+   "order": 124,
+   "example": null,
+   "hint": "A totem pole: 'to'."
   },
   {
    "char": "ナ",
@@ -1280,11 +1417,12 @@
    "script": "katakana",
    "row": "na",
    "group": "basic",
-   "order": 124,
+   "order": 125,
    "example": {
     "word": "ナイフ",
     "meaning": "knife"
-   }
+   },
+   "hint": "A leaning cross: 'na'."
   },
   {
    "char": "ニ",
@@ -1292,8 +1430,9 @@
    "script": "katakana",
    "row": "na",
    "group": "basic",
-   "order": 125,
-   "example": null
+   "order": 126,
+   "example": null,
+   "hint": "Two lines, like 'two' (に): 'ni'."
   },
   {
    "char": "ヌ",
@@ -1301,8 +1440,9 @@
    "script": "katakana",
    "row": "na",
    "group": "basic",
-   "order": 126,
-   "example": null
+   "order": 127,
+   "example": null,
+   "hint": "A 7 with a slash: 'nu'."
   },
   {
    "char": "ネ",
@@ -1310,8 +1450,9 @@
    "script": "katakana",
    "row": "na",
    "group": "basic",
-   "order": 127,
-   "example": null
+   "order": 128,
+   "example": null,
+   "hint": "A cross on a little stand: 'ne'."
   },
   {
    "char": "ノ",
@@ -1319,8 +1460,9 @@
    "script": "katakana",
    "row": "na",
    "group": "basic",
-   "order": 128,
-   "example": null
+   "order": 129,
+   "example": null,
+   "hint": "A single slash: 'no'."
   },
   {
    "char": "ハ",
@@ -1328,11 +1470,12 @@
    "script": "katakana",
    "row": "ha",
    "group": "basic",
-   "order": 129,
+   "order": 130,
    "example": {
     "word": "ハンバーガー",
     "meaning": "hamburger"
-   }
+   },
+   "hint": "Two lines spreading apart like a laugh: 'ha'."
   },
   {
    "char": "ヒ",
@@ -1340,8 +1483,9 @@
    "script": "katakana",
    "row": "ha",
    "group": "basic",
-   "order": 130,
-   "example": null
+   "order": 131,
+   "example": null,
+   "hint": "A heel kicking right: 'hi'."
   },
   {
    "char": "フ",
@@ -1349,8 +1493,9 @@
    "script": "katakana",
    "row": "ha",
    "group": "basic",
-   "order": 131,
-   "example": null
+   "order": 132,
+   "example": null,
+   "hint": "A hook: 'fu'."
   },
   {
    "char": "ヘ",
@@ -1358,8 +1503,9 @@
    "script": "katakana",
    "row": "ha",
    "group": "basic",
-   "order": 132,
-   "example": null
+   "order": 133,
+   "example": null,
+   "hint": "The same hill as へ: 'he'."
   },
   {
    "char": "ホ",
@@ -1367,11 +1513,12 @@
    "script": "katakana",
    "row": "ha",
    "group": "basic",
-   "order": 133,
+   "order": 134,
    "example": {
     "word": "ホテル",
     "meaning": "hotel"
-   }
+   },
+   "hint": "A cross with two dots: 'ho'."
   },
   {
    "char": "マ",
@@ -1379,11 +1526,12 @@
    "script": "katakana",
    "row": "ma",
    "group": "basic",
-   "order": 134,
+   "order": 135,
    "example": {
     "word": "マンガ",
     "meaning": "manga"
-   }
+   },
+   "hint": "A tilted 7 with a dot: 'ma'."
   },
   {
    "char": "ミ",
@@ -1391,8 +1539,9 @@
    "script": "katakana",
    "row": "ma",
    "group": "basic",
-   "order": 135,
-   "example": null
+   "order": 136,
+   "example": null,
+   "hint": "Three short lines: 'mi'."
   },
   {
    "char": "ム",
@@ -1400,8 +1549,9 @@
    "script": "katakana",
    "row": "ma",
    "group": "basic",
-   "order": 136,
-   "example": null
+   "order": 137,
+   "example": null,
+   "hint": "A triangle with a hook: 'mu'."
   },
   {
    "char": "メ",
@@ -1409,8 +1559,9 @@
    "script": "katakana",
    "row": "ma",
    "group": "basic",
-   "order": 137,
-   "example": null
+   "order": 138,
+   "example": null,
+   "hint": "An X marks the spot: 'me'."
   },
   {
    "char": "モ",
@@ -1418,8 +1569,9 @@
    "script": "katakana",
    "row": "ma",
    "group": "basic",
-   "order": 138,
-   "example": null
+   "order": 139,
+   "example": null,
+   "hint": "Two bars and a hook: 'mo'."
   },
   {
    "char": "ヤ",
@@ -1427,8 +1579,9 @@
    "script": "katakana",
    "row": "ya",
    "group": "basic",
-   "order": 139,
-   "example": null
+   "order": 140,
+   "example": null,
+   "hint": "A straight-lined や: 'ya'."
   },
   {
    "char": "ユ",
@@ -1436,8 +1589,9 @@
    "script": "katakana",
    "row": "ya",
    "group": "basic",
-   "order": 140,
-   "example": null
+   "order": 141,
+   "example": null,
+   "hint": "A U lying on its side: 'yu'."
   },
   {
    "char": "ヨ",
@@ -1445,8 +1599,9 @@
    "script": "katakana",
    "row": "ya",
    "group": "basic",
-   "order": 141,
-   "example": null
+   "order": 142,
+   "example": null,
+   "hint": "A backwards E: 'yo'."
   },
   {
    "char": "ラ",
@@ -1454,11 +1609,12 @@
    "script": "katakana",
    "row": "ra",
    "group": "basic",
-   "order": 142,
+   "order": 143,
    "example": {
     "word": "ラジオ",
     "meaning": "radio"
-   }
+   },
+   "hint": "A lid over a hook: 'ra'."
   },
   {
    "char": "リ",
@@ -1466,8 +1622,9 @@
    "script": "katakana",
    "row": "ra",
    "group": "basic",
-   "order": 143,
-   "example": null
+   "order": 144,
+   "example": null,
+   "hint": "Two strokes, just like り: 'ri'."
   },
   {
    "char": "ル",
@@ -1475,8 +1632,9 @@
    "script": "katakana",
    "row": "ra",
    "group": "basic",
-   "order": 144,
-   "example": null
+   "order": 145,
+   "example": null,
+   "hint": "Two legs walking: 'ru'."
   },
   {
    "char": "レ",
@@ -1484,8 +1642,9 @@
    "script": "katakana",
    "row": "ra",
    "group": "basic",
-   "order": 145,
-   "example": null
+   "order": 146,
+   "example": null,
+   "hint": "A tick: 're'."
   },
   {
    "char": "ロ",
@@ -1493,8 +1652,9 @@
    "script": "katakana",
    "row": "ra",
    "group": "basic",
-   "order": 146,
-   "example": null
+   "order": 147,
+   "example": null,
+   "hint": "A box: 'ro'."
   },
   {
    "char": "ワ",
@@ -1502,11 +1662,12 @@
    "script": "katakana",
    "row": "wa",
    "group": "basic",
-   "order": 147,
+   "order": 148,
    "example": {
     "word": "ワイン",
     "meaning": "wine"
-   }
+   },
+   "hint": "Like ウ without the tick: 'wa'."
   },
   {
    "char": "ヲ",
@@ -1514,8 +1675,9 @@
    "script": "katakana",
    "row": "wa",
    "group": "basic",
-   "order": 148,
-   "example": null
+   "order": 149,
+   "example": null,
+   "hint": "Rarely used; read 'o'."
   },
   {
    "char": "ン",
@@ -1523,8 +1685,9 @@
    "script": "katakana",
    "row": "n",
    "group": "basic",
-   "order": 149,
-   "example": null
+   "order": 150,
+   "example": null,
+   "hint": "Strokes go up, unlike ソ: 'n'."
   },
   {
    "char": "ガ",
@@ -1532,8 +1695,9 @@
    "script": "katakana",
    "row": "ga",
    "group": "dakuten",
-   "order": 150,
-   "example": null
+   "order": 151,
+   "example": null,
+   "hint": null
   },
   {
    "char": "ギ",
@@ -1541,8 +1705,9 @@
    "script": "katakana",
    "row": "ga",
    "group": "dakuten",
-   "order": 151,
-   "example": null
+   "order": 152,
+   "example": null,
+   "hint": null
   },
   {
    "char": "グ",
@@ -1550,8 +1715,9 @@
    "script": "katakana",
    "row": "ga",
    "group": "dakuten",
-   "order": 152,
-   "example": null
+   "order": 153,
+   "example": null,
+   "hint": null
   },
   {
    "char": "ゲ",
@@ -1559,8 +1725,9 @@
    "script": "katakana",
    "row": "ga",
    "group": "dakuten",
-   "order": 153,
-   "example": null
+   "order": 154,
+   "example": null,
+   "hint": null
   },
   {
    "char": "ゴ",
@@ -1568,8 +1735,9 @@
    "script": "katakana",
    "row": "ga",
    "group": "dakuten",
-   "order": 154,
-   "example": null
+   "order": 155,
+   "example": null,
+   "hint": null
   },
   {
    "char": "ザ",
@@ -1577,8 +1745,9 @@
    "script": "katakana",
    "row": "za",
    "group": "dakuten",
-   "order": 155,
-   "example": null
+   "order": 156,
+   "example": null,
+   "hint": null
   },
   {
    "char": "ジ",
@@ -1586,8 +1755,9 @@
    "script": "katakana",
    "row": "za",
    "group": "dakuten",
-   "order": 156,
-   "example": null
+   "order": 157,
+   "example": null,
+   "hint": null
   },
   {
    "char": "ズ",
@@ -1595,8 +1765,9 @@
    "script": "katakana",
    "row": "za",
    "group": "dakuten",
-   "order": 157,
-   "example": null
+   "order": 158,
+   "example": null,
+   "hint": null
   },
   {
    "char": "ゼ",
@@ -1604,8 +1775,9 @@
    "script": "katakana",
    "row": "za",
    "group": "dakuten",
-   "order": 158,
-   "example": null
+   "order": 159,
+   "example": null,
+   "hint": null
   },
   {
    "char": "ゾ",
@@ -1613,8 +1785,9 @@
    "script": "katakana",
    "row": "za",
    "group": "dakuten",
-   "order": 159,
-   "example": null
+   "order": 160,
+   "example": null,
+   "hint": null
   },
   {
    "char": "ダ",
@@ -1622,8 +1795,9 @@
    "script": "katakana",
    "row": "da",
    "group": "dakuten",
-   "order": 160,
-   "example": null
+   "order": 161,
+   "example": null,
+   "hint": null
   },
   {
    "char": "ヂ",
@@ -1631,8 +1805,9 @@
    "script": "katakana",
    "row": "da",
    "group": "dakuten",
-   "order": 161,
-   "example": null
+   "order": 162,
+   "example": null,
+   "hint": null
   },
   {
    "char": "ヅ",
@@ -1640,8 +1815,9 @@
    "script": "katakana",
    "row": "da",
    "group": "dakuten",
-   "order": 162,
-   "example": null
+   "order": 163,
+   "example": null,
+   "hint": null
   },
   {
    "char": "デ",
@@ -1649,8 +1825,9 @@
    "script": "katakana",
    "row": "da",
    "group": "dakuten",
-   "order": 163,
-   "example": null
+   "order": 164,
+   "example": null,
+   "hint": null
   },
   {
    "char": "ド",
@@ -1658,8 +1835,9 @@
    "script": "katakana",
    "row": "da",
    "group": "dakuten",
-   "order": 164,
-   "example": null
+   "order": 165,
+   "example": null,
+   "hint": null
   },
   {
    "char": "バ",
@@ -1667,11 +1845,12 @@
    "script": "katakana",
    "row": "ba",
    "group": "dakuten",
-   "order": 165,
+   "order": 166,
    "example": {
     "word": "バス",
     "meaning": "bus"
-   }
+   },
+   "hint": null
   },
   {
    "char": "ビ",
@@ -1679,8 +1858,9 @@
    "script": "katakana",
    "row": "ba",
    "group": "dakuten",
-   "order": 166,
-   "example": null
+   "order": 167,
+   "example": null,
+   "hint": null
   },
   {
    "char": "ブ",
@@ -1688,8 +1868,9 @@
    "script": "katakana",
    "row": "ba",
    "group": "dakuten",
-   "order": 167,
-   "example": null
+   "order": 168,
+   "example": null,
+   "hint": null
   },
   {
    "char": "ベ",
@@ -1697,8 +1878,9 @@
    "script": "katakana",
    "row": "ba",
    "group": "dakuten",
-   "order": 168,
-   "example": null
+   "order": 169,
+   "example": null,
+   "hint": null
   },
   {
    "char": "ボ",
@@ -1706,8 +1888,9 @@
    "script": "katakana",
    "row": "ba",
    "group": "dakuten",
-   "order": 169,
-   "example": null
+   "order": 170,
+   "example": null,
+   "hint": null
   },
   {
    "char": "パ",
@@ -1715,11 +1898,12 @@
    "script": "katakana",
    "row": "pa",
    "group": "dakuten",
-   "order": 170,
+   "order": 171,
    "example": {
     "word": "パン",
     "meaning": "bread"
-   }
+   },
+   "hint": null
   },
   {
    "char": "ピ",
@@ -1727,8 +1911,9 @@
    "script": "katakana",
    "row": "pa",
    "group": "dakuten",
-   "order": 171,
-   "example": null
+   "order": 172,
+   "example": null,
+   "hint": null
   },
   {
    "char": "プ",
@@ -1736,8 +1921,9 @@
    "script": "katakana",
    "row": "pa",
    "group": "dakuten",
-   "order": 172,
-   "example": null
+   "order": 173,
+   "example": null,
+   "hint": null
   },
   {
    "char": "ペ",
@@ -1745,11 +1931,12 @@
    "script": "katakana",
    "row": "pa",
    "group": "dakuten",
-   "order": 173,
+   "order": 174,
    "example": {
     "word": "ペン",
     "meaning": "pen"
-   }
+   },
+   "hint": null
   },
   {
    "char": "ポ",
@@ -1757,8 +1944,9 @@
    "script": "katakana",
    "row": "pa",
    "group": "dakuten",
-   "order": 174,
-   "example": null
+   "order": 175,
+   "example": null,
+   "hint": null
   },
   {
    "char": "キャ",
@@ -1766,8 +1954,9 @@
    "script": "katakana",
    "row": "キ",
    "group": "yoon",
-   "order": 175,
-   "example": null
+   "order": 176,
+   "example": null,
+   "hint": null
   },
   {
    "char": "キュ",
@@ -1775,8 +1964,9 @@
    "script": "katakana",
    "row": "キ",
    "group": "yoon",
-   "order": 176,
-   "example": null
+   "order": 177,
+   "example": null,
+   "hint": null
   },
   {
    "char": "キョ",
@@ -1784,8 +1974,9 @@
    "script": "katakana",
    "row": "キ",
    "group": "yoon",
-   "order": 177,
-   "example": null
+   "order": 178,
+   "example": null,
+   "hint": null
   },
   {
    "char": "シャ",
@@ -1793,8 +1984,9 @@
    "script": "katakana",
    "row": "シ",
    "group": "yoon",
-   "order": 178,
-   "example": null
+   "order": 179,
+   "example": null,
+   "hint": null
   },
   {
    "char": "シュ",
@@ -1802,8 +1994,9 @@
    "script": "katakana",
    "row": "シ",
    "group": "yoon",
-   "order": 179,
-   "example": null
+   "order": 180,
+   "example": null,
+   "hint": null
   },
   {
    "char": "ショ",
@@ -1811,8 +2004,9 @@
    "script": "katakana",
    "row": "シ",
    "group": "yoon",
-   "order": 180,
-   "example": null
+   "order": 181,
+   "example": null,
+   "hint": null
   },
   {
    "char": "チャ",
@@ -1820,8 +2014,9 @@
    "script": "katakana",
    "row": "チ",
    "group": "yoon",
-   "order": 181,
-   "example": null
+   "order": 182,
+   "example": null,
+   "hint": null
   },
   {
    "char": "チュ",
@@ -1829,8 +2024,9 @@
    "script": "katakana",
    "row": "チ",
    "group": "yoon",
-   "order": 182,
-   "example": null
+   "order": 183,
+   "example": null,
+   "hint": null
   },
   {
    "char": "チョ",
@@ -1838,8 +2034,9 @@
    "script": "katakana",
    "row": "チ",
    "group": "yoon",
-   "order": 183,
-   "example": null
+   "order": 184,
+   "example": null,
+   "hint": null
   },
   {
    "char": "ニャ",
@@ -1847,8 +2044,9 @@
    "script": "katakana",
    "row": "ニ",
    "group": "yoon",
-   "order": 184,
-   "example": null
+   "order": 185,
+   "example": null,
+   "hint": null
   },
   {
    "char": "ニュ",
@@ -1856,8 +2054,9 @@
    "script": "katakana",
    "row": "ニ",
    "group": "yoon",
-   "order": 185,
-   "example": null
+   "order": 186,
+   "example": null,
+   "hint": null
   },
   {
    "char": "ニョ",
@@ -1865,8 +2064,9 @@
    "script": "katakana",
    "row": "ニ",
    "group": "yoon",
-   "order": 186,
-   "example": null
+   "order": 187,
+   "example": null,
+   "hint": null
   },
   {
    "char": "ヒャ",
@@ -1874,8 +2074,9 @@
    "script": "katakana",
    "row": "ヒ",
    "group": "yoon",
-   "order": 187,
-   "example": null
+   "order": 188,
+   "example": null,
+   "hint": null
   },
   {
    "char": "ヒュ",
@@ -1883,8 +2084,9 @@
    "script": "katakana",
    "row": "ヒ",
    "group": "yoon",
-   "order": 188,
-   "example": null
+   "order": 189,
+   "example": null,
+   "hint": null
   },
   {
    "char": "ヒョ",
@@ -1892,8 +2094,9 @@
    "script": "katakana",
    "row": "ヒ",
    "group": "yoon",
-   "order": 189,
-   "example": null
+   "order": 190,
+   "example": null,
+   "hint": null
   },
   {
    "char": "ミャ",
@@ -1901,8 +2104,9 @@
    "script": "katakana",
    "row": "ミ",
    "group": "yoon",
-   "order": 190,
-   "example": null
+   "order": 191,
+   "example": null,
+   "hint": null
   },
   {
    "char": "ミュ",
@@ -1910,8 +2114,9 @@
    "script": "katakana",
    "row": "ミ",
    "group": "yoon",
-   "order": 191,
-   "example": null
+   "order": 192,
+   "example": null,
+   "hint": null
   },
   {
    "char": "ミョ",
@@ -1919,8 +2124,9 @@
    "script": "katakana",
    "row": "ミ",
    "group": "yoon",
-   "order": 192,
-   "example": null
+   "order": 193,
+   "example": null,
+   "hint": null
   },
   {
    "char": "リャ",
@@ -1928,8 +2134,9 @@
    "script": "katakana",
    "row": "リ",
    "group": "yoon",
-   "order": 193,
-   "example": null
+   "order": 194,
+   "example": null,
+   "hint": null
   },
   {
    "char": "リュ",
@@ -1937,8 +2144,9 @@
    "script": "katakana",
    "row": "リ",
    "group": "yoon",
-   "order": 194,
-   "example": null
+   "order": 195,
+   "example": null,
+   "hint": null
   },
   {
    "char": "リョ",
@@ -1946,8 +2154,9 @@
    "script": "katakana",
    "row": "リ",
    "group": "yoon",
-   "order": 195,
-   "example": null
+   "order": 196,
+   "example": null,
+   "hint": null
   },
   {
    "char": "ギャ",
@@ -1955,8 +2164,9 @@
    "script": "katakana",
    "row": "ギ",
    "group": "yoon",
-   "order": 196,
-   "example": null
+   "order": 197,
+   "example": null,
+   "hint": null
   },
   {
    "char": "ギュ",
@@ -1964,8 +2174,9 @@
    "script": "katakana",
    "row": "ギ",
    "group": "yoon",
-   "order": 197,
-   "example": null
+   "order": 198,
+   "example": null,
+   "hint": null
   },
   {
    "char": "ギョ",
@@ -1973,8 +2184,9 @@
    "script": "katakana",
    "row": "ギ",
    "group": "yoon",
-   "order": 198,
-   "example": null
+   "order": 199,
+   "example": null,
+   "hint": null
   },
   {
    "char": "ジャ",
@@ -1982,8 +2194,9 @@
    "script": "katakana",
    "row": "ジ",
    "group": "yoon",
-   "order": 199,
-   "example": null
+   "order": 200,
+   "example": null,
+   "hint": null
   },
   {
    "char": "ジュ",
@@ -1991,8 +2204,9 @@
    "script": "katakana",
    "row": "ジ",
    "group": "yoon",
-   "order": 200,
-   "example": null
+   "order": 201,
+   "example": null,
+   "hint": null
   },
   {
    "char": "ジョ",
@@ -2000,8 +2214,9 @@
    "script": "katakana",
    "row": "ジ",
    "group": "yoon",
-   "order": 201,
-   "example": null
+   "order": 202,
+   "example": null,
+   "hint": null
   },
   {
    "char": "ビャ",
@@ -2009,8 +2224,9 @@
    "script": "katakana",
    "row": "ビ",
    "group": "yoon",
-   "order": 202,
-   "example": null
+   "order": 203,
+   "example": null,
+   "hint": null
   },
   {
    "char": "ビュ",
@@ -2018,8 +2234,9 @@
    "script": "katakana",
    "row": "ビ",
    "group": "yoon",
-   "order": 203,
-   "example": null
+   "order": 204,
+   "example": null,
+   "hint": null
   },
   {
    "char": "ビョ",
@@ -2027,8 +2244,9 @@
    "script": "katakana",
    "row": "ビ",
    "group": "yoon",
-   "order": 204,
-   "example": null
+   "order": 205,
+   "example": null,
+   "hint": null
   },
   {
    "char": "ピャ",
@@ -2036,8 +2254,9 @@
    "script": "katakana",
    "row": "ピ",
    "group": "yoon",
-   "order": 205,
-   "example": null
+   "order": 206,
+   "example": null,
+   "hint": null
   },
   {
    "char": "ピュ",
@@ -2045,8 +2264,9 @@
    "script": "katakana",
    "row": "ピ",
    "group": "yoon",
-   "order": 206,
-   "example": null
+   "order": 207,
+   "example": null,
+   "hint": null
   },
   {
    "char": "ピョ",
@@ -2054,8 +2274,35 @@
    "script": "katakana",
    "row": "ピ",
    "group": "yoon",
-   "order": 207,
-   "example": null
+   "order": 208,
+   "example": null,
+   "hint": null
+  },
+  {
+   "char": "ッ",
+   "romaji": "(double)",
+   "script": "katakana",
+   "row": "small",
+   "group": "extra",
+   "example": {
+    "word": "ベッド",
+    "meaning": "bed"
+   },
+   "order": 209,
+   "hint": "A small ツ doubles the next consonant: ベッド (beddo)."
+  },
+  {
+   "char": "ー",
+   "romaji": "(long)",
+   "script": "katakana",
+   "row": "long",
+   "group": "extra",
+   "example": {
+    "word": "コーヒー",
+    "meaning": "coffee"
+   },
+   "order": 210,
+   "hint": "Stretches the vowel before it: コーヒー (koohii)."
   }
  ]
 }
