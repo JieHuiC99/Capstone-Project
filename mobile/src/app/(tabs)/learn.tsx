@@ -48,6 +48,13 @@ const ACTIVITIES: Activity[] = [
     colors: [palette.turquoiseDeep, palette.turquoise],
   },
   {
+    href: "/listening" as Href,
+    title: "Listening",
+    description: "Hear a sentence in Japanese and type what you heard.",
+    icon: "ear-outline",
+    colors: [palette.periwinkle, palette.turquoiseLight],
+  },
+  {
     href: "/cert",
     title: "Mock test",
     description: "20 JLPT-style questions and 2 translations, scored instantly.",

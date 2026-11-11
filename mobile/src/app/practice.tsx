@@ -3,6 +3,7 @@ import { useProfile } from "@/providers/profile-provider";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { CountUp, FadeUp, ProgressRing } from "@/components/motion";
+import { HighlightedSentence } from "@/components/highlighted-sentence";
 import { RecordButton } from "@/components/record-button";
 import { JapaneseVoiceNotice } from "@/components/voice-notice";
 import { Body, Button, CenteredLoading, ErrorMessage, Eyebrow, Screen } from "@/components/ui";
@@ -19,7 +20,6 @@ import {
   sentenceAudioPath,
   type PracticeResult,
   type PracticeSentence,
-  type WordFeedback,
 } from "@/lib/voice";
 
 /** Read a sentence aloud and get a pronunciation score (FR-VOICE-01, 03, 04). */
@@ -178,26 +178,6 @@ export default function PracticeScreen() {
         </View>
       </View>
     </Screen>
-  );
-}
-
-/** Each word in red if it differed, with its reading and the mismatched kana marked (FR-VOICE-04). */
-function HighlightedSentence({ words, furigana }: { words: WordFeedback[]; furigana: boolean }) {
-  return (
-    <View style={styles.words}>
-      {words.map((word, i) => (
-        <View key={i} style={styles.word}>
-          <Text style={[styles.reading, !word.ok && styles.wrong, !furigana && word.ok && styles.hidden]}>
-            {[...word.reading].map((kana, k) => (
-              <Text key={k} style={word.wrong.includes(k) ? styles.wrongKana : undefined}>
-                {kana}
-              </Text>
-            ))}
-          </Text>
-          <Text style={[styles.sentence, !word.ok && styles.wrong]}>{word.surface}</Text>
-        </View>
-      ))}
-    </View>
   );
 }
 

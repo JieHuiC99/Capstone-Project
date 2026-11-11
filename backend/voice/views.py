@@ -1,6 +1,6 @@
 from django.conf import settings
 from django.http import FileResponse, Http404
-from rest_framework import generics, status
+from rest_framework import generics, serializers, status
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -116,6 +116,40 @@ class PracticeView(APIView):
                 "attempt": AttemptSerializer(attempt).data,
                 "sentence": PracticeSentenceSerializer(sentence).data,
                 "transcript": attempt.transcript,
+                "score": result.score,
+                "cer": round(result.cer, 4),
+                "words": result.words,
+                "extra": result.extra,
+            },
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class ListeningInputSerializer(serializers.Serializer):
+    sentence_id = serializers.IntegerField(min_value=1)
+    answer = serializers.CharField(max_length=200, trim_whitespace=True)
+
+
+class ListeningView(APIView):
+    """POST what the learner typed after hearing a sentence; returns score and highlights.
+
+    FR-VOICE-05. Works whether or not laptop speech recognition is on: the phone speaks the
+    sentence and the answer is typed.
+    """
+
+    def post(self, request):
+        data = ListeningInputSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        sentence = generics.get_object_or_404(
+            PracticeSentence, pk=data.validated_data["sentence_id"]
+        )
+        profile, _ = Profile.objects.get_or_create(user_id=request.user.id)
+        attempt, result = services.listen(profile, sentence, data.validated_data["answer"])
+        return Response(
+            {
+                "attempt": AttemptSerializer(attempt).data,
+                "sentence": PracticeSentenceSerializer(sentence).data,
+                "answer": attempt.transcript,
                 "score": result.score,
                 "cer": round(result.cer, 4),
                 "words": result.words,

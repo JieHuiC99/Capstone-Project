@@ -69,6 +69,15 @@ export const practise = (sentenceId: number, uri: string) =>
     timeoutMs: VOICE_TIMEOUT_MS,
   });
 
+export type ListeningResult = Omit<PracticeResult, "transcript"> & { answer: string };
+
+/** FR-VOICE-05: score what the learner typed after hearing a sentence. */
+export const listen = (sentenceId: number, answer: string) =>
+  apiFetch<ListeningResult>("/api/voice/listening/", {
+    method: "POST",
+    body: JSON.stringify({ sentence_id: sentenceId, answer }),
+  });
+
 /** FR-VOICE-01/02: send a spoken message to a chat or roleplay. */
 export const speakTurn = (conversationId: number, uri: string) =>
   apiFetch<VoiceTurnResult>(`/api/conversations/${conversationId}/voice/`, {

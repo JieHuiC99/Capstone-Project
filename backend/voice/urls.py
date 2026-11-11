@@ -4,6 +4,7 @@ from .views import (
     AttemptAudioView,
     AttemptView,
     ConversationVoiceView,
+    ListeningView,
     PracticeView,
     SentenceAudioView,
     SentenceListView,
@@ -16,6 +17,7 @@ urlpatterns = [
         "voice/sentences/<int:pk>/audio/", SentenceAudioView.as_view(), name="voice-sentence-audio"
     ),
     path("voice/practice/", PracticeView.as_view(), name="voice-practice"),
+    path("voice/listening/", ListeningView.as_view(), name="voice-listening"),
     path("voice/attempts/<int:pk>/", AttemptView.as_view(), name="voice-attempt"),
     path("voice/attempts/<int:pk>/audio/", AttemptAudioView.as_view(), name="voice-attempt-audio"),
     path(

@@ -67,6 +67,27 @@ def practise(profile: Profile, sentence: PracticeSentence, data: bytes, device: 
     return attempt, result
 
 
+def listen(profile: Profile, sentence: PracticeSentence, answer: str):
+    """Score a typed answer to a sentence the phone spoke (FR-VOICE-05).
+
+    Same kana-normalised comparison as speaking practice, so kana-only answers count in
+    full. No audio is involved; the typed answer is stored as the transcript, so voice-data
+    deletion (FR-PRIV-01) removes it with the other attempts.
+    """
+    result = kana.feedback(sentence.text, answer)
+    attempt = VoiceAttempt.objects.create(
+        user=profile,
+        kind=VoiceAttempt.Kind.LISTENING,
+        sentence=sentence,
+        reference_text=sentence.text,
+        transcript=answer,
+        cer=round(result.cer, 4),
+        score=result.score,
+        model_versions={"tts": "device"},
+    )
+    return attempt, result
+
+
 def save_reply_audio(wav: bytes) -> str:
     name = f"{uuid.uuid4().hex}.wav"
     (media_root() / name).write_bytes(wav)
