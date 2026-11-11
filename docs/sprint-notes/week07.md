@@ -103,3 +103,24 @@ Factual record of work, decisions and problems. Recorded 10 Nov 2026.
   phone and laptop widths.
 - **Deferred at the developer's request:** the phone voice upload fix (last state: recording works; the
   upload uses an expo-file-system `File`).
+
+## 12 Nov 2026: fixes from the phone test, kana lessons, listening, badges
+
+- **Fixes:**
+  - **Review:** returning to a card after > 10 minutes made the rating fail with a `duration_ms` error.
+    The time is now stored as unknown and the rating is applied (FR-FSRS-02).
+  - **Speech:** kana and replies were spoken in English because no Japanese voice was selected. A Japanese
+    voice is now chosen explicitly; without one the app stays silent and shows install steps
+    (FR-VOICE-02, L-26).
+  - **Look:** emoji removed from the screens (line icons instead), at the developer's request.
+- **New, Could (DRAFT, requirements v0.9):**
+
+  | Requirement | What it adds |
+  |---|---|
+  | FR-CONT-03 | 36 guided kana lessons with original memory hints; kana reach Review only through lessons |
+  | FR-VOICE-05 | Listening practice (typed answers, kana CER) |
+  | FR-UI-05 | Ten badges from existing data |
+- **FR-CHAT-02:** rules for errors seen on 10 Nov (こんばんわ, を spelt お, くないでした, colloquial て).
+  Dev set rules-only unchanged at 8/10, 0 false alarms.
+- **Tests:** backend 362 passed; app 82 passed; `tsc` clean.
+- **Deferred to the developer (13 Nov):** the phone voice-upload fix.

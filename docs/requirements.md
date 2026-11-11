@@ -1,6 +1,6 @@
 # Requirements Baseline
 
-> **Status: DRAFT v0.8 (11 Nov 2026). Not yet agreed with the supervisor.**
+> **Status: DRAFT v0.9 (12 Nov 2026). Not yet agreed with the supervisor.**
 > This is the list that Verification & Validation is measured against. Once
 > agreed, changes are recorded in the change log at the bottom.
 
@@ -31,6 +31,7 @@ motivates the requirement.
 |---|---|---|---|---|
 | FR-CONT-01 | Seeded JLPT N5 starter content with recorded provenance. | Must | A reproducible seed command loads ≥ 100 N5 vocabulary items; every item has a non-empty source and licence. | 3.6.1, 1.6.2 |
 | FR-CONT-02 | Hiragana and katakana for complete beginners: a chart with sounds, a quiz, and optional kana flashcards introduced before vocabulary. *(Added 11 Nov, pending supervisor.)* | Could | 208 kana (46 basic + 25 voiced + 33 combinations per script) with Hepburn romaji; a learner who chooses kana gets them first in Review in teaching order; others never get kana; kana are not counted as JLPT coverage. | 1.6 (self-directed beginners) |
+| FR-CONT-03 | Guided kana lessons, one row at a time, unlocked in order. *(Added 12 Nov, pending supervisor.)* | Could | 36 lessons cover all 211 kana exactly once; each lesson introduces its kana (sound in a Japanese voice, memory hint, example), then matching, listen-and-pick and a mixed check; finishing adds its kana to Review and unlocks the next; kana never reach Review otherwise. | 1.6 (beginners) |
 
 ### FSRS flashcards and revision (protected core)
 
@@ -59,6 +60,7 @@ motivates the requirement.
 | FR-VOICE-02 | Spoken reply (TTS). | Must | The reply text is synthesised and played on the phone; TTS latency is logged. | 3.5.2, 3.6.4 |
 | FR-VOICE-03 | Recognition feedback against a reference sentence, with a score shown to the learner. | Must | For a practice sentence, the app shows a 0–100 score derived from kana-normalised CER and highlights mismatched characters; the score uses the same normalisation as the evaluation scripts. | 2.3.1, 3.5.2 |
 | FR-VOICE-04 | Word- or mora-level pronunciation feedback. | Could | Feedback identifies the specific word or mora that differs from the reference. | 2.5.7 |
+| FR-VOICE-05 | Listening practice: hear a sentence in the phone's Japanese voice, type it, get a score. *(Added 12 Nov, pending supervisor.)* | Could | Typed answers scored with the same kana-normalised comparison as speaking practice; kana-only answers count in full; mismatched words marked; attempts removed by voice-data deletion. | 2.5 (listening) |
 
 ### Roleplay scenarios
 
@@ -90,6 +92,7 @@ motivates the requirement.
 | FR-UI-02 | Daily goal and review streak on Home and Progress. *(Added 11 Nov, pending supervisor.)* | Could | Goal = 10 reviews + 1 conversation turn or speaking attempt today; streak = consecutive days with ≥ 1 review in the learner's own time zone; both computed from existing tables. | 2.5 (motivation) |
 | FR-UI-03 | A study-buddy mascot on empty, loading and finish states. *(Added 11 Nov, pending supervisor.)* | Could | Original SVG artwork (no third-party assets); every pose has a screen-reader label; animation stops with the phone's reduce-motion setting. | 2.5 |
 | FR-UI-04 | A first-run walkthrough of the three main areas. *(Added 11 Nov, pending supervisor.)* | Could | Shown once per device after consent and the level choice; can be skipped; never shown before consent. | 3.7 (UAT unguided use) |
+| FR-UI-05 | Badges for learning milestones. *(Added 12 Nov, pending supervisor.)* | Could | Ten badges computed from existing data (no stored badges); progress shown before a badge is earned; newly earned badges celebrated once. | 2.5 (motivation) |
 
 ## Non-functional requirements
 
@@ -148,6 +151,7 @@ motivates the requirement.
 |---|---|---|
 | 0.1 | 14 Oct 2026 | First draft from the CP1 proposal and the kickoff seed list. |
 | 0.2 | 28 Oct 2026 | FR-AUTH-01 reset uses an emailed code; questions 10 (UAT email) and 11 (ADR-003 stack changes) added. |
+| 0.9 | 12 Nov 2026 | Added Could requirements FR-CONT-03 (guided kana lessons), FR-VOICE-05 (listening practice) and FR-UI-05 (badges), requested by the developer; pending supervisor. Kana flashcards now come only from completed lessons. FR-FSRS-02: an implausible answer time is stored as unknown instead of rejecting the rating. FR-VOICE-02: a Japanese device voice is selected explicitly; without one nothing is spoken. |
 | 0.8 | 11 Nov 2026 | Added Could requirements FR-CONT-02 (kana for complete beginners), FR-UI-02 (daily goal and streak), FR-UI-03 (mascot) and FR-UI-04 (walkthrough), requested by the developer; pending supervisor. ADR-008 speech recognition in WebAssembly; ADR-009 animated purple–turquoise design system. |
 | 0.7 | 10 Nov 2026 | ADR-006: core API is pure Python on the signed python.org interpreter (Smart App Control). FR-VOICE-02 spoken replies use the phone's text-to-speech; speech input (FR-VOICE-01/03/04) is off by default and enabled only where Whisper can load. Local demo database is SQLite; Supabase remains the login provider. |
 | 0.6 | 8 Nov 2026 | All Could requirements implemented except NFR-COMPAT-02 (needs an iPhone). FR-FSRS-04 uses local notifications scheduled when the app is opened; FR-FSRS-05 reviews only cards cached at the last online fetch; FR-AUTH-04 uses Supabase's Google provider with PKCE and needs the provider configured by the developer. |

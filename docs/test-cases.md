@@ -54,6 +54,11 @@ behaviour) are marked *not observed*; re-run them while watching the screen.
 | TC-UI-04 | Interface | FR-UI-04 | New account after consent and level | 1. Swipe through the walkthrough 2. Close and reopen the app | 1: three cards then Home; 2: walkthrough not shown again | | | |
 | TC-KANA-01 | Content | FR-CONT-02 | New account | 1. Onboarding → 'Not yet: start me with kana' 2. Open Review | The first cards are あ い う え お…, kana face large, back shows romaji, example and Listen | | | |
 | TC-KANA-02 | Content | FR-CONT-02 | Any learner | 1. Learn → Hiragana & katakana 2. Tap か 3. Quiz → Start, answer 10 | 2: か pops, is spoken, detail card shows 'ka'; 3: right answers turn green, wrong ones shake; score with confetti at ≥ 70% | | | |
+| TC-KANA-03 | Content | FR-CONT-03 | Japanese voice installed on the phone | 1. Learn → Hiragana & katakana → Lesson 1 2. Go through Meet, Match, Listen, Check 3. Back to the kana screen 4. Open Review | 1-2: each kana spoken in Japanese, wrong matches shake; 3: lesson 1 done, lesson 2 unlocked and pulsing; 4: あいうえお appear as cards | | | |
+| TC-LISTEN-01 | Voice | FR-VOICE-05 | Any learner | 1. Learn → Listening 2. Play, type the sentence in kana 3. Next, type one word wrong | 2: score 100 in a ring; 3: score below 100, the wrong word in red | | | |
+| TC-UI-05 | Interface | FR-UI-05 | A learner who has not reviewed yet | 1. Review 10 cards 2. Open Home 3. Open Progress | 2: 'New badge: First steps' with confetti, once; 3: First steps in colour, others grey with progress | | | |
+| TC-FSRS-06 | FSRS | FR-FSRS-02 | Review tab open on a card | 1. Switch to another tab for > 10 minutes 2. Return and rate the card | The rating is accepted and the next card appears (no 'duration' error) | | | |
+| TC-VOICE-05 | Voice | FR-VOICE-02 | Phone without Japanese text-to-speech data | 1. Open Kana and tap あ 2. Install the Japanese voice as the notice says 3. Tap Test voice | 1: nothing spoken, the install notice shows; 3: あいうえお spoken in Japanese, notice disappears | | | |
 
 
 **Observed but not yet covered by a rule (FR-CHAT-02, L-16):** in the 10 Nov chat, こんばんわ

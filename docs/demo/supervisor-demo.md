@@ -33,6 +33,8 @@ open each tab once.
 | 5 | Learn → Mock test: answer a few, submit | Scored on the server; answer key never sent before submission. | FR-CERT-01/02 |
 | 6 | Progress tab | Every figure is computed from the review logs (no stored progress table); recall has n and a 95% interval; readiness formula is shown. | FR-DASH-01/02, NFR-EVAL-01 |
 | 6b | Learn → Speaking practice: read 私は毎日学校に行きます aloud | Whisper base runs on the laptop in WebAssembly (no native code, so SAC can't block it); score from kana CER, wrong kana highlighted; stage timings stored. Then a spoken turn in Conversation (mic button). | FR-VOICE-01/03/04, NFR-PERF-01, ADR-008 |
+| 6c | Learn → Hiragana & katakana → Lesson 1 | Guided lessons for complete beginners: Japanese sound, memory hint, matching and listening; finishing adds the kana to spaced review. | FR-CONT-03 |
+| 6d | Learn → Listening | Hear a sentence in the phone's Japanese voice, type it, scored with the same kana comparison. | FR-VOICE-05 |
 | 7 | Profile: furigana, speaking speed, reminders, delete data | Furigana toggle, phone voice speed, local reminders, privacy controls. | FR-UI-01, FR-FSRS-04, FR-PRIV-01 |
 
 ## What to say about voice (be upfront)
