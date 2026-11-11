@@ -275,6 +275,32 @@ REGEX_RULES = [
         "fix": lambda m: "ます",
         "explain": "The time word refers to the future, so use the non-past ます form.",
     },
+    # Added 12 Nov from errors seen in the 10 Nov phone test.
+    {
+        "rule": "GREETING_WA",
+        "category": "spelling",
+        "pattern": re.compile(r"(?P<span>(?P<word>こんばん|こんにち)わ)"),
+        "fix": lambda m: m.group("word") + "は",
+        "explain": "Greetings are written with the particle は (read わ): こんにちは、こんばんは.",
+    },
+    {
+        "rule": "WO_PARTICLE",
+        "category": "object particle spelling",
+        # A noun written in kanji/katakana, then お, then a common transitive verb.
+        "pattern": re.compile(
+            r"(?<=[一-鿿ァ-ヶー])(?P<span>お)"
+            r"(?=読|飲|食べ|書|買|聞き|勉強|作|洗|使|習|撮|たべ|のみ|よみ|かい|みま)"
+        ),
+        "fix": lambda m: "を",
+        "explain": "The object particle is written を (read o), not お: 本を読みます.",
+    },
+    {
+        "rule": "IADJ_NEG_PAST",
+        "category": "i-adjective negative past",
+        "pattern": re.compile(r"(?P<span>くないでした)"),
+        "fix": lambda m: "くなかったです",
+        "explain": "The past of …くない is …くなかった: おいしくなかったです.",
+    },
 ]
 
 
@@ -299,6 +325,30 @@ def _regex_findings(text):
     return out
 
 
+def rule_tte_colloquial(text, tokens):
+    """日本語て → 日本語って: casual topic marker after a noun (a style tip, not an error).
+
+    Added 12 Nov from the 10 Nov phone test. A verb's te-form (来て, 見て) is a verb token
+    followed by て, so it is never flagged.
+    """
+    out = []
+    for prev, tok in zip(tokens, tokens[1:], strict=False):
+        if prev.pos == "名詞" and tok.surface == "て" and tok.pos == "助詞":
+            out.append(
+                _finding(
+                    "TTE_COLLOQUIAL",
+                    "casual topic marker",
+                    "て",
+                    "って",
+                    "After a noun, the casual topic marker is って (日本語って難しい), "
+                    "or use は in polite speech.",
+                    tok.start,
+                    severity=HINT,
+                )
+            )
+    return out
+
+
 TOKEN_RULES = [
     rule_iadj_past,
     rule_iadj_na,
@@ -306,6 +356,7 @@ TOKEN_RULES = [
     rule_verb_desu,
     rule_double_copula,
     rule_polite_mix,
+    rule_tte_colloquial,
 ]
 
 
