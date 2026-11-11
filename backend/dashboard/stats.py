@@ -42,6 +42,8 @@ from dialogue.models import Conversation
 from learning.models import Card, Item, ReviewLog
 from voice.models import VoiceAttempt
 
+from .badges import badges
+
 REVIEW = Card.State.REVIEW
 AGAIN = ReviewLog.Rating.AGAIN
 READINESS_WEIGHTS = {"coverage": 0.4, "retention": 0.3, "mock": 0.3}
@@ -225,6 +227,7 @@ def learner_stats(
         "reviews_per_day": reviews_per_day(user_id, days, now.astimezone(tz).date(), tz),
         "streak": streak(user_id, now, tz),
         "today": activity_today(user_id, now, tz),
+        "badges": badges(user_id, tz),
         "retention": ret_all,
         "retention_recent": retention(user_id, since=now - timedelta(days=days)),
         "desired_retention": profile.desired_retention if profile else 0.9,

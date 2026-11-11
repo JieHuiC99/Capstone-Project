@@ -2,6 +2,7 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useState, type ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
+import { BadgeMedal } from "@/components/badge-medal";
 import { ReviewsBarChart, ScoreLineChart, StateBar } from "@/components/charts";
 import { CountUp, FadeUp, FloatingBlob, GrowIn, ProgressRing } from "@/components/motion";
 import {
@@ -96,6 +97,18 @@ export default function ProgressScreen() {
           <CountUp value={stats.cards.due_now} style={styles.tileValue} />
         </StatTile>
       </FadeUp>
+
+      <Section
+        index={3}
+        title="Badges"
+        note={`${stats.badges.filter((b) => b.earned).length} of ${stats.badges.length}`}
+      >
+        <View style={styles.badges}>
+          {stats.badges.map((badge, i) => (
+            <BadgeMedal key={badge.id} badge={badge} index={i} />
+          ))}
+        </View>
+      </Section>
 
       <Section index={3} title={`Reviews, last ${stats.days} days`} note={`${reviewsTotal} in total`}>
         <GrowIn>
@@ -193,4 +206,5 @@ const styles = StyleSheet.create({
   tileValue: { fontFamily: fonts.black, fontSize: 24, color: palette.ink },
   sectionHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
   big: { fontFamily: fonts.black, fontSize: 30, color: palette.ink },
+  badges: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 8 },
 });

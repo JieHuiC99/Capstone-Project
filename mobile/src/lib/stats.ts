@@ -1,4 +1,5 @@
 import { apiFetch } from "./api";
+import type { Badge } from "./badges";
 
 export type Retention = {
   n: number;
@@ -22,6 +23,8 @@ export type Stats = {
     goal: { reviews: number; speaking_or_chat: number };
     goal_met: boolean;
   };
+  /** FR-UI-05: milestones, computed on the server. */
+  badges: Badge[];
   reviews_per_day: { date: string; count: number; again: number }[];
   retention: Retention;
   retention_recent: Retention;

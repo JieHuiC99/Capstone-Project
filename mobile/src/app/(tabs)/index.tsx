@@ -4,11 +4,13 @@ import { useCallback, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { Mascot } from "@/components/mascot";
-import { CountUp, FadeUp, FloatingBlob, ProgressRing } from "@/components/motion";
+import { BadgeMedal } from "@/components/badge-medal";
+import { Confetti, CountUp, FadeUp, FloatingBlob, ProgressRing } from "@/components/motion";
 import { Button, Card, Chip, Eyebrow, PressCard, Screen, StatTile } from "@/components/ui";
 import { cacheQueue, syncPending } from "@/lib/offline";
 import { scheduleReviewReminder } from "@/lib/reminders";
 import { getDueQueue } from "@/lib/reviews";
+import { markBadgesSeen, newlyEarned, seenBadges, type Badge } from "@/lib/badges";
 import { getStats, goalProgress, type Stats } from "@/lib/stats";
 import { useProfile } from "@/providers/profile-provider";
 import { fonts, palette, type } from "@/theme";
@@ -20,6 +22,8 @@ export default function HomeScreen() {
   const { profile } = useProfile();
   const [dueCount, setDueCount] = useState<number | null>(null);
   const [stats, setStats] = useState<Stats | null>(null);
+  const [fresh, setFresh] = useState<Badge[]>([]);
+  const userId = profile?.user_id;
 
   // Refresh whenever the learner returns to this screen.
   useFocusEffect(
@@ -40,9 +44,16 @@ export default function HomeScreen() {
         })
         .catch(() => setDueCount(null));
       getStats(7)
-        .then(setStats)
+        .then(async (s) => {
+          setStats(s);
+          // FR-UI-05: celebrate badges earned since the last visit (first visit: just remember).
+          if (!userId) return;
+          const seen = await seenBadges(userId);
+          if (seen) setFresh(newlyEarned(s.badges, seen));
+          await markBadgesSeen(userId, s.badges);
+        })
         .catch(() => setStats(null));
-    }, [profile?.reminder_enabled, profile?.reminder_time]),
+    }, [profile?.reminder_enabled, profile?.reminder_time, userId]),
   );
 
   if (!profile) return null;
@@ -71,6 +82,22 @@ export default function HomeScreen() {
         </View>
         <Mascot mood={today?.goal_met ? "cheer" : "wave"} size={92} />
       </FadeUp>
+
+      {fresh.length ? (
+        <FadeUp>
+          <Card stamp tint={palette.purpleSoft} style={styles.fresh}>
+            <BadgeMedal badge={fresh[0]} />
+            <View style={{ flex: 1, gap: 4 }}>
+              <Text style={type.h3}>New badge: {fresh[0].title}</Text>
+              <Text style={[type.body, { fontSize: 14 }]}>{fresh[0].description}</Text>
+              {fresh.length > 1 ? (
+                <Text style={type.micro}>and {fresh.length - 1} more in Progress</Text>
+              ) : null}
+            </View>
+          </Card>
+          <Confetti />
+        </FadeUp>
+      ) : null}
 
       {/* FR-UI-02: daily goal ring */}
       <FadeUp index={1}>
@@ -169,6 +196,7 @@ function GoalLine({ done, text }: { done: boolean; text: string }) {
 
 const styles = StyleSheet.create({
   greeting: { flexDirection: "row", alignItems: "center", gap: 12 },
+  fresh: { flexDirection: "row", alignItems: "center", gap: 12 },
   chips: { flexDirection: "row", gap: 8, marginTop: 4, flexWrap: "wrap" },
   goal: { flexDirection: "row", alignItems: "center", gap: 16, overflow: "hidden" },
   ringValue: { fontFamily: fonts.black, fontSize: 24, color: palette.ink },
