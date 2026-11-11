@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from .models import Card, ReviewLog
+from .models import Card, Item, ReviewLog
 
 MAX_REVIEW_DURATION_MS = 10 * 60 * 1000  # longer than 10 minutes is not a real answer time
 
@@ -10,11 +10,23 @@ class CardSerializer(serializers.ModelSerializer):
     reading = serializers.CharField(source="item.content.reading", read_only=True)
     meaning = serializers.CharField(source="item.content.meaning", read_only=True)
     level = serializers.CharField(source="item.level", read_only=True)
+    # FR-CONT-02: kana cards carry the script and an example word for the review card.
+    kind = serializers.CharField(source="item.kind", read_only=True)
+    kana = serializers.SerializerMethodField()
 
     class Meta:
         model = Card
-        fields = ["id", "expression", "reading", "meaning", "level", "state", "due", "last_review"]
+        fields = [
+            "id", "expression", "reading", "meaning", "level", "kind", "kana",
+            "state", "due", "last_review",
+        ]  # fmt: skip
         read_only_fields = fields
+
+    def get_kana(self, card: Card) -> dict | None:
+        if card.item.kind != Item.Kind.KANA:
+            return None
+        content = card.item.content
+        return {key: content.get(key) for key in ("script", "romaji", "row", "group", "example")}
 
 
 class ReviewInputSerializer(serializers.Serializer):

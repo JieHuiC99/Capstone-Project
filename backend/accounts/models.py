@@ -41,6 +41,8 @@ class Profile(models.Model):
     consent_version = models.PositiveSmallIntegerField(null=True, blank=True)
     consented_at = models.DateTimeField(null=True, blank=True)
     retention_study = models.BooleanField(default=False)  # optional consent item 7
+    # FR-CONT-02: a complete beginner learns hiragana and katakana first.
+    study_kana = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

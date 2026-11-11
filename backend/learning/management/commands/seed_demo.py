@@ -53,7 +53,9 @@ class Command(BaseCommand):
         if not profile.level:
             profile.level = Profile.Level.N5
             profile.save(update_fields=["level"])
-        if not Item.objects.filter(level=profile.level, added_by__isnull=True).exists():
+        if not Item.objects.filter(
+            level=profile.level, added_by__isnull=True, kind=Item.Kind.VOCAB
+        ).exists():
             call_command("seed_n5")
         if ReviewLog.objects.filter(user=profile).exists():
             raise CommandError("This account already has reviews; use a fresh demo account.")
@@ -61,7 +63,9 @@ class Command(BaseCommand):
         rng = random.Random(seed)
         now = timezone.now()
         items = list(
-            Item.objects.filter(level=profile.level, added_by__isnull=True).order_by("sequence")
+            Item.objects.filter(
+                level=profile.level, added_by__isnull=True, kind=Item.Kind.VOCAB
+            ).order_by("sequence")
         )
         reviews = 0
         for day in range(DAYS, 0, -1):

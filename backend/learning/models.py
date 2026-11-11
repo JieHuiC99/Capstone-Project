@@ -12,6 +12,7 @@ class Item(models.Model):
         VOCAB = "vocab", "Vocabulary"
         KANJI = "kanji", "Kanji"
         GRAMMAR = "grammar", "Grammar point"
+        KANA = "kana", "Kana (hiragana/katakana)"  # FR-CONT-02, beginners
 
     kind = models.CharField(max_length=16, choices=Kind.choices, default=Kind.VOCAB)
     level = models.CharField(max_length=2, choices=Profile.Level.choices)

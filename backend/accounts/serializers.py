@@ -23,6 +23,7 @@ class ProfileSerializer(serializers.ModelSerializer):
             "show_furigana",
             "reminder_enabled",
             "reminder_time",
+            "study_kana",
             "consent_version",
             "consented_at",
             "retention_study",

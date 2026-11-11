@@ -20,10 +20,17 @@ Definitions:
   - retention (weight 0.3): measured retention, used once n ≥ 10;
   - mock (weight 0.3): latest mock-test score ÷ maximum.
   Missing components are left out and the remaining weights renormalised.
+* **Streak** (FR-UI-02): consecutive days, in the learner's own time zone, with at
+  least one review, counting back from today; if nothing is reviewed yet today the
+  streak still stands from yesterday (it is not broken until the day ends).
+* **Today** (FR-UI-02, daily goal): since local midnight, the number of reviews,
+  learner messages in conversations and roleplays (typed or spoken), and speaking
+  practice attempts.
 """
 
 import math
-from datetime import date, datetime, timedelta
+from datetime import UTC as UTC_TZ
+from datetime import date, datetime, timedelta, tzinfo
 
 from django.db.models import Avg, Count, Q
 from django.db.models.functions import TruncDate
@@ -31,6 +38,7 @@ from django.utils import timezone
 
 from accounts.models import Profile
 from cert.models import CertAttempt
+from dialogue.models import Conversation
 from learning.models import Card, Item, ReviewLog
 from voice.models import VoiceAttempt
 
@@ -38,6 +46,8 @@ REVIEW = Card.State.REVIEW
 AGAIN = ReviewLog.Rating.AGAIN
 READINESS_WEIGHTS = {"coverage": 0.4, "retention": 0.3, "mock": 0.3}
 MIN_RETENTION_N = 10
+STREAK_LOOKBACK_DAYS = 400
+DAILY_GOAL = {"reviews": 10, "speaking_or_chat": 1}
 
 
 def wilson_interval(successes: int, n: int, z: float = 1.96) -> tuple[float, float] | None:
@@ -69,11 +79,15 @@ def retention(user_id, since: datetime | None = None) -> dict:
     }
 
 
-def reviews_per_day(user_id, days: int, today: date) -> list[dict]:
+def local_midnight(day: date, tz: tzinfo) -> datetime:
+    return datetime(day.year, day.month, day.day, tzinfo=tz)
+
+
+def reviews_per_day(user_id, days: int, today: date, tz: tzinfo = UTC_TZ) -> list[dict]:
     start = today - timedelta(days=days - 1)
     rows = (
-        ReviewLog.objects.filter(user_id=user_id, reviewed_at__date__gte=start)
-        .annotate(day=TruncDate("reviewed_at"))
+        ReviewLog.objects.filter(user_id=user_id, reviewed_at__gte=local_midnight(start, tz))
+        .annotate(day=TruncDate("reviewed_at", tzinfo=tz))
         .values("day")
         .annotate(count=Count("id"), again=Count("id", filter=Q(rating=AGAIN)))
     )
@@ -86,6 +100,56 @@ def reviews_per_day(user_id, days: int, today: date) -> list[dict]:
             {"date": day.isoformat(), "count": row.get("count", 0), "again": row.get("again", 0)}
         )
     return out
+
+
+def streak(user_id, now: datetime, tz: tzinfo = UTC_TZ) -> int:
+    """Consecutive local days with >= 1 review, ending today (or yesterday)."""
+    today = now.astimezone(tz).date()
+    since = local_midnight(today - timedelta(days=STREAK_LOOKBACK_DAYS), tz)
+    days = {
+        t.astimezone(tz).date()
+        for t in ReviewLog.objects.filter(user_id=user_id, reviewed_at__gte=since).values_list(
+            "reviewed_at", flat=True
+        )
+    }
+    day = today if today in days else today - timedelta(days=1)
+    count = 0
+    while day in days:
+        count += 1
+        day -= timedelta(days=1)
+    return count
+
+
+def activity_today(user_id, now: datetime, tz: tzinfo = UTC_TZ) -> dict:
+    """What the learner has done since local midnight (daily goal, FR-UI-02)."""
+    start = local_midnight(now.astimezone(tz).date(), tz)
+    reviews = ReviewLog.objects.filter(user_id=user_id, reviewed_at__gte=start).count()
+    turns = 0
+    for transcript in Conversation.objects.filter(
+        user_id=user_id, updated_at__gte=start
+    ).values_list("transcript", flat=True):
+        for entry in transcript or []:
+            if entry.get("role") != "user":
+                continue
+            try:
+                at = datetime.fromisoformat(entry.get("created_at", ""))
+            except ValueError:
+                continue
+            if at.tzinfo is not None and at >= start:
+                turns += 1
+    practice = VoiceAttempt.objects.filter(
+        user_id=user_id, kind=VoiceAttempt.Kind.PRACTICE, created_at__gte=start
+    ).count()
+    goal_met = (
+        reviews >= DAILY_GOAL["reviews"] and (turns + practice) >= DAILY_GOAL["speaking_or_chat"]
+    )
+    return {
+        "reviews": reviews,
+        "conversation_turns": turns,
+        "practice_attempts": practice,
+        "goal": DAILY_GOAL,
+        "goal_met": goal_met,
+    }
 
 
 def card_counts(user_id, now: datetime) -> dict:
@@ -101,7 +165,8 @@ def card_counts(user_id, now: datetime) -> dict:
 
 
 def coverage(user_id, level: str) -> dict:
-    bank = Item.objects.filter(level=level, added_by__isnull=True)
+    # Level vocabulary only: kana (FR-CONT-02) are a prerequisite, not JLPT coverage.
+    bank = Item.objects.filter(level=level, added_by__isnull=True).exclude(kind=Item.Kind.KANA)
     total = bank.count()
     mastered = Card.objects.filter(user_id=user_id, item__in=bank, state=REVIEW).count()
     return {"level": level, "items": total, "in_review": mastered,
@@ -130,7 +195,9 @@ def readiness(cov: dict, ret: dict, latest_mock: dict | None) -> dict:
     }
 
 
-def learner_stats(user_id, days: int = 30, now: datetime | None = None) -> dict:
+def learner_stats(
+    user_id, days: int = 30, now: datetime | None = None, tz: tzinfo = UTC_TZ
+) -> dict:
     now = now or timezone.now()
     profile = Profile.objects.filter(user_id=user_id).first()
     level = (profile.level if profile else "") or Profile.Level.N5
@@ -154,7 +221,10 @@ def learner_stats(user_id, days: int = 30, now: datetime | None = None) -> dict:
     return {
         "generated_at": now.isoformat(),
         "days": days,
-        "reviews_per_day": reviews_per_day(user_id, days, now.date()),
+        "time_zone": str(tz),
+        "reviews_per_day": reviews_per_day(user_id, days, now.astimezone(tz).date(), tz),
+        "streak": streak(user_id, now, tz),
+        "today": activity_today(user_id, now, tz),
         "retention": ret_all,
         "retention_recent": retention(user_id, since=now - timedelta(days=days)),
         "desired_retention": profile.desired_retention if profile else 0.9,

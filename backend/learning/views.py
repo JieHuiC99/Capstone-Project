@@ -8,7 +8,7 @@ from rest_framework.views import APIView
 
 from accounts.models import Profile
 
-from .models import Card
+from .models import Card, Item
 from .scheduling import apply_rating, introduce_new_cards
 from .serializers import AddWordSerializer, CardSerializer, ReviewInputSerializer
 from .vocab import add_word
@@ -101,3 +101,32 @@ class AddWordView(APIView):
             },
             status=201 if added.card_created else 200,
         )
+
+
+class KanaView(APIView):
+    """GET the hiragana/katakana chart with the caller's own progress (FR-CONT-02).
+
+    Each kana says whether the learner has a card for it and its FSRS state, so the
+    chart can show per-row progress. Only the caller's cards are looked at.
+    """
+
+    def get(self, request):
+        states = dict(
+            Card.objects.filter(user_id=request.user.id, item__kind=Item.Kind.KANA).values_list(
+                "item_id", "state"
+            )
+        )
+        kana = [
+            {
+                "id": item.pk,
+                **{
+                    k: item.content.get(k)
+                    for k in ("char", "romaji", "script", "row", "group", "example")
+                },
+                "state": states.get(item.pk),
+            }
+            for item in Item.objects.filter(kind=Item.Kind.KANA, added_by__isnull=True).order_by(
+                "sequence", "id"
+            )
+        ]
+        return Response({"kana": kana})
