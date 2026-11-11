@@ -32,9 +32,15 @@ class CardSerializer(serializers.ModelSerializer):
 class ReviewInputSerializer(serializers.Serializer):
     card_id = serializers.IntegerField(min_value=1)
     rating = serializers.ChoiceField(choices=ReviewLog.Rating.choices)
-    duration_ms = serializers.IntegerField(
-        min_value=0, max_value=MAX_REVIEW_DURATION_MS, required=False, allow_null=True
-    )
+    # Answer time is evaluation data, never a reason to refuse a rating: a card left on screen
+    # for over 10 minutes (or a bad clock) is stored as "unknown" (None), see validate_duration_ms.
+    duration_ms = serializers.IntegerField(required=False, allow_null=True)
+
+    def validate_duration_ms(self, value: int | None) -> int | None:
+        if value is None or value < 0 or value > MAX_REVIEW_DURATION_MS:
+            return None
+        return value
+
     # Offline review (FR-FSRS-05): a client-generated id makes a re-sent rating a no-op,
     # and reviewed_at is when the learner actually rated the card while offline.
     client_review_id = serializers.UUIDField(required=False, allow_null=True)

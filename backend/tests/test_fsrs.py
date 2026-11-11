@@ -118,6 +118,20 @@ def test_FR_FSRS_02_stored_state_matches_py_fsrs_reference():
     assert ReviewLog.objects.filter(card=card).count() == len(ratings)
 
 
+@pytest.mark.parametrize("duration", [10 * 60 * 1000 + 1, 3_600_000, -5])
+def test_FR_FSRS_02_overlong_answer_time_is_ignored_not_rejected(client_for, duration):
+    """Phone test 11 Nov: a card left on screen > 10 min made the rating fail with 400."""
+    profile = learner()
+    card = Card.objects.create(user=profile, item=make_items(1)[0], step=0, due=timezone.now())
+
+    response = client_for(profile.user_id).post(
+        REVIEW_URL, {"card_id": card.pk, "rating": 3, "duration_ms": duration}, format="json"
+    )
+
+    assert response.status_code == 201
+    assert ReviewLog.objects.get(card=card).review_duration_ms is None
+
+
 def test_FR_FSRS_02_rating_via_api_updates_card_and_appends_one_log(client_for):
     profile = learner()
     card = Card.objects.create(user=profile, item=make_items(1)[0], step=0, due=timezone.now())

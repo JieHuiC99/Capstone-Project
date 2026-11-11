@@ -1,5 +1,5 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, {
@@ -79,6 +79,13 @@ export default function ReviewScreen() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // The tab stays mounted while the learner is elsewhere: restart the answer timer on return.
+  useFocusEffect(
+    useCallback(() => {
+      shownAt.current = Date.now();
+    }, []),
+  );
 
   async function rate(rating: Rating) {
     if (!queue) return;

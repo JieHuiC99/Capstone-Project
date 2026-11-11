@@ -40,11 +40,25 @@ export const RATINGS: { value: Rating; label: string }[] = [
 /** FR-FSRS-01: cards due now (also introduces today's new cards). */
 export const getDueQueue = () => apiFetch<DueQueue>("/api/reviews/due/");
 
+/** Longest believable answer time; beyond it the time is "unknown" (the server agrees). */
+export const MAX_ANSWER_MS = 10 * 60 * 1000;
+
+/**
+ * Time from showing a card to rating it, or null when it is not a real answer time
+ * (the card sat on screen while the learner was elsewhere). Never blocks a rating.
+ */
+export function answerDuration(ms: number | null | undefined): number | null {
+  if (ms === null || ms === undefined || !Number.isFinite(ms) || ms < 0 || ms > MAX_ANSWER_MS) {
+    return null;
+  }
+  return Math.round(ms);
+}
+
 /** FR-FSRS-02: rate a card; the server schedules it with FSRS. */
 export const submitReview = (
   cardId: number,
   rating: Rating,
-  durationMs: number,
+  durationMs: number | null,
   offline?: { clientReviewId: string; reviewedAt: string },
 ) =>
   apiFetch<{ card: ReviewCard; next_due: string }>("/api/reviews/", {
@@ -52,7 +66,7 @@ export const submitReview = (
     body: JSON.stringify({
       card_id: cardId,
       rating,
-      duration_ms: Math.round(durationMs),
+      duration_ms: answerDuration(durationMs),
       // FR-FSRS-05: idempotent resend of ratings made offline.
       client_review_id: offline?.clientReviewId,
       reviewed_at: offline?.reviewedAt,

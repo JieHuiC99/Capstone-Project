@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Crypto from "expo-crypto";
 
 import { ApiError } from "./api";
-import { submitReview, type Rating, type ReviewCard } from "./reviews";
+import { answerDuration, submitReview, type Rating, type ReviewCard } from "./reviews";
 
 /**
  * Offline review (FR-FSRS-05).
@@ -23,7 +23,7 @@ export type PendingRating = {
   clientReviewId: string;
   cardId: number;
   rating: Rating;
-  durationMs: number;
+  durationMs: number | null;
   reviewedAt: string;
 };
 
@@ -56,7 +56,7 @@ export function newRating(cardId: number, rating: Rating, durationMs: number): P
     clientReviewId: Crypto.randomUUID(),
     cardId,
     rating,
-    durationMs: Math.round(durationMs),
+    durationMs: answerDuration(durationMs),
     reviewedAt: new Date().toISOString(),
   };
 }
