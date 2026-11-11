@@ -184,7 +184,7 @@ export default function ProfileScreen() {
           <View style={styles.switchRow}>
             <View style={{ flex: 1 }}>
               <Text style={type.bodyStrong}>Start with kana</Text>
-              <Text style={[type.body, { fontSize: 13 }]}>Hiragana and katakana come first in Review.</Text>
+              <Text style={[type.body, { fontSize: 13 }]}>Show the kana lessons first on Home.</Text>
             </View>
             <Switch value={studyKana} onValueChange={setStudyKana} accessibilityLabel="Start with kana" {...switchProps} />
           </View>

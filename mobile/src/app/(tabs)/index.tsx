@@ -102,7 +102,7 @@ export default function HomeScreen() {
             <Text style={styles.kanaGlyph}>あ</Text>
             <View style={{ flex: 1 }}>
               <Text style={type.h3}>Start with kana</Text>
-              <Text style={type.body}>Learn hiragana and katakana: chart, sounds and a quick quiz.</Text>
+              <Text style={type.body}>Guided lessons for hiragana and katakana, one row at a time.</Text>
             </View>
             <Ionicons name="chevron-forward" size={20} color={palette.ink} />
           </PressCard>

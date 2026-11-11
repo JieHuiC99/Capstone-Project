@@ -416,6 +416,19 @@ export function useShake() {
   return { style, shake };
 }
 
+/** A slow, gentle breathing scale for "do this next" (stops with reduced motion). */
+export function usePulse(active: boolean) {
+  const reduced = useReducedMotion();
+  const s = useSharedValue(1);
+  useEffect(() => {
+    s.value =
+      active && !reduced
+        ? withRepeat(withTiming(1.025, { duration: 900, easing: Easing.inOut(Easing.sin) }), -1, true)
+        : withTiming(1);
+  }, [active, reduced, s]);
+  return useAnimatedStyle(() => ({ transform: [{ scale: s.value }] }));
+}
+
 /** A springy "pop" when something appears or is chosen. */
 export function usePop(trigger: unknown) {
   const reduced = useReducedMotion();

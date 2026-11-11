@@ -1,11 +1,12 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { useEffect, useMemo, useState } from "react";
-import { StyleSheet, Switch, Text, View } from "react-native";
+import { router, useFocusEffect, type Href } from "expo-router";
+import { useCallback, useMemo, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 
 import { Mascot } from "@/components/mascot";
 import { JapaneseVoiceNotice } from "@/components/voice-notice";
-import { AnimatedBar, Confetti, FadeUp, PressableScale, usePop, useShake } from "@/components/motion";
+import { AnimatedBar, Confetti, FadeUp, PressableScale, usePop, usePulse, useShake } from "@/components/motion";
 import {
   Body,
   Button,
@@ -17,9 +18,16 @@ import {
   Screen,
 } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
-import { buildQuiz, getKana, rowLabel, type Kana, type QuizQuestion } from "@/lib/kana";
+import {
+  buildQuiz,
+  getKana,
+  getLessons,
+  rowLabel,
+  type Kana,
+  type KanaLesson,
+  type QuizQuestion,
+} from "@/lib/kana";
 import { speakJapanese } from "@/lib/speech";
-import { useProfile } from "@/providers/profile-provider";
 import { fonts, palette, radius, type } from "@/theme";
 
 type Script = Kana["script"];
@@ -38,12 +46,19 @@ export default function KanaScreen() {
   const [script, setScript] = useState<Script>("hiragana");
   const [mode, setMode] = useState<Mode>("chart");
   const [selected, setSelected] = useState<Kana | null>(null);
+  const [lessons, setLessons] = useState<KanaLesson[] | null>(null);
 
-  useEffect(() => {
-    getKana()
-      .then(setAll)
-      .catch((e) => setError(errorMessage(e)));
-  }, []);
+  // Reload on every visit, so a finished lesson shows straight away.
+  useFocusEffect(
+    useCallback(() => {
+      Promise.all([getKana(), getLessons()])
+        .then(([k, l]) => {
+          setAll(k);
+          setLessons(l);
+        })
+        .catch((e) => setError(errorMessage(e)));
+    }, []),
+  );
 
   const kana = useMemo(() => (all ?? []).filter((k) => k.script === script), [all, script]);
 
@@ -83,9 +98,10 @@ export default function KanaScreen() {
 
       <JapaneseVoiceNotice />
 
+      {lessons ? <LessonRoad lessons={lessons.filter((l) => l.script === script)} /> : null}
+
       {mode === "chart" ? (
         <>
-          <StudyToggle />
           {selected ? <Detail kana={selected} /> : null}
           {GROUPS.map((group, gi) => (
             <ChartGroup
@@ -108,31 +124,61 @@ export default function KanaScreen() {
   );
 }
 
-/** Add kana to the learner's daily flashcards (profile.study_kana). */
-function StudyToggle() {
-  const { profile, update } = useProfile();
-  const [busy, setBusy] = useState(false);
-  if (!profile) return null;
+/** FR-CONT-03: the lessons as a path; the next one gently pulses. */
+function LessonRoad({ lessons }: { lessons: KanaLesson[] }) {
+  const done = lessons.filter((l) => l.status === "completed").length;
+  const next = lessons.find((l) => l.status === "available");
   return (
-    <Card tint={palette.turquoiseSoft} style={styles.toggle}>
-      <View style={{ flex: 1 }}>
-        <Text style={type.h3}>Add kana to my daily reviews</Text>
-        <Text style={[type.body, { fontSize: 14 }]}>
-          New kana come first in Review, a few a day, spaced so they stick.
-        </Text>
-      </View>
-      <Switch
-        value={profile.study_kana}
-        disabled={busy}
-        accessibilityLabel="Add kana to my daily reviews"
-        trackColor={{ true: palette.turquoise, false: palette.line }}
-        thumbColor="#FFFFFF"
-        onValueChange={(value) => {
-          setBusy(true);
-          update({ study_kana: value }).finally(() => setBusy(false));
-        }}
-      />
-    </Card>
+    <FadeUp index={2}>
+      <Card>
+        <View style={styles.groupHead}>
+          <Text style={type.h3}>Lessons</Text>
+          <Text style={type.micro}>
+            {done}/{lessons.length} done
+          </Text>
+        </View>
+        <AnimatedBar value={lessons.length ? done / lessons.length : 0} height={6} />
+        <View style={{ gap: 8 }}>
+          {lessons.map((lesson, i) => (
+            <LessonStop key={lesson.id} lesson={lesson} number={i + 1} next={lesson.id === next?.id} />
+          ))}
+        </View>
+      </Card>
+    </FadeUp>
+  );
+}
+
+function LessonStop({ lesson, number, next }: { lesson: KanaLesson; number: number; next: boolean }) {
+  const locked = lesson.status === "locked";
+  const completed = lesson.status === "completed";
+  const pulse = usePulse(next);
+  return (
+    <Animated.View style={next ? pulse : undefined}>
+      <PressableScale
+        accessibilityRole="button"
+        accessibilityLabel={`Lesson ${number}: ${lesson.title}, ${lesson.status}`}
+        disabled={locked}
+        onPress={() => router.push(`/kana-lesson/${lesson.id}` as Href)}
+        style={[styles.stop, next && styles.stopNext, completed && styles.stopDone, locked && styles.stopLocked]}
+      >
+        <View style={[styles.stopBadge, completed && styles.stopBadgeDone, next && styles.stopBadgeNext]}>
+          {completed ? (
+            <Ionicons name="checkmark" size={18} color="#FFFFFF" />
+          ) : locked ? (
+            <Ionicons name="lock-closed" size={14} color={palette.muted} />
+          ) : (
+            <Text style={styles.stopNumber}>{number}</Text>
+          )}
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={[type.bodyStrong, locked && { color: palette.muted }]}>{lesson.title}</Text>
+          <Text style={styles.stopKana} numberOfLines={1}>
+            {lesson.kana.join(" ")}
+          </Text>
+        </View>
+        {!locked ? <Ionicons name="chevron-forward" size={18} color={palette.muted} /> : null}
+      </PressableScale>
+    </Animated.View>
   );
 }
 
@@ -345,6 +391,31 @@ function Quiz({ kana }: { kana: Kana[] }) {
 }
 
 const styles = StyleSheet.create({
+  stop: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    padding: 10,
+    borderRadius: radius.card,
+    borderWidth: 1.5,
+    borderColor: palette.line,
+    backgroundColor: palette.paper,
+  },
+  stopNext: { borderColor: palette.purple, backgroundColor: palette.purpleSoft },
+  stopDone: { borderColor: palette.turquoise, backgroundColor: palette.turquoiseSoft },
+  stopLocked: { opacity: 0.6 },
+  stopBadge: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: palette.line,
+  },
+  stopBadgeNext: { backgroundColor: palette.purple },
+  stopBadgeDone: { backgroundColor: palette.turquoiseDeep },
+  stopNumber: { fontFamily: fonts.black, color: "#FFFFFF", fontSize: 14 },
+  stopKana: { fontSize: 15, color: palette.muted, marginTop: 2 },
   switchRow: { flexDirection: "row", gap: 8, alignItems: "center", flexWrap: "wrap" },
   toggle: { flexDirection: "row", alignItems: "center", gap: 12 },
   detail: { flexDirection: "row", alignItems: "center", gap: 16 },

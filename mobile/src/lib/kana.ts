@@ -7,12 +7,34 @@ export type Kana = {
   romaji: string;
   script: "hiragana" | "katakana";
   row: string;
-  group: "basic" | "dakuten" | "yoon";
+  group: "basic" | "dakuten" | "yoon" | "extra";
   example: { word: string; meaning: string } | null;
+  /** An original one-line memory hint (basic kana and the extra marks). */
+  hint: string | null;
   state: 1 | 2 | 3 | null;
 };
 
 export const getKana = () => apiFetch<{ kana: Kana[] }>("/api/kana/").then((r) => r.kana);
+
+/** FR-CONT-03: one guided lesson (a row of kana) and the learner's status for it. */
+export type KanaLesson = {
+  id: string;
+  script: "hiragana" | "katakana";
+  title: string;
+  kana: string[];
+  order: number;
+  status: "locked" | "available" | "completed";
+  learnt: number;
+  total: number;
+};
+
+export const getLessons = () =>
+  apiFetch<{ lessons: KanaLesson[] }>("/api/kana/lessons/").then((r) => r.lessons);
+
+export const completeLesson = (id: string) =>
+  apiFetch<{ lesson: KanaLesson; added: string[] }>(`/api/kana/lessons/${id}/complete/`, {
+    method: "POST",
+  });
 
 export type QuizQuestion = {
   prompt: string;

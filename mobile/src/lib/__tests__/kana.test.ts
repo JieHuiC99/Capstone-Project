@@ -10,6 +10,7 @@ const k = (char: string, romaji: string, row = "a", group: Kana["group"] = "basi
   row,
   group,
   example: null,
+  hint: null,
   state: null,
 });
 
