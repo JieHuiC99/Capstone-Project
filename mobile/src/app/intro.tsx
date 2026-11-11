@@ -1,0 +1,128 @@
+import { useRef, useState } from "react";
+import {
+  FlatList,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from "react-native";
+import Animated, { useAnimatedStyle, withSpring } from "react-native-reanimated";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+import { Mascot, type MascotMood } from "@/components/mascot";
+import { FadeUp, FloatingBlob } from "@/components/motion";
+import { Backdrop, Button, Eyebrow, LinkText } from "@/components/ui";
+import { useIntro } from "@/providers/intro-provider";
+import { MAX_CONTENT_WIDTH, palette, type } from "@/theme";
+
+export const SLIDES: { eyebrow: string; title: string; body: string; mood: MascotMood; emoji: string }[] = [
+  {
+    eyebrow: "Review",
+    title: "A few cards a day, at the right time",
+    body: "The scheduler shows each word just before you would forget it. Rate how well you remembered and it plans the next review.",
+    mood: "wave",
+    emoji: "🗂️",
+  },
+  {
+    eyebrow: "Learn",
+    title: "Talk, role-play and test yourself",
+    body: "Chat in Japanese with grammar tips, act out a café order, practise speaking aloud, and try a mock JLPT test.",
+    mood: "think",
+    emoji: "💬",
+  },
+  {
+    eyebrow: "Progress",
+    title: "See yourself improve",
+    body: "Your daily goal, streak, recall rate and readiness are worked out from what you actually do. New to Japanese? Start with kana.",
+    mood: "cheer",
+    emoji: "📈",
+  },
+];
+
+function Dot({ active }: { active: boolean }) {
+  const style = useAnimatedStyle(() => ({
+    width: withSpring(active ? 22 : 8),
+    backgroundColor: active ? palette.purple : palette.line,
+  }));
+  return <Animated.View style={[styles.dot, style]} />;
+}
+
+/** FR-UI-04: three swipeable cards shown once, after consent and the level choice. */
+export default function IntroScreen() {
+  const { markSeen } = useIntro();
+  const { width } = useWindowDimensions();
+  const pageWidth = Math.min(width, MAX_CONTENT_WIDTH);
+  const [page, setPage] = useState(0);
+  const list = useRef<FlatList<(typeof SLIDES)[number]>>(null);
+  const last = page === SLIDES.length - 1;
+
+  function onScroll(e: NativeSyntheticEvent<NativeScrollEvent>) {
+    setPage(Math.round(e.nativeEvent.contentOffset.x / pageWidth));
+  }
+
+  function next() {
+    if (last) return void markSeen();
+    list.current?.scrollToIndex({ index: page + 1, animated: true });
+    setPage(page + 1);
+  }
+
+  return (
+    <Backdrop>
+      <SafeAreaView style={styles.safe}>
+        <FloatingBlob size={220} style={{ top: -60, right: -70 }} />
+        <FloatingBlob size={160} style={{ bottom: 120, left: -60 }} colors={[palette.turquoiseLight, palette.purpleSoft]} duration={6400} />
+        <View style={styles.top}>
+          <LinkText title="Skip" onPress={() => void markSeen()} />
+        </View>
+        <View style={{ flex: 1, alignItems: "center" }}>
+          <FlatList
+            ref={list}
+            data={SLIDES}
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            onMomentumScrollEnd={onScroll}
+            keyExtractor={(s) => s.eyebrow}
+            style={{ width: pageWidth }}
+            getItemLayout={(_, index) => ({ length: pageWidth, offset: pageWidth * index, index })}
+            renderItem={({ item }) => (
+              <View style={[styles.slide, { width: pageWidth }]}>
+                <FadeUp style={styles.center}>
+                  <Mascot mood={item.mood} size={150} />
+                </FadeUp>
+                <FadeUp index={1} style={styles.center}>
+                  <Text style={styles.emoji}>{item.emoji}</Text>
+                  <Eyebrow>{item.eyebrow}</Eyebrow>
+                  <Text style={[type.h1, styles.text]}>{item.title}</Text>
+                  <Text style={[type.body, styles.text]}>{item.body}</Text>
+                </FadeUp>
+              </View>
+            )}
+          />
+        </View>
+        <View style={styles.bottom}>
+          <View style={styles.dots} accessibilityLabel={`Page ${page + 1} of ${SLIDES.length}`}>
+            {SLIDES.map((s, i) => (
+              <Dot key={s.eyebrow} active={i === page} />
+            ))}
+          </View>
+          <Button title={last ? "Let's start" : "Next"} onPress={next} />
+        </View>
+      </SafeAreaView>
+    </Backdrop>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, overflow: "hidden" },
+  top: { alignItems: "flex-end", paddingHorizontal: 20, paddingTop: 8 },
+  slide: { flex: 1, justifyContent: "center", paddingHorizontal: 28, gap: 22 },
+  center: { alignItems: "center", gap: 10 },
+  emoji: { fontSize: 30 },
+  text: { textAlign: "center" },
+  bottom: { padding: 24, gap: 18, width: "100%", maxWidth: MAX_CONTENT_WIDTH, alignSelf: "center" },
+  dots: { flexDirection: "row", justifyContent: "center", gap: 8 },
+  dot: { height: 8, borderRadius: 4 },
+});

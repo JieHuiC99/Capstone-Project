@@ -1,0 +1,391 @@
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { useEffect, useMemo, useState } from "react";
+import { StyleSheet, Switch, Text, View } from "react-native";
+import Animated from "react-native-reanimated";
+
+import { Mascot } from "@/components/mascot";
+import { AnimatedBar, Confetti, FadeUp, PressableScale, usePop, useShake } from "@/components/motion";
+import {
+  Body,
+  Button,
+  Card,
+  CenteredLoading,
+  Chip,
+  ErrorMessage,
+  Eyebrow,
+  Screen,
+} from "@/components/ui";
+import { errorMessage } from "@/lib/api";
+import { buildQuiz, getKana, rowLabel, type Kana, type QuizQuestion } from "@/lib/kana";
+import { speakJapanese } from "@/lib/speech";
+import { useProfile } from "@/providers/profile-provider";
+import { fonts, palette, radius, type } from "@/theme";
+
+type Script = Kana["script"];
+type Mode = "chart" | "quiz";
+
+const GROUPS: { key: Kana["group"]; title: string }[] = [
+  { key: "basic", title: "Basic sounds" },
+  { key: "dakuten", title: "Voiced (゛ and ゜)" },
+  { key: "yoon", title: "Combinations (small ゃゅょ)" },
+];
+
+/** FR-CONT-02: hiragana and katakana for complete beginners: chart, sounds and a quiz. */
+export default function KanaScreen() {
+  const [all, setAll] = useState<Kana[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [script, setScript] = useState<Script>("hiragana");
+  const [mode, setMode] = useState<Mode>("chart");
+  const [selected, setSelected] = useState<Kana | null>(null);
+
+  useEffect(() => {
+    getKana()
+      .then(setAll)
+      .catch((e) => setError(errorMessage(e)));
+  }, []);
+
+  const kana = useMemo(() => (all ?? []).filter((k) => k.script === script), [all, script]);
+
+  if (!all) {
+    return error ? (
+      <Screen>
+        <ErrorMessage message={error} />
+      </Screen>
+    ) : (
+      <CenteredLoading label="Loading the kana chart…" />
+    );
+  }
+
+  return (
+    <Screen>
+      <FadeUp>
+        <Eyebrow color={palette.turquoiseDeep}>Beginners</Eyebrow>
+        <Text style={type.h1}>{script === "hiragana" ? "ひらがな Hiragana" : "カタカナ Katakana"}</Text>
+        <Body>
+          {script === "hiragana"
+            ? "The basic alphabet for Japanese words. Learn it first."
+            : "Used for foreign words and names, like コーヒー (coffee)."}
+        </Body>
+      </FadeUp>
+
+      <FadeUp index={1} style={styles.switchRow}>
+        <Chip label="Hiragana" emoji="あ" selected={script === "hiragana"} onPress={() => setScript("hiragana")} />
+        <Chip label="Katakana" emoji="ア" selected={script === "katakana"} onPress={() => setScript("katakana")} />
+        <View style={{ flex: 1 }} />
+        <Chip
+          label={mode === "chart" ? "Quiz" : "Chart"}
+          emoji={mode === "chart" ? "🎯" : "🔤"}
+          tone="turquoise"
+          onPress={() => setMode(mode === "chart" ? "quiz" : "chart")}
+        />
+      </FadeUp>
+
+      {mode === "chart" ? (
+        <>
+          <StudyToggle />
+          {selected ? <Detail kana={selected} /> : null}
+          {GROUPS.map((group, gi) => (
+            <ChartGroup
+              key={`${script}-${group.key}`}
+              title={group.title}
+              kana={kana.filter((k) => k.group === group.key)}
+              index={gi}
+              selected={selected}
+              onSelect={(k) => {
+                setSelected(k);
+                void speakJapanese(k.char);
+              }}
+            />
+          ))}
+        </>
+      ) : (
+        <Quiz key={script} kana={kana} />
+      )}
+    </Screen>
+  );
+}
+
+/** Add kana to the learner's daily flashcards (profile.study_kana). */
+function StudyToggle() {
+  const { profile, update } = useProfile();
+  const [busy, setBusy] = useState(false);
+  if (!profile) return null;
+  return (
+    <Card tint={palette.turquoiseSoft} style={styles.toggle}>
+      <View style={{ flex: 1 }}>
+        <Text style={type.h3}>Add kana to my daily reviews</Text>
+        <Text style={[type.body, { fontSize: 14 }]}>
+          New kana come first in Review, a few a day, spaced so they stick.
+        </Text>
+      </View>
+      <Switch
+        value={profile.study_kana}
+        disabled={busy}
+        accessibilityLabel="Add kana to my daily reviews"
+        trackColor={{ true: palette.turquoise, false: palette.line }}
+        thumbColor="#FFFFFF"
+        onValueChange={(value) => {
+          setBusy(true);
+          update({ study_kana: value }).finally(() => setBusy(false));
+        }}
+      />
+    </Card>
+  );
+}
+
+function Detail({ kana }: { kana: Kana }) {
+  const pop = usePop(kana.id);
+  return (
+    <Animated.View style={pop}>
+      <Card stamp style={styles.detail}>
+        <Text style={styles.detailChar}>{kana.char}</Text>
+        <View style={{ flex: 1, gap: 4 }}>
+          <Text style={styles.detailRomaji}>{kana.romaji}</Text>
+          {kana.example ? (
+            <Text style={type.body}>
+              {kana.example.word} · {kana.example.meaning}
+            </Text>
+          ) : (
+            <Text style={type.body}>{rowLabel(kana)}</Text>
+          )}
+        </View>
+        <PressableScale
+          accessibilityRole="button"
+          accessibilityLabel={`Hear ${kana.romaji}`}
+          onPress={() => void speakJapanese(kana.example?.word ?? kana.char)}
+          style={styles.speak}
+        >
+          <Ionicons name="volume-high" size={22} color="#FFFFFF" />
+        </PressableScale>
+      </Card>
+    </Animated.View>
+  );
+}
+
+function ChartGroup({
+  title,
+  kana,
+  index,
+  selected,
+  onSelect,
+}: {
+  title: string;
+  kana: Kana[];
+  index: number;
+  selected: Kana | null;
+  onSelect: (k: Kana) => void;
+}) {
+  const rows = useMemo(() => {
+    const map = new Map<string, Kana[]>();
+    for (const k of kana) map.set(k.row, [...(map.get(k.row) ?? []), k]);
+    return [...map.values()];
+  }, [kana]);
+  const learnt = kana.filter((k) => k.state === 2).length;
+  return (
+    <FadeUp index={index + 2}>
+      <Card>
+        <View style={styles.groupHead}>
+          <Text style={type.h3}>{title}</Text>
+          <Text style={type.micro}>
+            {learnt}/{kana.length} learnt
+          </Text>
+        </View>
+        <AnimatedBar value={kana.length ? learnt / kana.length : 0} height={6} color={palette.turquoise} track={palette.turquoiseSoft} />
+        {rows.map((row, ri) => (
+          <View key={row[0].row} style={styles.row} accessibilityLabel={rowLabel(row[0])}>
+            {row.map((k, ci) => (
+              <FadeUp key={k.id} index={ri + ci} style={styles.cellWrap}>
+                <PressableScale
+                  accessibilityRole="button"
+                  accessibilityLabel={`${k.char}, ${k.romaji}`}
+                  onPress={() => onSelect(k)}
+                  style={[
+                    styles.cell,
+                    k.state === 2 && styles.cellLearnt,
+                    k.state !== null && k.state !== 2 && styles.cellStarted,
+                    selected?.id === k.id && styles.cellSelected,
+                  ]}
+                >
+                  <Text style={styles.cellChar}>{k.char}</Text>
+                  <Text style={styles.cellRomaji}>{k.romaji}</Text>
+                </PressableScale>
+              </FadeUp>
+            ))}
+          </View>
+        ))}
+      </Card>
+    </FadeUp>
+  );
+}
+
+function Quiz({ kana }: { kana: Kana[] }) {
+  const groups = GROUPS.map((g) => g.key);
+  const [chosen, setChosen] = useState<Kana["group"][]>(["basic"]);
+  const [questions, setQuestions] = useState<QuizQuestion[] | null>(null);
+  const [step, setStep] = useState(0);
+  const [score, setScore] = useState(0);
+  const [picked, setPicked] = useState<string | null>(null);
+  const shake = useShake();
+
+  const pool = kana.filter((k) => chosen.includes(k.group));
+
+  if (!questions) {
+    return (
+      <FadeUp style={{ gap: 14 }}>
+        <Card style={{ alignItems: "center" }}>
+          <Mascot mood="think" size={96} />
+          <Text style={type.h2}>Quick quiz</Text>
+          <Body>10 questions: read the kana, or find the kana for a sound.</Body>
+          <View style={styles.switchRow}>
+            {groups.map((g) => (
+              <Chip
+                key={g}
+                label={GROUPS.find((x) => x.key === g)!.title.split(" (")[0]}
+                selected={chosen.includes(g)}
+                onPress={() =>
+                  setChosen(chosen.includes(g) ? chosen.filter((x) => x !== g) : [...chosen, g])
+                }
+              />
+            ))}
+          </View>
+        </Card>
+        <Button
+          title="Start quiz"
+          disabled={pool.length < 4}
+          onPress={() => {
+            setQuestions(buildQuiz(pool, 10));
+            setStep(0);
+            setScore(0);
+            setPicked(null);
+          }}
+        />
+      </FadeUp>
+    );
+  }
+
+  const question = questions[step];
+  if (!question) {
+    const perfect = score === questions.length;
+    return (
+      <View>
+        <FadeUp style={{ alignItems: "center", gap: 10 }}>
+          <Mascot mood={score >= questions.length * 0.7 ? "cheer" : "think"} size={120} />
+          <Text style={type.h1}>
+            {score} / {questions.length}
+          </Text>
+          <Body>{perfect ? "Perfect! すごい!" : "Nice work. Try again to beat your score."}</Body>
+          <View style={{ alignSelf: "stretch", gap: 10 }}>
+            <Button title="Play again" onPress={() => setQuestions(null)} />
+          </View>
+        </FadeUp>
+        {score >= questions.length * 0.7 ? <Confetti /> : null}
+      </View>
+    );
+  }
+
+  function choose(option: string) {
+    if (picked) return;
+    setPicked(option);
+    if (option === question.answer) setScore((s) => s + 1);
+    else shake.shake();
+    void speakJapanese(question.kana.char);
+  }
+
+  return (
+    <FadeUp key={step} style={{ gap: 14 }}>
+      <AnimatedBar value={step / questions.length} height={8} />
+      <Animated.View style={shake.style}>
+        <Card stamp style={styles.prompt}>
+          <Text style={type.micro}>
+            {question.direction === "kana" ? "How do you read this?" : "Which kana is this sound?"}
+          </Text>
+          <Text style={question.direction === "kana" ? styles.promptKana : styles.promptRomaji}>
+            {question.prompt}
+          </Text>
+        </Card>
+      </Animated.View>
+      <View style={styles.options}>
+        {question.options.map((option) => {
+          const isAnswer = option === question.answer;
+          const state = !picked ? "idle" : isAnswer ? "right" : option === picked ? "wrong" : "idle";
+          return (
+            <View key={option} style={styles.optionWrap}>
+              <PressableScale
+                accessibilityRole="button"
+                accessibilityLabel={option}
+                onPress={() => choose(option)}
+                style={[
+                  styles.option,
+                  state === "right" && styles.optionRight,
+                  state === "wrong" && styles.optionWrong,
+                ]}
+              >
+                <Text style={question.direction === "kana" ? styles.optionRomaji : styles.optionKana}>
+                  {option}
+                </Text>
+              </PressableScale>
+            </View>
+          );
+        })}
+      </View>
+      {picked ? (
+        <Button
+          title={step + 1 === questions.length ? "See score" : "Next"}
+          onPress={() => {
+            setPicked(null);
+            setStep(step + 1);
+          }}
+        />
+      ) : null}
+    </FadeUp>
+  );
+}
+
+const styles = StyleSheet.create({
+  switchRow: { flexDirection: "row", gap: 8, alignItems: "center", flexWrap: "wrap" },
+  toggle: { flexDirection: "row", alignItems: "center", gap: 12 },
+  detail: { flexDirection: "row", alignItems: "center", gap: 16 },
+  detailChar: { fontSize: 56, fontWeight: "700", color: palette.ink, minWidth: 70, textAlign: "center" },
+  detailRomaji: { fontFamily: fonts.black, fontSize: 24, color: palette.purpleDeep },
+  speak: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: palette.purple,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  groupHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  row: { flexDirection: "row", gap: 6 },
+  cellWrap: { flex: 1, maxWidth: 76 },
+  cell: {
+    borderRadius: radius.field,
+    borderWidth: 1.5,
+    borderColor: palette.line,
+    backgroundColor: palette.paper,
+    alignItems: "center",
+    paddingVertical: 8,
+  },
+  cellStarted: { borderColor: palette.periwinkle, backgroundColor: palette.purpleSoft },
+  cellLearnt: { borderColor: palette.turquoise, backgroundColor: palette.turquoiseSoft },
+  cellSelected: { borderColor: palette.purple, borderWidth: 2.5 },
+  cellChar: { fontSize: 24, fontWeight: "700", color: palette.ink },
+  cellRomaji: { fontFamily: fonts.semibold, fontSize: 11, color: palette.muted },
+  prompt: { alignItems: "center", paddingVertical: 24 },
+  promptKana: { fontSize: 72, fontWeight: "700", color: palette.ink },
+  promptRomaji: { fontFamily: fonts.black, fontSize: 48, color: palette.purpleDeep },
+  options: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  optionWrap: { width: "47%", flexGrow: 1 },
+  option: {
+    borderRadius: radius.card,
+    borderWidth: 1.5,
+    borderColor: palette.line,
+    backgroundColor: palette.paper,
+    alignItems: "center",
+    paddingVertical: 18,
+  },
+  optionRight: { borderColor: palette.success, backgroundColor: palette.successSoft },
+  optionWrong: { borderColor: palette.danger, backgroundColor: palette.dangerSoft },
+  optionKana: { fontSize: 34, fontWeight: "700", color: palette.ink },
+  optionRomaji: { fontFamily: fonts.bold, fontSize: 22, color: palette.ink },
+});

@@ -1,41 +1,58 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router, type Href } from "expo-router";
+import { LinearGradient } from "expo-linear-gradient";
 import type { ComponentProps } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
-import { Body, colors, Screen, Title } from "@/components/ui";
+import { FadeUp } from "@/components/motion";
+import { Body, Eyebrow, PressCard, Screen } from "@/components/ui";
+import { fonts, palette, type } from "@/theme";
 
 type Activity = {
   href: Href;
   title: string;
   description: string;
   icon: ComponentProps<typeof Ionicons>["name"];
+  colors: readonly [string, string];
+  tag?: string;
 };
 
 const ACTIVITIES: Activity[] = [
+  {
+    href: "/kana" as Href,
+    title: "Hiragana & katakana",
+    description: "New to Japanese? Learn the two alphabets with a chart, sounds and a quiz.",
+    icon: "text-outline",
+    colors: [palette.turquoise, palette.turquoiseLight],
+    tag: "Beginners",
+  },
   {
     href: "/chat",
     title: "Conversation",
     description: "Chat by text or voice; get grammar feedback and save new words.",
     icon: "chatbubbles-outline",
+    colors: [palette.purple, "#8F7BFF"],
   },
   {
     href: "/roleplay",
     title: "Roleplay",
     description: "Order at a café or ask for directions, step by step.",
-    icon: "people-outline",
+    icon: "cafe-outline",
+    colors: [palette.periwinkle, "#C3C4F5"],
   },
   {
     href: "/practice",
     title: "Speaking practice",
     description: "Read sentences aloud and see which words were recognised.",
     icon: "mic-outline",
+    colors: [palette.turquoiseDeep, palette.turquoise],
   },
   {
     href: "/cert",
     title: "Mock test",
     description: "20 JLPT-style questions and 2 translations, scored instantly.",
     icon: "document-text-outline",
+    colors: ["#F2A93B", palette.sun],
   },
 ];
 
@@ -43,52 +60,49 @@ const ACTIVITIES: Activity[] = [
 export default function LearnScreen() {
   return (
     <Screen>
-      <Title>What would you like to practise?</Title>
-      <Body>Everything here works by text; conversation and roleplay also work by voice.</Body>
-      {ACTIVITIES.map((activity) => (
-        <Pressable
-          key={activity.title}
-          accessibilityRole="button"
-          accessibilityLabel={`${activity.title}. ${activity.description}`}
-          onPress={() => router.push(activity.href)}
-          style={({ pressed }) => [styles.card, pressed && styles.pressed]}
-        >
-          <View style={styles.icon}>
-            <Ionicons name={activity.icon} size={26} color={colors.primary} />
-          </View>
-          <View style={styles.text}>
-            <Text style={styles.title}>{activity.title}</Text>
-            <Text style={styles.description}>{activity.description}</Text>
-          </View>
-          <Ionicons name="chevron-forward" size={20} color={colors.muted} />
-        </Pressable>
+      <FadeUp>
+        <Eyebrow>Learn</Eyebrow>
+        <Text style={type.h1}>What would you like to practise?</Text>
+        <Body>Everything works by text; conversation and roleplay also work by voice.</Body>
+      </FadeUp>
+      {ACTIVITIES.map((activity, i) => (
+        <FadeUp key={activity.title} index={i + 1}>
+          <PressCard
+            accessibilityLabel={`${activity.title}. ${activity.description}`}
+            onPress={() => router.push(activity.href)}
+            style={styles.card}
+          >
+            <LinearGradient colors={activity.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.icon}>
+              <Ionicons name={activity.icon} size={24} color="#FFFFFF" />
+            </LinearGradient>
+            <View style={styles.text}>
+              <View style={styles.titleRow}>
+                <Text style={type.h3}>{activity.title}</Text>
+                {activity.tag ? <Text style={styles.tag}>{activity.tag}</Text> : null}
+              </View>
+              <Text style={[type.body, { fontSize: 14, lineHeight: 19 }]}>{activity.description}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={palette.muted} />
+          </PressCard>
+        </FadeUp>
       ))}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 14,
-    backgroundColor: colors.surface,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: 16,
-    minHeight: 76,
+  card: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 84 },
+  icon: { width: 48, height: 48, borderRadius: 16, alignItems: "center", justifyContent: "center" },
+  text: { flex: 1, gap: 3 },
+  titleRow: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" },
+  tag: {
+    fontSize: 11,
+    fontFamily: fonts.black,
+    color: palette.ink,
+    backgroundColor: palette.turquoiseSoft,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 999,
+    overflow: "hidden",
   },
-  pressed: { opacity: 0.7 },
-  icon: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.selected,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  text: { flex: 1, gap: 2 },
-  title: { fontSize: 17, fontWeight: "600", color: colors.text },
-  description: { fontSize: 14, lineHeight: 19, color: colors.muted },
 });

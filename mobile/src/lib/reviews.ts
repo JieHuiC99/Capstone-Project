@@ -8,6 +8,15 @@ export type ReviewCard = {
   reading: string;
   meaning: string;
   level: string;
+  kind?: "vocab" | "kanji" | "grammar" | "kana";
+  /** FR-CONT-02: present for kana cards. */
+  kana?: {
+    script: "hiragana" | "katakana";
+    romaji: string;
+    row: string;
+    group: "basic" | "dakuten" | "yoon";
+    example: { word: string; meaning: string } | null;
+  } | null;
   state: 1 | 2 | 3; // Learning, Review, Relearning (py-fsrs State)
   due: string;
   last_review: string | null;

@@ -1,8 +1,12 @@
 import { router } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Body, Button, colors, ErrorMessage, Field, LinkText, Screen, Title } from "@/components/ui";
+import { Mascot } from "@/components/mascot";
+import { FadeUp, FloatingBlob, Underline } from "@/components/motion";
+import { Body, Button, Card, Chip, ErrorMessage, Field, LinkText, Screen, Title } from "@/components/ui";
+import { fonts, palette } from "@/theme";
 import { signInWithGoogle } from "@/lib/oauth";
 import { supabase } from "@/lib/supabase";
 
@@ -43,13 +47,34 @@ export default function SignInScreen() {
   }
 
   return (
+    <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
     <Screen>
-      <View style={styles.brand}>
-        <Text style={styles.brandMark}>日本語</Text>
-        <Text style={styles.brandName}>Language Coach</Text>
+      <View style={styles.hero}>
+        <FloatingBlob size={200} style={{ top: -50, right: -60 }} />
+        <FloatingBlob
+          size={140}
+          style={{ top: 60, left: -50 }}
+          colors={[palette.turquoiseLight, palette.purpleSoft]}
+          duration={6800}
+        />
+        <FadeUp style={styles.brand}>
+          <Mascot mood="wave" size={112} />
+          <Text style={styles.brandMark}>日本語</Text>
+          <Underline width={130} />
+          <Text style={styles.brandName}>Language Coach</Text>
+        </FadeUp>
+        <FadeUp index={1} style={styles.chips}>
+          <Chip emoji="🗂️" label="Flashcards" tone="purple" />
+          <Chip emoji="💬" label="Conversation" tone="turquoise" />
+          <Chip emoji="🎤" label="Speaking" tone="sun" />
+        </FadeUp>
       </View>
-      <Title>Welcome back</Title>
-      <Body>Practise Japanese conversation, speaking and revision for the JLPT.</Body>
+      <FadeUp index={2}>
+        <Title>Welcome back</Title>
+        <Body>Practise Japanese conversation, speaking and revision for the JLPT.</Body>
+      </FadeUp>
+      <FadeUp index={3}>
+      <Card>
       <Field
         label="Email"
         value={email}
@@ -70,14 +95,21 @@ export default function SignInScreen() {
       <ErrorMessage message={error} />
       <Button title="Sign in" onPress={signIn} loading={busy} />
       <Button title="Continue with Google" variant="secondary" onPress={google} disabled={busy} />
-      <LinkText title="Forgot your password?" onPress={() => router.push("/forgot-password")} />
-      <LinkText title="New here? Create an account" onPress={() => router.push("/sign-up")} />
+      </Card>
+      </FadeUp>
+      <FadeUp index={4}>
+        <LinkText title="Forgot your password?" onPress={() => router.push("/forgot-password")} />
+        <LinkText title="New here? Create an account" onPress={() => router.push("/sign-up")} />
+      </FadeUp>
     </Screen>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  brand: { alignItems: "center", gap: 2, marginTop: 8, marginBottom: 8 },
-  brandMark: { fontSize: 34, fontWeight: "700", color: colors.primary },
-  brandName: { fontSize: 15, fontWeight: "600", color: colors.muted, letterSpacing: 0.5 },
+  hero: { alignItems: "center", gap: 14, paddingTop: 8 },
+  brand: { alignItems: "center", gap: 2 },
+  brandMark: { fontSize: 40, fontFamily: fonts.black, color: palette.purple, marginTop: 6 },
+  brandName: { fontSize: 15, fontFamily: fonts.semibold, color: palette.muted, letterSpacing: 0.5 },
+  chips: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 8 },
 });

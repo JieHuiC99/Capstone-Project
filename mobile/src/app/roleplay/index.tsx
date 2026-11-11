@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { Body, CenteredLoading, colors, ErrorMessage, Screen, Title } from "@/components/ui";
+import { fonts } from "@/theme";
 import { errorMessage } from "@/lib/api";
 import { listScenarios, startScenario, type Scenario } from "@/lib/chat";
 
@@ -72,8 +73,8 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   row: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
-  title: { fontSize: 17, fontWeight: "600", color: colors.text, flexShrink: 1 },
-  level: { fontSize: 13, fontWeight: "700", color: colors.primary },
+  title: { fontSize: 17, fontFamily: fonts.semibold, color: colors.text, flexShrink: 1 },
+  level: { fontSize: 13, fontFamily: fonts.bold, color: colors.primary },
   description: { fontSize: 14, lineHeight: 20, color: colors.muted },
   dimmed: { opacity: 0.6 },
 });

@@ -14,6 +14,7 @@ are in [test-cases.md](test-cases.md).
 | FR-AUTH-03 | Auth & profile | TC-PROF-01 | In progress | Phone run 10 Nov: N5 level stored (TC-PROF-01 partial) |
 | FR-AUTH-04 | Auth & profile | TC-AUTH-05 | In progress | Google sign-in via Supabase PKCE + expo-web-browser (8 Nov); needs the provider configured (README, M5) before it can be tested |
 | FR-CONT-01 | Content | `test_FR_CONT_01_seed_loads_n5_items_with_provenance` | In progress | 718 N5 items seeded with source and licence (30 Oct); licence verification of the original list pending |
+| FR-CONT-02 | Content | `test_FR_CONT_02_*` (backend 22 + 1 isolation, app 4); TC-KANA-01, TC-KANA-02 | In progress | 208 authored kana (`seed_kana`), kana-first only with `study_kana`, excluded from coverage (11 Nov); Learn → Kana chart and quiz; device test pending. Could, pending supervisor |
 | FR-FSRS-01 | FSRS | `test_FR_FSRS_01_*` (4); TC-FSRS-01, TC-FSRS-03 | In progress | Automated tests pass locally (30 Oct); device test pending; Phone run 10 Nov: 10 new N5 cards served (TC-FSRS-01 pass) |
 | FR-FSRS-02 | FSRS | `test_FR_FSRS_02_*` (6); TC-FSRS-02 | In progress | Stored state equals py-fsrs 6.3.2 output (30 Oct); device test pending |
 | FR-FSRS-03 | FSRS | `test_FR_FSRS_03_higher_desired_retention_gives_shorter_interval`; TC-PROF-02 | In progress | Automated test passes locally (30 Oct) |
@@ -35,6 +36,9 @@ are in [test-cases.md](test-cases.md).
 | FR-DASH-02 | Dashboard | `test_FR_DASH_02_*` (2); TC-DASH-01 | In progress | Readiness = weighted mean of coverage (0.4), retention (0.3, n ≥ 10) and latest mock (0.3); formula shown in the app and in `dashboard/stats.py` |
 | FR-PRIV-01 | Auth & profile | `test_FR_PRIV_01_*` (8); TC-PRIV-01, TC-PRIV-02 | In progress | Voice-data deletion and full account deletion (Supabase Admin API mocked in tests); old token → 401 via `deleted_accounts` (8 Nov); live Supabase deletion pending the secret key (M1) |
 | FR-UI-01 | Cross-cutting | `test_FR_UI_01_and_FR_FSRS_04_preferences_persist`; TC-UI-01 | In progress | Setting stored on the server; readings for conjugated forms checked on real tokens (行っ→いっ, 食べ→たべ) (8 Nov); device test pending |
+| FR-UI-02 | Cross-cutting | `test_FR_UI_02_*` (backend 7 + 1 isolation, app 2); TC-UI-02 | In progress | Streak and today's activity per local time zone (`/api/stats/?tz=`), goal ring on Home (11 Nov); device test pending. Could, pending supervisor |
+| FR-UI-03 | Cross-cutting | `test_FR_UI_03_*` (4); TC-UI-03 | In progress | Original SVG mascot, 4 moods with screen-reader labels; reduced motion respected (11 Nov). Could, pending supervisor |
+| FR-UI-04 | Cross-cutting | `test_FR_UI_04_*` (3), journey tests; TC-UI-04 | In progress | Walkthrough after consent and level, once per device, skippable (11 Nov). Could, pending supervisor |
 | NFR-PERF-01 | Voice | `eval/voice_latency.py`; `test_NFR_PERF_01_*` (6); TC-VOICE-03 | In progress | Laptop-only HTTP run (8 Nov): warm spoken chat turn 2.1–3.2 s, first (cold) turn 13 s, hence warm-up on runserver; ≥ 30 phone utterances pending; 10 Nov WebAssembly ASR: median 1,446 ms per 2–2.5 s utterance on the laptop; phone utterances pending |
 | NFR-PERF-02 | Voice | `eval/voice_latency.py` (tts stage) | In progress | TTS ms stored per attempt; phone measurements pending |
 | NFR-PERF-03 | Backend | `eval/api_latency.py` | In progress | Script ready (test account only); to run after M1 against the LAN server |

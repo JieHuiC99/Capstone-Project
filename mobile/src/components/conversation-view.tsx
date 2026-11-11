@@ -1,6 +1,7 @@
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { LinearGradient } from "expo-linear-gradient";
 import { useRef, useState, type ReactNode } from "react";
 import {
-  ActivityIndicator,
   Alert,
   FlatList,
   KeyboardAvoidingView,
@@ -13,8 +14,10 @@ import {
 } from "react-native";
 
 import { FuriganaText } from "@/components/furigana";
+import { FadeUp, PressableScale, TypingDots } from "@/components/motion";
 import { RecordButton } from "@/components/record-button";
-import { colors, ErrorMessage } from "@/components/ui";
+import { Backdrop, colors, ErrorMessage } from "@/components/ui";
+import { fonts, gradients, palette, shadows } from "@/theme";
 import { useApiAudio } from "@/hooks/use-api-audio";
 import { useVoiceRecorder } from "@/hooks/use-voice-recorder";
 import { errorMessage } from "@/lib/api";
@@ -147,6 +150,7 @@ export function ConversationView({ conversation, onChange, header, footer, place
   }
 
   return (
+    <Backdrop>
     <KeyboardAvoidingView
       style={styles.flex}
       behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -159,23 +163,27 @@ export function ConversationView({ conversation, onChange, header, footer, place
         data={conversation.transcript}
         keyExtractor={(_, index) => String(index)}
         onContentSizeChange={() => list.current?.scrollToEnd({ animated: true })}
-        renderItem={({ item, index }) =>
-          item.role === "user" ? (
-            <LearnerBubble message={item} />
-          ) : (
-            <PartnerBubble
-              message={item}
-              furigana={showFurigana}
-              onWord={confirmAddWord}
-              onReport={() => confirmReport(index)}
-            />
-          )
-        }
+        renderItem={({ item, index }) => (
+          <FadeUp>
+            {item.role === "user" ? (
+              <LearnerBubble message={item} />
+            ) : (
+              <PartnerBubble
+                message={item}
+                furigana={showFurigana}
+                onWord={confirmAddWord}
+                onReport={() => confirmReport(index)}
+              />
+            )}
+          </FadeUp>
+        )}
         ListFooterComponent={
           sending ? (
-            <View style={[styles.bubble, styles.partner]}>
-              <ActivityIndicator color={colors.primary} />
-            </View>
+            <FadeUp>
+              <View style={[styles.bubble, styles.partner, styles.typing]}>
+                <TypingDots />
+              </View>
+            </FadeUp>
           ) : undefined
         }
       />
@@ -205,22 +213,22 @@ export function ConversationView({ conversation, onChange, header, footer, place
               multiline
               editable={!sending}
             />
-            <Pressable
+            <PressableScale
               accessibilityRole="button"
               accessibilityLabel="Send"
               onPress={send}
               disabled={sending || !draft.trim()}
-              style={({ pressed }) => [
-                styles.send,
-                (pressed || sending || !draft.trim()) && styles.dimmed,
-              ]}
+              style={[styles.sendShell, (sending || !draft.trim()) && styles.dimmed]}
             >
-              <Text style={styles.sendText}>Send</Text>
-            </Pressable>
+              <LinearGradient colors={gradients.primary} style={styles.send}>
+                <Ionicons name="arrow-up" size={22} color="#FFFFFF" />
+              </LinearGradient>
+            </PressableScale>
           </View>
         )}
       </View>
     </KeyboardAvoidingView>
+    </Backdrop>
   );
 }
 
@@ -236,18 +244,25 @@ function LearnerBubble({ message }: { message: LearnerMessage }) {
   const hints = message.feedback.filter((f) => f.severity === "hint");
   return (
     <View style={styles.learnerGroup}>
-      <View style={[styles.bubble, styles.learner]}>
+      <LinearGradient
+        colors={gradients.primary}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={[styles.bubble, styles.learner]}
+      >
         <Text style={styles.learnerText}>
           {message.via === "voice" ? "🎤 " : ""}
           {message.text}
         </Text>
-      </View>
+      </LinearGradient>
       <View style={styles.feedback}>
         {errors.length === 0 && hints.length === 0 ? (
           <Text style={styles.feedbackOk}>No grammar issues found</Text>
         ) : null}
         {[...errors, ...hints].map((finding, i) => (
-          <FeedbackItem key={i} finding={finding} />
+          <FadeUp key={i} index={i + 1}>
+            <FeedbackItem finding={finding} />
+          </FadeUp>
         ))}
       </View>
     </View>
@@ -318,7 +333,10 @@ function PartnerBubble({
           onPress={() => void speakJapanese(message.text)}
           hitSlop={8}
         >
-          <Text style={styles.listen}>▶ Listen</Text>
+          <View style={styles.listenPill}>
+            <Ionicons name="volume-high" size={14} color={palette.purpleDeep} />
+            <Text style={styles.listen}>Listen</Text>
+          </View>
         </Pressable>
         <Text style={styles.meta}>Tap a word to save it</Text>
         {!authored ? (
@@ -338,56 +356,74 @@ function PartnerBubble({
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  list: { padding: 16, gap: 14 },
-  bubble: { borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, maxWidth: "85%" },
+  list: { padding: 16, gap: 14, width: "100%", maxWidth: 720, alignSelf: "center" },
+  bubble: { borderRadius: 20, paddingHorizontal: 15, paddingVertical: 11, maxWidth: "85%" },
   learnerGroup: { alignItems: "flex-end", gap: 6 },
-  partnerGroup: { alignItems: "flex-start", gap: 4 },
-  learner: { backgroundColor: colors.primary },
-  partner: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  learnerText: { color: colors.primaryText, fontSize: 17, lineHeight: 24 },
-  partnerText: { color: colors.text, fontSize: 17, lineHeight: 26 },
-  word: { color: colors.text, textDecorationLine: "underline", textDecorationColor: colors.border },
-  partnerMeta: { flexDirection: "row", gap: 16, paddingHorizontal: 4 },
-  meta: { fontSize: 12, color: colors.muted },
-  report: { fontSize: 12, color: colors.danger, fontWeight: "600" },
-  listen: { fontSize: 13, color: colors.primary, fontWeight: "700" },
-  feedback: { maxWidth: "85%", gap: 6 },
-  feedbackOk: { fontSize: 13, color: colors.muted },
-  finding: {
-    backgroundColor: colors.surface,
-    borderRadius: 10,
+  partnerGroup: { alignItems: "flex-start", gap: 6 },
+  learner: { borderBottomRightRadius: 6 },
+  partner: {
+    backgroundColor: palette.paper,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: palette.line,
+    borderBottomLeftRadius: 6,
+    ...shadows.card,
+  },
+  typing: { paddingVertical: 8 },
+  learnerText: { color: "#FFFFFF", fontSize: 17, lineHeight: 24 },
+  partnerText: { color: palette.ink, fontSize: 17, lineHeight: 26 },
+  word: { color: palette.ink, textDecorationLine: "underline", textDecorationColor: palette.periwinkle },
+  partnerMeta: { flexDirection: "row", gap: 14, paddingHorizontal: 4, alignItems: "center" },
+  meta: { fontSize: 12, color: palette.muted, fontFamily: fonts.medium },
+  report: { fontSize: 12, color: palette.danger, fontFamily: fonts.bold },
+  listenPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: palette.purpleSoft,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+  listen: { fontSize: 13, color: palette.purpleDeep, fontFamily: fonts.bold },
+  feedback: { maxWidth: "85%", gap: 6 },
+  feedbackOk: { fontSize: 13, color: palette.turquoiseDeep, fontFamily: fonts.semibold },
+  finding: {
+    backgroundColor: palette.paper,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: palette.line,
+    borderLeftWidth: 4,
+    borderLeftColor: palette.danger,
     padding: 10,
     gap: 2,
   },
-  findingLabel: { fontSize: 12, fontWeight: "700", color: colors.danger },
-  findingLabelAi: { color: colors.muted },
-  findingFix: { fontSize: 15, color: colors.text },
-  strike: { textDecorationLine: "line-through", color: colors.muted },
-  findingExplain: { fontSize: 13, color: colors.muted },
+  findingLabel: { fontSize: 11, fontFamily: fonts.black, letterSpacing: 0.8, color: palette.danger, textTransform: "uppercase" },
+  findingLabelAi: { color: palette.muted },
+  findingFix: { fontSize: 15, color: palette.ink },
+  strike: { textDecorationLine: "line-through", color: palette.muted },
+  findingExplain: { fontSize: 13, color: palette.muted },
   bottom: {
     borderTopWidth: 1,
-    borderTopColor: colors.border,
-    backgroundColor: colors.background,
+    borderTopColor: palette.line,
+    backgroundColor: "rgba(255,255,255,0.92)",
     padding: 12,
     gap: 8,
   },
-  notice: { fontSize: 13, color: colors.muted },
-  inputRow: { flexDirection: "row", gap: 8, alignItems: "flex-end" },
+  notice: { fontSize: 13, color: palette.turquoiseDeep, fontFamily: fonts.semibold },
+  inputRow: { flexDirection: "row", gap: 8, alignItems: "flex-end", width: "100%", maxWidth: 720, alignSelf: "center" },
   input: {
     flex: 1,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    backgroundColor: palette.paper,
+    borderWidth: 1.5,
+    borderColor: palette.line,
+    borderRadius: 22,
+    paddingHorizontal: 16,
+    paddingVertical: 11,
     fontSize: 16,
     maxHeight: 120,
-    color: colors.text,
+    color: palette.ink,
   },
-  send: { backgroundColor: colors.primary, borderRadius: 10, paddingHorizontal: 16, paddingVertical: 12 },
-  sendText: { color: colors.primaryText, fontWeight: "600", fontSize: 16 },
-  dimmed: { opacity: 0.5 },
+  sendShell: { borderRadius: 24 },
+  send: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center" },
+  dimmed: { opacity: 0.45 },
 });

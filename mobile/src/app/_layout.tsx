@@ -1,17 +1,48 @@
+import {
+  Figtree_400Regular,
+  Figtree_500Medium,
+  Figtree_600SemiBold,
+  Figtree_700Bold,
+  Figtree_800ExtraBold,
+  useFonts,
+} from "@expo-google-fonts/figtree";
 import { Stack } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
+import { useEffect } from "react";
 
 import { CenteredLoading, colors } from "@/components/ui";
 import { journeyStage } from "@/lib/journey";
 import { AuthProvider, useAuth } from "@/providers/auth-provider";
+import { IntroProvider, useIntro } from "@/providers/intro-provider";
 import { ProfileProvider, useProfile } from "@/providers/profile-provider";
+import { fonts, palette } from "@/theme";
+
+void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 export default function RootLayout() {
+  const [loaded, failed] = useFonts({
+    Figtree_400Regular,
+    Figtree_500Medium,
+    Figtree_600SemiBold,
+    Figtree_700Bold,
+    Figtree_800ExtraBold,
+  });
+
+  useEffect(() => {
+    if (loaded || failed) void SplashScreen.hideAsync().catch(() => undefined);
+  }, [loaded, failed]);
+
+  // If the font cannot load, carry on with the system font rather than blocking the app.
+  if (!loaded && !failed) return null;
+
   return (
     <AuthProvider>
       <ProfileProvider>
-        <StatusBar style="dark" />
-        <RootNavigator />
+        <IntroProvider>
+          <StatusBar style="dark" />
+          <RootNavigator />
+        </IntroProvider>
       </ProfileProvider>
     </AuthProvider>
   );
@@ -25,20 +56,26 @@ export default function RootLayout() {
 function RootNavigator() {
   const { session, isLoading } = useAuth();
   const { profile } = useProfile();
+  const { seen } = useIntro();
 
   if (isLoading) return <CenteredLoading />; // reading the stored session
 
-  const stage = journeyStage(session !== null, profile);
+  const stage = journeyStage(session !== null, profile, seen);
 
   return (
     <Stack
       screenOptions={{
         headerTitleAlign: "center",
+        headerShadowVisible: false,
+        headerStyle: { backgroundColor: palette.wash },
+        headerTintColor: palette.purpleDeep,
+        headerTitleStyle: { fontFamily: fonts.bold, color: palette.ink },
         contentStyle: { backgroundColor: colors.background },
+        animation: "slide_from_right",
       }}
     >
       <Stack.Protected guard={stage === "signed-out"}>
-        <Stack.Screen name="sign-in" options={{ title: "Sign in" }} />
+        <Stack.Screen name="sign-in" options={{ headerShown: false }} />
         <Stack.Screen name="sign-up" options={{ title: "Create account" }} />
         <Stack.Screen name="forgot-password" options={{ title: "Reset password" }} />
       </Stack.Protected>
@@ -55,10 +92,15 @@ function RootNavigator() {
         <Stack.Screen name="onboarding" options={{ title: "Welcome", headerBackVisible: false }} />
       </Stack.Protected>
 
+      <Stack.Protected guard={stage === "intro"}>
+        <Stack.Screen name="intro" options={{ headerShown: false, animation: "fade" }} />
+      </Stack.Protected>
+
       <Stack.Protected guard={stage === "ready"}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: "Home" }} />
         <Stack.Screen name="chat" options={{ title: "Conversation" }} />
         <Stack.Screen name="practice" options={{ title: "Speaking practice" }} />
+        <Stack.Screen name="kana" options={{ title: "Hiragana & katakana" }} />
         <Stack.Screen name="cert/index" options={{ title: "Mock test" }} />
         <Stack.Screen name="cert/[id]" options={{ title: "Mock test" }} />
         <Stack.Screen name="roleplay/index" options={{ title: "Roleplay" }} />

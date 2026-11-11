@@ -1,8 +1,26 @@
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import Animated, {
+  interpolate,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from "react-native-reanimated";
 
-import { Body, Button, CenteredLoading, colors, ErrorMessage, Screen, Title } from "@/components/ui";
+import { Mascot } from "@/components/mascot";
+import { AnimatedBar, Confetti, FadeUp, PressableScale } from "@/components/motion";
+import {
+  Body,
+  Button,
+  CenteredLoading,
+  EmptyState,
+  ErrorMessage,
+  Screen,
+  Title,
+} from "@/components/ui";
 import { errorMessage } from "@/lib/api";
 import {
   cachedQueue,
@@ -20,6 +38,8 @@ import {
   type Rating,
   type ReviewCard,
 } from "@/lib/reviews";
+import { speakJapanese } from "@/lib/speech";
+import { fonts, palette, radius, shadows, type } from "@/theme";
 
 /** FR-FSRS-01/02: review due flashcards and rate each one. */
 export default function ReviewScreen() {
@@ -52,6 +72,7 @@ export default function ReviewScreen() {
     }
     setIndex(0);
     setRevealed(false);
+    setReviewed(0);
     shownAt.current = Date.now();
   }, []);
 
@@ -102,23 +123,41 @@ export default function ReviewScreen() {
         <Button title="Try again" onPress={load} />
       </Screen>
     ) : (
-      <CenteredLoading />
+      <CenteredLoading label="Fetching your cards…" />
     );
   }
 
   const card = queue[index];
   if (!card) {
+    if (reviewed === 0) {
+      return (
+        <Screen>
+          <EmptyState
+            title="Nothing due right now"
+            body="Come back later: cards appear when FSRS predicts you are about to forget them."
+          >
+            <Button title="Check for more cards" variant="secondary" onPress={load} />
+          </EmptyState>
+        </Screen>
+      );
+    }
     return (
-      <Screen>
-        <Title>{reviewed > 0 ? "Session complete" : "Nothing due right now"}</Title>
-        <Body>
-          {reviewed > 0
-            ? `You reviewed ${reviewed} card${reviewed === 1 ? "" : "s"}. FSRS has scheduled each one for when you are about to forget it.`
-            : "Come back later: cards appear when FSRS predicts you are about to forget them."}
-        </Body>
-        <Button title="Check for more cards" variant="secondary" onPress={load} />
-        <Button title="Back to home" onPress={() => router.navigate("/")} />
-      </Screen>
+      <View style={{ flex: 1 }}>
+        <Screen>
+          <FadeUp style={styles.done}>
+            <Mascot mood="cheer" size={130} />
+            <Title>Session complete!</Title>
+            <Body>
+              {`You reviewed ${reviewed} card${reviewed === 1 ? "" : "s"}. FSRS has scheduled each one for just before you would forget it.`}
+            </Body>
+          </FadeUp>
+          <FadeUp index={1} style={{ gap: 12 }}>
+            <Button title="Back to home" onPress={() => router.navigate("/")} />
+            <Button title="Check for more cards" variant="secondary" onPress={load} />
+          </FadeUp>
+        </Screen>
+        <Confetti />
+      </View>
     );
   }
 
@@ -129,43 +168,42 @@ export default function ReviewScreen() {
           Offline: ratings are saved on this phone and sent when you reconnect.
         </Text>
       ) : null}
-      <Text style={styles.progress}>
-        Card {index + 1} of {queue.length}
-        {lastNextDue ? ` · last card due again ${describeNextDue(lastNextDue)}` : ""}
-      </Text>
+      <View style={{ gap: 8 }}>
+        <View style={styles.progressRow}>
+          <Text style={styles.progress}>
+            Card {index + 1} of {queue.length}
+          </Text>
+          {lastNextDue ? (
+            <Text style={styles.progress}>last card due {describeNextDue(lastNextDue)}</Text>
+          ) : null}
+        </View>
+        <AnimatedBar value={index / queue.length} height={8} />
+      </View>
 
-      <Pressable
-        accessibilityRole="button"
-        accessibilityHint="Shows the reading and meaning"
-        onPress={() => setRevealed(true)}
-        style={styles.card}
-      >
-        <Text style={styles.expression}>{card.expression}</Text>
-        {revealed ? (
-          <View style={styles.answer}>
-            <Text style={styles.reading}>{card.reading}</Text>
-            <Text style={styles.meaning}>{card.meaning}</Text>
-          </View>
-        ) : (
-          <Text style={styles.hint}>Tap to reveal</Text>
-        )}
-      </Pressable>
+      <FlipCard key={card.id} card={card} revealed={revealed} onReveal={() => setRevealed(true)} />
 
       <ErrorMessage message={error} />
 
       {revealed ? (
-        <View style={styles.ratings}>
+        <FadeUp style={styles.ratings}>
           {RATINGS.map((r) => (
-            <View key={r.value} style={styles.rating}>
-              <Button
-                title={r.label}
-                variant={r.value === 3 ? "primary" : "secondary"}
-                onPress={() => void rate(r.value)}
+            <View key={r.value} style={{ flex: 1 }}>
+              <PressableScale
+                accessibilityRole="button"
+                accessibilityLabel={r.label}
                 disabled={busy}
-              />
+                onPress={() => void rate(r.value)}
+                style={[
+                  styles.rating,
+                  { backgroundColor: RATING_COLORS[r.value].bg },
+                  busy && { opacity: 0.5 },
+                ]}
+              >
+                <Text style={[styles.ratingText, { color: RATING_COLORS[r.value].fg }]}>{r.label}</Text>
+              </PressableScale>
             </View>
           ))}
-        </View>
+        </FadeUp>
       ) : (
         <Body>How well do you remember it? Think of the reading and meaning, then tap the card.</Body>
       )}
@@ -173,25 +211,124 @@ export default function ReviewScreen() {
   );
 }
 
+const RATING_COLORS: Record<Rating, { bg: string; fg: string }> = {
+  1: { bg: palette.dangerSoft, fg: palette.danger },
+  2: { bg: palette.warnSoft, fg: palette.warn },
+  3: { bg: palette.purple, fg: "#FFFFFF" },
+  4: { bg: palette.turquoiseSoft, fg: palette.turquoiseDeep },
+};
+
+/** The flashcard: tap to flip (3D rotate) from the prompt to the answer. */
+function FlipCard({
+  card,
+  revealed,
+  onReveal,
+}: {
+  card: ReviewCard;
+  revealed: boolean;
+  onReveal: () => void;
+}) {
+  const reduced = useReducedMotion();
+  const flip = useSharedValue(0);
+  useEffect(() => {
+    flip.value = reduced ? (revealed ? 1 : 0) : withTiming(revealed ? 1 : 0, { duration: 450 });
+  }, [revealed, reduced, flip]);
+  const front = useAnimatedStyle(() => ({
+    opacity: flip.value < 0.5 ? 1 : 0,
+    transform: [{ perspective: 900 }, { rotateY: `${interpolate(flip.value, [0, 1], [0, 180])}deg` }],
+  }));
+  const back = useAnimatedStyle(() => ({
+    opacity: flip.value >= 0.5 ? 1 : 0,
+    transform: [{ perspective: 900 }, { rotateY: `${interpolate(flip.value, [0, 1], [-180, 0])}deg` }],
+  }));
+  const kana = card.kana;
+  const say = kana?.example?.word ?? card.expression;
+  const meaning = kana
+    ? kana.example
+      ? `${kana.example.word}: ${kana.example.meaning}`
+      : `${kana.script} · ${kana.group === "yoon" ? "combination" : kana.group}`
+    : card.meaning;
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityHint={revealed ? undefined : "Shows the reading and meaning"}
+      onPress={onReveal}
+      disabled={revealed}
+      style={styles.cardArea}
+    >
+      <Animated.View
+        style={[styles.card, shadows.lift, front]}
+        pointerEvents={revealed ? "none" : "auto"}
+      >
+        <Text style={styles.kindTag}>{kana ? kana.script : card.level}</Text>
+        <Text style={[styles.expression, kana ? styles.kanaFace : null]}>{card.expression}</Text>
+        <Text style={styles.hint}>Tap to reveal</Text>
+      </Animated.View>
+      <Animated.View
+        style={[styles.card, styles.cardBack, shadows.lift, back]}
+        pointerEvents={revealed ? "auto" : "none"}
+      >
+        <Text style={styles.expression}>{card.expression}</Text>
+        <View style={styles.answer}>
+          <Text style={styles.reading}>{kana ? kana.romaji : card.reading}</Text>
+          <Text style={styles.meaning}>{meaning}</Text>
+        </View>
+        <PressableScale
+          accessibilityRole="button"
+          accessibilityLabel="Listen"
+          onPress={() => void speakJapanese(say)}
+          style={styles.listen}
+        >
+          <Ionicons name="volume-high" size={18} color={palette.purpleDeep} />
+          <Text style={styles.listenText}>Listen</Text>
+        </PressableScale>
+      </Animated.View>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
-  progress: { color: colors.muted, fontSize: 14 },
-  offline: { color: "#B54708", fontSize: 14, fontWeight: "600" },
+  done: { alignItems: "center", gap: 10, paddingTop: 24 },
+  progressRow: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
+  progress: { ...type.micro },
+  offline: { color: palette.warn, fontSize: 14, fontFamily: fonts.semibold },
+  cardArea: { minHeight: 270 },
   card: {
-    backgroundColor: colors.surface,
-    borderRadius: 16,
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    minHeight: 260,
+    backgroundColor: palette.paper,
+    borderRadius: radius.panel,
     borderWidth: 1,
-    borderColor: colors.border,
-    minHeight: 220,
+    borderColor: palette.line,
     alignItems: "center",
     justifyContent: "center",
     padding: 24,
-    gap: 16,
+    gap: 14,
+    backfaceVisibility: "hidden",
   },
-  expression: { fontSize: 44, fontWeight: "600", color: colors.text },
-  hint: { color: colors.muted, fontSize: 15 },
+  cardBack: { backgroundColor: "#FDFCFF", borderColor: palette.purpleSoft },
+  kindTag: { ...type.eyebrow, color: palette.turquoiseDeep },
+  expression: { fontSize: 44, fontWeight: "700", color: palette.ink, textAlign: "center" },
+  kanaFace: { fontSize: 76 },
+  hint: { ...type.micro },
   answer: { alignItems: "center", gap: 6 },
-  reading: { fontSize: 24, color: colors.text },
-  meaning: { fontSize: 18, color: colors.muted, textAlign: "center" },
+  reading: { fontSize: 24, fontFamily: fonts.bold, color: palette.purpleDeep },
+  meaning: { ...type.body, fontSize: 17, textAlign: "center" },
+  listen: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: palette.purpleSoft,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 999,
+  },
+  listenText: { fontFamily: fonts.bold, color: palette.purpleDeep, fontSize: 14 },
   ratings: { flexDirection: "row", gap: 8 },
-  rating: { flex: 1 },
+  rating: { borderRadius: 16, paddingVertical: 15, alignItems: "center" },
+  ratingText: { fontFamily: fonts.bold, fontSize: 15 },
 });

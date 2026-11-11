@@ -3,6 +3,7 @@
   "main": "expo-router/entry",
   "version": "1.0.0",
   "dependencies": {
+    "@expo-google-fonts/figtree": "^0.4.1",
     "@expo/vector-icons": "^15.0.2",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@supabase/supabase-js": "^2.117.3",
@@ -16,6 +17,7 @@
     "expo-crypto": "~58.0.7",
     "expo-file-system": "~58.0.13",
     "expo-font": "~58.0.11",
+    "expo-linear-gradient": "~58.0.4",
     "expo-linking": "~58.0.16",
     "expo-notifications": "~58.1.8",
     "expo-router": "~58.0.30",
@@ -65,6 +67,10 @@
     ],
     "transformIgnorePatterns": [
       "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@sentry/react-native|native-base|react-native-svg|d3-.*|internmap)"
+    ],
+    "resolver": "react-native-reanimated/jest/resolver.js",
+    "setupFiles": [
+      "<rootDir>/jest.setup.js"
     ]
   }
 }

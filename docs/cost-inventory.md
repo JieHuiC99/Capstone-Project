@@ -31,6 +31,8 @@ Checked 10 Nov 2026:
 | Qwen2.5-1.5B-Instruct | — | Dialogue model | Apache-2.0 | Free | — (the 3B variant used only in the 6 Nov comparison has the Qwen Research licence) |
 | Piper TTS (optional, off by default) | — | Server speech | Open source (MIT for the original release; check the version installed) | Free | Japanese voice dataset licence to verify before any use beyond the spike |
 | Expo SDK / React Native | 58 / 0.88 | Mobile app | MIT | Free | — |
+| react-native-reanimated, react-native-svg, expo-linear-gradient | 4.7 / 15.16 / 58 | Animations, charts, mascot, gradients (ADR-009) | MIT | Free | — |
+| Figtree font (`@expo-google-fonts/figtree`) | 0.4 | Interface typeface | SIL Open Font Licence 1.1 | Free | — |
 | Expo Go (Play Store) | SDK 58 | Runs the app on test phones | Free app | Free | No EAS Build/Update services are used |
 | supabase-js | 2.x | Sign-in on the phone | MIT | Free | — |
 | Phone text-to-speech (expo-speech → Android/iOS TTS) | — | Spoken replies | Part of the OS | Free | Voice quality varies by device (L-25) |

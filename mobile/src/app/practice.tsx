@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { useProfile } from "@/providers/profile-provider";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { CountUp, FadeUp, ProgressRing } from "@/components/motion";
 import { RecordButton } from "@/components/record-button";
-import { Body, Button, CenteredLoading, colors, ErrorMessage, Screen, Title } from "@/components/ui";
+import { Body, Button, CenteredLoading, ErrorMessage, Eyebrow, Screen } from "@/components/ui";
+import { fonts, palette, shadows, type } from "@/theme";
 import { useApiAudio } from "@/hooks/use-api-audio";
 import { useVoiceRecorder } from "@/hooks/use-voice-recorder";
 import { errorMessage } from "@/lib/api";
@@ -89,7 +91,8 @@ export default function PracticeScreen() {
 
   return (
     <Screen>
-      <Title>Speaking practice</Title>
+      <Eyebrow>Speaking</Eyebrow>
+      <Text style={type.h1}>Speaking practice</Text>
       <Body>
         Sentence {index + 1} of {sentences.length}. Listen, then read it aloud.
       </Body>
@@ -137,8 +140,16 @@ export default function PracticeScreen() {
       <ErrorMessage message={error ?? recorder.error} />
 
       {result ? (
-        <View style={styles.card}>
-          <Text style={styles.score}>{result.score} / 100</Text>
+        <FadeUp style={[styles.card, styles.resultRow]}>
+          <ProgressRing
+            value={result.score / 100}
+            size={96}
+            stroke={10}
+            color={result.score >= 80 ? palette.turquoise : result.score >= 50 ? palette.purple : palette.danger}
+          >
+            <CountUp value={result.score} style={styles.score} />
+          </ProgressRing>
+          <View style={{ flex: 1, gap: 6 }}>
           <Text style={styles.heard}>We heard: {result.transcript}</Text>
           {result.words.some((w) => !w.ok) ? (
             <Text style={styles.meaning}>Words in red were not recognised as expected.</Text>
@@ -152,7 +163,8 @@ export default function PracticeScreen() {
             The score compares what the speech recogniser heard with the sentence (kana-level). It
             is a guide, not an exact pronunciation measure.
           </Text>
-        </View>
+          </View>
+        </FadeUp>
       ) : null}
 
       <View style={styles.row}>
@@ -189,23 +201,25 @@ function HighlightedSentence({ words, furigana }: { words: WordFeedback[]; furig
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.surface,
-    borderRadius: 12,
+    backgroundColor: palette.paper,
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: colors.border,
-    padding: 16,
+    borderColor: palette.line,
+    padding: 18,
     gap: 8,
+    ...shadows.card,
   },
-  sentence: { fontSize: 24, color: colors.text, fontWeight: "600" },
-  meaning: { fontSize: 15, color: colors.muted },
-  link: { color: colors.primary, fontSize: 15, fontWeight: "600" },
-  score: { fontSize: 32, fontWeight: "700", color: colors.text },
-  heard: { fontSize: 17, color: colors.text },
-  note: { fontSize: 12, color: colors.muted },
+  resultRow: { flexDirection: "row", alignItems: "center", gap: 16 },
+  sentence: { fontSize: 26, color: palette.ink, fontWeight: "700" },
+  meaning: { fontSize: 15, color: palette.muted, fontFamily: fonts.regular },
+  link: { color: palette.purpleDeep, fontSize: 15, fontFamily: fonts.bold },
+  score: { fontSize: 28, fontFamily: fonts.black, color: palette.ink },
+  heard: { fontSize: 17, color: palette.ink, fontFamily: fonts.semibold },
+  note: { fontSize: 12, color: palette.muted, fontFamily: fonts.regular },
   words: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-end" },
   word: { alignItems: "center", marginRight: 2 },
-  reading: { fontSize: 11, color: colors.muted },
-  wrong: { color: colors.danger },
+  reading: { fontSize: 11, color: palette.muted },
+  wrong: { color: palette.danger },
   wrongKana: { textDecorationLine: "underline", fontWeight: "700" },
   hidden: { opacity: 0 },
   row: { flexDirection: "row", gap: 10 },

@@ -1,16 +1,26 @@
 import { useFocusEffect } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { ReviewsBarChart, ScoreLineChart, StateBar } from "@/components/charts";
-import { Body, CenteredLoading, colors, ErrorMessage, Screen, Title } from "@/components/ui";
+import { CountUp, FadeUp, FloatingBlob, GrowIn, ProgressRing } from "@/components/motion";
+import {
+  Body,
+  Card,
+  CenteredLoading,
+  ErrorMessage,
+  Eyebrow,
+  Screen,
+  StatTile,
+} from "@/components/ui";
 import { errorMessage } from "@/lib/api";
 import { getStats, type Stats } from "@/lib/stats";
+import { fonts, palette, type } from "@/theme";
 
 const percent = (value: number | null | undefined) =>
   value === null || value === undefined ? "–" : `${Math.round(value * 100)}%`;
 
-/** Progress dashboard (FR-DASH-01, FR-DASH-02). */
+/** Progress dashboard (FR-DASH-01, FR-DASH-02); every figure comes from the review logs. */
 export default function ProgressScreen() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -29,7 +39,7 @@ export default function ProgressScreen() {
         <ErrorMessage message={error} />
       </Screen>
     ) : (
-      <CenteredLoading />
+      <CenteredLoading label="Adding up your progress…" />
     );
   }
 
@@ -39,127 +49,148 @@ export default function ProgressScreen() {
     date: m.date,
     percent: (100 * m.score) / m.max_score,
   }));
+  const readiness = stats.readiness.value;
 
   return (
     <Screen>
-      <Title>Your progress</Title>
+      <FadeUp>
+        <Eyebrow>Progress</Eyebrow>
+        <Text style={type.h1}>Your progress</Text>
+      </FadeUp>
 
-      <View style={styles.tiles}>
-        <Tile
-          label="Readiness"
-          value={stats.readiness.value === null ? "–" : `${stats.readiness.value}`}
-          note="estimate, 0–100"
-        />
-        <Tile
+      <FadeUp index={1}>
+        <Card stamp style={styles.hero}>
+          <FloatingBlob size={160} style={{ right: -50, bottom: -60 }} />
+          <ProgressRing value={(readiness ?? 0) / 100} size={124} stroke={13}>
+            {readiness === null ? (
+              <Text style={styles.ringValue}>–</Text>
+            ) : (
+              <CountUp value={readiness} style={styles.ringValue} />
+            )}
+            <Text style={type.micro}>readiness</Text>
+          </ProgressRing>
+          <View style={{ flex: 1, gap: 4 }}>
+            <Text style={type.h2}>JLPT {stats.coverage.level} readiness</Text>
+            <Text style={[type.body, { fontSize: 14 }]}>
+              An estimate from your word coverage, recall and latest mock test, not a pass prediction.
+            </Text>
+          </View>
+        </Card>
+      </FadeUp>
+
+      <FadeUp index={2} style={styles.tiles}>
+        <StatTile label="Streak" hint="days in a row">
+          <CountUp value={stats.streak} suffix=" 🔥" style={styles.tileValue} />
+        </StatTile>
+        <StatTile
           label="Measured recall"
-          value={percent(ret.rate)}
-          note={ret.n ? `n=${ret.n}, target ${percent(stats.desired_retention)}` : "no reviews yet"}
-        />
-        <Tile label="Due now" value={`${stats.cards.due_now}`} note={`${stats.cards.total} cards`} />
-      </View>
+          hint={ret.n ? `n=${ret.n}, target ${percent(stats.desired_retention)}` : "no reviews yet"}
+        >
+          {ret.rate == null ? (
+            <Text style={styles.tileValue}>–</Text>
+          ) : (
+            <CountUp value={Math.round(ret.rate * 100)} suffix="%" style={styles.tileValue} />
+          )}
+        </StatTile>
+        <StatTile label="Due now" hint={`${stats.cards.total} cards`}>
+          <CountUp value={stats.cards.due_now} style={styles.tileValue} />
+        </StatTile>
+      </FadeUp>
 
-      <Card title={`Reviews, last ${stats.days} days (${reviewsTotal})`}>
-        <ReviewsBarChart data={stats.reviews_per_day} />
-      </Card>
+      <Section index={3} title={`Reviews, last ${stats.days} days`} note={`${reviewsTotal} in total`}>
+        <GrowIn>
+          <ReviewsBarChart data={stats.reviews_per_day} />
+        </GrowIn>
+      </Section>
 
-      <Card title="Recall of review cards">
+      <Section index={4} title="Recall of review cards">
         {ret.n ? (
           <>
             <Text style={styles.big}>{percent(ret.rate)}</Text>
             <Body>
               {ret.recalled} of {ret.n} reviews remembered (95% CI {percent(ret.ci95?.[0])}–
-              {percent(ret.ci95?.[1])}). FSRS predicted {percent(ret.predicted_recall)}; your
-              target is {percent(stats.desired_retention)}.
+              {percent(ret.ci95?.[1])}). FSRS predicted {percent(ret.predicted_recall)}; your target is{" "}
+              {percent(stats.desired_retention)}.
             </Body>
           </>
         ) : (
           <Body>Recall is measured once cards reach the Review stage, after a few days.</Body>
         )}
-      </Card>
+      </Section>
 
-      <Card title="Cards by stage">
+      <Section index={5} title="Cards by stage">
         <StateBar
           parts={[
-            { label: "Learning", value: stats.cards.learning, color: "#F79009" },
-            { label: "Review", value: stats.cards.review, color: "#12B76A" },
-            { label: "Relearning", value: stats.cards.relearning, color: colors.danger },
+            { label: "Learning", value: stats.cards.learning, color: palette.periwinkle },
+            { label: "Review", value: stats.cards.review, color: palette.turquoise },
+            { label: "Relearning", value: stats.cards.relearning, color: palette.danger },
           ]}
         />
         <Body>
           {stats.coverage.in_review} of {stats.coverage.items} {stats.coverage.level} words are in the
           Review stage ({percent(stats.coverage.rate)}).
         </Body>
-      </Card>
+      </Section>
 
-      <Card title="Mock tests">
+      <Section index={6} title="Mock tests">
         {mockPoints.length ? (
-          <ScoreLineChart points={mockPoints} />
+          <GrowIn>
+            <ScoreLineChart points={mockPoints} />
+          </GrowIn>
         ) : (
           <Body>Take a mock test to see your scores here.</Body>
         )}
-      </Card>
+      </Section>
 
-      <Card title="Speaking practice (30 days)">
+      <Section index={7} title="Speaking practice (30 days)">
         <Body>
           {stats.voice_practice.n
             ? `${stats.voice_practice.n} attempts, average score ${stats.voice_practice.mean_score}.`
             : "No speaking practice yet."}
         </Body>
-      </Card>
+      </Section>
 
-      <Card title="How readiness is calculated">
+      <Section index={8} title="How readiness is calculated">
         <Body>
           Coverage {percent(stats.readiness.components.coverage)} × 0.4, recall{" "}
           {percent(stats.readiness.components.retention)} × 0.3, latest mock{" "}
           {percent(stats.readiness.components.mock)} × 0.3 (missing parts are left out). It is an
           estimate, not a prediction of passing the JLPT.
         </Body>
-      </Card>
+      </Section>
     </Screen>
   );
 }
 
-function Tile({ label, value, note }: { label: string; value: string; note: string }) {
+function Section({
+  title,
+  note,
+  index,
+  children,
+}: {
+  title: string;
+  note?: string;
+  index: number;
+  children: ReactNode;
+}) {
   return (
-    <View style={styles.tile}>
-      <Text style={styles.tileLabel}>{label}</Text>
-      <Text style={styles.tileValue}>{value}</Text>
-      <Text style={styles.tileNote}>{note}</Text>
-    </View>
-  );
-}
-
-function Card({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <View style={styles.card}>
-      <Text style={styles.cardTitle}>{title}</Text>
-      {children}
-    </View>
+    <FadeUp index={index}>
+      <Card>
+        <View style={styles.sectionHead}>
+          <Text style={type.h3}>{title}</Text>
+          {note ? <Text style={type.micro}>{note}</Text> : null}
+        </View>
+        {children}
+      </Card>
+    </FadeUp>
   );
 }
 
 const styles = StyleSheet.create({
-  tiles: { flexDirection: "row", gap: 8 },
-  tile: {
-    flex: 1,
-    backgroundColor: colors.surface,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: 10,
-    gap: 2,
-  },
-  tileLabel: { fontSize: 12, color: colors.muted },
-  tileValue: { fontSize: 22, fontWeight: "700", color: colors.text },
-  tileNote: { fontSize: 11, color: colors.muted },
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: 14,
-    gap: 8,
-  },
-  cardTitle: { fontSize: 16, fontWeight: "600", color: colors.text },
-  big: { fontSize: 28, fontWeight: "700", color: colors.text },
+  hero: { flexDirection: "row", alignItems: "center", gap: 16, overflow: "hidden" },
+  ringValue: { fontFamily: fonts.black, fontSize: 30, color: palette.ink },
+  tiles: { flexDirection: "row", gap: 10, flexWrap: "wrap" },
+  tileValue: { fontFamily: fonts.black, fontSize: 24, color: palette.ink },
+  sectionHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
+  big: { fontFamily: fonts.black, fontSize: 30, color: palette.ink },
 });

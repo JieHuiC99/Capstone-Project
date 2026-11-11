@@ -1,6 +1,7 @@
 import { StyleSheet, View } from "react-native";
 
-import { Body, Button, CenteredLoading, ErrorMessage, Title } from "@/components/ui";
+import { Mascot } from "@/components/mascot";
+import { Backdrop, Body, Button, CenteredLoading, ErrorMessage, Title } from "@/components/ui";
 import { supabase } from "@/lib/supabase";
 import { useProfile } from "@/providers/profile-provider";
 
@@ -8,10 +9,14 @@ import { useProfile } from "@/providers/profile-provider";
 export default function LoadingScreen() {
   const { error, isLoading, refresh } = useProfile();
 
-  if (!error) return <CenteredLoading />;
+  if (!error) return <CenteredLoading label="Loading your profile…" />;
 
   return (
+    <Backdrop>
     <View style={styles.container}>
+      <View style={{ alignItems: "center" }}>
+        <Mascot mood="sleepy" size={110} />
+      </View>
       <Title>Can&apos;t load your profile</Title>
       <Body>You are signed in, but the app could not reach the learning server.</Body>
       <ErrorMessage message={error} />
@@ -22,6 +27,7 @@ export default function LoadingScreen() {
         onPress={() => void supabase.auth.signOut({ scope: "local" })}
       />
     </View>
+    </Backdrop>
   );
 }
 

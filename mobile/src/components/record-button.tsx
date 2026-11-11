@@ -1,6 +1,9 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { LinearGradient } from "expo-linear-gradient";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 
-import { colors } from "@/components/ui";
+import { PressableScale, PulseRing, WaveBars } from "@/components/motion";
+import { fonts, gradients, palette } from "@/theme";
 
 type Props = {
   recording: boolean;
@@ -10,32 +13,71 @@ type Props = {
   compact?: boolean;
 };
 
-/** Tap to start recording, tap again to stop and send. */
+/** Tap to start recording, tap again to stop and send. Pulses and "listens" while recording. */
 export function RecordButton({ recording, busy, seconds, onPress, compact }: Props) {
-  const label = busy ? "" : recording ? `Stop · ${seconds}s` : compact ? "🎤" : "Tap to speak";
+  const label = recording ? `Stop · ${seconds}s` : "Tap to speak";
+  const a11y = recording ? "Stop recording and send" : "Start recording";
+
+  if (compact) {
+    return (
+      <View style={styles.compactWrap}>
+        <PulseRing active={recording} size={46} />
+        <PressableScale
+          accessibilityRole="button"
+          accessibilityLabel={a11y}
+          accessibilityState={{ busy, disabled: busy }}
+          onPress={onPress}
+          disabled={busy}
+          style={[styles.compact, recording ? styles.recording : styles.idleCompact, busy && styles.dimmed]}
+        >
+          {busy ? (
+            <ActivityIndicator color={palette.purple} />
+          ) : (
+            <Ionicons name={recording ? "stop" : "mic"} size={22} color={recording ? "#FFFFFF" : palette.purpleDeep} />
+          )}
+        </PressableScale>
+      </View>
+    );
+  }
+
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={recording ? "Stop recording and send" : "Start recording"}
-      accessibilityState={{ busy, disabled: busy }}
-      onPress={onPress}
-      disabled={busy}
-      style={({ pressed }) => [
-        compact ? styles.compact : styles.large,
-        recording ? styles.recording : styles.idle,
-        (pressed || busy) && styles.dimmed,
-      ]}
-    >
-      {busy ? <ActivityIndicator color={colors.primaryText} /> : <Text style={styles.text}>{label}</Text>}
-    </Pressable>
+    <View style={styles.largeWrap}>
+      <View style={styles.center}>
+        <PulseRing active={recording} size={96} />
+        <PressableScale
+          accessibilityRole="button"
+          accessibilityLabel={a11y}
+          accessibilityState={{ busy, disabled: busy }}
+          onPress={onPress}
+          disabled={busy}
+          style={[styles.circleShell, busy && styles.dimmed]}
+        >
+          {recording ? (
+            <View style={[styles.circle, styles.recording]}>
+              <Ionicons name="stop" size={34} color="#FFFFFF" />
+            </View>
+          ) : (
+            <LinearGradient colors={gradients.primary} style={styles.circle}>
+              {busy ? <ActivityIndicator color="#FFFFFF" /> : <Ionicons name="mic" size={36} color="#FFFFFF" />}
+            </LinearGradient>
+          )}
+        </PressableScale>
+      </View>
+      {recording ? <WaveBars active /> : null}
+      <Text style={styles.label}>{busy ? "Listening to your recording…" : label}</Text>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  large: { borderRadius: 40, paddingVertical: 18, alignItems: "center" },
-  compact: { borderRadius: 10, paddingHorizontal: 14, paddingVertical: 12, minWidth: 52, alignItems: "center" },
-  idle: { backgroundColor: colors.primary },
-  recording: { backgroundColor: colors.danger },
-  dimmed: { opacity: 0.6 },
-  text: { color: colors.primaryText, fontSize: 16, fontWeight: "600" },
+  largeWrap: { alignItems: "center", gap: 12, paddingVertical: 8 },
+  center: { width: 96, height: 96, alignItems: "center", justifyContent: "center" },
+  circleShell: { borderRadius: 44 },
+  circle: { width: 88, height: 88, borderRadius: 44, alignItems: "center", justifyContent: "center" },
+  recording: { backgroundColor: palette.danger },
+  label: { fontFamily: fonts.bold, fontSize: 15, color: palette.ink },
+  compactWrap: { width: 46, height: 46, alignItems: "center", justifyContent: "center" },
+  compact: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center" },
+  idleCompact: { backgroundColor: palette.purpleSoft },
+  dimmed: { opacity: 0.55 },
 });

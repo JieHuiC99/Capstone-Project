@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { ConversationView } from "@/components/conversation-view";
 import { Button, CenteredLoading, colors, ErrorMessage, Screen } from "@/components/ui";
+import { fonts } from "@/theme";
 import { errorMessage } from "@/lib/api";
 import { getConversation, type Conversation, type PartnerMessage } from "@/lib/chat";
 
@@ -73,8 +74,8 @@ const styles = StyleSheet.create({
     padding: 10,
     gap: 2,
   },
-  hintLabel: { fontSize: 12, fontWeight: "700", color: colors.primary },
+  hintLabel: { fontSize: 12, fontFamily: fonts.bold, color: colors.primary },
   hintText: { fontSize: 14, color: colors.text },
   done: { gap: 10 },
-  doneTitle: { fontSize: 17, fontWeight: "700", color: colors.text },
+  doneTitle: { fontSize: 17, fontFamily: fonts.bold, color: colors.text },
 });

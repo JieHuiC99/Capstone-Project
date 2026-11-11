@@ -49,6 +49,11 @@ behaviour) are marked *not observed*; re-run them while watching the screen.
 | TC-FSRS-04 | FSRS | FR-FSRS-04 | Notifications allowed; at least one card due | 1. Profile → Review reminders on, choose a time 2 minutes ahead (use a custom time via `reminder_time` in admin if needed) 2. Return to Home, close the app | A "Time to review" notification appears at the chosen time | | | |
 | TC-FSRS-05 | FSRS | FR-FSRS-05 | Due cards loaded once while online | 1. Turn on airplane mode 2. Open Review and rate 3 cards 3. Turn the network back on and open Home | Offline banner shown while rating; after reconnecting, the 3 ratings appear once each in Django admin (Review logs) | | | |
 | TC-UI-01 | Interface | FR-UI-01 | A conversation with kanji in replies | 1. Profile → furigana off → Save 2. Open a chat 3. Turn it on again | Readings appear above kanji only when on; the setting survives an app restart | | | |
+| TC-UI-02 | Interface | FR-UI-02 | Onboarded learner | 1. Review 10 cards 2. Send one chat message 3. Open Home | The goal ring fills to 100% with a count-up, 'Goal met' appears, the streak chip shows ≥ 1 day | | | |
+| TC-UI-03 | Interface | FR-UI-03 | Any screen with the mascot | 1. Finish a review session 2. Turn on Android 'Remove animations' and repeat | 1: mascot cheers with confetti; 2: final state shown with no motion | | | |
+| TC-UI-04 | Interface | FR-UI-04 | New account after consent and level | 1. Swipe through the walkthrough 2. Close and reopen the app | 1: three cards then Home; 2: walkthrough not shown again | | | |
+| TC-KANA-01 | Content | FR-CONT-02 | New account | 1. Onboarding → 'Not yet: start me with kana' 2. Open Review | The first cards are あ い う え お…, kana face large, back shows romaji, example and Listen | | | |
+| TC-KANA-02 | Content | FR-CONT-02 | Any learner | 1. Learn → Hiragana & katakana 2. Tap か 3. Quiz → Start, answer 10 | 2: か pops, is spoken, detail card shows 'ka'; 3: right answers turn green, wrong ones shake; score with confetti at ≥ 70% | | | |
 
 
 **Observed but not yet covered by a rule (FR-CHAT-02, L-16):** in the 10 Nov chat, こんばんわ

@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { Body, Button, colors, ErrorMessage, Screen, Title } from "@/components/ui";
+import { fonts } from "@/theme";
 import { errorMessage } from "@/lib/api";
 import { startTest, testHistory, type AttemptSummary } from "@/lib/cert";
 
@@ -66,7 +67,7 @@ export default function CertHomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  section: { fontSize: 16, fontWeight: "600", color: colors.text, marginTop: 8 },
+  section: { fontSize: 16, fontFamily: fonts.semibold, color: colors.text, marginTop: 8 },
   row: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -78,5 +79,5 @@ const styles = StyleSheet.create({
     padding: 14,
   },
   rowTitle: { fontSize: 15, color: colors.text },
-  rowScore: { fontSize: 17, fontWeight: "700", color: colors.text },
+  rowScore: { fontSize: 17, fontFamily: fonts.bold, color: colors.text },
 });

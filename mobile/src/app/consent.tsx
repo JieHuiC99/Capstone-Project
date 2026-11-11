@@ -2,6 +2,7 @@ import { useState } from "react";
 import { StyleSheet, Switch, Text, View } from "react-native";
 
 import { Body, Button, ErrorMessage, LinkText, Screen, Title, colors } from "@/components/ui";
+import { fonts } from "@/theme";
 import { errorMessage } from "@/lib/api";
 import { CONSENT_VERSION, recordConsent } from "@/lib/profile";
 import { supabase } from "@/lib/supabase";
@@ -74,6 +75,6 @@ const styles = StyleSheet.create({
   item: { flexDirection: "row", gap: 8 },
   number: { fontSize: 15, color: colors.muted, width: 20 },
   text: { flex: 1, fontSize: 15, lineHeight: 21, color: colors.text },
-  section: { fontSize: 16, fontWeight: "600", color: colors.text, marginTop: 8 },
+  section: { fontSize: 16, fontFamily: fonts.semibold, color: colors.text, marginTop: 8 },
   switchRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
 });

@@ -1,16 +1,19 @@
 import { useEffect, useState } from "react";
 import { Alert, StyleSheet, Switch, Text, View } from "react-native";
 
+import { Mascot } from "@/components/mascot";
+import { FadeUp } from "@/components/motion";
 import {
   Body,
   Button,
+  Card,
   ChoiceGroup,
-  colors,
   ErrorMessage,
+  Eyebrow,
   Field,
   Screen,
-  Title,
 } from "@/components/ui";
+import { fonts, palette, type } from "@/theme";
 import { ApiError, errorMessage } from "@/lib/api";
 import { LEVELS, type Level } from "@/lib/profile";
 import { supabase } from "@/lib/supabase";
@@ -40,6 +43,7 @@ export default function ProfileScreen() {
   const [level, setLevel] = useState<Level | undefined>(profile?.level || undefined);
   const [retention, setRetention] = useState(profile?.desired_retention ?? 0.9);
   const [furigana, setFurigana] = useState(profile?.show_furigana ?? true);
+  const [studyKana, setStudyKana] = useState(profile?.study_kana ?? false);
   const [reminders, setReminders] = useState(profile?.reminder_enabled ?? false);
   const [reminderTime, setReminderTime] = useState(profile?.reminder_time ?? "19:00:00");
   const [error, setError] = useState<ApiError | string | null>(null);
@@ -123,6 +127,7 @@ export default function ProfileScreen() {
         level,
         desired_retention: retention,
         show_furigana: furigana,
+        study_kana: studyKana,
         reminder_enabled: reminders,
         reminder_time: reminderTime,
       });
@@ -134,75 +139,107 @@ export default function ProfileScreen() {
     }
   }
 
+  const switchProps = { trackColor: { true: palette.purple, false: palette.line }, thumbColor: "#FFFFFF" };
+
   return (
     <Screen>
-      <Title>Your profile</Title>
-      <Body>Signed in as {profile.email ?? "unknown email"}</Body>
+      <FadeUp style={styles.header}>
+        <Mascot mood="wave" size={78} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Eyebrow>Profile</Eyebrow>
+          <Text style={type.h1}>{profile.display_name || "Your profile"}</Text>
+          <Text style={[type.micro]}>Signed in as {profile.email ?? "unknown email"}</Text>
+        </View>
+      </FadeUp>
 
-      <Field
-        label="Display name"
-        value={name}
-        onChangeText={setName}
-        maxLength={50}
-        error={fieldError("display_name")}
-      />
+      <FadeUp index={1}>
+        <Card>
+          <Field
+            label="Display name"
+            value={name}
+            onChangeText={setName}
+            maxLength={50}
+            error={fieldError("display_name")}
+          />
+        </Card>
+      </FadeUp>
 
-      <Text style={styles.section}>JLPT level</Text>
+      <FadeUp index={2}>
+        <Text style={styles.section}>JLPT level</Text>
+      </FadeUp>
       <ChoiceGroup options={LEVELS} value={level} onChange={setLevel} />
 
-      <Text style={styles.section}>Target recall for flashcards</Text>
-      <Body>
-        How likely you want to be to remember a card when it comes up for review. Higher means more
-        frequent reviews.
-      </Body>
+      <FadeUp index={3}>
+        <Text style={styles.section}>Target recall for flashcards</Text>
+        <Body>
+          How likely you want to be to remember a card when it comes up for review. Higher means more
+          frequent reviews.
+        </Body>
+      </FadeUp>
       <ChoiceGroup options={RETENTION_OPTIONS} value={retention} onChange={setRetention} />
 
-      <Text style={styles.section}>Display</Text>
-      <View style={styles.switchRow}>
-        <Body>Show furigana (readings above kanji)</Body>
-        <Switch value={furigana} onValueChange={setFurigana} accessibilityLabel="Show furigana" />
-      </View>
+      <FadeUp index={4}>
+        <Card>
+          <Text style={type.h3}>Learning</Text>
+          <View style={styles.switchRow}>
+            <View style={{ flex: 1 }}>
+              <Text style={type.bodyStrong}>Start with kana</Text>
+              <Text style={[type.body, { fontSize: 13 }]}>Hiragana and katakana come first in Review.</Text>
+            </View>
+            <Switch value={studyKana} onValueChange={setStudyKana} accessibilityLabel="Start with kana" {...switchProps} />
+          </View>
+          <View style={styles.switchRow}>
+            <View style={{ flex: 1 }}>
+              <Text style={type.bodyStrong}>Show furigana</Text>
+              <Text style={[type.body, { fontSize: 13 }]}>Readings above kanji in conversations.</Text>
+            </View>
+            <Switch value={furigana} onValueChange={setFurigana} accessibilityLabel="Show furigana" {...switchProps} />
+          </View>
+          <View style={styles.switchRow}>
+            <View style={{ flex: 1 }}>
+              <Text style={type.bodyStrong}>Review reminders</Text>
+              <Text style={[type.body, { fontSize: 13 }]}>A notification when cards are due.</Text>
+            </View>
+            <Switch value={reminders} onValueChange={setReminders} accessibilityLabel="Review reminders" {...switchProps} />
+          </View>
+        </Card>
+      </FadeUp>
+      {reminders ? (
+        <ChoiceGroup options={REMINDER_TIMES} value={reminderTime} onChange={setReminderTime} />
+      ) : null}
 
-      <Text style={styles.section}>Speaking speed</Text>
-      <Body>Replies are read aloud by your phone's Japanese voice.</Body>
+      <FadeUp index={5}>
+        <Text style={styles.section}>Speaking speed</Text>
+        <Body>Replies are read aloud by your phone&apos;s Japanese voice.</Body>
+      </FadeUp>
       <ChoiceGroup
         options={SPEECH_RATES.map((r) => ({ value: r.value, label: r.label }))}
         value={rate}
         onChange={chooseRate}
       />
 
-      <Text style={styles.section}>Review reminders</Text>
-      <View style={styles.switchRow}>
-        <Body>Remind me when cards are due</Body>
-        <Switch value={reminders} onValueChange={setReminders} accessibilityLabel="Review reminders" />
-      </View>
-      {reminders ? (
-        <ChoiceGroup options={REMINDER_TIMES} value={reminderTime} onChange={setReminderTime} />
-      ) : null}
-
       <ErrorMessage message={typeof error === "string" ? error : error?.message} />
-      {saved ? <Text style={styles.saved}>Saved.</Text> : null}
+      {saved ? <Text style={styles.saved}>Saved ✓</Text> : null}
       <Button title="Save changes" onPress={save} loading={busy} />
-      <Button
-        title="Sign out"
-        variant="secondary"
-        onPress={() => void supabase.auth.signOut()}
-      />
+      <Button title="Sign out" variant="secondary" onPress={() => void supabase.auth.signOut()} />
 
-      <Text style={styles.section}>Privacy</Text>
-      <Body>
-        Recordings are processed on the server and not kept. Spoken replies are deleted after 24
-        hours.
-      </Body>
-      {privacyNote ? <Text style={styles.saved}>{privacyNote}</Text> : null}
-      <Button title="Delete voice data" variant="secondary" onPress={confirmDeleteVoiceData} />
-      <Button title="Delete account" variant="secondary" onPress={confirmDeleteAccount} />
+      <Card tint={palette.dangerSoft} style={{ borderColor: "#F6C9D4" }}>
+        <Text style={type.h3}>Privacy</Text>
+        <Body>
+          Recordings are processed on the server and not kept. Spoken replies are deleted after 24
+          hours.
+        </Body>
+        {privacyNote ? <Text style={styles.saved}>{privacyNote}</Text> : null}
+        <Button title="Delete voice data" variant="secondary" onPress={confirmDeleteVoiceData} />
+        <Button title="Delete account" variant="secondary" onPress={confirmDeleteAccount} />
+      </Card>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  section: { fontSize: 16, fontWeight: "600", color: colors.text, marginTop: 8 },
-  saved: { color: "#067647", fontSize: 14 },
+  header: { flexDirection: "row", alignItems: "center", gap: 14 },
+  section: { ...type.h3, marginTop: 4 },
+  saved: { color: palette.success, fontSize: 14, fontFamily: fonts.semibold },
   switchRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
 });

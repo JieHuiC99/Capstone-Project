@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { Body, Button, CenteredLoading, colors, ErrorMessage, Screen, Title } from "@/components/ui";
+import { fonts } from "@/theme";
 import { errorMessage } from "@/lib/api";
 import { getTest, submitTest, type CertAttempt, type Question, type ResultItem } from "@/lib/cert";
 
@@ -156,7 +157,7 @@ function QuestionCard({
 }
 
 const styles = StyleSheet.create({
-  score: { fontSize: 32, fontWeight: "700", color: colors.text },
+  score: { fontSize: 32, fontFamily: fonts.bold, color: colors.text },
   card: {
     backgroundColor: colors.surface,
     borderRadius: 12,
@@ -165,7 +166,7 @@ const styles = StyleSheet.create({
     padding: 14,
     gap: 8,
   },
-  label: { fontSize: 12, fontWeight: "700", color: colors.muted },
+  label: { fontSize: 12, fontFamily: fonts.bold, color: colors.muted },
   prompt: { fontSize: 18, color: colors.text },
   options: { gap: 6 },
   option: { borderWidth: 1, borderColor: colors.border, borderRadius: 10, padding: 10 },

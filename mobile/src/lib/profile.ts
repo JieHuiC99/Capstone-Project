@@ -13,6 +13,7 @@ export type Profile = {
   show_furigana: boolean; // FR-UI-01
   reminder_enabled: boolean; // FR-FSRS-04
   reminder_time: string | null; // "HH:MM:SS", device local time
+  study_kana: boolean; // FR-CONT-02: learn hiragana/katakana first
   consent_version: number | null; // NFR-PRIV-01: study consent agreed in the app
   consented_at: string | null;
   retention_study: boolean; // optional consent item 7
@@ -28,6 +29,7 @@ export type ProfileChanges = Partial<{
   show_furigana: boolean;
   reminder_enabled: boolean;
   reminder_time: string | null;
+  study_kana: boolean;
 }>;
 
 export const LEVELS: { value: Level; label: string; description: string }[] = [

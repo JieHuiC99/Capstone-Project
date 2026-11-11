@@ -1,16 +1,21 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { router, useFocusEffect } from "expo-router";
+import { router, useFocusEffect, type Href } from "expo-router";
 import { useCallback, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
-import { Body, Button, colors, Screen, Title } from "@/components/ui";
+import { Mascot } from "@/components/mascot";
+import { CountUp, FadeUp, FloatingBlob, ProgressRing } from "@/components/motion";
+import { Button, Card, Chip, Eyebrow, PressCard, Screen, StatTile } from "@/components/ui";
 import { cacheQueue, syncPending } from "@/lib/offline";
 import { scheduleReviewReminder } from "@/lib/reminders";
 import { getDueQueue } from "@/lib/reviews";
-import { getStats, type Stats } from "@/lib/stats";
+import { getStats, goalProgress, type Stats } from "@/lib/stats";
 import { useProfile } from "@/providers/profile-provider";
+import { fonts, palette, type } from "@/theme";
 
-/** Home: today's reviews first, then a short progress summary and quick actions. */
+const KANA = "/kana" as Href; // typed routes regenerate on the next `expo start`
+
+/** Home: today's goal and reviews first, then a short summary and quick actions. */
 export default function HomeScreen() {
   const { profile } = useProfile();
   const [dueCount, setDueCount] = useState<number | null>(null);
@@ -42,115 +47,137 @@ export default function HomeScreen() {
 
   if (!profile) return null;
 
-  const greeting = profile.display_name ? `こんにちは、${profile.display_name}!` : "こんにちは!";
+  const name = profile.display_name ? `、${profile.display_name}` : "";
   const reviewedThisWeek = stats?.reviews_per_day.reduce((sum, d) => sum + d.count, 0) ?? null;
   const recall = stats?.retention.rate;
+  const today = stats?.today;
+  const progress = today ? goalProgress(today) : 0;
+  const talked = today ? today.conversation_turns + today.practice_attempts : 0;
 
   return (
     <Screen>
-      <View>
-        <Title>{greeting}</Title>
-        <Body>
-          Studying for {profile.target_cert} {profile.level}
-        </Body>
-      </View>
+      <FadeUp style={styles.greeting}>
+        <View style={{ flex: 1, gap: 4 }}>
+          <Eyebrow>
+            {profile.target_cert} {profile.level}
+          </Eyebrow>
+          <Text style={type.h1}>こんにちは{name}!</Text>
+          {stats ? (
+            <View style={styles.chips}>
+              <Chip emoji="🔥" label={`${stats.streak}-day streak`} tone="sun" />
+              {today?.goal_met ? <Chip emoji="✅" label="Goal met" tone="turquoise" /> : null}
+            </View>
+          ) : null}
+        </View>
+        <Mascot mood={today?.goal_met ? "cheer" : "wave"} size={92} />
+      </FadeUp>
 
-      <View style={styles.hero}>
-        <Text style={styles.heroLabel}>Flashcards due now</Text>
-        <Text style={styles.heroValue} accessibilityLabel={`${dueCount ?? "unknown"} cards due`}>
-          {dueCount === null ? "–" : dueCount}
-        </Text>
-        <Button
-          title={dueCount ? "Start review" : "Check flashcards"}
-          onPress={() => router.navigate("/review")}
-        />
-      </View>
+      {/* FR-UI-02: daily goal ring */}
+      <FadeUp index={1}>
+        <Card stamp style={styles.goal}>
+          <FloatingBlob size={150} style={{ right: -40, top: -50 }} />
+          <ProgressRing value={progress} size={112} stroke={12} color={palette.purple} track={palette.purpleSoft}>
+            <CountUp value={Math.round(progress * 100)} suffix="%" style={styles.ringValue} />
+            <Text style={type.micro}>today</Text>
+          </ProgressRing>
+          <View style={{ flex: 1, gap: 8 }}>
+            <Text style={type.h2}>Daily goal</Text>
+            <GoalLine
+              done={(today?.reviews ?? 0) >= (today?.goal.reviews ?? 10)}
+              text={`${Math.min(today?.reviews ?? 0, today?.goal.reviews ?? 10)}/${today?.goal.reviews ?? 10} reviews`}
+            />
+            <GoalLine done={talked >= 1} text={talked >= 1 ? "Spoke or chatted" : "1 chat or speaking try"} />
+          </View>
+        </Card>
+      </FadeUp>
 
-      <View style={styles.tiles}>
-        <Tile label="Reviews this week" value={reviewedThisWeek === null ? "–" : `${reviewedThisWeek}`} />
-        <Tile label="Measured recall" value={recall === null || recall === undefined ? "–" : `${Math.round(recall * 100)}%`} />
-        <Tile
-          label="Readiness"
-          value={stats?.readiness.value === null || !stats ? "–" : `${stats.readiness.value}`}
-        />
-      </View>
+      {profile.study_kana ? (
+        <FadeUp index={2}>
+          <PressCard
+            onPress={() => router.push(KANA)}
+            tint={palette.turquoiseSoft}
+            accessibilityLabel="Start with kana"
+            style={styles.row}
+          >
+            <Text style={styles.kanaGlyph}>あ</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={type.h3}>Start with kana</Text>
+              <Text style={type.body}>Learn hiragana and katakana: chart, sounds and a quick quiz.</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={palette.ink} />
+          </PressCard>
+        </FadeUp>
+      ) : null}
 
-      <Text style={styles.section}>Practise</Text>
-      <QuickAction icon="chatbubbles-outline" title="Have a conversation" onPress={() => router.push("/chat")} />
-      <QuickAction icon="mic-outline" title="Speaking practice" onPress={() => router.push("/practice")} />
-      <QuickAction icon="grid-outline" title="All activities" onPress={() => router.navigate("/learn")} />
+      <FadeUp index={3}>
+        <Card style={styles.due}>
+          <View style={{ flex: 1 }}>
+            <Text style={type.micro}>Flashcards due now</Text>
+            {dueCount === null ? (
+              <Text style={styles.dueValue}>–</Text>
+            ) : (
+              <CountUp value={dueCount} style={styles.dueValue} />
+            )}
+          </View>
+          <View style={{ flex: 1.3 }}>
+            <Button
+              title={dueCount ? "Start review" : "Check flashcards"}
+              onPress={() => router.navigate("/review")}
+            />
+          </View>
+        </Card>
+      </FadeUp>
+
+      <FadeUp index={4} style={styles.tiles}>
+        <StatTile label="Reviews this week">
+          {reviewedThisWeek === null ? <Text style={styles.tileValue}>–</Text> : <CountUp value={reviewedThisWeek} style={styles.tileValue} />}
+        </StatTile>
+        <StatTile label="Measured recall">
+          {recall == null ? <Text style={styles.tileValue}>–</Text> : <CountUp value={Math.round(recall * 100)} suffix="%" style={styles.tileValue} />}
+        </StatTile>
+        <StatTile label="Readiness">
+          {stats?.readiness.value == null ? <Text style={styles.tileValue}>–</Text> : <CountUp value={stats.readiness.value} style={styles.tileValue} />}
+        </StatTile>
+      </FadeUp>
+
+      <FadeUp index={5}>
+        <Text style={type.h2}>Practise</Text>
+      </FadeUp>
+      <FadeUp index={6} style={styles.chipsWrap}>
+        <Chip emoji="💬" label="Conversation" onPress={() => router.push("/chat")} />
+        <Chip emoji="🎤" label="Speaking" tone="turquoise" onPress={() => router.push("/practice")} />
+        <Chip emoji="☕" label="Roleplay" tone="sun" onPress={() => router.push("/roleplay")} />
+        <Chip emoji="📝" label="Mock test" onPress={() => router.push("/cert")} />
+        <Chip emoji="あ" label="Kana" tone="turquoise" onPress={() => router.push(KANA)} />
+      </FadeUp>
     </Screen>
   );
 }
 
-function Tile({ label, value }: { label: string; value: string }) {
+function GoalLine({ done, text }: { done: boolean; text: string }) {
   return (
-    <View style={styles.tile} accessible accessibilityLabel={`${label}: ${value}`}>
-      <Text style={styles.tileValue}>{value}</Text>
-      <Text style={styles.tileLabel}>{label}</Text>
+    <View style={styles.goalLine}>
+      <Ionicons
+        name={done ? "checkmark-circle" : "ellipse-outline"}
+        size={18}
+        color={done ? palette.success : palette.muted}
+      />
+      <Text style={[type.body, done && { color: palette.ink }]}>{text}</Text>
     </View>
   );
 }
 
-function QuickAction({
-  icon,
-  title,
-  onPress,
-}: {
-  icon: React.ComponentProps<typeof Ionicons>["name"];
-  title: string;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      style={({ pressed }) => [styles.action, pressed && styles.pressed]}
-    >
-      <Ionicons name={icon} size={22} color={colors.primary} />
-      <Text style={styles.actionText}>{title}</Text>
-      <Ionicons name="chevron-forward" size={18} color={colors.muted} />
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
-  hero: {
-    backgroundColor: colors.surface,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: 18,
-    gap: 6,
-  },
-  heroLabel: { fontSize: 14, color: colors.muted },
-  heroValue: { fontSize: 44, fontWeight: "700", color: colors.text, marginBottom: 6 },
-  tiles: { flexDirection: "row", gap: 8 },
-  tile: {
-    flex: 1,
-    backgroundColor: colors.surface,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingVertical: 12,
-    paddingHorizontal: 8,
-    alignItems: "center",
-    gap: 2,
-  },
-  tileValue: { fontSize: 20, fontWeight: "700", color: colors.text },
-  tileLabel: { fontSize: 12, color: colors.muted, textAlign: "center" },
-  section: { fontSize: 16, fontWeight: "600", color: colors.text, marginTop: 4 },
-  action: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    backgroundColor: colors.surface,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingHorizontal: 14,
-    minHeight: 52,
-  },
-  actionText: { flex: 1, fontSize: 16, color: colors.text },
-  pressed: { opacity: 0.7 },
+  greeting: { flexDirection: "row", alignItems: "center", gap: 12 },
+  chips: { flexDirection: "row", gap: 8, marginTop: 4, flexWrap: "wrap" },
+  goal: { flexDirection: "row", alignItems: "center", gap: 16, overflow: "hidden" },
+  ringValue: { fontFamily: fonts.black, fontSize: 24, color: palette.ink },
+  goalLine: { flexDirection: "row", alignItems: "center", gap: 6 },
+  row: { flexDirection: "row", alignItems: "center", gap: 14 },
+  kanaGlyph: { fontSize: 38, color: palette.ink, fontWeight: "700", width: 48, textAlign: "center" },
+  due: { flexDirection: "row", alignItems: "center", gap: 12 },
+  dueValue: { fontFamily: fonts.black, fontSize: 40, color: palette.ink },
+  tiles: { flexDirection: "row", gap: 10, flexWrap: "wrap" },
+  tileValue: { fontFamily: fonts.black, fontSize: 24, color: palette.ink },
+  chipsWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
 });

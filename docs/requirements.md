@@ -1,6 +1,6 @@
 # Requirements Baseline
 
-> **Status: DRAFT v0.7 (10 Nov 2026). Not yet agreed with the supervisor.**
+> **Status: DRAFT v0.8 (11 Nov 2026). Not yet agreed with the supervisor.**
 > This is the list that Verification & Validation is measured against. Once
 > agreed, changes are recorded in the change log at the bottom.
 
@@ -30,6 +30,7 @@ motivates the requirement.
 | ID | Requirement | Priority | Acceptance criterion | Prop. |
 |---|---|---|---|---|
 | FR-CONT-01 | Seeded JLPT N5 starter content with recorded provenance. | Must | A reproducible seed command loads ≥ 100 N5 vocabulary items; every item has a non-empty source and licence. | 3.6.1, 1.6.2 |
+| FR-CONT-02 | Hiragana and katakana for complete beginners: a chart with sounds, a quiz, and optional kana flashcards introduced before vocabulary. *(Added 11 Nov, pending supervisor.)* | Could | 208 kana (46 basic + 25 voiced + 33 combinations per script) with Hepburn romaji; a learner who chooses kana gets them first in Review in teaching order; others never get kana; kana are not counted as JLPT coverage. | 1.6 (self-directed beginners) |
 
 ### FSRS flashcards and revision (protected core)
 
@@ -86,6 +87,9 @@ motivates the requirement.
 |---|---|---|---|---|
 | FR-PRIV-01 | The user can delete their voice data and their account. | Must | "Delete voice data" removes all of the user's stored audio and voice transcripts; "Delete account" removes the profile, all user rows and the Supabase Auth user; the old token then gets 401. | 3.4 |
 | FR-UI-01 | Furigana on/off toggle for Japanese text. | Could | With the toggle on, kanji in lesson text show readings; the setting persists. | 2.5.1 |
+| FR-UI-02 | Daily goal and review streak on Home and Progress. *(Added 11 Nov, pending supervisor.)* | Could | Goal = 10 reviews + 1 conversation turn or speaking attempt today; streak = consecutive days with ≥ 1 review in the learner's own time zone; both computed from existing tables. | 2.5 (motivation) |
+| FR-UI-03 | A study-buddy mascot on empty, loading and finish states. *(Added 11 Nov, pending supervisor.)* | Could | Original SVG artwork (no third-party assets); every pose has a screen-reader label; animation stops with the phone's reduce-motion setting. | 2.5 |
+| FR-UI-04 | A first-run walkthrough of the three main areas. *(Added 11 Nov, pending supervisor.)* | Could | Shown once per device after consent and the level choice; can be skipped; never shown before consent. | 3.7 (UAT unguided use) |
 
 ## Non-functional requirements
 
@@ -144,6 +148,7 @@ motivates the requirement.
 |---|---|---|
 | 0.1 | 14 Oct 2026 | First draft from the CP1 proposal and the kickoff seed list. |
 | 0.2 | 28 Oct 2026 | FR-AUTH-01 reset uses an emailed code; questions 10 (UAT email) and 11 (ADR-003 stack changes) added. |
+| 0.8 | 11 Nov 2026 | Added Could requirements FR-CONT-02 (kana for complete beginners), FR-UI-02 (daily goal and streak), FR-UI-03 (mascot) and FR-UI-04 (walkthrough), requested by the developer; pending supervisor. ADR-008 speech recognition in WebAssembly; ADR-009 animated purple–turquoise design system. |
 | 0.7 | 10 Nov 2026 | ADR-006: core API is pure Python on the signed python.org interpreter (Smart App Control). FR-VOICE-02 spoken replies use the phone's text-to-speech; speech input (FR-VOICE-01/03/04) is off by default and enabled only where Whisper can load. Local demo database is SQLite; Supabase remains the login provider. |
 | 0.6 | 8 Nov 2026 | All Could requirements implemented except NFR-COMPAT-02 (needs an iPhone). FR-FSRS-04 uses local notifications scheduled when the app is opened; FR-FSRS-05 reviews only cards cached at the last online fetch; FR-AUTH-04 uses Supabase's Google provider with PKCE and needs the provider configured by the developer. |
 | 0.5 | 8 Nov 2026 | FR-CERT-02 uses a Japanese Sentence-BERT model combined with kana similarity (pure BERT scored correct all-kana answers 0.30–0.51); thresholds provisional until compared with human judgements (L-20). Measured retention (NFR-EVAL-01, FR-DASH-01) uses the new `review_logs.state_before`. FR-DASH-02 readiness formula documented in `backend/dashboard/stats.py`. |

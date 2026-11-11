@@ -1,4 +1,5 @@
-import type { PropsWithChildren } from "react";
+import { LinearGradient } from "expo-linear-gradient";
+import type { PropsWithChildren, ReactNode } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -7,30 +8,48 @@ import {
   Text,
   TextInput,
   View,
+  type StyleProp,
   type TextInputProps,
+  type ViewStyle,
 } from "react-native";
 
-export const colors = {
-  background: "#F7F8FA",
-  surface: "#FFFFFF",
-  text: "#1B1F24",
-  muted: "#5B6470",
-  border: "#D0D5DD",
-  primary: "#1F6FEB",
-  primaryText: "#FFFFFF",
-  danger: "#B42318",
-  selected: "#E8F0FE",
-};
+import { Mascot } from "@/components/mascot";
+import { FadeUp, PressableScale } from "@/components/motion";
+import {
+  MAX_CONTENT_WIDTH,
+  colors,
+  fonts,
+  gradients,
+  palette,
+  radius,
+  shadows,
+  type,
+} from "@/theme";
 
+// Existing screens import the colour names from here.
+export { colors };
+
+/** The soft paper wash behind every screen (KenaScam's background, turquoise at the bottom). */
+export function Backdrop({ children, style }: PropsWithChildren<{ style?: StyleProp<ViewStyle> }>) {
+  return (
+    <LinearGradient colors={gradients.wash} style={[{ flex: 1 }, style]} start={{ x: 0, y: 0 }} end={{ x: 0.4, y: 1 }}>
+      {children}
+    </LinearGradient>
+  );
+}
+
+/** A scrolling page: gradient wash, centred column (max width on tablets and the web). */
 export function Screen({ children }: PropsWithChildren) {
   return (
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={styles.screenContent}
-      keyboardShouldPersistTaps="handled"
-    >
-      {children}
-    </ScrollView>
+    <Backdrop>
+      <ScrollView
+        style={styles.screen}
+        contentContainerStyle={styles.screenContent}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View style={styles.column}>{children}</View>
+      </ScrollView>
+    </Backdrop>
   );
 }
 
@@ -40,6 +59,104 @@ export function Title({ children }: PropsWithChildren) {
 
 export function Body({ children }: PropsWithChildren) {
   return <Text style={styles.body}>{children}</Text>;
+}
+
+/** Small uppercase label above a heading (KenaScam "eyebrow"). */
+export function Eyebrow({ children, color = palette.purple }: PropsWithChildren<{ color?: string }>) {
+  return <Text style={[type.eyebrow, { color }]}>{children}</Text>;
+}
+
+/** A white rounded card; `stamp` gives the chunky offset shadow for highlights. */
+export function Card({
+  children,
+  style,
+  stamp,
+  tint,
+}: PropsWithChildren<{ style?: StyleProp<ViewStyle>; stamp?: boolean; tint?: string }>) {
+  return (
+    <View
+      style={[
+        styles.card,
+        stamp ? [shadows.stamp, styles.cardStamp] : shadows.card,
+        tint ? { backgroundColor: tint } : null,
+        style,
+      ]}
+    >
+      {children}
+    </View>
+  );
+}
+
+/** A tappable card that squishes when pressed. */
+export function PressCard({
+  children,
+  onPress,
+  style,
+  accessibilityLabel,
+  tint,
+}: PropsWithChildren<{ onPress: () => void; style?: StyleProp<ViewStyle>; accessibilityLabel?: string; tint?: string }>) {
+  return (
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      onPress={onPress}
+      style={[styles.card, shadows.card, tint ? { backgroundColor: tint } : null, style]}
+    >
+      {children}
+    </PressableScale>
+  );
+}
+
+/** A pill chip, optionally with an emoji (paygap's job chips). */
+export function Chip({
+  label,
+  emoji,
+  onPress,
+  selected,
+  tone = "purple",
+}: {
+  label: string;
+  emoji?: string;
+  onPress?: () => void;
+  selected?: boolean;
+  tone?: "purple" | "turquoise" | "sun";
+}) {
+  const bg = selected
+    ? palette.purple
+    : tone === "turquoise"
+      ? palette.turquoiseSoft
+      : tone === "sun"
+        ? "#FFF3D6"
+        : palette.purpleSoft;
+  const fg = selected ? "#FFFFFF" : palette.ink;
+  const content = (
+    <View style={[styles.chip, { backgroundColor: bg }]}>
+      {emoji ? <Text style={styles.chipEmoji}>{emoji}</Text> : null}
+      <Text style={[styles.chipText, { color: fg }]}>{label}</Text>
+    </View>
+  );
+  if (!onPress) return content;
+  return (
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityState={{ selected: Boolean(selected) }}
+      accessibilityLabel={label}
+      onPress={onPress}
+    >
+      {content}
+    </PressableScale>
+  );
+}
+
+/** A labelled number tile (Progress, Home). */
+export function StatTile({ label, children, hint }: PropsWithChildren<{ label: string; hint?: string }>) {
+  return (
+    <Card style={styles.stat}>
+      <Text style={styles.statLabel}>{label}</Text>
+      {children}
+      {hint ? <Text style={styles.statHint}>{hint}</Text> : null}
+    </Card>
+  );
 }
 
 type FieldProps = TextInputProps & { label: string; error?: string };
@@ -64,36 +181,51 @@ type ButtonProps = {
   onPress: () => void;
   loading?: boolean;
   disabled?: boolean;
-  variant?: "primary" | "secondary";
+  variant?: "primary" | "secondary" | "accent";
+  icon?: ReactNode;
 };
 
-export function Button({ title, onPress, loading, disabled, variant = "primary" }: ButtonProps) {
+/** Gradient purple pill (primary), white outline (secondary) or turquoise (accent). */
+export function Button({ title, onPress, loading, disabled, variant = "primary", icon }: ButtonProps) {
   const isDisabled = disabled || loading;
-  const primary = variant === "primary";
+  const filled = variant !== "secondary";
+  const textColor = variant === "primary" ? colors.primaryText : palette.ink;
+  const inner = loading ? (
+    <ActivityIndicator color={textColor} />
+  ) : (
+    <View style={styles.buttonRow}>
+      {icon}
+      <Text style={[styles.buttonText, { color: textColor }]}>{title}</Text>
+    </View>
+  );
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
+      accessibilityLabel={title}
       accessibilityState={{ disabled: isDisabled, busy: loading }}
       onPress={onPress}
       disabled={isDisabled}
-      style={({ pressed }) => [
-        styles.button,
-        primary ? styles.buttonPrimary : styles.buttonSecondary,
-        (pressed || isDisabled) && styles.buttonDimmed,
-      ]}
+      style={[styles.buttonShell, isDisabled && styles.buttonDimmed, filled ? shadows.card : null]}
     >
-      {loading ? (
-        <ActivityIndicator color={primary ? colors.primaryText : colors.primary} />
+      {filled ? (
+        <LinearGradient
+          colors={variant === "accent" ? gradients.accent : gradients.primary}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.button}
+        >
+          {inner}
+        </LinearGradient>
       ) : (
-        <Text style={primary ? styles.buttonPrimaryText : styles.buttonSecondaryText}>{title}</Text>
+        <View style={[styles.button, styles.buttonSecondary]}>{inner}</View>
       )}
-    </Pressable>
+    </PressableScale>
   );
 }
 
 export function LinkText({ title, onPress }: { title: string; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="link" onPress={onPress} style={styles.link}>
+    <Pressable accessibilityRole="link" onPress={onPress} style={styles.link} hitSlop={8}>
       <Text style={styles.linkText}>{title}</Text>
     </Pressable>
   );
@@ -102,13 +234,17 @@ export function LinkText({ title, onPress }: { title: string; onPress: () => voi
 export function ErrorMessage({ message }: { message?: string | null }) {
   if (!message) return null;
   return (
-    <Text accessibilityRole="alert" style={styles.errorMessage}>
-      {message}
-    </Text>
+    <FadeUp>
+      <View style={styles.errorBox}>
+        <Text accessibilityRole="alert" style={styles.errorMessage}>
+          {message}
+        </Text>
+      </View>
+    </FadeUp>
   );
 }
 
-type Option<T extends string | number> = { value: T; label: string; description?: string };
+type Option<T extends string | number> = { value: T; label: string; description?: string; emoji?: string };
 
 /** A vertical list of selectable cards (used for level and retention choices). */
 export function ChoiceGroup<T extends string | number>({
@@ -122,74 +258,143 @@ export function ChoiceGroup<T extends string | number>({
 }) {
   return (
     <View style={styles.choices}>
-      {options.map((option) => {
+      {options.map((option, i) => {
         const selected = option.value === value;
         return (
-          <Pressable
-            key={String(option.value)}
-            accessibilityRole="radio"
-            accessibilityState={{ selected }}
-            onPress={() => onChange(option.value)}
-            style={[styles.choice, selected && styles.choiceSelected]}
-          >
-            <Text style={styles.choiceLabel}>{option.label}</Text>
-            {option.description ? (
-              <Text style={styles.choiceDescription}>{option.description}</Text>
-            ) : null}
-          </Pressable>
+          <FadeUp key={String(option.value)} index={i}>
+            <PressableScale
+              accessibilityRole="radio"
+              accessibilityState={{ selected }}
+              accessibilityLabel={option.label}
+              onPress={() => onChange(option.value)}
+              style={[styles.choice, selected ? styles.choiceSelected : shadows.card]}
+            >
+              <View style={styles.choiceRow}>
+                {option.emoji ? <Text style={styles.choiceEmoji}>{option.emoji}</Text> : null}
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={styles.choiceLabel}>{option.label}</Text>
+                  {option.description ? (
+                    <Text style={styles.choiceDescription}>{option.description}</Text>
+                  ) : null}
+                </View>
+                <View style={[styles.radio, selected && styles.radioOn]}>
+                  {selected ? <View style={styles.radioDot} /> : null}
+                </View>
+              </View>
+            </PressableScale>
+          </FadeUp>
         );
       })}
     </View>
   );
 }
 
-export function CenteredLoading() {
+/** Full-screen loading: Musubi thinking. */
+export function CenteredLoading({ label = "Loading…" }: { label?: string }) {
   return (
-    <View style={styles.centered}>
-      <ActivityIndicator size="large" color={colors.primary} />
-    </View>
+    <Backdrop>
+      <View style={styles.centered} accessibilityLabel={label}>
+        <Mascot mood="think" size={96} />
+        <Text style={styles.body}>{label}</Text>
+      </View>
+    </Backdrop>
+  );
+}
+
+/** Friendly empty state with the mascot. */
+export function EmptyState({ title, body, children }: PropsWithChildren<{ title: string; body?: string }>) {
+  return (
+    <FadeUp style={styles.empty}>
+      <Mascot mood="sleepy" size={104} />
+      <Text style={[type.h2, { textAlign: "center" }]}>{title}</Text>
+      {body ? <Text style={[styles.body, { textAlign: "center" }]}>{body}</Text> : null}
+      {children}
+    </FadeUp>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
-  screenContent: { padding: 20, gap: 16 },
-  title: { fontSize: 24, fontWeight: "700", color: colors.text },
-  body: { fontSize: 15, lineHeight: 22, color: colors.muted },
-  field: { gap: 6 },
-  label: { fontSize: 14, fontWeight: "600", color: colors.text },
-  input: {
-    backgroundColor: colors.surface,
+  screen: { flex: 1 },
+  screenContent: { padding: 20, paddingBottom: 40, alignItems: "center" },
+  column: { width: "100%", maxWidth: MAX_CONTENT_WIDTH, gap: 16 },
+  title: { ...type.h1 },
+  body: { ...type.body },
+  card: {
+    backgroundColor: palette.paper,
+    borderRadius: radius.card,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 10,
+    borderColor: palette.line,
+    padding: 16,
+    gap: 10,
+  },
+  cardStamp: { borderWidth: 2, borderColor: palette.ink },
+  chip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: radius.pill,
+  },
+  chipEmoji: { fontSize: 14 },
+  chipText: { fontFamily: fonts.semibold, fontSize: 13 },
+  stat: { flex: 1, minWidth: 140, gap: 4 },
+  statLabel: { ...type.micro, fontFamily: fonts.semibold },
+  statHint: { ...type.micro },
+  field: { gap: 6 },
+  label: { fontFamily: fonts.semibold, fontSize: 14, color: palette.ink },
+  input: {
+    backgroundColor: palette.paper,
+    borderWidth: 1.5,
+    borderColor: palette.line,
+    borderRadius: radius.field,
     paddingHorizontal: 14,
     paddingVertical: 12,
     fontSize: 16,
-    color: colors.text,
+    fontFamily: fonts.regular,
+    color: palette.ink,
   },
-  inputError: { borderColor: colors.danger },
-  fieldError: { fontSize: 13, color: colors.danger },
-  button: { borderRadius: 10, paddingVertical: 14, alignItems: "center" },
-  buttonPrimary: { backgroundColor: colors.primary },
-  buttonSecondary: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  buttonDimmed: { opacity: 0.6 },
-  buttonPrimaryText: { color: colors.primaryText, fontSize: 16, fontWeight: "600" },
-  buttonSecondaryText: { color: colors.text, fontSize: 16, fontWeight: "600" },
+  inputError: { borderColor: palette.danger },
+  fieldError: { fontFamily: fonts.medium, fontSize: 13, color: palette.danger },
+  buttonShell: { borderRadius: radius.pill },
+  button: { borderRadius: radius.pill, paddingVertical: 15, paddingHorizontal: 20, alignItems: "center" },
+  buttonRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  buttonSecondary: { backgroundColor: palette.paper, borderWidth: 1.5, borderColor: palette.line },
+  buttonDimmed: { opacity: 0.55 },
+  buttonText: { ...type.button },
   link: { paddingVertical: 6, alignSelf: "center" },
-  linkText: { color: colors.primary, fontSize: 15, fontWeight: "600" },
-  errorMessage: { color: colors.danger, fontSize: 14 },
+  linkText: { fontFamily: fonts.bold, color: palette.purpleDeep, fontSize: 15 },
+  errorBox: {
+    backgroundColor: palette.dangerSoft,
+    borderRadius: radius.field,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  errorMessage: { color: palette.danger, fontFamily: fonts.semibold, fontSize: 14 },
   choices: { gap: 10 },
   choice: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 12,
+    backgroundColor: palette.paper,
+    borderWidth: 1.5,
+    borderColor: palette.line,
+    borderRadius: radius.card,
     padding: 14,
-    gap: 4,
   },
-  choiceSelected: { borderColor: colors.primary, backgroundColor: colors.selected },
-  choiceLabel: { fontSize: 16, fontWeight: "600", color: colors.text },
-  choiceDescription: { fontSize: 14, color: colors.muted },
-  centered: { flex: 1, alignItems: "center", justifyContent: "center", gap: 16, padding: 20 },
+  choiceSelected: { borderColor: palette.purple, backgroundColor: palette.purpleSoft },
+  choiceRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  choiceEmoji: { fontSize: 24 },
+  choiceLabel: { fontFamily: fonts.bold, fontSize: 16, color: palette.ink },
+  choiceDescription: { ...type.body, fontSize: 14, lineHeight: 19 },
+  radio: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 2,
+    borderColor: palette.line,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  radioOn: { borderColor: palette.purple },
+  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: palette.purple },
+  centered: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12, padding: 20 },
+  empty: { alignItems: "center", gap: 10, paddingVertical: 24 },
 });

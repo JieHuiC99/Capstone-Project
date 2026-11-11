@@ -4,6 +4,7 @@ import { Pressable, Text } from "react-native";
 
 import { ConversationView } from "@/components/conversation-view";
 import { Button, CenteredLoading, colors, ErrorMessage, Screen } from "@/components/ui";
+import { fonts } from "@/theme";
 import { errorMessage } from "@/lib/api";
 import { startChat, type Conversation } from "@/lib/chat";
 
@@ -52,7 +53,7 @@ export default function ChatScreen() {
               onPress={startNew}
               hitSlop={12}
             >
-              <Text style={{ color: colors.primary, fontSize: 16, fontWeight: "600" }}>New</Text>
+              <Text style={{ color: colors.primary, fontSize: 16, fontFamily: fonts.semibold }}>New</Text>
             </Pressable>
           ),
         }}

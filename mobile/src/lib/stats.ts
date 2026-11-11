@@ -11,6 +11,17 @@ export type Retention = {
 export type Stats = {
   generated_at: string;
   days: number;
+  time_zone: string;
+  /** FR-UI-02: consecutive local days with at least one review. */
+  streak: number;
+  /** FR-UI-02: activity since local midnight, against the daily goal. */
+  today: {
+    reviews: number;
+    conversation_turns: number;
+    practice_attempts: number;
+    goal: { reviews: number; speaking_or_chat: number };
+    goal_met: boolean;
+  };
   reviews_per_day: { date: string; count: number; again: number }[];
   retention: Retention;
   retention_recent: Retention;
@@ -28,4 +39,21 @@ export type Stats = {
 };
 
 /** FR-DASH-01/02: progress figures computed on the server from the source tables. */
-export const getStats = (days = 30) => apiFetch<Stats>(`/api/stats/?days=${days}`);
+export const getStats = (days = 30) =>
+  apiFetch<Stats>(`/api/stats/?days=${days}&tz=${encodeURIComponent(deviceTimeZone())}`);
+
+/** The phone's IANA time zone, so "today" and the streak follow the learner's day. */
+export function deviceTimeZone(): string {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  } catch {
+    return "UTC";
+  }
+}
+
+/** 0..1 progress towards today's goal: reviews and one spoken/chat activity, equally weighted. */
+export function goalProgress(today: Stats["today"]): number {
+  const reviews = Math.min(1, today.reviews / Math.max(1, today.goal.reviews));
+  const talk = Math.min(1, (today.conversation_turns + today.practice_attempts) / today.goal.speaking_or_chat);
+  return (reviews + talk) / 2;
+}

@@ -1,45 +1,44 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { Tabs } from "expo-router/js-tabs";
-import type { ComponentProps } from "react";
 
-import { colors } from "@/components/ui";
+import { AnimatedTabBar, type TabSpec } from "@/components/tab-bar";
+import { fonts, palette } from "@/theme";
 
-type IconName = ComponentProps<typeof Ionicons>["name"];
-
-const TABS: { name: string; title: string; header: string; icon: IconName }[] = [
-  { name: "index", title: "Home", header: "Language Coach", icon: "home-outline" },
-  { name: "review", title: "Review", header: "Review", icon: "albums-outline" },
-  { name: "learn", title: "Learn", header: "Learn", icon: "chatbubbles-outline" },
-  { name: "progress", title: "Progress", header: "Progress", icon: "stats-chart-outline" },
-  { name: "profile", title: "Profile", header: "Profile", icon: "person-circle-outline" },
+const TABS: (TabSpec & { header: string })[] = [
+  { name: "index", title: "Home", header: "Language Coach", icon: "home-outline", iconActive: "home" },
+  { name: "review", title: "Review", header: "Review", icon: "albums-outline", iconActive: "albums" },
+  { name: "learn", title: "Learn", header: "Learn", icon: "chatbubbles-outline", iconActive: "chatbubbles" },
+  { name: "progress", title: "Progress", header: "Progress", icon: "stats-chart-outline", iconActive: "stats-chart" },
+  { name: "profile", title: "Profile", header: "Profile", icon: "person-circle-outline", iconActive: "person-circle" },
 ];
 
-/** The five main areas of the app, one tap away (replaces Home's list of buttons). */
+/** The five main areas of the app, with a floating animated tab bar (ADR-009). */
 export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{
         headerTitleAlign: "center",
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.muted,
-        tabBarLabelStyle: { fontSize: 12 },
-        sceneStyle: { backgroundColor: colors.background },
+        headerShadowVisible: false,
+        headerStyle: { backgroundColor: palette.wash },
+        headerTitleStyle: { fontFamily: fonts.bold, color: palette.ink },
+        sceneStyle: { backgroundColor: palette.wash },
+      }}
+      tabBar={({ state, navigateToTab }) => {
+        // SDK 58 tab bar API: match routes by name, navigate by route key.
+        const activeName = state.routes[state.index]?.name;
+        return (
+          <AnimatedTabBar
+            tabs={TABS}
+            activeIndex={Math.max(0, TABS.findIndex((t) => t.name === activeName))}
+            onSelect={(name) => {
+              const route = state.routes.find((r) => r.name === name);
+              if (route && name !== activeName) navigateToTab(route.key);
+            }}
+          />
+        );
       }}
     >
       {TABS.map((tab) => (
-        <Tabs.Screen
-          key={tab.name}
-          name={tab.name}
-          options={{
-            title: tab.title,
-            headerTitle: tab.header,
-            tabBarAccessibilityLabel: tab.title,
-            // SDK 58 types allow a null colour; fall back to the theme's muted colour.
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name={tab.icon} color={typeof color === "string" ? color : colors.muted} size={size} />
-            ),
-          }}
-        />
+        <Tabs.Screen key={tab.name} name={tab.name} options={{ title: tab.title, headerTitle: tab.header }} />
       ))}
     </Tabs>
   );

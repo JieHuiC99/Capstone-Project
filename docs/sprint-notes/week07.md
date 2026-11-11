@@ -83,3 +83,23 @@ Factual record of work, decisions and problems. Recorded 10 Nov 2026.
   - ethics (Q2);
   - ADR-008 for the voice evaluation (Q3);
   - the deviation list.
+
+## 11 Nov 2026: design system, kana and extras
+
+- **ADR-009 (accepted 11 Nov):** an animated purple–turquoise design system for the app, after
+  paygap.asia and the developer's KenaScam UI.
+  - Figtree type; WCAG AA-checked palette.
+  - Reanimated motion kit that honours "reduce motion".
+  - Original SVG mascot; restyled screens; floating tab bar.
+- **New Could requirements (DRAFT, requirements v0.8, pending supervisor):**
+
+  | Requirement | What it adds |
+  |---|---|
+  | FR-CONT-02 | Hiragana/katakana for complete beginners: 208 authored kana, chart, quiz, kana-first flashcards |
+  | FR-UI-02 | Daily goal and streak, in the learner's time zone |
+  | FR-UI-03 | Mascot |
+  | FR-UI-04 | First-run walkthrough |
+- **Tests:** backend 319 passed; app 70 passed; `tsc` clean. The web export renders the new sign-in at
+  phone and laptop widths.
+- **Deferred at the developer's request:** the phone voice upload fix (last state: recording works; the
+  upload uses an expo-file-system `File`).

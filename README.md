@@ -186,6 +186,21 @@ inbound rule from its installation, as does Expo, which also runs on Node.
 If Windows ever shows an "Allow access?" prompt for this project, choose **Cancel**:
 nothing in the project should listen on the network except Node.
 
+## Web (secondary target)
+
+The product is the mobile app; the same code also runs in a browser (react-native-web), which is the
+demo fallback and works on a laptop:
+
+```powershell
+cd mobile
+npx expo export --platform web      # static build in mobile/dist
+# serve mobile/dist with any static server bound to 127.0.0.1, e.g. python -m http.server --bind 127.0.0.1 8081 -d dist
+```
+
+Set `EXPO_PUBLIC_API_BASE_URL=http://localhost:8000` (or the relay address) before exporting. Layout
+is centred at ≤ 680 px on wide screens. Speaking practice in a browser needs microphone access, which
+browsers allow only on `localhost` or HTTPS, so use it on the laptop itself; phones use the app.
+
 ## Documentation
 
 | Document | Purpose |

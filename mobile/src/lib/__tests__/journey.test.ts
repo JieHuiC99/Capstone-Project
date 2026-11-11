@@ -11,6 +11,7 @@ const base: Profile = {
   show_furigana: true,
   reminder_enabled: false,
   reminder_time: null,
+  study_kana: false,
   consent_version: 1,
   consented_at: "2026-11-10T15:00:00Z",
   retention_study: false,
@@ -19,7 +20,7 @@ const base: Profile = {
   updated_at: "2026-11-10T15:00:00Z",
 };
 
-describe("journeyStage (NFR-PRIV-01, FR-AUTH-03)", () => {
+describe("journeyStage (NFR-PRIV-01, FR-AUTH-03, FR-UI-04)", () => {
   it("is signed-out without a session", () => {
     expect(journeyStage(false, null)).toBe("signed-out");
   });
@@ -38,5 +39,19 @@ describe("journeyStage (NFR-PRIV-01, FR-AUTH-03)", () => {
 
   it("opens the app when consent and level are set", () => {
     expect(journeyStage(true, base)).toBe("ready");
+  });
+
+  it("shows the walkthrough once, after the level (FR-UI-04)", () => {
+    expect(journeyStage(true, base, false)).toBe("intro");
+    expect(journeyStage(true, base, true)).toBe("ready");
+  });
+
+  it("waits while the device reads whether the walkthrough was seen", () => {
+    expect(journeyStage(true, base, null)).toBe("loading");
+  });
+
+  it("never shows the walkthrough before consent or the level", () => {
+    expect(journeyStage(true, { ...base, consent_required: true }, false)).toBe("consent");
+    expect(journeyStage(true, { ...base, level: "" }, false)).toBe("onboarding");
   });
 });
