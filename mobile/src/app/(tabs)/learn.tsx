@@ -64,11 +64,20 @@ const ACTIVITIES: Activity[] = [
   },
 ];
 
+const ALPHABETS: Record<string, Pick<Activity, "title" | "description">> = {
+  ko: { title: "Hangul 한글", description: "New to Korean? Learn the letters and how they join into syllable blocks." },
+};
+
 /** All practice activities in one place (Learn tab). */
 export default function LearnScreen() {
   const language = useProfile().profile?.target_language ?? "ja";
-  // Kana lessons are for Japanese; other languages get their own alphabet lessons (packs).
-  const activities = ACTIVITIES.filter((a) => language === "ja" || a.title !== "Hiragana & katakana");
+  // The alphabet entry follows the language: kana for Japanese, Hangul for Korean, none for
+  // languages written in the Latin alphabet.
+  const activities = ACTIVITIES.flatMap((a) => {
+    if (a.title !== "Hiragana & katakana" || language === "ja") return [a];
+    const alphabet = ALPHABETS[language];
+    return alphabet ? [{ ...a, ...alphabet }] : [];
+  });
   return (
     <Screen>
       <FadeUp>

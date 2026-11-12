@@ -17,11 +17,15 @@ import json
 import random
 from pathlib import Path
 
+from core.languages import content
 from learning.models import Item
 
 from . import similarity
 
 BANK = json.loads((Path(__file__).parent / "data" / "questions.json").read_text(encoding="utf-8"))
+# Questions of the other language packs (content/<code>/questions.json, ADR-011).
+for _kind, _extra in content.questions().items():
+    BANK[_kind] = BANK[_kind] + _extra
 VOCAB_READING, VOCAB_MEANING, GRAMMAR = 5, 5, 10
 FREE_TEXT = 2
 SCORER_VERSION = "cert-scorer-1"
@@ -51,12 +55,30 @@ def _vocab_questions(level: str, rng: random.Random) -> list[dict]:
     with_kanji = [
         i for i in items if _has_kanji(i["content"]["expression"]) and i["content"].get("reading")
     ]
-    if len(with_kanji) < VOCAB_READING + 4 or len(items) < VOCAB_MEANING + 4:
+    if len(items) < VOCAB_MEANING + VOCAB_READING + 4:
         raise NotEnoughContent(f"Not enough {level} vocabulary to build a test.")
-    readings = [i["content"]["reading"] for i in items]
     meanings = [i["content"].get("meaning", "") for i in items]
     questions = []
-    for item in rng.sample(with_kanji, VOCAB_READING):
+    if len(with_kanji) < VOCAB_READING + 4:
+        # Korean and English have no character readings to test (ADR-011): ask for the
+        # word that has a given meaning instead.
+        words = [i["content"]["expression"] for i in items]
+        for item in rng.sample(items, VOCAB_READING):
+            options, answer = _options(item["content"]["expression"], words, rng)
+            questions.append(
+                {
+                    "id": f"vw{item['id']}",
+                    "type": "vocab_word",
+                    "prompt": f"Which word means “{item['content'].get('meaning', '')}”?",
+                    "options": options,
+                    "answer": answer,
+                    "explain": f"{item['content']['expression']} = "
+                    f"{item['content'].get('meaning', '')}",
+                }
+            )
+        with_kanji = []
+    readings = [i["content"]["reading"] for i in items]
+    for item in rng.sample(with_kanji, VOCAB_READING if with_kanji else 0):
         options, answer = _options(item["content"]["reading"], readings, rng)
         questions.append(
             {
@@ -69,7 +91,7 @@ def _vocab_questions(level: str, rng: random.Random) -> list[dict]:
                 f"({item['content'].get('meaning', '')})",
             }
         )
-    chosen_ids = {int(q["id"][2:]) for q in questions}
+    chosen_ids = {int(q["id"][2:]) for q in questions}  # vr/vw prefixes are two characters
     candidates = [i for i in items if i["id"] not in chosen_ids and i["content"].get("meaning")]
     for item in rng.sample(candidates, VOCAB_MEANING):
         options, answer = _options(item["content"]["meaning"], meanings, rng)
@@ -108,6 +130,19 @@ def build_test(level: str, seed: int | None = None) -> list[dict]:
     return questions
 
 
+def _best_similarity(text: str, q: dict) -> tuple[float, str]:
+    """Japanese uses the configured engine (kana/BERT, FR-CERT-02); other languages compare
+    with their own pack's sound units (jamo, pinyin, words), as in speech scoring."""
+    from core import languages
+
+    language = languages.language_of_level(q.get("level", ""))
+    if language == languages.DEFAULT:
+        return similarity.best_similarity(text, q["references"])
+    pack = languages.get(language)
+    scored = [(pack.feedback(ref, text).score / 100, ref) for ref in q["references"]]
+    return max(scored) if scored else (0.0, "")
+
+
 def public(questions: list[dict]) -> list[dict]:
     """Questions as sent to the app: no answers, explanations or reference translations."""
     hidden = {"answer", "explain", "references", "level"}
@@ -122,7 +157,7 @@ def score(questions: list[dict], answers: dict) -> dict:
         maximum += 1
         if q["type"] == "free_text":
             text = given.strip() if isinstance(given, str) else ""
-            sim, closest = similarity.best_similarity(text, q["references"]) if text else (0.0, "")
+            sim, closest = _best_similarity(text, q) if text else (0.0, "")
             points = similarity.points_for(sim) if text else 0.0
             breakdown.append(
                 {

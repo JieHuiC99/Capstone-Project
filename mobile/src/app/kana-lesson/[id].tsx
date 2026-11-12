@@ -14,13 +14,15 @@ import {
   useShake,
 } from "@/components/motion";
 import { Body, Button, Card, CenteredLoading, ErrorMessage, Eyebrow, Screen } from "@/components/ui";
-import { JapaneseVoiceNotice } from "@/components/voice-notice";
+import { VoiceNotice } from "@/components/voice-notice";
 import { errorMessage } from "@/lib/api";
 import {
   buildQuiz,
   completeLesson,
   getKana,
   getLessons,
+  scriptInfo,
+  soundOf,
   type Kana,
   type KanaLesson,
   type QuizQuestion,
@@ -34,11 +36,11 @@ import {
   shuffle,
   type LessonStep,
 } from "@/lib/lesson";
-import { speakJapanese } from "@/lib/speech";
+import { speakLearning } from "@/lib/speech";
 import { fonts, palette, radius, type } from "@/theme";
 
 const STEP_LABEL: Record<LessonStep, string> = {
-  meet: "Meet the kana",
+  meet: "Meet the letters",
   match: "Match the sounds",
   listen: "Listen and pick",
   check: "Quick check",
@@ -99,13 +101,13 @@ export default function KanaLessonScreen() {
     <Screen>
       <FadeUp style={{ gap: 6 }}>
         <Eyebrow color={palette.turquoiseDeep}>
-          {lesson.script} · lesson {lessons.filter((l) => l.script === lesson.script).indexOf(lesson) + 1}
+          {scriptInfo(lesson.script).label} · lesson {lessons.filter((l) => l.script === lesson.script).indexOf(lesson) + 1}
         </Eyebrow>
         <Text style={type.h1}>{lesson.title}</Text>
         <Text style={type.micro}>{STEP_LABEL[step]}</Text>
         <AnimatedBar value={steps.indexOf(step) / (steps.length - 1)} height={8} color={palette.turquoise} track={palette.turquoiseSoft} />
       </FadeUp>
-      <JapaneseVoiceNotice />
+      <VoiceNotice />
 
       {step === "meet" ? <Meet kana={kana} onDone={advance} /> : null}
       {step === "match" ? <Match kana={kana} onDone={advance} /> : null}
@@ -122,7 +124,7 @@ function Meet({ kana, onDone }: { kana: Kana[]; onDone: () => void }) {
   const pop = usePop(index);
 
   useEffect(() => {
-    if (current) void speakJapanese(current.char);
+    if (current) void speakLearning(soundOf(current));
   }, [current]);
 
   if (!current) return null;
@@ -138,11 +140,11 @@ function Meet({ kana, onDone }: { kana: Kana[]; onDone: () => void }) {
           <Text style={styles.romaji}>{current.romaji}</Text>
           {current.hint ? <Text style={[type.body, styles.center]}>{current.hint}</Text> : null}
           <View style={styles.row}>
-            <SoundButton label="Hear it" onPress={() => void speakJapanese(current.char)} />
+            <SoundButton label="Hear it" onPress={() => void speakLearning(soundOf(current))} />
             {current.example ? (
               <SoundButton
                 label={`${current.example.word} · ${current.example.meaning}`}
-                onPress={() => void speakJapanese(current.example!.word)}
+                onPress={() => void speakLearning(current.example!.word)}
               />
             ) : null}
           </View>
@@ -185,7 +187,7 @@ function Match({ kana, onDone }: { kana: Kana[]; onDone: () => void }) {
     if (isPair(picked, romaji)) {
       const next = [...matched, picked.id];
       setMatched(next);
-      void speakJapanese(picked.char);
+      void speakLearning(soundOf(picked));
       setPicked(null);
       if (pairs.every((k) => next.includes(k.id))) {
         setTimeout(() => {
@@ -203,7 +205,7 @@ function Match({ kana, onDone }: { kana: Kana[]; onDone: () => void }) {
 
   return (
     <View style={{ gap: 12 }}>
-      <Body>Tap a kana, then its sound.</Body>
+      <Body>Tap a letter, then its sound.</Body>
       <Animated.View style={[styles.matchGrid, shake.style]}>
         <View style={styles.column}>
           {pairs.map((k) => {
@@ -267,7 +269,7 @@ function Listen({
   const q = questions[index];
 
   useEffect(() => {
-    if (q) void speakJapanese(q.kana.char);
+    if (q) void speakLearning(soundOf(q.kana));
   }, [q]);
 
   if (!q) return null;
@@ -282,9 +284,9 @@ function Listen({
     <View style={{ gap: 14 }}>
       <Card style={styles.center}>
         <Text style={type.micro}>
-          {index + 1} of {questions.length} · which kana do you hear?
+          {index + 1} of {questions.length} · which one do you hear?
         </Text>
-        <PressableScale accessibilityRole="button" accessibilityLabel="Play again" onPress={() => void speakJapanese(q.kana.char)} style={styles.bigPlay}>
+        <PressableScale accessibilityRole="button" accessibilityLabel="Play again" onPress={() => void speakLearning(soundOf(q.kana))} style={styles.bigPlay}>
           <Ionicons name="volume-high" size={34} color="#FFFFFF" />
         </PressableScale>
       </Card>
@@ -348,7 +350,7 @@ function Check({
     const right = option === q.answer;
     onAnswer(right);
     if (!right) shake.shake();
-    void speakJapanese(q.kana.char);
+    void speakLearning(soundOf(q.kana));
   }
 
   return (
@@ -356,7 +358,7 @@ function Check({
       <Animated.View style={shake.style}>
         <Card stamp style={styles.center}>
           <Text style={type.micro}>
-            {index + 1} of {questions.length} · {q.direction === "kana" ? "how is this read?" : "which kana is this?"}
+            {index + 1} of {questions.length} · {q.direction === "kana" ? "how is this read?" : "which one is this?"}
           </Text>
           <Text style={q.direction === "kana" ? styles.glyph : styles.romajiBig}>{q.prompt}</Text>
         </Card>

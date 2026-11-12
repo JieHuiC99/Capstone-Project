@@ -1,0 +1,233 @@
+{
+  "slug": "ko-cafe-order",
+  "title": "카페에서 주문하기 (Ordering at a café)",
+  "level": "K1",
+  "version": 1,
+  "description": "You walk into a café in Seoul. Say how many people you are, order a drink, decide on cake and pay.",
+  "partner_role": "점원 (café staff)",
+  "start": "greet",
+  "states": {
+    "greet": {
+      "line": "어서 오세요. 몇 분이세요?",
+      "hint": "Say how many people you are, e.g. 두 명이에요.",
+      "redirect": "죄송해요. 몇 분이세요? (예: 두 명이에요.)",
+      "intents": [
+        {
+          "name": "say_count",
+          "description": "says how many people",
+          "examples": [
+            "한 명이에요.",
+            "두 명이에요.",
+            "혼자예요."
+          ],
+          "patterns": [
+            "한 명",
+            "두 명",
+            "세 명",
+            "네 명",
+            "다섯 명",
+            "혼자",
+            "1명",
+            "2명",
+            "3명",
+            "4명",
+            "5명",
+            "한 분",
+            "두 분",
+            "세 분",
+            "네 분",
+            "둘",
+            "셋",
+            "넷"
+          ],
+          "next": "order_drink"
+        }
+      ]
+    },
+    "order_drink": {
+      "line": "이쪽으로 앉으세요. 뭐 드릴까요?",
+      "hint": "Order a drink, e.g. 커피 주세요. (차 = tea, 주스 = juice)",
+      "redirect": "죄송해요. 뭐 드릴까요? 커피, 차, 주스가 있어요.",
+      "intents": [
+        {
+          "name": "order_coffee",
+          "description": "orders coffee",
+          "examples": [
+            "커피 주세요."
+          ],
+          "patterns": [
+            "커피",
+            "아메리카노",
+            "라테"
+          ],
+          "next": "hot_or_iced"
+        },
+        {
+          "name": "order_tea",
+          "description": "orders tea",
+          "examples": [
+            "차 주세요."
+          ],
+          "patterns": [
+            "차",
+            "녹차",
+            "홍차"
+          ],
+          "next": "ask_cake"
+        },
+        {
+          "name": "order_juice",
+          "description": "orders juice",
+          "examples": [
+            "주스 주세요."
+          ],
+          "patterns": [
+            "주스"
+          ],
+          "next": "ask_cake"
+        }
+      ]
+    },
+    "hot_or_iced": {
+      "line": "따뜻한 거요, 아이스요?",
+      "hint": "Choose hot (따뜻한 거) or iced (아이스), e.g. 아이스로 주세요.",
+      "redirect": "죄송해요. 따뜻한 거요, 아이스요?",
+      "intents": [
+        {
+          "name": "hot",
+          "description": "wants hot",
+          "examples": [
+            "따뜻한 거 주세요."
+          ],
+          "patterns": [
+            "따뜻",
+            "뜨거운",
+            "핫"
+          ],
+          "next": "ask_cake"
+        },
+        {
+          "name": "iced",
+          "description": "wants iced",
+          "examples": [
+            "아이스로 주세요."
+          ],
+          "patterns": [
+            "아이스",
+            "차가운"
+          ],
+          "next": "ask_cake"
+        }
+      ]
+    },
+    "ask_cake": {
+      "line": "케이크도 드릴까요? 초콜릿 케이크하고 치즈 케이크가 있어요.",
+      "hint": "Say no with 아니요, 괜찮아요, or ask for a cake, e.g. 치즈 케이크 주세요.",
+      "redirect": "케이크도 드릴까요?",
+      "intents": [
+        {
+          "name": "decline",
+          "description": "does not want cake",
+          "examples": [
+            "아니요, 괜찮아요."
+          ],
+          "patterns": [
+            "아니요",
+            "괜찮아요",
+            "괜찮습니다",
+            "안 먹"
+          ],
+          "next": "pay"
+        },
+        {
+          "name": "chocolate",
+          "description": "orders chocolate cake",
+          "examples": [
+            "초콜릿 케이크 주세요."
+          ],
+          "patterns": [
+            "초콜릿"
+          ],
+          "next": "pay"
+        },
+        {
+          "name": "cheese",
+          "description": "orders cheesecake",
+          "examples": [
+            "치즈 케이크 주세요."
+          ],
+          "patterns": [
+            "치즈"
+          ],
+          "next": "pay"
+        }
+      ]
+    },
+    "pay": {
+      "line": "모두 칠천 원이에요. 카드로 하시겠어요, 현금으로 하시겠어요?",
+      "hint": "Say how you will pay: 카드로 할게요 or 현금으로 할게요.",
+      "redirect": "죄송해요. 카드예요, 현금이에요?",
+      "intents": [
+        {
+          "name": "card",
+          "description": "pays by card",
+          "examples": [
+            "카드로 할게요."
+          ],
+          "patterns": [
+            "카드"
+          ],
+          "next": "done"
+        },
+        {
+          "name": "cash",
+          "description": "pays in cash",
+          "examples": [
+            "현금으로 할게요."
+          ],
+          "patterns": [
+            "현금",
+            "돈"
+          ],
+          "next": "done"
+        }
+      ]
+    },
+    "done": {
+      "final": true,
+      "line": "감사합니다. 맛있게 드세요!"
+    }
+  },
+  "vocabulary": [
+    {
+      "expression": "커피",
+      "reading": "keopi",
+      "meaning": "coffee"
+    },
+    {
+      "expression": "차",
+      "reading": "cha",
+      "meaning": "tea"
+    },
+    {
+      "expression": "주스",
+      "reading": "juseu",
+      "meaning": "juice"
+    },
+    {
+      "expression": "케이크",
+      "reading": "keikeu",
+      "meaning": "cake"
+    },
+    {
+      "expression": "카드",
+      "reading": "kadeu",
+      "meaning": "card"
+    },
+    {
+      "expression": "현금",
+      "reading": "hyeongeum",
+      "meaning": "cash"
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+{
+  "source": "Authored for this project from TOPIK I grammar points (particles, copula, tense)",
+  "licence": "Project-authored; same licence as the repository",
+  "grammar": [
+    {
+      "id": "ko-g01",
+      "level": "K1",
+      "prompt": "저( ) 학생이에요.",
+      "options": [
+        "는",
+        "은",
+        "이",
+        "를"
+      ],
+      "answer": 0,
+      "explain": "저 ends in a vowel, so the topic particle is 는."
+    },
+    {
+      "id": "ko-g02",
+      "level": "K1",
+      "prompt": "친구( ) 만나요.",
+      "options": [
+        "를",
+        "을",
+        "가",
+        "에"
+      ],
+      "answer": 0,
+      "explain": "친구 ends in a vowel, so the object particle is 를."
+    },
+    {
+      "id": "ko-g03",
+      "level": "K1",
+      "prompt": "책( ) 읽어요.",
+      "options": [
+        "을",
+        "를",
+        "이",
+        "는"
+      ],
+      "answer": 0,
+      "explain": "책 ends in a consonant (ㄱ), so the object particle is 을."
+    },
+    {
+      "id": "ko-g04",
+      "level": "K1",
+      "prompt": "학교( ) 가요.",
+      "options": [
+        "에",
+        "에서",
+        "를",
+        "이"
+      ],
+      "answer": 0,
+      "explain": "에 marks the place you go to."
+    },
+    {
+      "id": "ko-g05",
+      "level": "K1",
+      "prompt": "도서관( ) 공부해요.",
+      "options": [
+        "에서",
+        "에",
+        "을",
+        "가"
+      ],
+      "answer": 0,
+      "explain": "에서 marks the place where an action happens."
+    },
+    {
+      "id": "ko-g06",
+      "level": "K1",
+      "prompt": "이것은 가방( ).",
+      "options": [
+        "이에요",
+        "예요",
+        "이요",
+        "있어요"
+      ],
+      "answer": 0,
+      "explain": "가방 ends in a consonant, so the copula is 이에요."
+    },
+    {
+      "id": "ko-g07",
+      "level": "K1",
+      "prompt": "저것은 의자( ).",
+      "options": [
+        "예요",
+        "이에요",
+        "이요",
+        "있어요"
+      ],
+      "answer": 0,
+      "explain": "의자 ends in a vowel, so the copula is 예요."
+    },
+    {
+      "id": "ko-g08",
+      "level": "K1",
+      "prompt": "물( ) 주세요.",
+      "options": [
+        "을",
+        "를",
+        "이",
+        "에"
+      ],
+      "answer": 0,
+      "explain": "물 ends in a consonant (ㄹ), so the object particle is 을."
+    },
+    {
+      "id": "ko-g09",
+      "level": "K1",
+      "prompt": "커피( ) 마셔요.",
+      "options": [
+        "를",
+        "을",
+        "가",
+        "에"
+      ],
+      "answer": 0,
+      "explain": "커피 ends in a vowel, so the object particle is 를."
+    },
+    {
+      "id": "ko-g10",
+      "level": "K1",
+      "prompt": "지하철( ) 타요.",
+      "options": [
+        "을",
+        "를",
+        "에",
+        "이"
+      ],
+      "answer": 0,
+      "explain": "타다 takes an object: 지하철을 타요."
+    },
+    {
+      "id": "ko-g11",
+      "level": "K1",
+      "prompt": "친구( ) 같이 가요.",
+      "options": [
+        "와",
+        "과",
+        "를",
+        "에"
+      ],
+      "answer": 0,
+      "explain": "친구 ends in a vowel, so 'with' is 와."
+    },
+    {
+      "id": "ko-g12",
+      "level": "K1",
+      "prompt": "어제 영화를 ( ).",
+      "options": [
+        "봤어요",
+        "봐요",
+        "볼 거예요",
+        "보다"
+      ],
+      "answer": 0,
+      "explain": "어제 (yesterday) needs the past tense 봤어요."
+    }
+  ],
+  "free_text": [
+    {
+      "id": "ko-t01",
+      "level": "K1",
+      "prompt": "Translate into Korean: I go to school every day.",
+      "references": [
+        "저는 매일 학교에 가요.",
+        "매일 학교에 가요."
+      ]
+    },
+    {
+      "id": "ko-t02",
+      "level": "K1",
+      "prompt": "Translate into Korean: Please give me water.",
+      "references": [
+        "물 주세요.",
+        "물을 주세요."
+      ]
+    },
+    {
+      "id": "ko-t03",
+      "level": "K1",
+      "prompt": "Translate into Korean: I like music.",
+      "references": [
+        "저는 음악을 좋아해요.",
+        "음악을 좋아해요."
+      ]
+    },
+    {
+      "id": "ko-t04",
+      "level": "K1",
+      "prompt": "Translate into Korean: Where is the toilet?",
+      "references": [
+        "화장실이 어디예요?",
+        "화장실 어디예요?"
+      ]
+    }
+  ]
+}

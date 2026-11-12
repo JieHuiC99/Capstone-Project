@@ -5,12 +5,15 @@ export type Kana = {
   id: number;
   char: string;
   romaji: string;
-  script: "hiragana" | "katakana";
+  /** hiragana / katakana (Japanese), hangul (Korean), ... */
+  script: string;
   row: string;
   group: "basic" | "dakuten" | "yoon" | "extra";
   example: { word: string; meaning: string } | null;
   /** An original one-line memory hint (basic kana and the extra marks). */
   hint: string | null;
+  /** What the voice should say when it differs from the letter (Korean ㄱ is said 가). */
+  say?: string | null;
   state: 1 | 2 | 3 | null;
 };
 
@@ -19,7 +22,7 @@ export const getKana = () => apiFetch<{ kana: Kana[] }>("/api/kana/").then((r) =
 /** FR-CONT-03: one guided lesson (a row of kana) and the learner's status for it. */
 export type KanaLesson = {
   id: string;
-  script: "hiragana" | "katakana";
+  script: string;
   title: string;
   kana: string[];
   order: number;
@@ -81,8 +84,32 @@ export function buildQuiz(pool: Kana[], count = 10, random: () => number = Math.
   });
 }
 
+/** How each alphabet is introduced on the chart screen. */
+export const SCRIPTS: Record<string, { label: string; native: string; glyph: string; blurb: string }> = {
+  hiragana: { label: "Hiragana", native: "ひらがな", glyph: "あ", blurb: "The basic alphabet for Japanese words. Learn it first." },
+  katakana: { label: "Katakana", native: "カタカナ", glyph: "ア", blurb: "Used for foreign words and names, like コーヒー (coffee)." },
+  hangul: {
+    label: "Hangul",
+    native: "한글",
+    glyph: "한",
+    blurb: "The Korean alphabet: consonants and vowels that join into one block per syllable.",
+  },
+};
+
+export const scriptInfo = (script: string) =>
+  SCRIPTS[script] ?? { label: script, native: script, glyph: script.slice(0, 1), blurb: "" };
+
+/** The sound to speak for a letter: its own `say` (Korean ㄱ is said 가), else the letter. */
+export const soundOf = (kana: Kana) => kana.say || kana.char;
+
+/** The word for one letter in this script, for instructions ("Tap a kana", "Tap a letter"). */
+export const letterWord = (script: string) => (script === "hiragana" || script === "katakana" ? "kana" : "letter");
+
 /** Row label for the chart, e.g. "ka" -> "K row"; yoon rows are labelled by their base kana. */
 export function rowLabel(kana: Kana): string {
+  if (kana.script !== "hiragana" && kana.script !== "katakana") {
+    return kana.row.replace(/-\d+$/, "").replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
+  }
   if (kana.group === "yoon") return `${kana.row} + ゃゅょ`;
   return kana.row === "a" ? "Vowels" : kana.row === "n" ? "N" : `${kana.row.toUpperCase()} row`;
 }

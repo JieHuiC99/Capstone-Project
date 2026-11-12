@@ -7,6 +7,7 @@ Completing a lesson creates those cards, so learners only ever review kana they 
 """
 
 import json
+from collections import defaultdict
 from functools import cache
 from pathlib import Path
 
@@ -14,6 +15,8 @@ from django.db import transaction
 from django.utils import timezone
 
 from accounts.models import Profile
+from core.languages import content
+from core.languages.learner import learner_language
 
 from .models import Card, Item
 
@@ -26,7 +29,9 @@ class LessonLocked(Exception):
 
 @cache
 def lessons() -> list[dict]:
-    return json.loads(DATA.read_text(encoding="utf-8"))["lessons"]
+    """Japanese kana lessons, then the alphabet lessons of the other language packs."""
+    japanese = json.loads(DATA.read_text(encoding="utf-8"))["lessons"]
+    return [{**lesson, "language": "ja"} for lesson in japanese] + content.lessons()
 
 
 def lesson_by_id(lesson_id: str) -> dict | None:
@@ -43,15 +48,16 @@ def _kana_items(chars: list[str], script: str) -> list[Item]:
 
 
 def lesson_statuses(user_id) -> list[dict]:
-    """Every lesson with locked / available / completed, in teaching order per script."""
+    """The current language's lessons: locked / available / completed, in order per script."""
+    language = learner_language(user_id)
     owned = set(
         Card.objects.filter(user_id=user_id, item__kind=Item.Kind.KANA).values_list(
             "item__key", flat=True
         )
     )
     out = []
-    previous_done = {"hiragana": True, "katakana": True}
-    for lesson in lessons():
+    previous_done: dict[str, bool] = defaultdict(lambda: True)
+    for lesson in (lesson for lesson in lessons() if lesson["language"] == language):
         script = lesson["script"]
         keys = [f"kana:{script}:{c}" for c in lesson["kana"]]
         learnt = sum(key in owned for key in keys)

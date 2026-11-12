@@ -5,7 +5,7 @@ import { StyleSheet, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 
 import { Mascot } from "@/components/mascot";
-import { JapaneseVoiceNotice } from "@/components/voice-notice";
+import { VoiceNotice } from "@/components/voice-notice";
 import { AnimatedBar, Confetti, FadeUp, PressableScale, usePop, usePulse, useShake } from "@/components/motion";
 import {
   Body,
@@ -22,15 +22,17 @@ import {
   buildQuiz,
   getKana,
   getLessons,
+  letterWord,
   rowLabel,
+  scriptInfo,
+  soundOf,
   type Kana,
   type KanaLesson,
   type QuizQuestion,
 } from "@/lib/kana";
-import { speakJapanese } from "@/lib/speech";
+import { speakLearning } from "@/lib/speech";
 import { fonts, palette, radius, type } from "@/theme";
 
-type Script = Kana["script"];
 type Mode = "chart" | "quiz";
 
 const GROUPS: { key: Kana["group"]; title: string }[] = [
@@ -39,11 +41,11 @@ const GROUPS: { key: Kana["group"]; title: string }[] = [
   { key: "yoon", title: "Combinations (small ゃゅょ)" },
 ];
 
-/** FR-CONT-02: hiragana and katakana for complete beginners: chart, sounds and a quiz. */
+/** FR-CONT-02: the alphabet(s) of the language being learnt: chart, lessons, sounds and a quiz. */
 export default function KanaScreen() {
   const [all, setAll] = useState<Kana[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [script, setScript] = useState<Script>("hiragana");
+  const [chosenScript, setScript] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode>("chart");
   const [selected, setSelected] = useState<Kana | null>(null);
   const [lessons, setLessons] = useState<KanaLesson[] | null>(null);
@@ -60,6 +62,9 @@ export default function KanaScreen() {
     }, []),
   );
 
+  const scripts = useMemo(() => [...new Set((all ?? []).map((k) => k.script))], [all]);
+  const script = chosenScript && scripts.includes(chosenScript) ? chosenScript : (scripts[0] ?? "hiragana");
+  const info = scriptInfo(script);
   const kana = useMemo(() => (all ?? []).filter((k) => k.script === script), [all, script]);
 
   if (!all) {
@@ -68,7 +73,7 @@ export default function KanaScreen() {
         <ErrorMessage message={error} />
       </Screen>
     ) : (
-      <CenteredLoading label="Loading the kana chart…" />
+      <CenteredLoading label="Loading the alphabet…" />
     );
   }
 
@@ -76,17 +81,18 @@ export default function KanaScreen() {
     <Screen>
       <FadeUp>
         <Eyebrow color={palette.turquoiseDeep}>Beginners</Eyebrow>
-        <Text style={type.h1}>{script === "hiragana" ? "ひらがな Hiragana" : "カタカナ Katakana"}</Text>
-        <Body>
-          {script === "hiragana"
-            ? "The basic alphabet for Japanese words. Learn it first."
-            : "Used for foreign words and names, like コーヒー (coffee)."}
-        </Body>
+        <Text style={type.h1}>
+          {info.native} {info.label}
+        </Text>
+        <Body>{info.blurb}</Body>
       </FadeUp>
 
       <FadeUp index={1} style={styles.switchRow}>
-        <Chip label="Hiragana" glyph="あ" selected={script === "hiragana"} onPress={() => setScript("hiragana")} />
-        <Chip label="Katakana" glyph="ア" selected={script === "katakana"} onPress={() => setScript("katakana")} />
+        {scripts.length > 1
+          ? scripts.map((s) => (
+              <Chip key={s} label={scriptInfo(s).label} glyph={scriptInfo(s).glyph} selected={script === s} onPress={() => setScript(s)} />
+            ))
+          : null}
         <View style={{ flex: 1 }} />
         <Chip
           label={mode === "chart" ? "Quiz" : "Chart"}
@@ -96,7 +102,7 @@ export default function KanaScreen() {
         />
       </FadeUp>
 
-      <JapaneseVoiceNotice />
+      <VoiceNotice />
 
       {lessons ? <LessonRoad lessons={lessons.filter((l) => l.script === script)} /> : null}
 
@@ -112,7 +118,7 @@ export default function KanaScreen() {
               selected={selected}
               onSelect={(k) => {
                 setSelected(k);
-                void speakJapanese(k.char);
+                void speakLearning(soundOf(k));
               }}
             />
           ))}
@@ -201,7 +207,7 @@ function Detail({ kana }: { kana: Kana }) {
         <PressableScale
           accessibilityRole="button"
           accessibilityLabel={`Hear ${kana.romaji}`}
-          onPress={() => void speakJapanese(kana.example?.word ?? kana.char)}
+          onPress={() => void speakLearning(kana.example?.word ?? soundOf(kana))}
           style={styles.speak}
         >
           <Ionicons name="volume-high" size={22} color="#FFFFFF" />
@@ -284,7 +290,7 @@ function Quiz({ kana }: { kana: Kana[] }) {
         <Card style={{ alignItems: "center" }}>
           <Mascot mood="think" size={96} />
           <Text style={type.h2}>Quick quiz</Text>
-          <Body>10 questions: read the kana, or find the kana for a sound.</Body>
+          <Body>10 questions: read the letter, or find the letter for a sound.</Body>
           <View style={styles.switchRow}>
             {groups.map((g) => (
               <Chip
@@ -337,7 +343,7 @@ function Quiz({ kana }: { kana: Kana[] }) {
     setPicked(option);
     if (option === question.answer) setScore((s) => s + 1);
     else shake.shake();
-    void speakJapanese(question.kana.char);
+    void speakLearning(soundOf(question.kana));
   }
 
   return (
@@ -346,7 +352,7 @@ function Quiz({ kana }: { kana: Kana[] }) {
       <Animated.View style={shake.style}>
         <Card stamp style={styles.prompt}>
           <Text style={type.micro}>
-            {question.direction === "kana" ? "How do you read this?" : "Which kana is this sound?"}
+            {question.direction === "kana" ? "How do you read this?" : `Which ${letterWord(question.kana.script)} is this sound?`}
           </Text>
           <Text style={question.direction === "kana" ? styles.promptKana : styles.promptRomaji}>
             {question.prompt}

@@ -1,0 +1,650 @@
+{
+ "source": "Authored for this project (Hangul letters, Revised Romanization; memory hints written by the developer)",
+ "licence": "Project-authored; same licence as the repository",
+ "kana": [
+  {
+   "char": "ㅏ",
+   "romaji": "a",
+   "script": "hangul",
+   "row": "vowels",
+   "group": "basic",
+   "order": 0,
+   "say": "아",
+   "hint": "A vertical line with a stroke pointing right (outward): 'a'.",
+   "example": {
+    "word": "아이",
+    "meaning": "child"
+   }
+  },
+  {
+   "char": "ㅓ",
+   "romaji": "eo",
+   "script": "hangul",
+   "row": "vowels",
+   "group": "basic",
+   "order": 1,
+   "say": "어",
+   "hint": "The stroke points left (inward): 'eo', like the 'u' in 'up'.",
+   "example": {
+    "word": "어머니",
+    "meaning": "mother"
+   }
+  },
+  {
+   "char": "ㅗ",
+   "romaji": "o",
+   "script": "hangul",
+   "row": "vowels",
+   "group": "basic",
+   "order": 2,
+   "say": "오",
+   "hint": "A horizontal line with a stroke pointing up: 'o'.",
+   "example": {
+    "word": "오이",
+    "meaning": "cucumber"
+   }
+  },
+  {
+   "char": "ㅜ",
+   "romaji": "u",
+   "script": "hangul",
+   "row": "vowels",
+   "group": "basic",
+   "order": 3,
+   "say": "우",
+   "hint": "The stroke points down: 'u'.",
+   "example": {
+    "word": "우유",
+    "meaning": "milk"
+   }
+  },
+  {
+   "char": "ㅡ",
+   "romaji": "eu",
+   "script": "hangul",
+   "row": "vowels",
+   "group": "basic",
+   "order": 4,
+   "say": "으",
+   "hint": "A flat line, like lips pulled flat: 'eu'.",
+   "example": {
+    "word": "으악",
+    "meaning": "(a shout)"
+   }
+  },
+  {
+   "char": "ㅣ",
+   "romaji": "i",
+   "script": "hangul",
+   "row": "vowels",
+   "group": "basic",
+   "order": 5,
+   "say": "이",
+   "hint": "A standing line, like a person: 'i'.",
+   "example": {
+    "word": "이",
+    "meaning": "tooth; this"
+   }
+  },
+  {
+   "char": "ㅑ",
+   "romaji": "ya",
+   "script": "hangul",
+   "row": "y-vowels",
+   "group": "basic",
+   "order": 6,
+   "say": "야",
+   "hint": "Two strokes out of ㅏ add a 'y': 'ya'.",
+   "example": {
+    "word": "야구",
+    "meaning": "baseball"
+   }
+  },
+  {
+   "char": "ㅕ",
+   "romaji": "yeo",
+   "script": "hangul",
+   "row": "y-vowels",
+   "group": "basic",
+   "order": 7,
+   "say": "여",
+   "hint": "Two strokes on ㅓ: 'yeo'.",
+   "example": {
+    "word": "여자",
+    "meaning": "woman"
+   }
+  },
+  {
+   "char": "ㅛ",
+   "romaji": "yo",
+   "script": "hangul",
+   "row": "y-vowels",
+   "group": "basic",
+   "order": 8,
+   "say": "요",
+   "hint": "Two strokes on ㅗ: 'yo'.",
+   "example": {
+    "word": "요리",
+    "meaning": "cooking"
+   }
+  },
+  {
+   "char": "ㅠ",
+   "romaji": "yu",
+   "script": "hangul",
+   "row": "y-vowels",
+   "group": "basic",
+   "order": 9,
+   "say": "유",
+   "hint": "Two strokes on ㅜ: 'yu'.",
+   "example": {
+    "word": "우유",
+    "meaning": "milk"
+   }
+  },
+  {
+   "char": "ㄱ",
+   "romaji": "g/k",
+   "script": "hangul",
+   "row": "consonants-1",
+   "group": "basic",
+   "order": 10,
+   "say": "가",
+   "hint": "Shape of the tongue touching the back of the mouth: 'g'.",
+   "example": {
+    "word": "가방",
+    "meaning": "bag"
+   }
+  },
+  {
+   "char": "ㄴ",
+   "romaji": "n",
+   "script": "hangul",
+   "row": "consonants-1",
+   "group": "basic",
+   "order": 11,
+   "say": "나",
+   "hint": "Tongue tip touching behind the teeth: 'n'.",
+   "example": {
+    "word": "나라",
+    "meaning": "country"
+   }
+  },
+  {
+   "char": "ㄷ",
+   "romaji": "d/t",
+   "script": "hangul",
+   "row": "consonants-1",
+   "group": "basic",
+   "order": 12,
+   "say": "다",
+   "hint": "ㄴ with a lid on top: 'd'.",
+   "example": {
+    "word": "다리",
+    "meaning": "leg; bridge"
+   }
+  },
+  {
+   "char": "ㄹ",
+   "romaji": "r/l",
+   "script": "hangul",
+   "row": "consonants-1",
+   "group": "basic",
+   "order": 13,
+   "say": "라",
+   "hint": "A zig-zag, like a rolling tongue: 'r' between vowels, 'l' at the end.",
+   "example": {
+    "word": "라면",
+    "meaning": "ramen"
+   }
+  },
+  {
+   "char": "ㅁ",
+   "romaji": "m",
+   "script": "hangul",
+   "row": "consonants-1",
+   "group": "basic",
+   "order": 14,
+   "say": "마",
+   "hint": "A closed box, like closed lips: 'm'.",
+   "example": {
+    "word": "머리",
+    "meaning": "head"
+   }
+  },
+  {
+   "char": "ㅂ",
+   "romaji": "b/p",
+   "script": "hangul",
+   "row": "consonants-2",
+   "group": "basic",
+   "order": 15,
+   "say": "바",
+   "hint": "A bucket shape: 'b'.",
+   "example": {
+    "word": "바다",
+    "meaning": "sea"
+   }
+  },
+  {
+   "char": "ㅅ",
+   "romaji": "s",
+   "script": "hangul",
+   "row": "consonants-2",
+   "group": "basic",
+   "order": 16,
+   "say": "사",
+   "hint": "A tooth or a little roof: 's'.",
+   "example": {
+    "word": "사과",
+    "meaning": "apple"
+   }
+  },
+  {
+   "char": "ㅇ",
+   "romaji": "(silent)/ng",
+   "script": "hangul",
+   "row": "consonants-2",
+   "group": "basic",
+   "order": 17,
+   "say": "아",
+   "hint": "A circle: silent at the start of a syllable, 'ng' at the end.",
+   "example": {
+    "word": "아이",
+    "meaning": "child"
+   }
+  },
+  {
+   "char": "ㅈ",
+   "romaji": "j",
+   "script": "hangul",
+   "row": "consonants-2",
+   "group": "basic",
+   "order": 18,
+   "say": "자",
+   "hint": "ㅅ with a line on top: 'j'.",
+   "example": {
+    "word": "자리",
+    "meaning": "seat"
+   }
+  },
+  {
+   "char": "ㅎ",
+   "romaji": "h",
+   "script": "hangul",
+   "row": "consonants-2",
+   "group": "basic",
+   "order": 19,
+   "say": "하",
+   "hint": "A little hat over a circle: 'h'.",
+   "example": {
+    "word": "하나",
+    "meaning": "one"
+   }
+  },
+  {
+   "char": "ㅋ",
+   "romaji": "k",
+   "script": "hangul",
+   "row": "aspirated",
+   "group": "basic",
+   "order": 20,
+   "say": "카",
+   "hint": "ㄱ with an extra stroke = extra breath: 'k'.",
+   "example": {
+    "word": "카드",
+    "meaning": "card"
+   }
+  },
+  {
+   "char": "ㅌ",
+   "romaji": "t",
+   "script": "hangul",
+   "row": "aspirated",
+   "group": "basic",
+   "order": 21,
+   "say": "타",
+   "hint": "ㄷ with an extra stroke: 't'.",
+   "example": {
+    "word": "택시",
+    "meaning": "taxi"
+   }
+  },
+  {
+   "char": "ㅍ",
+   "romaji": "p",
+   "script": "hangul",
+   "row": "aspirated",
+   "group": "basic",
+   "order": 22,
+   "say": "파",
+   "hint": "A table shape, a breathy 'p'.",
+   "example": {
+    "word": "포도",
+    "meaning": "grapes"
+   }
+  },
+  {
+   "char": "ㅊ",
+   "romaji": "ch",
+   "script": "hangul",
+   "row": "aspirated",
+   "group": "basic",
+   "order": 23,
+   "say": "차",
+   "hint": "ㅈ with a dot on top: 'ch'.",
+   "example": {
+    "word": "차",
+    "meaning": "tea; car"
+   }
+  },
+  {
+   "char": "ㄲ",
+   "romaji": "kk",
+   "script": "hangul",
+   "row": "tense",
+   "group": "basic",
+   "order": 24,
+   "say": "까",
+   "hint": "A doubled ㄱ: a tight 'k' with no breath.",
+   "example": {
+    "word": "까치",
+    "meaning": "magpie"
+   }
+  },
+  {
+   "char": "ㄸ",
+   "romaji": "tt",
+   "script": "hangul",
+   "row": "tense",
+   "group": "basic",
+   "order": 25,
+   "say": "따",
+   "hint": "A doubled ㄷ: a tight 't'.",
+   "example": {
+    "word": "딸기",
+    "meaning": "strawberry"
+   }
+  },
+  {
+   "char": "ㅃ",
+   "romaji": "pp",
+   "script": "hangul",
+   "row": "tense",
+   "group": "basic",
+   "order": 26,
+   "say": "빠",
+   "hint": "A doubled ㅂ: a tight 'p'.",
+   "example": {
+    "word": "빵",
+    "meaning": "bread"
+   }
+  },
+  {
+   "char": "ㅆ",
+   "romaji": "ss",
+   "script": "hangul",
+   "row": "tense",
+   "group": "basic",
+   "order": 27,
+   "say": "싸",
+   "hint": "A doubled ㅅ: a sharp 's'.",
+   "example": {
+    "word": "쓰레기",
+    "meaning": "rubbish"
+   }
+  },
+  {
+   "char": "ㅉ",
+   "romaji": "jj",
+   "script": "hangul",
+   "row": "tense",
+   "group": "basic",
+   "order": 28,
+   "say": "짜",
+   "hint": "A doubled ㅈ: a tight 'j'.",
+   "example": {
+    "word": "짜다",
+    "meaning": "to be salty"
+   }
+  },
+  {
+   "char": "ㅐ",
+   "romaji": "ae",
+   "script": "hangul",
+   "row": "vowels-2",
+   "group": "basic",
+   "order": 29,
+   "say": "애",
+   "hint": "ㅏ plus ㅣ: 'ae', like 'e' in 'bed'.",
+   "example": {
+    "word": "개",
+    "meaning": "dog"
+   }
+  },
+  {
+   "char": "ㅔ",
+   "romaji": "e",
+   "script": "hangul",
+   "row": "vowels-2",
+   "group": "basic",
+   "order": 30,
+   "say": "에",
+   "hint": "ㅓ plus ㅣ: 'e' (sounds almost like ㅐ).",
+   "example": {
+    "word": "게",
+    "meaning": "crab"
+   }
+  },
+  {
+   "char": "ㅒ",
+   "romaji": "yae",
+   "script": "hangul",
+   "row": "vowels-2",
+   "group": "basic",
+   "order": 31,
+   "say": "얘",
+   "hint": "ㅑ plus ㅣ: 'yae'.",
+   "example": {
+    "word": "얘기",
+    "meaning": "talk, story"
+   }
+  },
+  {
+   "char": "ㅖ",
+   "romaji": "ye",
+   "script": "hangul",
+   "row": "vowels-2",
+   "group": "basic",
+   "order": 32,
+   "say": "예",
+   "hint": "ㅕ plus ㅣ: 'ye'.",
+   "example": {
+    "word": "시계",
+    "meaning": "clock"
+   }
+  },
+  {
+   "char": "ㅘ",
+   "romaji": "wa",
+   "script": "hangul",
+   "row": "vowels-3",
+   "group": "basic",
+   "order": 33,
+   "say": "와",
+   "hint": "ㅗ + ㅏ: 'wa'.",
+   "example": {
+    "word": "사과",
+    "meaning": "apple"
+   }
+  },
+  {
+   "char": "ㅝ",
+   "romaji": "wo",
+   "script": "hangul",
+   "row": "vowels-3",
+   "group": "basic",
+   "order": 34,
+   "say": "워",
+   "hint": "ㅜ + ㅓ: 'wo'.",
+   "example": {
+    "word": "워",
+    "meaning": "(as in 원 won)"
+   }
+  },
+  {
+   "char": "ㅙ",
+   "romaji": "wae",
+   "script": "hangul",
+   "row": "vowels-3",
+   "group": "basic",
+   "order": 35,
+   "say": "왜",
+   "hint": "ㅗ + ㅐ: 'wae'.",
+   "example": {
+    "word": "왜",
+    "meaning": "why"
+   }
+  },
+  {
+   "char": "ㅞ",
+   "romaji": "we",
+   "script": "hangul",
+   "row": "vowels-3",
+   "group": "basic",
+   "order": 36,
+   "say": "웨",
+   "hint": "ㅜ + ㅔ: 'we'.",
+   "example": {
+    "word": "웨이터",
+    "meaning": "waiter"
+   }
+  },
+  {
+   "char": "ㅚ",
+   "romaji": "oe",
+   "script": "hangul",
+   "row": "vowels-3",
+   "group": "basic",
+   "order": 37,
+   "say": "외",
+   "hint": "ㅗ + ㅣ: 'oe', today said like 'we'.",
+   "example": {
+    "word": "외국",
+    "meaning": "foreign country"
+   }
+  },
+  {
+   "char": "ㅟ",
+   "romaji": "wi",
+   "script": "hangul",
+   "row": "vowels-3",
+   "group": "basic",
+   "order": 38,
+   "say": "위",
+   "hint": "ㅜ + ㅣ: 'wi'.",
+   "example": {
+    "word": "위",
+    "meaning": "above"
+   }
+  },
+  {
+   "char": "ㅢ",
+   "romaji": "ui",
+   "script": "hangul",
+   "row": "vowels-3",
+   "group": "basic",
+   "order": 39,
+   "say": "의",
+   "hint": "ㅡ + ㅣ: 'ui'.",
+   "example": {
+    "word": "의자",
+    "meaning": "chair"
+   }
+  },
+  {
+   "char": "밥",
+   "romaji": "bap",
+   "script": "hangul",
+   "row": "batchim",
+   "group": "basic",
+   "order": 40,
+   "say": "밥",
+   "hint": "A consonant under the vowel ends the syllable: 바 + ㅂ = bap.",
+   "example": {
+    "word": "밥",
+    "meaning": "rice, meal"
+   }
+  },
+  {
+   "char": "산",
+   "romaji": "san",
+   "script": "hangul",
+   "row": "batchim",
+   "group": "basic",
+   "order": 41,
+   "say": "산",
+   "hint": "ㄴ at the bottom: 'n'.",
+   "example": {
+    "word": "산",
+    "meaning": "mountain"
+   }
+  },
+  {
+   "char": "물",
+   "romaji": "mul",
+   "script": "hangul",
+   "row": "batchim",
+   "group": "basic",
+   "order": 42,
+   "say": "물",
+   "hint": "ㄹ at the bottom sounds 'l'.",
+   "example": {
+    "word": "물",
+    "meaning": "water"
+   }
+  },
+  {
+   "char": "강",
+   "romaji": "gang",
+   "script": "hangul",
+   "row": "batchim",
+   "group": "basic",
+   "order": 43,
+   "say": "강",
+   "hint": "ㅇ at the bottom sounds 'ng'.",
+   "example": {
+    "word": "강",
+    "meaning": "river"
+   }
+  },
+  {
+   "char": "옷",
+   "romaji": "ot",
+   "script": "hangul",
+   "row": "batchim",
+   "group": "basic",
+   "order": 44,
+   "say": "옷",
+   "hint": "ㅅ at the bottom sounds 't'.",
+   "example": {
+    "word": "옷",
+    "meaning": "clothes"
+   }
+  },
+  {
+   "char": "책",
+   "romaji": "chaek",
+   "script": "hangul",
+   "row": "batchim",
+   "group": "basic",
+   "order": 45,
+   "say": "책",
+   "hint": "ㄱ at the bottom sounds 'k'.",
+   "example": {
+    "word": "책",
+    "meaning": "book"
+   }
+  }
+ ]
+}

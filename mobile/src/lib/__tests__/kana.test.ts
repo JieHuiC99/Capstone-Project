@@ -1,4 +1,4 @@
-import { buildQuiz, rowLabel, type Kana } from "../kana";
+import { buildQuiz, letterWord, rowLabel, scriptInfo, soundOf, type Kana } from "../kana";
 
 jest.mock("../api", () => ({ apiFetch: jest.fn() }));
 
@@ -52,5 +52,33 @@ describe("FR-CONT-02 kana quiz", () => {
     expect(rowLabel(k("あ", "a"))).toBe("Vowels");
     expect(rowLabel(k("か", "ka", "ka"))).toBe("KA row");
     expect(rowLabel(k("きゃ", "kya", "き", "yoon"))).toBe("き + ゃゅょ");
+  });
+});
+
+describe("FR-LANG-02 alphabets of other languages", () => {
+  const hangul = (char: string, romaji: string, row: string, say?: string): Kana => ({
+    ...k(char, romaji, row),
+    script: "hangul",
+    say: say ?? null,
+  });
+
+  test("test_FR_LANG_02_hangul_letters_speak_their_syllable", () => {
+    expect(soundOf(hangul("ㄱ", "g/k", "consonants-1", "가"))).toBe("가");
+    expect(soundOf(hangul("밥", "bap", "batchim"))).toBe("밥");
+    expect(soundOf(k("あ", "a"))).toBe("あ");
+  });
+
+  test("test_FR_LANG_02_script_labels_and_wording", () => {
+    expect(scriptInfo("hangul").native).toBe("한글");
+    expect(scriptInfo("hiragana").label).toBe("Hiragana");
+    expect(scriptInfo("pinyin").label).toBe("pinyin"); // unknown scripts still render
+    expect(letterWord("katakana")).toBe("kana");
+    expect(letterWord("hangul")).toBe("letter");
+  });
+
+  test("test_FR_LANG_02_hangul_row_labels", () => {
+    expect(rowLabel(hangul("ㄱ", "g/k", "consonants-1"))).toBe("Consonants");
+    expect(rowLabel(hangul("ㅑ", "ya", "y-vowels"))).toBe("Y vowels");
+    expect(rowLabel(hangul("밥", "bap", "batchim"))).toBe("Batchim");
   });
 });

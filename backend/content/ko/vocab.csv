@@ -1,0 +1,158 @@
+expression,reading,meaning,pos,level
+학생,haksaeng,student,noun,K1
+선생님,seonsaengnim,teacher,noun,K1
+학교,hakgyo,school,noun,K1
+친구,chingu,friend,noun,K1
+가족,gajok,family,noun,K1
+어머니,eomeoni,mother,noun,K1
+아버지,abeoji,father,noun,K1
+동생,dongsaeng,younger sibling,noun,K1
+사람,saram,person,noun,K1
+이름,ireum,name,noun,K1
+나라,nara,country,noun,K1
+한국,hanguk,Korea,noun,K1
+한국어,hangugeo,Korean (language),noun,K1
+영어,yeongeo,English (language),noun,K1
+일본,ilbon,Japan,noun,K1
+중국,jungguk,China,noun,K1
+말레이시아,malleisia,Malaysia,noun,K1
+집,jip,"house, home",noun,K1
+방,bang,room,noun,K1
+회사,hoesa,company,noun,K1
+병원,byeongwon,hospital,noun,K1
+은행,eunhaeng,bank,noun,K1
+식당,sikdang,restaurant,noun,K1
+카페,kape,café,noun,K1
+가게,gage,shop,noun,K1
+시장,sijang,market,noun,K1
+도서관,doseogwan,library,noun,K1
+공원,gongwon,park,noun,K1
+역,yeok,station,noun,K1
+화장실,hwajangsil,toilet,noun,K1
+물,mul,water,noun,K1
+커피,keopi,coffee,noun,K1
+차,cha,tea; car,noun,K1
+우유,uyu,milk,noun,K1
+주스,juseu,juice,noun,K1
+밥,bap,"rice, meal",noun,K1
+빵,ppang,bread,noun,K1
+사과,sagwa,apple,noun,K1
+김치,gimchi,kimchi,noun,K1
+고기,gogi,meat,noun,K1
+케이크,keikeu,cake,noun,K1
+책,chaek,book,noun,K1
+가방,gabang,bag,noun,K1
+의자,uija,chair,noun,K1
+전화,jeonhwa,telephone,noun,K1
+시계,sigye,"clock, watch",noun,K1
+컴퓨터,keompyuteo,computer,noun,K1
+돈,don,money,noun,K1
+카드,kadeu,card,noun,K1
+현금,hyeongeum,cash,noun,K1
+옷,ot,clothes,noun,K1
+신발,sinbal,shoes,noun,K1
+오늘,oneul,today,noun,K1
+내일,naeil,tomorrow,noun,K1
+어제,eoje,yesterday,noun,K1
+아침,achim,morning; breakfast,noun,K1
+점심,jeomsim,lunch,noun,K1
+저녁,jeonyeok,evening; dinner,noun,K1
+시간,sigan,time; hour,noun,K1
+주말,jumal,weekend,noun,K1
+월요일,woryoil,Monday,noun,K1
+일요일,iryoil,Sunday,noun,K1
+날씨,nalssi,weather,noun,K1
+비,bi,rain,noun,K1
+눈,nun,snow; eye,noun,K1
+영화,yeonghwa,movie,noun,K1
+음악,eumak,music,noun,K1
+노래,norae,song,noun,K1
+운동,undong,exercise,noun,K1
+여행,yeohaeng,travel,noun,K1
+공부,gongbu,study,noun,K1
+버스,beoseu,bus,noun,K1
+지하철,jihacheol,subway,noun,K1
+택시,taeksi,taxi,noun,K1
+길,gil,"road, way",noun,K1
+왼쪽,oenjjok,left,noun,K1
+오른쪽,oreunjjok,right,noun,K1
+앞,ap,front,noun,K1
+뒤,dwi,"back, behind",noun,K1
+하나,hana,one (native Korean),number,K1
+둘,dul,two (native Korean),number,K1
+셋,set,three (native Korean),number,K1
+넷,net,four (native Korean),number,K1
+가다,gada,to go,verb,K1
+오다,oda,to come,verb,K1
+먹다,meokda,to eat,verb,K1
+마시다,masida,to drink,verb,K1
+보다,boda,"to see, to watch",verb,K1
+하다,hada,to do,verb,K1
+자다,jada,to sleep,verb,K1
+읽다,ikda,to read,verb,K1
+쓰다,sseuda,to write; to use,verb,K1
+듣다,deutda,to listen,verb,K1
+말하다,malhada,to speak,verb,K1
+사다,sada,to buy,verb,K1
+만나다,mannada,to meet,verb,K1
+좋아하다,joahada,to like,verb,K1
+공부하다,gongbuhada,to study,verb,K1
+일하다,ilhada,to work,verb,K1
+있다,itda,"to be, to have",verb,K1
+없다,eopda,"to not be, to not have",verb,K1
+좋다,jota,to be good,adjective,K1
+나쁘다,nappeuda,to be bad,adjective,K1
+크다,keuda,to be big,adjective,K1
+작다,jakda,to be small,adjective,K1
+많다,manta,to be many,adjective,K1
+맛있다,masitda,to be delicious,adjective,K1
+비싸다,bissada,to be expensive,adjective,K1
+싸다,ssada,to be cheap,adjective,K1
+덥다,deopda,to be hot (weather),adjective,K1
+춥다,chupda,to be cold (weather),adjective,K1
+재미있다,jaemiitda,to be fun,adjective,K1
+바쁘다,bappeuda,to be busy,adjective,K1
+예쁘다,yeppeuda,to be pretty,adjective,K1
+안녕하세요,annyeonghaseyo,hello,expression,K1
+감사합니다,gamsahamnida,thank you,expression,K1
+죄송합니다,joesonghamnida,I am sorry,expression,K1
+네,ne,yes,expression,K1
+아니요,aniyo,no,expression,K1
+주세요,juseyo,please give me,expression,K1
+얼마예요,eolmayeyo,how much is it?,expression,K1
+어디,eodi,where,pronoun,K1
+누구,nugu,who,pronoun,K1
+무엇,mueot,what,pronoun,K1
+언제,eonje,when,pronoun,K1
+저,jeo,I (polite),pronoun,K1
+우리,uri,"we, our",pronoun,K1
+경찰서,gyeongchalseo,police station,noun,K2
+우체국,ucheguk,post office,noun,K2
+약국,yakguk,pharmacy,noun,K2
+선물,seonmul,"present, gift",noun,K2
+생일,saengil,birthday,noun,K2
+취미,chwimi,hobby,noun,K2
+계절,gyejeol,season,noun,K2
+봄,bom,spring,noun,K2
+여름,yeoreum,summer,noun,K2
+가을,gaeul,autumn,noun,K2
+겨울,gyeoul,winter,noun,K2
+기분,gibun,"mood, feeling",noun,K2
+감기,gamgi,a cold,noun,K2
+약속,yaksok,"appointment, promise",noun,K2
+문제,munje,"problem, question",noun,K2
+배우다,baeuda,to learn,verb,K2
+가르치다,gareuchida,to teach,verb,K2
+기다리다,gidarida,to wait,verb,K2
+도와주다,dowajuda,to help,verb,K2
+타다,tada,"to ride, to take (transport)",verb,K2
+걷다,geotda,to walk,verb,K2
+일어나다,ireonada,to get up,verb,K2
+쉬다,swida,to rest,verb,K2
+빠르다,ppareuda,to be fast,adjective,K2
+느리다,neurida,to be slow,adjective,K2
+가깝다,gakkapda,to be near,adjective,K2
+멀다,meolda,to be far,adjective,K2
+쉽다,swipda,to be easy,adjective,K2
+어렵다,eoryeopda,to be difficult,adjective,K2
+조용하다,joyonghada,to be quiet,adjective,K2

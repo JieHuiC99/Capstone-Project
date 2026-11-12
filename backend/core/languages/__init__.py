@@ -56,14 +56,21 @@ def register(pack: LanguagePack) -> LanguagePack:
     for level in pack.levels:
         assert len(level) == 2, level
         for other in _PACKS.values():
-            assert level not in other.levels, f"{level} already belongs to {other.code}"
+            taken = other.code != pack.code and level in other.levels
+            assert not taken, f"{level} already belongs to {other.code}"
     _PACKS[pack.code] = pack
     return pack
 
 
+_loaded = False
+
+
 def _load() -> None:
-    if _PACKS:
+    # A flag, not "is _PACKS empty": importing one pack module directly registers it early.
+    global _loaded
+    if _loaded:
         return
+    _loaded = True
     from . import ja  # noqa: F401  (registers itself)
 
     for optional in ("ko", "zh", "en"):

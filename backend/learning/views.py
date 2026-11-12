@@ -8,6 +8,7 @@ from rest_framework.views import APIView
 
 from accounts.models import Profile
 from core.languages import levels_of
+from core.languages.learner import learner_levels
 
 from . import kana_lessons
 from .models import Card, Item
@@ -127,13 +128,15 @@ class KanaView(APIView):
                 "id": item.pk,
                 **{
                     k: item.content.get(k)
-                    for k in ("char", "romaji", "script", "row", "group", "example", "hint")
+                    for k in ("char", "romaji", "script", "row", "group", "example", "hint", "say")
                 },
                 "state": states.get(item.pk),
             }
-            for item in Item.objects.filter(kind=Item.Kind.KANA, added_by__isnull=True).order_by(
-                "sequence", "id"
-            )
+            for item in Item.objects.filter(
+                kind=Item.Kind.KANA,
+                added_by__isnull=True,
+                level__in=learner_levels(request.user.id),
+            ).order_by("sequence", "id")
         ]
         return Response({"kana": kana})
 

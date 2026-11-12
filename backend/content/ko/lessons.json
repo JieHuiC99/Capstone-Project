@@ -1,0 +1,123 @@
+{
+ "source": "Authored for this project",
+ "lessons": [
+  {
+   "id": "ko01-vowels",
+   "script": "hangul",
+   "language": "ko",
+   "title": "Basic vowels",
+   "kana": [
+    "ㅏ",
+    "ㅓ",
+    "ㅗ",
+    "ㅜ",
+    "ㅡ",
+    "ㅣ"
+   ]
+  },
+  {
+   "id": "ko02-y-vowels",
+   "script": "hangul",
+   "language": "ko",
+   "title": "Vowels with y",
+   "kana": [
+    "ㅑ",
+    "ㅕ",
+    "ㅛ",
+    "ㅠ"
+   ]
+  },
+  {
+   "id": "ko03-consonants-1",
+   "script": "hangul",
+   "language": "ko",
+   "title": "Consonants ㄱ ㄴ ㄷ ㄹ ㅁ",
+   "kana": [
+    "ㄱ",
+    "ㄴ",
+    "ㄷ",
+    "ㄹ",
+    "ㅁ"
+   ]
+  },
+  {
+   "id": "ko04-consonants-2",
+   "script": "hangul",
+   "language": "ko",
+   "title": "Consonants ㅂ ㅅ ㅇ ㅈ ㅎ",
+   "kana": [
+    "ㅂ",
+    "ㅅ",
+    "ㅇ",
+    "ㅈ",
+    "ㅎ"
+   ]
+  },
+  {
+   "id": "ko05-aspirated",
+   "script": "hangul",
+   "language": "ko",
+   "title": "Breathy consonants ㅋ ㅌ ㅍ ㅊ",
+   "kana": [
+    "ㅋ",
+    "ㅌ",
+    "ㅍ",
+    "ㅊ"
+   ]
+  },
+  {
+   "id": "ko06-tense",
+   "script": "hangul",
+   "language": "ko",
+   "title": "Tense consonants ㄲ ㄸ ㅃ ㅆ ㅉ",
+   "kana": [
+    "ㄲ",
+    "ㄸ",
+    "ㅃ",
+    "ㅆ",
+    "ㅉ"
+   ]
+  },
+  {
+   "id": "ko07-vowels-2",
+   "script": "hangul",
+   "language": "ko",
+   "title": "Vowels ㅐ ㅔ ㅒ ㅖ",
+   "kana": [
+    "ㅐ",
+    "ㅔ",
+    "ㅒ",
+    "ㅖ"
+   ]
+  },
+  {
+   "id": "ko08-vowels-3",
+   "script": "hangul",
+   "language": "ko",
+   "title": "Vowels with w",
+   "kana": [
+    "ㅘ",
+    "ㅝ",
+    "ㅙ",
+    "ㅞ",
+    "ㅚ",
+    "ㅟ",
+    "ㅢ"
+   ]
+  },
+  {
+   "id": "ko09-batchim",
+   "script": "hangul",
+   "language": "ko",
+   "title": "Final consonants (batchim)",
+   "kana": [
+    "밥",
+    "산",
+    "물",
+    "강",
+    "옷",
+    "책"
+   ]
+  }
+ ]
+}
