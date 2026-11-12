@@ -252,7 +252,9 @@ function FlipCard({
     transform: [{ perspective: 900 }, { rotateY: `${interpolate(flip.value, [0, 1], [-180, 0])}deg` }],
   }));
   const kana = card.kana;
-  const say = kana?.example?.word ?? card.expression;
+  const mistake = card.mistake;
+  // A mistake card says the corrected sentence; a kana card its example word.
+  const say = mistake ? card.reading : (kana?.example?.word ?? card.expression);
   const meaning = kana
     ? kana.example
       ? `${kana.example.word}: ${kana.example.meaning}`
@@ -271,19 +273,42 @@ function FlipCard({
         style={[styles.card, shadows.lift, front]}
         pointerEvents={revealed ? "none" : "auto"}
       >
-        <Text style={styles.kindTag}>{kana ? kana.script : card.level}</Text>
-        <Text style={[styles.expression, kana ? styles.kanaFace : null]}>{card.expression}</Text>
-        <Text style={styles.hint}>Tap to reveal</Text>
+        <Text style={styles.kindTag}>{mistake ? "Fix the sentence" : kana ? kana.script : card.level}</Text>
+        {mistake ? (
+          <Text style={styles.sentence}>
+            {card.expression.slice(0, mistake.start)}
+            <Text style={styles.wrongPart}>{card.expression.slice(mistake.start, mistake.end)}</Text>
+            {card.expression.slice(mistake.end)}
+          </Text>
+        ) : (
+          <Text style={[styles.expression, kana ? styles.kanaFace : null]}>{card.expression}</Text>
+        )}
+        <Text style={styles.hint}>
+          {mistake ? "From your own message. What should it be? Tap to check." : "Tap to reveal"}
+        </Text>
       </Animated.View>
       <Animated.View
         style={[styles.card, styles.cardBack, shadows.lift, back]}
         pointerEvents={revealed ? "auto" : "none"}
       >
-        <Text style={styles.expression}>{card.expression}</Text>
-        <View style={styles.answer}>
-          <Text style={styles.reading}>{kana ? kana.romaji : card.reading}</Text>
-          <Text style={styles.meaning}>{meaning}</Text>
-        </View>
+        {mistake ? (
+          <View style={styles.answer}>
+            <Text style={styles.sentence}>
+              {card.reading.slice(0, mistake.start)}
+              <Text style={styles.fixedPart}>{mistake.fix}</Text>
+              {card.reading.slice(mistake.start + mistake.fix.length)}
+            </Text>
+            <Text style={styles.meaning}>{card.meaning}</Text>
+          </View>
+        ) : (
+          <>
+            <Text style={styles.expression}>{card.expression}</Text>
+            <View style={styles.answer}>
+              <Text style={styles.reading}>{kana ? kana.romaji : card.reading}</Text>
+              <Text style={styles.meaning}>{meaning}</Text>
+            </View>
+          </>
+        )}
         <PressableScale
           accessibilityRole="button"
           accessibilityLabel="Listen"
@@ -324,6 +349,9 @@ const styles = StyleSheet.create({
   kindTag: { ...type.eyebrow, color: palette.turquoiseDeep },
   expression: { fontSize: 44, fontWeight: "700", color: palette.ink, textAlign: "center" },
   kanaFace: { fontSize: 76 },
+  sentence: { fontSize: 26, lineHeight: 36, fontWeight: "700", color: palette.ink, textAlign: "center" },
+  wrongPart: { color: palette.danger, textDecorationLine: "underline" },
+  fixedPart: { color: palette.success, textDecorationLine: "underline" },
   hint: { ...type.micro },
   answer: { alignItems: "center", gap: 6 },
   reading: { fontSize: 24, fontFamily: fonts.bold, color: palette.purpleDeep },

@@ -53,7 +53,12 @@ def introduce_new_cards(profile: Profile, now: datetime | None = None) -> int:
     if not profile.level:
         return 0
     now = now or timezone.now()
-    created_today = Card.objects.filter(user=profile, created_at__gte=start_of_day(now)).count()
+    # Cards made from the learner's own mistakes (FR-FSRS-06) don't use up new-word slots.
+    created_today = (
+        Card.objects.filter(user=profile, created_at__gte=start_of_day(now))
+        .exclude(item__kind=Item.Kind.GRAMMAR, item__added_by__isnull=False)
+        .count()
+    )
     allowance = settings.FSRS_NEW_CARDS_PER_DAY - created_today
     if allowance <= 0:
         return 0

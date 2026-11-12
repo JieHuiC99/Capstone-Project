@@ -161,3 +161,12 @@ class KanaLessonCompleteView(APIView):
             s for s in kana_lessons.lesson_statuses(request.user.id) if s["id"] == lesson_id
         )
         return Response({"lesson": lesson, "added": added})
+
+
+class WeakPointsView(APIView):
+    """GET the learner's recurring grammar errors and most-missed words (FR-FSRS-06)."""
+
+    def get(self, request):
+        from .weak_points import weak_points
+
+        return Response(weak_points(request.user.id))

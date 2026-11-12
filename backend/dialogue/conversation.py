@@ -6,6 +6,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from core import languages
+from learning.mistakes import record_grammar_mistakes
 from learning.vocab import add_word
 
 from . import grammar, roleplay
@@ -23,6 +24,13 @@ def _now_iso() -> str:
 def model_history(transcript: list[dict]) -> list[dict]:
     recent = transcript[-HISTORY_MESSAGES:]
     return [{"role": m["role"], "content": m["text"]} for m in recent]
+
+
+def _mistakes_to_cards(conversation: Conversation, entry: dict) -> None:
+    """FR-FSRS-06: rule-based errors in this message become "Fix the sentence" cards."""
+    made = record_grammar_mistakes(conversation.user, entry["text"], entry["feedback"])
+    if made:
+        entry["mistake_cards"] = len(made)
 
 
 def pack_of(conversation: Conversation):
@@ -96,6 +104,7 @@ def roleplay_turn(
     script = conversation.scenario.script
     pack = pack_of(conversation)
     user = learner_entry(text, via, pack)
+    _mistakes_to_cards(conversation, user)
     step = roleplay.advance(script, conversation.state, text)
     fields = {"state": step.state_after}
     added = []
@@ -137,6 +146,7 @@ def chat_turn(
     started = time.perf_counter()
     pack = pack_of(conversation)
     user = learner_entry(text, via, pack)
+    _mistakes_to_cards(conversation, user)
     history = [*model_history(conversation.transcript), {"role": "user", "content": text}]
     reply = generate_reply(pack.chat_prompt(conversation.user.level), history, pack)
     total_ms = round((time.perf_counter() - started) * 1000)

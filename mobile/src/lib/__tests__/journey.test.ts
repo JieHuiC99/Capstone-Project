@@ -13,6 +13,7 @@ const base: Profile = {
   reminder_enabled: false,
   reminder_time: null,
   study_kana: false,
+  mistakes_to_reviews: true,
   consent_version: 1,
   consented_at: "2026-11-10T15:00:00Z",
   retention_study: false,

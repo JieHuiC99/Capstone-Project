@@ -1,4 +1,5 @@
-import { useFocusEffect } from "expo-router";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { router, useFocusEffect, type Href } from "expo-router";
 import { useCallback, useState, type ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -11,6 +12,7 @@ import {
   CenteredLoading,
   ErrorMessage,
   Eyebrow,
+  PressCard,
   Screen,
   StatTile,
 } from "@/components/ui";
@@ -96,6 +98,23 @@ export default function ProgressScreen() {
         <StatTile label="Due now" hint={`${stats.cards.total} cards`}>
           <CountUp value={stats.cards.due_now} style={styles.tileValue} />
         </StatTile>
+      </FadeUp>
+
+      <FadeUp index={2}>
+        <PressCard
+          accessibilityLabel="Open my weak points"
+          onPress={() => router.push("/weak-points" as Href)}
+          tint={palette.purpleSoft}
+          style={styles.weakLink}
+        >
+          <View style={{ flex: 1 }}>
+            <Text style={type.h3}>My weak points</Text>
+            <Text style={[type.body, { fontSize: 14 }]}>
+              Your recurring mistakes, and how their flashcards are going.
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color={palette.purpleDeep} />
+        </PressCard>
       </FadeUp>
 
       <Section
@@ -206,5 +225,6 @@ const styles = StyleSheet.create({
   tileValue: { fontFamily: fonts.black, fontSize: 24, color: palette.ink },
   sectionHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
   big: { fontFamily: fonts.black, fontSize: 30, color: palette.ink },
+  weakLink: { flexDirection: "row", alignItems: "center", gap: 12 },
   badges: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 8 },
 });

@@ -20,6 +20,16 @@ export type ReviewCard = {
     group: "basic" | "dakuten" | "yoon";
     example: { word: string; meaning: string } | null;
   } | null;
+  /** FR-FSRS-06: present for "Fix the sentence" cards made from the learner's own errors. */
+  mistake?: {
+    rule: string;
+    category: string;
+    span: string;
+    fix: string;
+    start: number;
+    end: number;
+    origin: string;
+  } | null;
   state: 1 | 2 | 3; // Learning, Review, Relearning (py-fsrs State)
   due: string;
   last_review: string | null;

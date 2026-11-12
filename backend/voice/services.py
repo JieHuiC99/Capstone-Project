@@ -15,6 +15,7 @@ from accounts.models import Profile
 from core import languages
 from dialogue.conversation import take_turn
 from dialogue.models import Conversation
+from learning.mistakes import record_missed_words
 
 from . import engines, kana
 from .models import PracticeSentence, VoiceAttempt
@@ -52,6 +53,7 @@ def practise(profile: Profile, sentence: PracticeSentence, data: bytes, device: 
     started = time.perf_counter()
     transcript, timings = _recognise(data)
     result = languages.for_level(sentence.level).feedback(sentence.text, transcript)
+    record_missed_words(profile, result.words, "speaking")  # FR-FSRS-06
     attempt = VoiceAttempt.objects.create(
         user=profile,
         kind=VoiceAttempt.Kind.PRACTICE,
@@ -76,6 +78,7 @@ def listen(profile: Profile, sentence: PracticeSentence, answer: str):
     deletion (FR-PRIV-01) removes it with the other attempts.
     """
     result = languages.for_level(sentence.level).feedback(sentence.text, answer)
+    record_missed_words(profile, result.words, "listening")  # FR-FSRS-06
     attempt = VoiceAttempt.objects.create(
         user=profile,
         kind=VoiceAttempt.Kind.LISTENING,

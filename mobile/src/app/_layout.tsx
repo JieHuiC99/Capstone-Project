@@ -101,6 +101,7 @@ function RootNavigator() {
         <Stack.Screen name="chat" options={{ title: "Conversation" }} />
         <Stack.Screen name="practice" options={{ title: "Speaking practice" }} />
         <Stack.Screen name="listening" options={{ title: "Listening" }} />
+        <Stack.Screen name="weak-points" options={{ title: "Weak points" }} />
         <Stack.Screen name="kana" options={{ title: "Hiragana & katakana" }} />
         <Stack.Screen name="kana-lesson/[id]" options={{ title: "Kana lesson" }} />
         <Stack.Screen name="cert/index" options={{ title: "Mock test" }} />

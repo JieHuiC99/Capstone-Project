@@ -7,6 +7,7 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from accounts.models import Profile
+from core import languages
 
 from .models import Card, Item
 
@@ -22,13 +23,15 @@ class AddedWord:
     from_bank: bool  # matched curated content rather than a learner-added item
 
 
-def find_bank_item(expression: str, reading: str) -> Item | None:
+def find_bank_item(expression: str, reading: str, levels: list[str] | None = None) -> Item | None:
     """The curated item for this word, preferring an exact spelling match.
 
     A kana-only spelling (e.g. わかる for 分かる) matches by reading, but only
     when exactly one curated item has that reading (はし could be 橋 or 箸).
     """
     bank = Item.objects.filter(kind=Item.Kind.VOCAB, added_by__isnull=True)
+    if levels is not None:  # only the language being learnt (ADR-011)
+        bank = bank.filter(level__in=levels)
     exact = bank.filter(content__expression=expression).order_by("level", "sequence")
     if reading:
         with_reading = exact.filter(content__reading=reading).first()
@@ -55,7 +58,7 @@ def _learner_item(profile: Profile, expression: str, reading: str, meaning: str)
             return Item.objects.create(
                 added_by=profile,
                 kind=Item.Kind.VOCAB,
-                level=profile.level or Profile.Level.N5,
+                level=profile.level or languages.levels_of(profile.target_language)[0],
                 key=key,
                 content={"expression": expression, "reading": reading, "meaning": meaning},
                 source=LEARNER_SOURCE,
@@ -79,7 +82,7 @@ def card_for_item(profile: Profile, item: Item) -> tuple[Card, bool]:
 
 
 def add_word(profile: Profile, expression: str, reading: str = "", meaning: str = "") -> AddedWord:
-    item = find_bank_item(expression, reading)
+    item = find_bank_item(expression, reading, languages.levels_of(profile.target_language))
     from_bank = item is not None
     if item is None:
         item = _learner_item(profile, expression, reading, meaning)

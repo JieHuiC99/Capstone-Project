@@ -46,6 +46,7 @@ export default function ProfileScreen() {
   const [retention, setRetention] = useState(profile?.desired_retention ?? 0.9);
   const [furigana, setFurigana] = useState(profile?.show_furigana ?? true);
   const [studyKana, setStudyKana] = useState(profile?.study_kana ?? false);
+  const [fromMistakes, setFromMistakes] = useState(profile?.mistakes_to_reviews ?? true);
   const [reminders, setReminders] = useState(profile?.reminder_enabled ?? false);
   const [reminderTime, setReminderTime] = useState(profile?.reminder_time ?? "19:00:00");
   const [error, setError] = useState<ApiError | string | null>(null);
@@ -130,6 +131,7 @@ export default function ProfileScreen() {
         desired_retention: retention,
         show_furigana: furigana,
         study_kana: studyKana,
+        mistakes_to_reviews: fromMistakes,
         reminder_enabled: reminders,
         reminder_time: reminderTime,
       });
@@ -208,6 +210,20 @@ export default function ProfileScreen() {
               <Text style={[type.body, { fontSize: 13 }]}>Show the kana lessons first on Home.</Text>
             </View>
             <Switch value={studyKana} onValueChange={setStudyKana} accessibilityLabel="Start with kana" {...switchProps} />
+          </View>
+          <View style={styles.switchRow}>
+            <View style={{ flex: 1 }}>
+              <Text style={type.bodyStrong}>Turn my mistakes into reviews</Text>
+              <Text style={[type.body, { fontSize: 13 }]}>
+                Grammar slips and missed words come back as flashcards.
+              </Text>
+            </View>
+            <Switch
+              value={fromMistakes}
+              onValueChange={setFromMistakes}
+              accessibilityLabel="Turn my mistakes into reviews"
+              {...switchProps}
+            />
           </View>
           <View style={styles.switchRow}>
             <View style={{ flex: 1 }}>

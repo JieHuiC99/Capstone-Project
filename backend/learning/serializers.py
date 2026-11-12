@@ -13,20 +13,32 @@ class CardSerializer(serializers.ModelSerializer):
     # FR-CONT-02: kana cards carry the script and an example word for the review card.
     kind = serializers.CharField(source="item.kind", read_only=True)
     kana = serializers.SerializerMethodField()
+    # FR-FSRS-06: "Fix the sentence" cards made from the learner's own errors.
+    mistake = serializers.SerializerMethodField()
 
     class Meta:
         model = Card
         fields = [
-            "id", "expression", "reading", "meaning", "level", "kind", "kana",
+            "id", "expression", "reading", "meaning", "level", "kind", "kana", "mistake",
             "state", "due", "last_review",
         ]  # fmt: skip
         read_only_fields = fields
+
+    def get_mistake(self, card: Card) -> dict | None:
+        return _mistake(card)
 
     def get_kana(self, card: Card) -> dict | None:
         if card.item.kind != Item.Kind.KANA:
             return None
         content = card.item.content
         return {key: content.get(key) for key in ("script", "romaji", "row", "group", "example")}
+
+
+def _mistake(card: Card) -> dict | None:
+    if card.item.kind != Item.Kind.GRAMMAR or card.item.added_by_id is None:
+        return None
+    c = card.item.content
+    return {k: c.get(k) for k in ("rule", "category", "span", "fix", "start", "end", "origin")}
 
 
 class ReviewInputSerializer(serializers.Serializer):
