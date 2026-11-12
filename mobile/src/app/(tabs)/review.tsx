@@ -10,7 +10,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
-import { Mascot } from "@/components/mascot";
+import { Lotl } from "@/components/lotl";
 import { JapaneseVoiceNotice, VoiceNotice } from "@/components/voice-notice";
 import { AnimatedBar, Confetti, FadeUp, PressableScale } from "@/components/motion";
 import {
@@ -153,7 +153,7 @@ export default function ReviewScreen() {
       <View style={{ flex: 1 }}>
         <Screen>
           <FadeUp style={styles.done}>
-            <Mascot mood="cheer" size={130} />
+            <Lotl emotion="excited" size="lg" decorative />
             <Title>Session complete!</Title>
             <Body>
               {`You reviewed ${reviewed} card${reviewed === 1 ? "" : "s"}. FSRS has scheduled each one for just before you would forget it.`}

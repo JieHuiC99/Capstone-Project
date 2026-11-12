@@ -13,32 +13,32 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import Ionicons from "@expo/vector-icons/Ionicons";
 
-import { Mascot, type MascotMood } from "@/components/mascot";
+import { Lotl, type LotlEmotion } from "@/components/lotl";
 import { FadeUp, FloatingBlob } from "@/components/motion";
 import { Backdrop, Button, Eyebrow, LinkText, type IconName } from "@/components/ui";
 import { useIntro } from "@/providers/intro-provider";
 import { MAX_CONTENT_WIDTH, palette, type } from "@/theme";
 
-export const SLIDES: { eyebrow: string; title: string; body: string; mood: MascotMood; icon: IconName }[] = [
+export const SLIDES: { eyebrow: string; title: string; body: string; emotion: LotlEmotion; icon: IconName }[] = [
   {
     eyebrow: "Review",
     title: "A few cards a day, at the right time",
     body: "The scheduler shows each word just before you would forget it. Rate how well you remembered and it plans the next review.",
-    mood: "wave",
+    emotion: "happy",
     icon: "albums-outline",
   },
   {
     eyebrow: "Learn",
     title: "Talk, role-play and test yourself",
     body: "Chat with grammar tips, act out a café order, practise speaking aloud, and try a mock exam.",
-    mood: "think",
+    emotion: "thinking",
     icon: "chatbubbles-outline",
   },
   {
     eyebrow: "Progress",
     title: "See yourself improve",
     body: "Your daily goal, streak, recall rate and readiness are worked out from what you actually do. New to the alphabet? Start with the lessons.",
-    mood: "cheer",
+    emotion: "excited",
     icon: "stats-chart-outline",
   },
 ];
@@ -92,7 +92,7 @@ export default function IntroScreen() {
             renderItem={({ item }) => (
               <View style={[styles.slide, { width: pageWidth }]}>
                 <FadeUp style={styles.center}>
-                  <Mascot mood={item.mood} size={150} />
+                  <Lotl emotion={item.emotion} size="lg" />
                 </FadeUp>
                 <FadeUp index={1} style={styles.center}>
                   <View style={styles.iconBadge}>

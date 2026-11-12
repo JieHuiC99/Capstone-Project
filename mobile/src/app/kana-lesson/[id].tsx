@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 
-import { Mascot } from "@/components/mascot";
+import { Lotl } from "@/components/lotl";
 import {
   AnimatedBar,
   Confetti,
@@ -418,7 +418,7 @@ function Done({
   return (
     <View>
       <FadeUp style={{ alignItems: "center", gap: 10 }}>
-        <Mascot mood="cheer" size={130} />
+        <Lotl emotion="excited" size="lg" decorative />
         <Text style={type.h1}>よくできました!</Text>
         {score.total ? (
           <Body>

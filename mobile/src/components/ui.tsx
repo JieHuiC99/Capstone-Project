@@ -14,7 +14,7 @@ import {
   type ViewStyle,
 } from "react-native";
 
-import { Mascot } from "@/components/mascot";
+import { Lotl, type LotlEmotion } from "@/components/lotl";
 import { FadeUp, PressableScale } from "@/components/motion";
 import {
   MAX_CONTENT_WIDTH,
@@ -309,23 +309,28 @@ export function ChoiceGroup<T extends string | number>({
   );
 }
 
-/** Full-screen loading: Musubi thinking. */
+/** Full-screen loading: Lotl thinking. */
 export function CenteredLoading({ label = "Loading…" }: { label?: string }) {
   return (
     <Backdrop>
       <View style={styles.centered} accessibilityLabel={label}>
-        <Mascot mood="think" size={96} />
+        <Lotl emotion="thinking" size="md" decorative />
         <Text style={styles.body}>{label}</Text>
       </View>
     </Backdrop>
   );
 }
 
-/** Friendly empty state with the mascot. */
-export function EmptyState({ title, body, children }: PropsWithChildren<{ title: string; body?: string }>) {
+/** Friendly empty state with Lotl (sleepy by default: nothing to do here). */
+export function EmptyState({
+  title,
+  body,
+  emotion = "sleepy",
+  children,
+}: PropsWithChildren<{ title: string; body?: string; emotion?: LotlEmotion }>) {
   return (
     <FadeUp style={styles.empty}>
-      <Mascot mood="sleepy" size={104} />
+      <Lotl emotion={emotion} size="md" decorative />
       <Text style={[type.h2, { textAlign: "center" }]}>{title}</Text>
       {body ? <Text style={[styles.body, { textAlign: "center" }]}>{body}</Text> : null}
       {children}

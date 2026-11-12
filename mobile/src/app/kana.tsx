@@ -4,7 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 
-import { Mascot } from "@/components/mascot";
+import { Lotl } from "@/components/lotl";
 import { VoiceNotice } from "@/components/voice-notice";
 import { AnimatedBar, Confetti, FadeUp, PressableScale, usePop, usePulse, useShake } from "@/components/motion";
 import {
@@ -288,7 +288,7 @@ function Quiz({ kana }: { kana: Kana[] }) {
     return (
       <FadeUp style={{ gap: 14 }}>
         <Card style={{ alignItems: "center" }}>
-          <Mascot mood="think" size={96} />
+          <Lotl emotion="thinking" size="md" decorative />
           <Text style={type.h2}>Quick quiz</Text>
           <Body>10 questions: read the letter, or find the letter for a sound.</Body>
           <View style={styles.switchRow}>
@@ -324,7 +324,7 @@ function Quiz({ kana }: { kana: Kana[] }) {
     return (
       <View>
         <FadeUp style={{ alignItems: "center", gap: 10 }}>
-          <Mascot mood={score >= questions.length * 0.7 ? "cheer" : "think"} size={120} />
+          <Lotl emotion={score >= questions.length * 0.7 ? "excited" : "encouraging"} size="lg" decorative />
           <Text style={type.h1}>
             {score} / {questions.length}
           </Text>

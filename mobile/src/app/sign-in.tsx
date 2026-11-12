@@ -3,7 +3,7 @@ import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Mascot } from "@/components/mascot";
+import { Lotl } from "@/components/lotl";
 import { FadeUp, FloatingBlob, Underline } from "@/components/motion";
 import { Body, Button, Card, Chip, ErrorMessage, Field, LinkText, Screen, Title } from "@/components/ui";
 import { fonts, palette } from "@/theme";
@@ -58,7 +58,7 @@ export default function SignInScreen() {
           duration={6800}
         />
         <FadeUp style={styles.brand}>
-          <Mascot mood="wave" size={112} />
+          <Lotl emotion="happy" size="sm" />
           <Text style={styles.brandMark}>Lotl</Text>
           <Underline width={130} />
           <Text style={styles.brandName}>Speak it. Keep it.</Text>

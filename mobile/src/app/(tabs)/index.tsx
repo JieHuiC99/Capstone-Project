@@ -3,7 +3,7 @@ import { router, useFocusEffect, type Href } from "expo-router";
 import { useCallback, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
-import { Mascot } from "@/components/mascot";
+import { Lotl } from "@/components/lotl";
 import { BadgeMedal } from "@/components/badge-medal";
 import { Confetti, CountUp, FadeUp, FloatingBlob, ProgressRing } from "@/components/motion";
 import { Button, Card, Chip, Eyebrow, PressCard, Screen, StatTile } from "@/components/ui";
@@ -85,7 +85,7 @@ export default function HomeScreen() {
             </View>
           ) : null}
         </View>
-        <Mascot mood={today?.goal_met ? "cheer" : "wave"} size={92} />
+        <Lotl emotion={today?.goal_met ? "excited" : "happy"} size="md" decorative />
       </FadeUp>
 
       {fresh.length ? (
