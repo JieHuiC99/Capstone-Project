@@ -4,7 +4,8 @@ All scheduling arithmetic is delegated to py-fsrs; this module translates
 between database rows and fsrs objects and applies each rating atomically.
 """
 
-from datetime import datetime
+import hashlib
+from datetime import datetime, timedelta
 from importlib.metadata import version
 from uuid import UUID
 
@@ -26,6 +27,39 @@ def scheduler_for(profile: Profile) -> fsrs.Scheduler:
         desired_retention=profile.desired_retention,
         enable_fuzzing=settings.FSRS_ENABLE_FUZZING,
     )
+
+
+# --- NFR-EVAL-02: Leitner baseline arm -----------------------------------------------
+LEITNER_DAYS = {1: 1, 2: 2, 3: 4, 4: 8, 5: 16}  # box -> days until the next review
+LEITNER_RELEARN = timedelta(minutes=10)  # a forgotten card comes back in the same session
+LEITNER_VERSION = "leitner-v1"
+
+
+def study_arm(profile: Profile, item: Item) -> str:
+    """The card's arm: a stable hash of (learner, item), so it never changes and does not
+    depend on order. Only consenting learners' vocabulary is split, and only when the
+    study is switched on (EVAL_SCHEDULER_SPLIT > 0)."""
+    split = settings.EVAL_SCHEDULER_SPLIT
+    if split <= 0 or not profile.retention_study or item.kind != Item.Kind.VOCAB:
+        return Card.Scheduler.FSRS
+    digest = hashlib.sha256(f"{profile.user_id}:{item.pk}".encode()).digest()
+    share = int.from_bytes(digest[:8], "big") / 2**64
+    return Card.Scheduler.LEITNER if share < split else Card.Scheduler.FSRS
+
+
+def leitner_next(box: int | None, rating: int, now: datetime) -> tuple[int, datetime]:
+    """Classic Leitner: forgotten → box 1 (seen again shortly); hard → same box;
+    good → next box; easy → two boxes up. Box n waits 1, 2, 4, 8 or 16 days."""
+    box = box or 0
+    if rating == fsrs.Rating.Again:
+        return 1, now + LEITNER_RELEARN
+    if rating == fsrs.Rating.Hard:
+        box = max(box, 1)
+    elif rating == fsrs.Rating.Good:
+        box = min(box + 1, 5)
+    else:
+        box = min(box + 2, 5)
+    return box, now + timedelta(days=LEITNER_DAYS[box])
 
 
 def to_fsrs(card: Card) -> fsrs.Card:
@@ -71,7 +105,15 @@ def introduce_new_cards(profile: Profile, now: datetime | None = None) -> int:
         .order_by("sequence", "id")[:allowance]
     )
     new_cards = [
-        Card(user=profile, item=item, state=Card.State.LEARNING, step=0, due=now) for item in items
+        Card(
+            user=profile,
+            item=item,
+            state=Card.State.LEARNING,
+            step=0,
+            due=now,
+            scheduler=study_arm(profile, item),
+        )
+        for item in items
     ]
     # ignore_conflicts: a concurrent request may already have created the card.
     Card.objects.bulk_create(new_cards, ignore_conflicts=True)
@@ -122,7 +164,16 @@ def apply_rating(
         card.difficulty = after.difficulty
         card.due = after.due
         card.last_review = after.last_review
-        card.save(update_fields=["state", "step", "stability", "difficulty", "due", "last_review"])
+        version_used = SCHEDULER_VERSION
+        if card.scheduler == Card.Scheduler.LEITNER:
+            # Same FSRS memory estimate (for predictions), but Leitner sets the date.
+            card.leitner_box, card.due = leitner_next(card.leitner_box, rating, now)
+            version_used = f"{LEITNER_VERSION}+{SCHEDULER_VERSION}"[:40]
+        card.save(
+            update_fields=[
+                "state", "step", "stability", "difficulty", "due", "last_review", "leitner_box",
+            ]
+        )  # fmt: skip
 
         log = ReviewLog.objects.create(
             user_id=user_id,
@@ -136,7 +187,8 @@ def apply_rating(
             stability_after=card.stability,
             difficulty_after=card.difficulty,
             due_after=card.due,
-            scheduler_version=SCHEDULER_VERSION,
+            scheduler_version=version_used,
+            scheduler=card.scheduler,
             client_review_id=client_review_id,
         )
     return card, log

@@ -69,6 +69,13 @@ class Card(models.Model):
         REVIEW = 2, "Review"
         RELEARNING = 3, "Relearning"
 
+    class Scheduler(models.TextChoices):
+        """Which policy sets the due date (NFR-EVAL-02, ADR-010). FSRS is the product;
+        Leitner is the baseline arm of the controlled retention study, off by default."""
+
+        FSRS = "fsrs", "FSRS"
+        LEITNER = "leitner", "Leitner baseline"
+
     user = models.ForeignKey(
         Profile, on_delete=models.CASCADE, db_column="user_id", related_name="cards"
     )
@@ -80,6 +87,10 @@ class Card(models.Model):
     due = models.DateTimeField()
     last_review = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    # NFR-EVAL-02: the study arm, fixed when the card is created. Leitner cards keep an
+    # FSRS memory state too (so both arms have predictions); only their due date differs.
+    scheduler = models.CharField(max_length=8, choices=Scheduler.choices, default=Scheduler.FSRS)
+    leitner_box = models.PositiveSmallIntegerField(null=True, blank=True)
 
     class Meta:
         db_table = "cards"
@@ -121,6 +132,10 @@ class ReviewLog(models.Model):
     difficulty_after = models.FloatField()
     due_after = models.DateTimeField()
     scheduler_version = models.CharField(max_length=40)
+    # The arm that set due_after (NFR-EVAL-02); "fsrs" for every card outside the study.
+    scheduler = models.CharField(
+        max_length=8, choices=Card.Scheduler.choices, default=Card.Scheduler.FSRS
+    )
     # Set by the app for every rating; makes re-sent offline ratings idempotent (FR-FSRS-05).
     client_review_id = models.UUIDField(null=True, blank=True)
 
