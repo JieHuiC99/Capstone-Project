@@ -4,7 +4,7 @@ import { AnimatedTabBar, type TabSpec } from "@/components/tab-bar";
 import { fonts, palette } from "@/theme";
 
 const TABS: (TabSpec & { header: string })[] = [
-  { name: "index", title: "Home", header: "Language Coach", icon: "home-outline", iconActive: "home" },
+  { name: "index", title: "Home", header: "Lotl", icon: "home-outline", iconActive: "home" },
   { name: "review", title: "Review", header: "Review", icon: "albums-outline", iconActive: "albums" },
   { name: "learn", title: "Learn", header: "Learn", icon: "chatbubbles-outline", iconActive: "chatbubbles" },
   { name: "progress", title: "Progress", header: "Progress", icon: "stats-chart-outline", iconActive: "stats-chart" },

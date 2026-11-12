@@ -63,8 +63,8 @@ export default function OnboardingScreen() {
         <Mascot mood="wave" size={84} />
       </FadeUp>
       <Body>
-        Choose the JLPT level you are working towards. Your practice and flashcards will match it. You
-        can change this later in your profile.
+        Choose the level you are working towards. Your practice and flashcards will match it. You can
+        change this later in your profile.
       </Body>
       <ChoiceGroup
         options={levels.map((l, i) => ({ ...l, icon: LEVEL_ICON[i] ?? LEVEL_ICON[1] }))}

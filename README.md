@@ -1,4 +1,7 @@
-# Multimodal Conversational AI for Language Learning
+# Lotl
+
+*Speak it. Keep it.* Lotl is the app built for this project. Its axolotl mascot regrows what
+it loses, the way FSRS brings words back before you forget them ([brand guide](docs/brand/README.md)).
 
 **A Multimodal Conversational AI Approach for Language Learning with Voice Practice and FSRS-Based Revision**
 
@@ -162,7 +165,7 @@ laptop's LAN IP (for example `http://192.168.1.20:8000`), not `localhost`.
 2. Supabase → Authentication → Sign In / Providers → **Google**: enable it and
    paste the client ID and client secret. Never put these in the repository.
 3. Supabase → Authentication → URL Configuration → **Redirect URLs**: add
-   `exp://**` (Expo Go during development) and `languagecoach://**` (a
+   `exp://**` (Expo Go during development) and `lotl://**` (a
    standalone build).
 
 ## Run on an Android phone (no firewall or security changes)

@@ -13,6 +13,10 @@
 from django.contrib import admin
 from django.urls import include, path
 
+admin.site.site_header = "Lotl admin"
+admin.site.site_title = "Lotl admin"
+admin.site.index_title = "Learning data"
+
 urlpatterns = [
     path("api/", include("core.urls")),
     path("api/", include("accounts.urls")),

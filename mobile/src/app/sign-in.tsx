@@ -59,9 +59,9 @@ export default function SignInScreen() {
         />
         <FadeUp style={styles.brand}>
           <Mascot mood="wave" size={112} />
-          <Text style={styles.brandMark}>日本語</Text>
+          <Text style={styles.brandMark}>Lotl</Text>
           <Underline width={130} />
-          <Text style={styles.brandName}>Language Coach</Text>
+          <Text style={styles.brandName}>Speak it. Keep it.</Text>
         </FadeUp>
         <FadeUp index={1} style={styles.chips}>
           <Chip icon="albums-outline" label="Flashcards" tone="purple" />
@@ -71,7 +71,7 @@ export default function SignInScreen() {
       </View>
       <FadeUp index={2}>
         <Title>Welcome back</Title>
-        <Body>Practise Japanese conversation, speaking and revision for the JLPT.</Body>
+        <Body>Practise conversation, speaking and revision for your language exam.</Body>
       </FadeUp>
       <FadeUp index={3}>
       <Card>

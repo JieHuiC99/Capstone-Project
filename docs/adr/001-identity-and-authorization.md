@@ -93,7 +93,7 @@
 - **Ethics and privacy:** Django never sees passwords; it stores the UUID, not
   the email. Data API exposure of personal data is closed by RLS.
 - **Usability:** Supabase provides email confirmation and password-reset
-  flows; reset links need the app's deep-link scheme (`languagecoach://`).
+  flows; reset links need the app's deep-link scheme (`lotl://`).
 - **Cost and maintainability:** no extra services. The verifier must follow
   Supabase signing-key changes; the configuration is environment-driven.
 - **Report correction:** the final report should state that per-user query

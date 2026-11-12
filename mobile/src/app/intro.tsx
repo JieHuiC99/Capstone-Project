@@ -30,14 +30,14 @@ export const SLIDES: { eyebrow: string; title: string; body: string; mood: Masco
   {
     eyebrow: "Learn",
     title: "Talk, role-play and test yourself",
-    body: "Chat in Japanese with grammar tips, act out a café order, practise speaking aloud, and try a mock JLPT test.",
+    body: "Chat with grammar tips, act out a café order, practise speaking aloud, and try a mock exam.",
     mood: "think",
     icon: "chatbubbles-outline",
   },
   {
     eyebrow: "Progress",
     title: "See yourself improve",
-    body: "Your daily goal, streak, recall rate and readiness are worked out from what you actually do. New to Japanese? Start with kana.",
+    body: "Your daily goal, streak, recall rate and readiness are worked out from what you actually do. New to the alphabet? Start with the lessons.",
     mood: "cheer",
     icon: "stats-chart-outline",
   },
