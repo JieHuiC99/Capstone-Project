@@ -1,0 +1,106 @@
+{
+  "source": "Authored for this project from HSK 1 vocabulary and grammar",
+  "licence": "Project-authored; same licence as the repository",
+  "sentences": [
+    {
+      "level": "H1",
+      "text": "你好！我叫小明。",
+      "meaning": "Hello! My name is Xiaoming."
+    },
+    {
+      "level": "H1",
+      "text": "我是学生。",
+      "meaning": "I am a student."
+    },
+    {
+      "level": "H1",
+      "text": "你叫什么名字？",
+      "meaning": "What is your name?"
+    },
+    {
+      "level": "H1",
+      "text": "我去学校。",
+      "meaning": "I go to school."
+    },
+    {
+      "level": "H1",
+      "text": "我喜欢喝茶。",
+      "meaning": "I like drinking tea."
+    },
+    {
+      "level": "H1",
+      "text": "今天天气很好。",
+      "meaning": "The weather is nice today."
+    },
+    {
+      "level": "H1",
+      "text": "我有两个朋友。",
+      "meaning": "I have two friends."
+    },
+    {
+      "level": "H1",
+      "text": "这是我的书。",
+      "meaning": "This is my book."
+    },
+    {
+      "level": "H1",
+      "text": "你想吃什么？",
+      "meaning": "What would you like to eat?"
+    },
+    {
+      "level": "H1",
+      "text": "我想喝一杯咖啡。",
+      "meaning": "I would like a cup of coffee."
+    },
+    {
+      "level": "H1",
+      "text": "现在几点？",
+      "meaning": "What time is it now?"
+    },
+    {
+      "level": "H1",
+      "text": "我在家看电视。",
+      "meaning": "I watch TV at home."
+    },
+    {
+      "level": "H1",
+      "text": "明天我去北京。",
+      "meaning": "Tomorrow I am going to Beijing."
+    },
+    {
+      "level": "H1",
+      "text": "这个苹果多少钱？",
+      "meaning": "How much is this apple?"
+    },
+    {
+      "level": "H1",
+      "text": "我会说汉语。",
+      "meaning": "I can speak Chinese."
+    },
+    {
+      "level": "H1",
+      "text": "他是我的老师。",
+      "meaning": "He is my teacher."
+    },
+    {
+      "level": "H1",
+      "text": "我们坐出租车去吧。",
+      "meaning": "Let's take a taxi."
+    },
+    {
+      "level": "H1",
+      "text": "谢谢你！不客气。",
+      "meaning": "Thank you! You're welcome."
+    },
+    {
+      "level": "H1",
+      "text": "我很高兴认识你。",
+      "meaning": "I am happy to meet you."
+    },
+    {
+      "level": "H1",
+      "text": "对不起，没关系。",
+      "meaning": "Sorry. It doesn't matter."
+    }
+  ]
+}

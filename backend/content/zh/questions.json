@@ -1,0 +1,200 @@
+{
+  "source": "Authored for this project from HSK 1 grammar points (measure words, 很 + adjective, question particles, 了)",
+  "licence": "Project-authored; same licence as the repository",
+  "grammar": [
+    {
+      "id": "zh-g01",
+      "level": "H1",
+      "prompt": "我有三（ ）书。",
+      "options": [
+        "本",
+        "个",
+        "张",
+        "杯"
+      ],
+      "answer": 0,
+      "explain": "Books are counted with 本."
+    },
+    {
+      "id": "zh-g02",
+      "level": "H1",
+      "prompt": "我想喝一（ ）咖啡。",
+      "options": [
+        "杯",
+        "本",
+        "张",
+        "只"
+      ],
+      "answer": 0,
+      "explain": "A cup of a drink: 杯."
+    },
+    {
+      "id": "zh-g03",
+      "level": "H1",
+      "prompt": "我家有（ ）个人。",
+      "options": [
+        "两",
+        "二",
+        "第二",
+        "二十"
+      ],
+      "answer": 0,
+      "explain": "Before a measure word, 2 is 两, not 二."
+    },
+    {
+      "id": "zh-g04",
+      "level": "H1",
+      "prompt": "他（ ）高兴。",
+      "options": [
+        "很",
+        "是",
+        "有",
+        "在"
+      ],
+      "answer": 0,
+      "explain": "Adjectives follow 很 directly; no 是 is needed."
+    },
+    {
+      "id": "zh-g05",
+      "level": "H1",
+      "prompt": "你是学生（ ）？",
+      "options": [
+        "吗",
+        "呢",
+        "的",
+        "了"
+      ],
+      "answer": 0,
+      "explain": "吗 turns a statement into a yes/no question."
+    },
+    {
+      "id": "zh-g06",
+      "level": "H1",
+      "prompt": "我是老师，你（ ）？",
+      "options": [
+        "呢",
+        "吗",
+        "了",
+        "和"
+      ],
+      "answer": 0,
+      "explain": "呢 asks 'and you?'."
+    },
+    {
+      "id": "zh-g07",
+      "level": "H1",
+      "prompt": "我（ ）北京。",
+      "options": [
+        "去",
+        "是",
+        "很",
+        "的"
+      ],
+      "answer": 0,
+      "explain": "去 + place: to go to a place."
+    },
+    {
+      "id": "zh-g08",
+      "level": "H1",
+      "prompt": "我（ ）家看电视。",
+      "options": [
+        "在",
+        "是",
+        "去",
+        "有"
+      ],
+      "answer": 0,
+      "explain": "在 + place before the verb: where the action happens."
+    },
+    {
+      "id": "zh-g09",
+      "level": "H1",
+      "prompt": "这是我（ ）书。",
+      "options": [
+        "的",
+        "了",
+        "吗",
+        "呢"
+      ],
+      "answer": 0,
+      "explain": "的 marks possession: 我的书."
+    },
+    {
+      "id": "zh-g10",
+      "level": "H1",
+      "prompt": "昨天我买（ ）一本书。",
+      "options": [
+        "了",
+        "的",
+        "吗",
+        "呢"
+      ],
+      "answer": 0,
+      "explain": "了 after the verb marks a completed action."
+    },
+    {
+      "id": "zh-g11",
+      "level": "H1",
+      "prompt": "我（ ）喝咖啡。",
+      "options": [
+        "不",
+        "没",
+        "很",
+        "是"
+      ],
+      "answer": 0,
+      "explain": "不 negates a habit or preference."
+    },
+    {
+      "id": "zh-g12",
+      "level": "H1",
+      "prompt": "桌子上有一（ ）猫。",
+      "options": [
+        "只",
+        "本",
+        "杯",
+        "张"
+      ],
+      "answer": 0,
+      "explain": "Animals like cats are counted with 只."
+    }
+  ],
+  "free_text": [
+    {
+      "id": "zh-t01",
+      "level": "H1",
+      "prompt": "Translate into Chinese: I am a student.",
+      "references": [
+        "我是学生。",
+        "我是一个学生。"
+      ]
+    },
+    {
+      "id": "zh-t02",
+      "level": "H1",
+      "prompt": "Translate into Chinese: I would like a cup of tea.",
+      "references": [
+        "我想喝一杯茶。",
+        "我要一杯茶。"
+      ]
+    },
+    {
+      "id": "zh-t03",
+      "level": "H1",
+      "prompt": "Translate into Chinese: Thank you, goodbye.",
+      "references": [
+        "谢谢，再见。",
+        "谢谢你，再见。"
+      ]
+    },
+    {
+      "id": "zh-t04",
+      "level": "H1",
+      "prompt": "Translate into Chinese: Where is the station?",
+      "references": [
+        "火车站在哪儿？",
+        "车站在哪儿？"
+      ]
+    }
+  ]
+}

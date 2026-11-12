@@ -1,0 +1,116 @@
+{
+ "source": "Authored for this project",
+ "lessons": [
+  {
+   "id": "zh01-tones",
+   "script": "pinyin",
+   "title": "The four tones",
+   "kana": [
+    "mā",
+    "má",
+    "mǎ",
+    "mà",
+    "ma"
+   ]
+  },
+  {
+   "id": "zh02-finals-1",
+   "script": "pinyin",
+   "title": "Simple vowels",
+   "kana": [
+    "a",
+    "o",
+    "e",
+    "i",
+    "u",
+    "ü"
+   ]
+  },
+  {
+   "id": "zh03-initials-1",
+   "script": "pinyin",
+   "title": "Lip sounds b p m f",
+   "kana": [
+    "b",
+    "p",
+    "m",
+    "f"
+   ]
+  },
+  {
+   "id": "zh04-initials-2",
+   "script": "pinyin",
+   "title": "Tongue-tip sounds d t n l",
+   "kana": [
+    "d",
+    "t",
+    "n",
+    "l"
+   ]
+  },
+  {
+   "id": "zh05-initials-3",
+   "script": "pinyin",
+   "title": "Back sounds g k h",
+   "kana": [
+    "g",
+    "k",
+    "h"
+   ]
+  },
+  {
+   "id": "zh06-initials-4",
+   "script": "pinyin",
+   "title": "Flat-tongue sounds j q x",
+   "kana": [
+    "j",
+    "q",
+    "x"
+   ]
+  },
+  {
+   "id": "zh07-initials-5",
+   "script": "pinyin",
+   "title": "Curled-tongue sounds zh ch sh r",
+   "kana": [
+    "zh",
+    "ch",
+    "sh",
+    "r"
+   ]
+  },
+  {
+   "id": "zh08-initials-6",
+   "script": "pinyin",
+   "title": "Teeth sounds z c s",
+   "kana": [
+    "z",
+    "c",
+    "s"
+   ]
+  },
+  {
+   "id": "zh09-finals-2",
+   "script": "pinyin",
+   "title": "Vowel pairs",
+   "kana": [
+    "ai",
+    "ei",
+    "ao",
+    "ou"
+   ]
+  },
+  {
+   "id": "zh10-finals-3",
+   "script": "pinyin",
+   "title": "Nasal endings",
+   "kana": [
+    "an",
+    "en",
+    "ang",
+    "eng",
+    "ong"
+   ]
+  }
+ ]
+}

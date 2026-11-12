@@ -12,3 +12,5 @@ fsrs>=6.0                     # py-fsrs: FSRS spaced-repetition scheduler (ADR-0
 requests>=2.32                # HTTP client: local Ollama, Supabase JWKS and Admin API
 transitions>=0.9              # finite-state machines for roleplay scenarios (FR-RP-01)
 janome>=0.5                   # pure-Python Japanese tokeniser with IPADIC (ADR-006; was fugashi)
+jieba>=0.42                   # pure-Python Chinese word segmentation, MIT (FR-LANG-03, ADR-011)
+pypinyin>=0.53                # pure-Python Hanzi to pinyin, MIT (FR-LANG-03)

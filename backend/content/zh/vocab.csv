@@ -1,0 +1,177 @@
+expression,reading,meaning,pos,level,measure
+我,wǒ,"I, me",pronoun,H1,
+你,nǐ,you,pronoun,H1,
+他,tā,"he, him",pronoun,H1,
+她,tā,"she, her",pronoun,H1,
+我们,wǒmen,"we, us",pronoun,H1,
+这,zhè,this,pronoun,H1,
+那,nà,that,pronoun,H1,
+谁,shéi,who,pronoun,H1,
+什么,shénme,what,pronoun,H1,
+哪儿,nǎr,where,pronoun,H1,
+人,rén,person,noun,H1,个
+朋友,péngyou,friend,noun,H1,个
+老师,lǎoshī,teacher,noun,H1,位
+学生,xuésheng,student,noun,H1,个
+同学,tóngxué,classmate,noun,H1,个
+医生,yīshēng,doctor,noun,H1,位
+爸爸,bàba,father,noun,H1,
+妈妈,māma,mother,noun,H1,
+儿子,érzi,son,noun,H1,个
+女儿,nǚ'ér,daughter,noun,H1,个
+家,jiā,"home, family",noun,H1,个
+学校,xuéxiào,school,noun,H1,所
+医院,yīyuàn,hospital,noun,H1,家
+饭店,fàndiàn,restaurant,noun,H1,家
+商店,shāngdiàn,shop,noun,H1,家
+火车站,huǒchēzhàn,railway station,noun,H1,个
+机场,jīchǎng,airport,noun,H1,个
+中国,Zhōngguó,China,noun,H1,
+北京,Běijīng,Beijing,noun,H1,
+汉语,Hànyǔ,Chinese (language),noun,H1,
+字,zì,"character, word",noun,H1,个
+书,shū,book,noun,H1,本
+桌子,zhuōzi,"table, desk",noun,H1,张
+椅子,yǐzi,chair,noun,H1,把
+电脑,diànnǎo,computer,noun,H1,台
+电视,diànshì,television,noun,H1,台
+电影,diànyǐng,film,noun,H1,部
+衣服,yīfu,clothes,noun,H1,件
+杯子,bēizi,"cup, glass",noun,H1,个
+钱,qián,money,noun,H1,
+水,shuǐ,water,noun,H1,杯
+茶,chá,tea,noun,H1,杯
+咖啡,kāfēi,coffee,noun,H1,杯
+米饭,mǐfàn,cooked rice,noun,H1,碗
+菜,cài,"dish, vegetable",noun,H1,个
+水果,shuǐguǒ,fruit,noun,H1,
+苹果,píngguǒ,apple,noun,H1,个
+猫,māo,cat,noun,H1,只
+狗,gǒu,dog,noun,H1,只
+出租车,chūzūchē,taxi,noun,H1,辆
+飞机,fēijī,aeroplane,noun,H1,架
+天气,tiānqì,weather,noun,H1,
+今天,jīntiān,today,noun,H1,
+明天,míngtiān,tomorrow,noun,H1,
+昨天,zuótiān,yesterday,noun,H1,
+上午,shàngwǔ,morning,noun,H1,
+中午,zhōngwǔ,noon,noun,H1,
+下午,xiàwǔ,afternoon,noun,H1,
+年,nián,year,noun,H1,
+月,yuè,month,noun,H1,
+日,rì,day (of the month),noun,H1,
+星期,xīngqī,week,noun,H1,
+点,diǎn,o'clock,noun,H1,
+分钟,fēnzhōng,minute,noun,H1,
+现在,xiànzài,now,noun,H1,
+时候,shíhou,"time, moment",noun,H1,
+名字,míngzi,name,noun,H1,个
+一,yī,one,number,H1,
+二,èr,two,number,H1,
+三,sān,three,number,H1,
+四,sì,four,number,H1,
+五,wǔ,five,number,H1,
+六,liù,six,number,H1,
+七,qī,seven,number,H1,
+八,bā,eight,number,H1,
+九,jiǔ,nine,number,H1,
+十,shí,ten,number,H1,
+两,liǎng,two (before a measure word),number,H1,
+几,jǐ,how many,number,H1,
+多少,duōshao,"how many, how much",pronoun,H1,
+个,gè,(general measure word),measure,H1,
+本,běn,(measure word for books),measure,H1,
+杯,bēi,(measure word: a cup of),measure,H1,
+块,kuài,yuan (money); piece,measure,H1,
+岁,suì,years old,measure,H1,
+是,shì,to be,verb,H1,
+有,yǒu,to have; there is,verb,H1,
+在,zài,to be at; at,verb,H1,
+叫,jiào,to be called,verb,H1,
+去,qù,to go,verb,H1,
+来,lái,to come,verb,H1,
+回,huí,to return,verb,H1,
+看,kàn,"to look, to watch",verb,H1,
+听,tīng,to listen,verb,H1,
+说,shuō,to speak,verb,H1,
+读,dú,to read,verb,H1,
+写,xiě,to write,verb,H1,
+吃,chī,to eat,verb,H1,
+喝,hē,to drink,verb,H1,
+买,mǎi,to buy,verb,H1,
+做,zuò,"to do, to make",verb,H1,
+开,kāi,to open; to drive,verb,H1,
+坐,zuò,to sit; to take (transport),verb,H1,
+住,zhù,to live (somewhere),verb,H1,
+学习,xuéxí,to study,verb,H1,
+工作,gōngzuò,to work; job,verb,H1,
+睡觉,shuìjiào,to sleep,verb,H1,
+打电话,dǎ diànhuà,to make a phone call,verb,H1,
+喜欢,xǐhuan,to like,verb,H1,
+想,xiǎng,to want; to think,verb,H1,
+会,huì,can (learnt skill),verb,H1,
+能,néng,can (be able to),verb,H1,
+认识,rènshi,to know (a person),verb,H1,
+爱,ài,to love,verb,H1,
+好,hǎo,good,adjective,H1,
+大,dà,big,adjective,H1,
+小,xiǎo,small,adjective,H1,
+多,duō,"many, much",adjective,H1,
+少,shǎo,"few, little",adjective,H1,
+冷,lěng,cold,adjective,H1,
+热,rè,hot,adjective,H1,
+高兴,gāoxìng,happy,adjective,H1,
+漂亮,piàoliang,beautiful,adjective,H1,
+很,hěn,very,adverb,H1,
+太,tài,too,adverb,H1,
+都,dōu,"all, both",adverb,H1,
+不,bù,not,adverb,H1,
+没,méi,not (have),adverb,H1,
+和,hé,and,conjunction,H1,
+的,de,(possessive particle),particle,H1,
+了,le,(completed action / change),particle,H1,
+吗,ma,(question particle),particle,H1,
+呢,ne,(follow-up question particle),particle,H1,
+你好,nǐ hǎo,hello,expression,H1,
+谢谢,xièxie,thank you,expression,H1,
+不客气,bú kèqi,you are welcome,expression,H1,
+对不起,duìbuqǐ,sorry,expression,H1,
+没关系,méi guānxi,it does not matter,expression,H1,
+再见,zàijiàn,goodbye,expression,H1,
+请,qǐng,please,verb,H1,
+妻子,qīzi,wife,noun,H2,
+丈夫,zhàngfu,husband,noun,H2,
+孩子,háizi,child,noun,H2,个
+公司,gōngsī,company,noun,H2,家
+房间,fángjiān,room,noun,H2,个
+手机,shǒujī,mobile phone,noun,H2,部
+报纸,bàozhǐ,newspaper,noun,H2,份
+鸡蛋,jīdàn,egg,noun,H2,个
+西瓜,xīguā,watermelon,noun,H2,个
+牛奶,niúnǎi,milk,noun,H2,杯
+羊肉,yángròu,mutton,noun,H2,
+鱼,yú,fish,noun,H2,条
+公共汽车,gōnggòng qìchē,bus,noun,H2,辆
+路,lù,road,noun,H2,条
+颜色,yánsè,colour,noun,H2,种
+生日,shēngrì,birthday,noun,H2,个
+时间,shíjiān,time,noun,H2,
+旅游,lǚyóu,to travel,verb,H2,
+运动,yùndòng,to exercise; sport,verb,H2,
+跑步,pǎobù,to run,verb,H2,
+游泳,yóuyǒng,to swim,verb,H2,
+唱歌,chànggē,to sing,verb,H2,
+跳舞,tiàowǔ,to dance,verb,H2,
+等,děng,to wait,verb,H2,
+找,zhǎo,to look for,verb,H2,
+懂,dǒng,to understand,verb,H2,
+贵,guì,expensive,adjective,H2,
+便宜,piányi,cheap,adjective,H2,
+忙,máng,busy,adjective,H2,
+累,lèi,tired,adjective,H2,
+快,kuài,fast,adjective,H2,
+慢,màn,slow,adjective,H2,
+远,yuǎn,far,adjective,H2,
+近,jìn,near,adjective,H2,
+非常,fēicháng,extremely,adverb,H2,
+真,zhēn,really,adverb,H2,

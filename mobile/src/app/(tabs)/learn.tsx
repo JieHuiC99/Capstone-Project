@@ -66,6 +66,7 @@ const ACTIVITIES: Activity[] = [
 
 const ALPHABETS: Record<string, Pick<Activity, "title" | "description">> = {
   ko: { title: "Hangul 한글", description: "New to Korean? Learn the letters and how they join into syllable blocks." },
+  zh: { title: "Pinyin and tones 拼音", description: "New to Chinese? Learn the sounds of Mandarin and hear the four tones." },
 };
 
 /** All practice activities in one place (Learn tab). */

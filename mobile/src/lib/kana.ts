@@ -94,6 +94,12 @@ export const SCRIPTS: Record<string, { label: string; native: string; glyph: str
     glyph: "한",
     blurb: "The Korean alphabet: consonants and vowels that join into one block per syllable.",
   },
+  pinyin: {
+    label: "Pinyin",
+    native: "拼音",
+    glyph: "ā",
+    blurb: "How Chinese characters are spelt in Latin letters: start sounds, vowels and the four tones.",
+  },
 };
 
 export const scriptInfo = (script: string) =>
@@ -103,7 +109,8 @@ export const scriptInfo = (script: string) =>
 export const soundOf = (kana: Kana) => kana.say || kana.char;
 
 /** The word for one letter in this script, for instructions ("Tap a kana", "Tap a letter"). */
-export const letterWord = (script: string) => (script === "hiragana" || script === "katakana" ? "kana" : "letter");
+export const letterWord = (script: string) =>
+  script === "hiragana" || script === "katakana" ? "kana" : script === "pinyin" ? "sound" : "letter";
 
 /** Row label for the chart, e.g. "ka" -> "K row"; yoon rows are labelled by their base kana. */
 export function rowLabel(kana: Kana): string {

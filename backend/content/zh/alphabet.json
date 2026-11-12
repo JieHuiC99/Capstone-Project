@@ -1,0 +1,580 @@
+{
+ "source": "Authored for this project (Hanyu Pinyin initials, finals and tones; memory hints written by the developer)",
+ "licence": "Project-authored; same licence as the repository",
+ "kana": [
+  {
+   "char": "mā",
+   "romaji": "1st tone",
+   "script": "pinyin",
+   "row": "tones",
+   "group": "basic",
+   "order": 0,
+   "say": "妈",
+   "hint": "First tone: high and level, like singing one note.",
+   "example": {
+    "word": "妈妈",
+    "meaning": "mother"
+   }
+  },
+  {
+   "char": "má",
+   "romaji": "2nd tone",
+   "script": "pinyin",
+   "row": "tones",
+   "group": "basic",
+   "order": 1,
+   "say": "麻",
+   "hint": "Second tone: rising, like asking 'what?'.",
+   "example": {
+    "word": "麻",
+    "meaning": "hemp; numb"
+   }
+  },
+  {
+   "char": "mǎ",
+   "romaji": "3rd tone",
+   "script": "pinyin",
+   "row": "tones",
+   "group": "basic",
+   "order": 2,
+   "say": "马",
+   "hint": "Third tone: dips low, then rises.",
+   "example": {
+    "word": "马",
+    "meaning": "horse"
+   }
+  },
+  {
+   "char": "mà",
+   "romaji": "4th tone",
+   "script": "pinyin",
+   "row": "tones",
+   "group": "basic",
+   "order": 3,
+   "say": "骂",
+   "hint": "Fourth tone: falls sharply, like a firm 'No!'.",
+   "example": {
+    "word": "骂",
+    "meaning": "to scold"
+   }
+  },
+  {
+   "char": "ma",
+   "romaji": "neutral tone",
+   "script": "pinyin",
+   "row": "tones",
+   "group": "basic",
+   "order": 4,
+   "say": "吗",
+   "hint": "Neutral tone: short and light, no mark.",
+   "example": {
+    "word": "吗",
+    "meaning": "(question particle)"
+   }
+  },
+  {
+   "char": "a",
+   "romaji": "ā",
+   "script": "pinyin",
+   "row": "finals-1",
+   "group": "basic",
+   "order": 5,
+   "say": "啊",
+   "hint": "Open your mouth wide: 'ah'.",
+   "example": {
+    "word": "八",
+    "meaning": "eight"
+   }
+  },
+  {
+   "char": "o",
+   "romaji": "ō",
+   "script": "pinyin",
+   "row": "finals-1",
+   "group": "basic",
+   "order": 6,
+   "say": "喔",
+   "hint": "Round lips: 'aw'.",
+   "example": {
+    "word": "我",
+    "meaning": "I, me"
+   }
+  },
+  {
+   "char": "e",
+   "romaji": "ē",
+   "script": "pinyin",
+   "row": "finals-1",
+   "group": "basic",
+   "order": 7,
+   "say": "鹅",
+   "hint": "Like 'uh' with the throat open.",
+   "example": {
+    "word": "喝",
+    "meaning": "to drink"
+   }
+  },
+  {
+   "char": "i",
+   "romaji": "ī",
+   "script": "pinyin",
+   "row": "finals-1",
+   "group": "basic",
+   "order": 8,
+   "say": "衣",
+   "hint": "Like 'ee' in 'see'.",
+   "example": {
+    "word": "七",
+    "meaning": "seven"
+   }
+  },
+  {
+   "char": "u",
+   "romaji": "ū",
+   "script": "pinyin",
+   "row": "finals-1",
+   "group": "basic",
+   "order": 9,
+   "say": "乌",
+   "hint": "Like 'oo' in 'food'.",
+   "example": {
+    "word": "五",
+    "meaning": "five"
+   }
+  },
+  {
+   "char": "ü",
+   "romaji": "ǖ",
+   "script": "pinyin",
+   "row": "finals-1",
+   "group": "basic",
+   "order": 10,
+   "say": "迂",
+   "hint": "Say 'ee' with rounded lips.",
+   "example": {
+    "word": "女儿",
+    "meaning": "daughter"
+   }
+  },
+  {
+   "char": "b",
+   "romaji": "bō",
+   "script": "pinyin",
+   "row": "initials-1",
+   "group": "basic",
+   "order": 11,
+   "say": "玻",
+   "hint": "Initial (start sound). Like a soft 'b', no breath.",
+   "example": {
+    "word": "爸爸",
+    "meaning": "father"
+   }
+  },
+  {
+   "char": "p",
+   "romaji": "pō",
+   "script": "pinyin",
+   "row": "initials-1",
+   "group": "basic",
+   "order": 12,
+   "say": "坡",
+   "hint": "Initial (start sound). Like 'p' with a puff of air.",
+   "example": {
+    "word": "朋友",
+    "meaning": "friend"
+   }
+  },
+  {
+   "char": "m",
+   "romaji": "mō",
+   "script": "pinyin",
+   "row": "initials-1",
+   "group": "basic",
+   "order": 13,
+   "say": "摸",
+   "hint": "Initial (start sound). Like 'm'.",
+   "example": {
+    "word": "妈妈",
+    "meaning": "mother"
+   }
+  },
+  {
+   "char": "f",
+   "romaji": "fō",
+   "script": "pinyin",
+   "row": "initials-1",
+   "group": "basic",
+   "order": 14,
+   "say": "佛",
+   "hint": "Initial (start sound). Like 'f'.",
+   "example": {
+    "word": "飞机",
+    "meaning": "aeroplane"
+   }
+  },
+  {
+   "char": "d",
+   "romaji": "dē",
+   "script": "pinyin",
+   "row": "initials-2",
+   "group": "basic",
+   "order": 15,
+   "say": "得",
+   "hint": "Initial (start sound). A soft 'd', no breath.",
+   "example": {
+    "word": "大",
+    "meaning": "big"
+   }
+  },
+  {
+   "char": "t",
+   "romaji": "tē",
+   "script": "pinyin",
+   "row": "initials-2",
+   "group": "basic",
+   "order": 16,
+   "say": "特",
+   "hint": "Initial (start sound). 't' with a puff of air.",
+   "example": {
+    "word": "他",
+    "meaning": "he"
+   }
+  },
+  {
+   "char": "n",
+   "romaji": "nē",
+   "script": "pinyin",
+   "row": "initials-2",
+   "group": "basic",
+   "order": 17,
+   "say": "讷",
+   "hint": "Initial (start sound). Like 'n'.",
+   "example": {
+    "word": "你",
+    "meaning": "you"
+   }
+  },
+  {
+   "char": "l",
+   "romaji": "lē",
+   "script": "pinyin",
+   "row": "initials-2",
+   "group": "basic",
+   "order": 18,
+   "say": "勒",
+   "hint": "Initial (start sound). Like 'l'.",
+   "example": {
+    "word": "老师",
+    "meaning": "teacher"
+   }
+  },
+  {
+   "char": "g",
+   "romaji": "gē",
+   "script": "pinyin",
+   "row": "initials-3",
+   "group": "basic",
+   "order": 19,
+   "say": "哥",
+   "hint": "Initial (start sound). A soft 'g', no breath.",
+   "example": {
+    "word": "狗",
+    "meaning": "dog"
+   }
+  },
+  {
+   "char": "k",
+   "romaji": "kē",
+   "script": "pinyin",
+   "row": "initials-3",
+   "group": "basic",
+   "order": 20,
+   "say": "科",
+   "hint": "Initial (start sound). 'k' with a puff of air.",
+   "example": {
+    "word": "看",
+    "meaning": "to look"
+   }
+  },
+  {
+   "char": "h",
+   "romaji": "hē",
+   "script": "pinyin",
+   "row": "initials-3",
+   "group": "basic",
+   "order": 21,
+   "say": "喝",
+   "hint": "Initial (start sound). A rough 'h' from the throat.",
+   "example": {
+    "word": "好",
+    "meaning": "good"
+   }
+  },
+  {
+   "char": "j",
+   "romaji": "jī",
+   "script": "pinyin",
+   "row": "initials-4",
+   "group": "basic",
+   "order": 22,
+   "say": "基",
+   "hint": "Initial (start sound). Like 'j' in 'jeep', tongue flat.",
+   "example": {
+    "word": "家",
+    "meaning": "home"
+   }
+  },
+  {
+   "char": "q",
+   "romaji": "qī",
+   "script": "pinyin",
+   "row": "initials-4",
+   "group": "basic",
+   "order": 23,
+   "say": "欺",
+   "hint": "Initial (start sound). Like 'ch' in 'cheese', with breath.",
+   "example": {
+    "word": "去",
+    "meaning": "to go"
+   }
+  },
+  {
+   "char": "x",
+   "romaji": "xī",
+   "script": "pinyin",
+   "row": "initials-4",
+   "group": "basic",
+   "order": 24,
+   "say": "希",
+   "hint": "Initial (start sound). Like 'sh' with a smile.",
+   "example": {
+    "word": "学生",
+    "meaning": "student"
+   }
+  },
+  {
+   "char": "zh",
+   "romaji": "zhī",
+   "script": "pinyin",
+   "row": "initials-5",
+   "group": "basic",
+   "order": 25,
+   "say": "知",
+   "hint": "Initial (start sound). 'j' with the tongue curled back.",
+   "example": {
+    "word": "中国",
+    "meaning": "China"
+   }
+  },
+  {
+   "char": "ch",
+   "romaji": "chī",
+   "script": "pinyin",
+   "row": "initials-5",
+   "group": "basic",
+   "order": 26,
+   "say": "吃",
+   "hint": "Initial (start sound). 'ch' with the tongue curled back.",
+   "example": {
+    "word": "吃",
+    "meaning": "to eat"
+   }
+  },
+  {
+   "char": "sh",
+   "romaji": "shī",
+   "script": "pinyin",
+   "row": "initials-5",
+   "group": "basic",
+   "order": 27,
+   "say": "诗",
+   "hint": "Initial (start sound). 'sh' with the tongue curled back.",
+   "example": {
+    "word": "书",
+    "meaning": "book"
+   }
+  },
+  {
+   "char": "r",
+   "romaji": "rì",
+   "script": "pinyin",
+   "row": "initials-5",
+   "group": "basic",
+   "order": 28,
+   "say": "日",
+   "hint": "Initial (start sound). Like the 's' in 'pleasure'.",
+   "example": {
+    "word": "人",
+    "meaning": "person"
+   }
+  },
+  {
+   "char": "z",
+   "romaji": "zī",
+   "script": "pinyin",
+   "row": "initials-6",
+   "group": "basic",
+   "order": 29,
+   "say": "资",
+   "hint": "Initial (start sound). Like 'ds' in 'kids'.",
+   "example": {
+    "word": "字",
+    "meaning": "character"
+   }
+  },
+  {
+   "char": "c",
+   "romaji": "cī",
+   "script": "pinyin",
+   "row": "initials-6",
+   "group": "basic",
+   "order": 30,
+   "say": "雌",
+   "hint": "Initial (start sound). Like 'ts' in 'cats', with breath.",
+   "example": {
+    "word": "菜",
+    "meaning": "dish"
+   }
+  },
+  {
+   "char": "s",
+   "romaji": "sī",
+   "script": "pinyin",
+   "row": "initials-6",
+   "group": "basic",
+   "order": 31,
+   "say": "思",
+   "hint": "Initial (start sound). Like 's'.",
+   "example": {
+    "word": "四",
+    "meaning": "four"
+   }
+  },
+  {
+   "char": "ai",
+   "romaji": "āi",
+   "script": "pinyin",
+   "row": "finals-2",
+   "group": "basic",
+   "order": 32,
+   "say": "哀",
+   "hint": "Like 'eye'.",
+   "example": {
+    "word": "爱",
+    "meaning": "to love"
+   }
+  },
+  {
+   "char": "ei",
+   "romaji": "ēi",
+   "script": "pinyin",
+   "row": "finals-2",
+   "group": "basic",
+   "order": 33,
+   "say": "诶",
+   "hint": "Like 'ay' in 'say'.",
+   "example": {
+    "word": "北京",
+    "meaning": "Beijing"
+   }
+  },
+  {
+   "char": "ao",
+   "romaji": "āo",
+   "script": "pinyin",
+   "row": "finals-2",
+   "group": "basic",
+   "order": 34,
+   "say": "凹",
+   "hint": "Like 'ow' in 'cow'.",
+   "example": {
+    "word": "好",
+    "meaning": "good"
+   }
+  },
+  {
+   "char": "ou",
+   "romaji": "ōu",
+   "script": "pinyin",
+   "row": "finals-2",
+   "group": "basic",
+   "order": 35,
+   "say": "欧",
+   "hint": "Like 'oh'.",
+   "example": {
+    "word": "狗",
+    "meaning": "dog"
+   }
+  },
+  {
+   "char": "an",
+   "romaji": "ān",
+   "script": "pinyin",
+   "row": "finals-3",
+   "group": "basic",
+   "order": 36,
+   "say": "安",
+   "hint": "'ah' + n.",
+   "example": {
+    "word": "饭店",
+    "meaning": "restaurant"
+   }
+  },
+  {
+   "char": "en",
+   "romaji": "ēn",
+   "script": "pinyin",
+   "row": "finals-3",
+   "group": "basic",
+   "order": 37,
+   "say": "恩",
+   "hint": "'uh' + n.",
+   "example": {
+    "word": "人",
+    "meaning": "person"
+   }
+  },
+  {
+   "char": "ang",
+   "romaji": "āng",
+   "script": "pinyin",
+   "row": "finals-3",
+   "group": "basic",
+   "order": 38,
+   "say": "昂",
+   "hint": "'ah' + ng, as in 'song'.",
+   "example": {
+    "word": "忙",
+    "meaning": "busy"
+   }
+  },
+  {
+   "char": "eng",
+   "romaji": "ēng",
+   "script": "pinyin",
+   "row": "finals-3",
+   "group": "basic",
+   "order": 39,
+   "say": "鞥",
+   "hint": "'uh' + ng.",
+   "example": {
+    "word": "冷",
+    "meaning": "cold"
+   }
+  },
+  {
+   "char": "ong",
+   "romaji": "ōng",
+   "script": "pinyin",
+   "row": "finals-3",
+   "group": "basic",
+   "order": 40,
+   "say": "翁",
+   "hint": "'oo' + ng.",
+   "example": {
+    "word": "中国",
+    "meaning": "China"
+   }
+  }
+ ]
+}

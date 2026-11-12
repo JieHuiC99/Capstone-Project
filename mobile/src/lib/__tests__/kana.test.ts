@@ -71,9 +71,11 @@ describe("FR-LANG-02 alphabets of other languages", () => {
   test("test_FR_LANG_02_script_labels_and_wording", () => {
     expect(scriptInfo("hangul").native).toBe("한글");
     expect(scriptInfo("hiragana").label).toBe("Hiragana");
-    expect(scriptInfo("pinyin").label).toBe("pinyin"); // unknown scripts still render
+    expect(scriptInfo("cyrillic").label).toBe("cyrillic"); // unknown scripts still render
     expect(letterWord("katakana")).toBe("kana");
     expect(letterWord("hangul")).toBe("letter");
+    expect(letterWord("pinyin")).toBe("sound");
+    expect(scriptInfo("pinyin").native).toBe("拼音");
   });
 
   test("test_FR_LANG_02_hangul_row_labels", () => {

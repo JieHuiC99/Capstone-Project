@@ -1,0 +1,240 @@
+{
+  "slug": "zh-cafe-order",
+  "title": "在咖啡馆点东西 (Ordering at a café)",
+  "level": "H1",
+  "version": 1,
+  "description": "You walk into a café in Beijing. Say how many people you are, order a drink, decide on cake and pay.",
+  "partner_role": "服务员 (café staff)",
+  "start": "greet",
+  "states": {
+    "greet": {
+      "line": "欢迎光临！请问几位？",
+      "hint": "Say how many people you are, e.g. 两位。 or 一个人。",
+      "redirect": "对不起，请问几位？（比如：两位。）",
+      "intents": [
+        {
+          "name": "say_count",
+          "description": "says how many people",
+          "examples": [
+            "一个人。",
+            "两位。"
+          ],
+          "patterns": [
+            "一个人",
+            "一位",
+            "两位",
+            "三位",
+            "四位",
+            "五位",
+            "两个人",
+            "三个人",
+            "四个人",
+            "五个人",
+            "一个",
+            "两个",
+            "三个",
+            "四个",
+            "五个",
+            "1个",
+            "2个",
+            "3个",
+            "4个",
+            "5个",
+            "1位",
+            "2位",
+            "3位",
+            "我一个",
+            "就我"
+          ],
+          "next": "order_drink"
+        }
+      ]
+    },
+    "order_drink": {
+      "line": "请坐。您想喝什么？",
+      "hint": "Order a drink, e.g. 我要一杯咖啡。 (茶 = tea, 果汁 = juice)",
+      "redirect": "对不起，您想喝什么？我们有咖啡、茶和果汁。",
+      "intents": [
+        {
+          "name": "order_coffee",
+          "description": "orders coffee",
+          "examples": [
+            "我要一杯咖啡。"
+          ],
+          "patterns": [
+            "咖啡",
+            "拿铁",
+            "美式"
+          ],
+          "next": "hot_or_iced"
+        },
+        {
+          "name": "order_tea",
+          "description": "orders tea",
+          "examples": [
+            "我要一杯茶。"
+          ],
+          "patterns": [
+            "茶"
+          ],
+          "next": "ask_cake"
+        },
+        {
+          "name": "order_juice",
+          "description": "orders juice",
+          "examples": [
+            "我要果汁。"
+          ],
+          "patterns": [
+            "果汁",
+            "橙汁"
+          ],
+          "next": "ask_cake"
+        }
+      ]
+    },
+    "hot_or_iced": {
+      "line": "要热的还是冰的？",
+      "hint": "Choose hot (热的) or iced (冰的), e.g. 冰的，谢谢。",
+      "redirect": "对不起，要热的还是冰的？",
+      "intents": [
+        {
+          "name": "hot",
+          "description": "wants hot",
+          "examples": [
+            "热的。"
+          ],
+          "patterns": [
+            "热"
+          ],
+          "next": "ask_cake"
+        },
+        {
+          "name": "iced",
+          "description": "wants iced",
+          "examples": [
+            "冰的。"
+          ],
+          "patterns": [
+            "冰",
+            "凉"
+          ],
+          "next": "ask_cake"
+        }
+      ]
+    },
+    "ask_cake": {
+      "line": "还要蛋糕吗？我们有巧克力蛋糕和芝士蛋糕。",
+      "hint": "Say no with 不要了，谢谢, or ask for a cake, e.g. 我要芝士蛋糕。",
+      "redirect": "还要蛋糕吗？",
+      "intents": [
+        {
+          "name": "decline",
+          "description": "does not want cake",
+          "examples": [
+            "不要了，谢谢。"
+          ],
+          "patterns": [
+            "不要",
+            "不用",
+            "不了"
+          ],
+          "next": "pay"
+        },
+        {
+          "name": "chocolate",
+          "description": "orders chocolate cake",
+          "examples": [
+            "我要巧克力蛋糕。"
+          ],
+          "patterns": [
+            "巧克力"
+          ],
+          "next": "pay"
+        },
+        {
+          "name": "cheese",
+          "description": "orders cheesecake",
+          "examples": [
+            "我要芝士蛋糕。"
+          ],
+          "patterns": [
+            "芝士",
+            "奶酪"
+          ],
+          "next": "pay"
+        }
+      ]
+    },
+    "pay": {
+      "line": "一共三十五块。您用手机付还是现金？",
+      "hint": "Say how you will pay: 用手机。 or 现金。",
+      "redirect": "对不起，您用手机付还是现金？",
+      "intents": [
+        {
+          "name": "phone",
+          "description": "pays by phone",
+          "examples": [
+            "用手机。"
+          ],
+          "patterns": [
+            "手机",
+            "微信",
+            "支付宝",
+            "扫码",
+            "卡"
+          ],
+          "next": "done"
+        },
+        {
+          "name": "cash",
+          "description": "pays in cash",
+          "examples": [
+            "现金。"
+          ],
+          "patterns": [
+            "现金",
+            "钱"
+          ],
+          "next": "done"
+        }
+      ]
+    },
+    "done": {
+      "final": true,
+      "line": "好的，谢谢！请慢用。"
+    }
+  },
+  "vocabulary": [
+    {
+      "expression": "咖啡",
+      "reading": "kāfēi",
+      "meaning": "coffee"
+    },
+    {
+      "expression": "茶",
+      "reading": "chá",
+      "meaning": "tea"
+    },
+    {
+      "expression": "杯",
+      "reading": "bēi",
+      "meaning": "a cup of"
+    },
+    {
+      "expression": "蛋糕",
+      "reading": "dàngāo",
+      "meaning": "cake"
+    },
+    {
+      "expression": "手机",
+      "reading": "shǒujī",
+      "meaning": "mobile phone"
+    },
+    {
+      "expression": "现金",
+      "reading": "xiànjīn",
+      "meaning": "cash"
+    }
+  ]
+}
