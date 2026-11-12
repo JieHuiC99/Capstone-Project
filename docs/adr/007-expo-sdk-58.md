@@ -47,6 +47,6 @@ Breaking changes reviewed (SDK 58 changelog):
 
 - **Verification:** `tsc` clean, 36 jest tests pass, `expo-doctor` 20/20, Android bundle exports.
 - **Disk:** `node_modules` is 643 MB (Jest 30 is larger; five unused packages removed).
-- **Docs:** CLAUDE.md, the mobile README and the stack description now say SDK 58. Expo API
+- **Docs:** the mobile README and the stack description now say SDK 58. Expo API
   documentation is read at `docs.expo.dev/versions/v58.0.0/`.
 - No laptop or phone security setting changes.
