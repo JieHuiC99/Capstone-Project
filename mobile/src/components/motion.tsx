@@ -29,7 +29,7 @@ import Animated, {
   withTiming,
   type SharedValue,
 } from "react-native-reanimated";
-import Svg, { Circle, Path } from "react-native-svg";
+import Svg, { Circle, G, Path } from "react-native-svg";
 
 import { palette } from "@/theme";
 
@@ -152,20 +152,21 @@ export function ProgressRing({
     <View style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }}>
       <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
         <Circle cx={size / 2} cy={size / 2} r={r} stroke={track} strokeWidth={stroke} fill="none" />
-        <AnimatedCircle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          stroke={color}
-          strokeWidth={stroke}
-          strokeLinecap="round"
-          fill="none"
-          strokeDasharray={`${circumference} ${circumference}`}
-          animatedProps={animatedProps}
-          rotation={-90}
-          originX={size / 2}
-          originY={size / 2}
-        />
+        {/* Start at 12 o'clock. An SVG rotate(angle cx cy) works on native and web alike;
+            the originX/originY props reach the web DOM as an invalid "transform-origin". */}
+        <G transform={`rotate(-90 ${size / 2} ${size / 2})`}>
+          <AnimatedCircle
+            cx={size / 2}
+            cy={size / 2}
+            r={r}
+            stroke={color}
+            strokeWidth={stroke}
+            strokeLinecap="round"
+            fill="none"
+            strokeDasharray={`${circumference} ${circumference}`}
+            animatedProps={animatedProps}
+          />
+        </G>
       </Svg>
       {children}
     </View>
@@ -256,17 +257,21 @@ export function Underline({ width = 160, color = palette.turquoise }: { width?: 
   const length = width * 1.1;
   const animatedProps = useAnimatedProps(() => ({ strokeDashoffset: length * (1 - progress.value) }));
   return (
-    <Svg width={width} height={14} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <AnimatedPath
-        d={`M3 9 C ${width * 0.3} 3, ${width * 0.6} 13, ${width - 3} 6`}
-        stroke={color}
-        strokeWidth={4}
-        strokeLinecap="round"
-        fill="none"
-        strokeDasharray={`${length} ${length}`}
-        animatedProps={animatedProps}
-      />
-    </Svg>
+    // The hiding props go on a View: react-native-web maps them for Views, but an Svg passes
+    // them straight to the DOM <svg>, which React rejects ("importantForAccessibility").
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Svg width={width} height={14}>
+        <AnimatedPath
+          d={`M3 9 C ${width * 0.3} 3, ${width * 0.6} 13, ${width - 3} 6`}
+          stroke={color}
+          strokeWidth={4}
+          strokeLinecap="round"
+          fill="none"
+          strokeDasharray={`${length} ${length}`}
+          animatedProps={animatedProps}
+        />
+      </Svg>
+    </View>
   );
 }
 
