@@ -119,7 +119,7 @@ export default function ListeningScreen() {
               value={result.score / 100}
               size={92}
               stroke={10}
-              color={result.score >= 80 ? palette.turquoise : result.score >= 50 ? palette.purple : palette.danger}
+              color={result.score >= 80 ? palette.turquoise : result.score >= 50 ? palette.rose : palette.danger}
             >
               <CountUp value={result.score} style={styles.score} />
             </ProgressRing>
@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
     width: 88,
     height: 88,
     borderRadius: 44,
-    backgroundColor: palette.purple,
+    backgroundColor: palette.rose,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
     color: palette.ink,
   },
   hint: { alignSelf: "center", paddingVertical: 6 },
-  hintText: { fontFamily: fonts.semibold, color: palette.purpleDeep, fontSize: 14, textAlign: "center" },
+  hintText: { fontFamily: fonts.semibold, color: palette.roseDeep, fontSize: 14, textAlign: "center" },
   result: { gap: 12 },
   resultRow: { flexDirection: "row", alignItems: "center", gap: 14 },
   score: { fontFamily: fonts.black, fontSize: 26, color: palette.ink },

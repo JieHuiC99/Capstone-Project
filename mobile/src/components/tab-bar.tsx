@@ -53,7 +53,7 @@ function TabButton({
         <Ionicons
           name={active ? tab.iconActive : tab.icon}
           size={23}
-          color={active ? palette.purple : palette.muted}
+          color={active ? palette.rose : palette.muted}
         />
       </Animated.View>
       <Text style={[styles.label, active && styles.labelActive]}>{tab.title}</Text>
@@ -117,9 +117,9 @@ const styles = StyleSheet.create({
     bottom: 6,
     left: 10,
     borderRadius: 20,
-    backgroundColor: palette.purpleSoft,
+    backgroundColor: palette.roseSoft,
   },
   tab: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 7, gap: 2 },
   label: { fontFamily: fonts.semibold, fontSize: 11, color: palette.muted },
-  labelActive: { color: palette.purpleDeep },
+  labelActive: { color: palette.roseDeep },
 });

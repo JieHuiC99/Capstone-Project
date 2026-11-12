@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { Body, Button, CenteredLoading, colors, ErrorMessage, Screen, Title } from "@/components/ui";
-import { fonts } from "@/theme";
+import { fonts, palette } from "@/theme";
 import { errorMessage } from "@/lib/api";
 import { getTest, submitTest, type CertAttempt, type Question, type ResultItem } from "@/lib/cert";
 
@@ -171,8 +171,8 @@ const styles = StyleSheet.create({
   options: { gap: 6 },
   option: { borderWidth: 1, borderColor: colors.border, borderRadius: 10, padding: 10 },
   optionChosen: { borderColor: colors.primary, backgroundColor: colors.selected },
-  optionCorrect: { borderColor: "#12B76A", backgroundColor: "#ECFDF3" },
-  optionWrong: { borderColor: colors.danger, backgroundColor: "#FEF3F2" },
+  optionCorrect: { borderColor: palette.success, backgroundColor: palette.successSoft },
+  optionWrong: { borderColor: colors.danger, backgroundColor: palette.dangerSoft },
   optionText: { fontSize: 16, color: colors.text },
   input: {
     borderWidth: 1,

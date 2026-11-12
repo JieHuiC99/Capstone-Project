@@ -40,7 +40,7 @@ export function ForecastBars({ forecast }: { forecast: LearnerModel["forecast"] 
                 <View
                   style={{
                     height: Math.max(d.due ? 4 : 0, Math.round((BAR_AREA * d.due) / max)),
-                    backgroundColor: i === 0 ? palette.purple : palette.periwinkle,
+                    backgroundColor: i === 0 ? palette.rose : palette.blush,
                     borderRadius: 8,
                   }}
                 />
@@ -101,14 +101,14 @@ export function SkillsRadar({ skills }: { skills: LearnerModel["skills"] }) {
             })}
             <AnimatedPolygon
               animatedProps={animatedProps}
-              fill={palette.purple}
+              fill={palette.rose}
               fillOpacity={0.22}
-              stroke={palette.purple}
+              stroke={palette.rose}
               strokeWidth={2.5}
             />
             {names.map((n, i) => {
               const [x, y] = point(i, values[i] || 0);
-              return skills[n].value === null ? null : <Circle key={n} cx={x} cy={y} r={4} fill={palette.purple} />;
+              return skills[n].value === null ? null : <Circle key={n} cx={x} cy={y} r={4} fill={palette.rose} />;
             })}
             {names.map((n, i) => {
               const [lx, ly] = point(i, 1.2);
@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     overflow: "hidden",
     justifyContent: "flex-end",
-    backgroundColor: palette.purpleSoft,
+    backgroundColor: palette.roseSoft,
   },
   barValue: { fontFamily: fonts.bold, fontSize: 12, color: palette.ink },
   barLabel: { ...type.micro, fontSize: 11 },

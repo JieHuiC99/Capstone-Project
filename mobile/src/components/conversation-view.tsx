@@ -339,7 +339,7 @@ function PartnerBubble({
           hitSlop={8}
         >
           <View style={styles.listenPill}>
-            <Ionicons name="volume-high" size={14} color={palette.purpleDeep} />
+            <Ionicons name="volume-high" size={14} color={palette.roseDeep} />
             <Text style={styles.listen}>Listen</Text>
           </View>
         </Pressable>
@@ -382,7 +382,7 @@ const styles = StyleSheet.create({
   typing: { paddingVertical: 8 },
   learnerText: { color: "#FFFFFF", fontSize: 17, lineHeight: 24 },
   partnerText: { color: palette.ink, fontSize: 17, lineHeight: 26 },
-  word: { color: palette.ink, textDecorationLine: "underline", textDecorationColor: palette.periwinkle },
+  word: { color: palette.ink, textDecorationLine: "underline", textDecorationColor: palette.blush },
   partnerMeta: { flexDirection: "row", gap: 14, paddingHorizontal: 4, alignItems: "center" },
   meta: { fontSize: 12, color: palette.muted, fontFamily: fonts.medium },
   report: { fontSize: 12, color: palette.danger, fontFamily: fonts.bold },
@@ -390,12 +390,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    backgroundColor: palette.purpleSoft,
+    backgroundColor: palette.roseSoft,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 999,
   },
-  listen: { fontSize: 13, color: palette.purpleDeep, fontFamily: fonts.bold },
+  listen: { fontSize: 13, color: palette.roseDeep, fontFamily: fonts.bold },
   feedback: { maxWidth: "85%", gap: 6 },
   feedbackOk: { fontSize: 13, color: palette.turquoiseDeep, fontFamily: fonts.semibold },
   finding: {

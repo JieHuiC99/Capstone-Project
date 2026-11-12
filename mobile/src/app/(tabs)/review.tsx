@@ -224,7 +224,7 @@ export default function ReviewScreen() {
 const RATING_COLORS: Record<Rating, { bg: string; fg: string }> = {
   1: { bg: palette.dangerSoft, fg: palette.danger },
   2: { bg: palette.warnSoft, fg: palette.warn },
-  3: { bg: palette.purple, fg: "#FFFFFF" },
+  3: { bg: palette.rose, fg: "#FFFFFF" },
   4: { bg: palette.turquoiseSoft, fg: palette.turquoiseDeep },
 };
 
@@ -315,7 +315,7 @@ function FlipCard({
           onPress={() => void (kana ? speakJapanese(say) : speakLearning(say))}
           style={styles.listen}
         >
-          <Ionicons name="volume-high" size={18} color={palette.purpleDeep} />
+          <Ionicons name="volume-high" size={18} color={palette.roseDeep} />
           <Text style={styles.listenText}>Listen</Text>
         </PressableScale>
       </Animated.View>
@@ -345,7 +345,7 @@ const styles = StyleSheet.create({
     gap: 14,
     backfaceVisibility: "hidden",
   },
-  cardBack: { backgroundColor: "#FDFCFF", borderColor: palette.purpleSoft },
+  cardBack: { backgroundColor: palette.wash, borderColor: palette.roseSoft },
   kindTag: { ...type.eyebrow, color: palette.turquoiseDeep },
   expression: { fontSize: 44, fontWeight: "700", color: palette.ink, textAlign: "center" },
   kanaFace: { fontSize: 76 },
@@ -354,18 +354,18 @@ const styles = StyleSheet.create({
   fixedPart: { color: palette.success, textDecorationLine: "underline" },
   hint: { ...type.micro },
   answer: { alignItems: "center", gap: 6 },
-  reading: { fontSize: 24, fontFamily: fonts.bold, color: palette.purpleDeep },
+  reading: { fontSize: 24, fontFamily: fonts.bold, color: palette.roseDeep },
   meaning: { ...type.body, fontSize: 17, textAlign: "center" },
   listen: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    backgroundColor: palette.purpleSoft,
+    backgroundColor: palette.roseSoft,
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 999,
   },
-  listenText: { fontFamily: fonts.bold, color: palette.purpleDeep, fontSize: 14 },
+  listenText: { fontFamily: fonts.bold, color: palette.roseDeep, fontSize: 14 },
   ratings: { flexDirection: "row", gap: 8 },
   rating: { borderRadius: 16, paddingVertical: 15, alignItems: "center" },
   ratingText: { fontFamily: fonts.bold, fontSize: 15 },

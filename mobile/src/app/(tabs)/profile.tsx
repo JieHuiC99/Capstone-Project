@@ -143,7 +143,7 @@ export default function ProfileScreen() {
     }
   }
 
-  const switchProps = { trackColor: { true: palette.purple, false: palette.line }, thumbColor: "#FFFFFF" };
+  const switchProps = { trackColor: { true: palette.rose, false: palette.line }, thumbColor: "#FFFFFF" };
 
   return (
     <Screen>
@@ -260,7 +260,7 @@ export default function ProfileScreen() {
       <Button title="Save changes" onPress={save} loading={busy} />
       <Button title="Sign out" variant="secondary" onPress={() => void supabase.auth.signOut()} />
 
-      <Card tint={palette.dangerSoft} style={{ borderColor: "#F6C9D4" }}>
+      <Card tint={palette.dangerSoft} style={{ borderColor: palette.dangerLine }}>
         <Text style={type.h3}>Privacy</Text>
         <Body>
           Recordings are processed on the server and not kept. Spoken replies are deleted after 24

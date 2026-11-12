@@ -54,7 +54,7 @@ export default function SignInScreen() {
         <FloatingBlob
           size={140}
           style={{ top: 60, left: -50 }}
-          colors={[palette.turquoiseLight, palette.purpleSoft]}
+          colors={[palette.turquoiseLight, palette.roseSoft]}
           duration={6800}
         />
         <FadeUp style={styles.brand}>
@@ -64,7 +64,7 @@ export default function SignInScreen() {
           <Text style={styles.brandName}>Speak it. Keep it.</Text>
         </FadeUp>
         <FadeUp index={1} style={styles.chips}>
-          <Chip icon="albums-outline" label="Flashcards" tone="purple" />
+          <Chip icon="albums-outline" label="Flashcards" tone="rose" />
           <Chip icon="chatbubbles-outline" label="Conversation" tone="turquoise" />
           <Chip icon="mic-outline" label="Speaking" tone="sun" />
         </FadeUp>
@@ -109,7 +109,7 @@ export default function SignInScreen() {
 const styles = StyleSheet.create({
   hero: { alignItems: "center", gap: 14, paddingTop: 8 },
   brand: { alignItems: "center", gap: 2 },
-  brandMark: { fontSize: 40, fontFamily: fonts.black, color: palette.purple, marginTop: 6 },
+  brandMark: { fontSize: 40, fontFamily: fonts.black, color: palette.rose, marginTop: 6 },
   brandName: { fontSize: 15, fontFamily: fonts.semibold, color: palette.muted, letterSpacing: 0.5 },
   chips: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 8 },
 });

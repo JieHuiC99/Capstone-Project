@@ -86,7 +86,7 @@ export function Mascot({ mood = "wave", size = 120 }: { mood?: MascotMood; size?
           <Rect x={40} y={78} width={40} height={24} rx={3} fill={palette.ink} />
           <Rect x={44} y={82} width={10} height={3} rx={1.5} fill={palette.turquoise} opacity={0.9} />
           {/* headband in brand purple */}
-          <Path d="M36 40 C 50 34, 70 34, 84 40" stroke={palette.purple} strokeWidth={6} strokeLinecap="round" fill="none" />
+          <Path d="M36 40 C 50 34, 70 34, 84 40" stroke={palette.rose} strokeWidth={6} strokeLinecap="round" fill="none" />
           {/* cheeks */}
           <Circle cx={40} cy={64} r={5} fill={palette.turquoiseLight} opacity={0.85} />
           <Circle cx={80} cy={64} r={5} fill={palette.turquoiseLight} opacity={0.85} />
@@ -117,12 +117,12 @@ export function Mascot({ mood = "wave", size = 120 }: { mood?: MascotMood; size?
           {/* extras */}
           {mood === "think" ? (
             <>
-              <Circle cx={96} cy={26} r={4} fill={palette.periwinkle} />
-              <Circle cx={104} cy={16} r={6} fill={palette.periwinkle} />
+              <Circle cx={96} cy={26} r={4} fill={palette.blush} />
+              <Circle cx={104} cy={16} r={6} fill={palette.blush} />
             </>
           ) : null}
           {sleepy ? (
-            <Path d="M92 18 h 10 l -10 10 h 10" stroke={palette.purple} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+            <Path d="M92 18 h 10 l -10 10 h 10" stroke={palette.rose} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" fill="none" />
           ) : null}
           {mood === "cheer" ? (
             <>

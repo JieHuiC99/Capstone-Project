@@ -68,7 +68,7 @@ function RootNavigator() {
         headerTitleAlign: "center",
         headerShadowVisible: false,
         headerStyle: { backgroundColor: palette.wash },
-        headerTintColor: palette.purpleDeep,
+        headerTintColor: palette.roseDeep,
         headerTitleStyle: { fontFamily: fonts.bold, color: palette.ink },
         contentStyle: { backgroundColor: colors.background },
         animation: "slide_from_right",

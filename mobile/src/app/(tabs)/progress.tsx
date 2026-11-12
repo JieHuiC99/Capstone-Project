@@ -142,7 +142,7 @@ export default function ProgressScreen() {
         <PressCard
           accessibilityLabel="Open my weak points"
           onPress={() => router.push("/weak-points" as Href)}
-          tint={palette.purpleSoft}
+          tint={palette.roseSoft}
           style={styles.weakLink}
         >
           <View style={{ flex: 1 }}>
@@ -151,7 +151,7 @@ export default function ProgressScreen() {
               Your recurring mistakes, and how their flashcards are going.
             </Text>
           </View>
-          <Ionicons name="chevron-forward" size={20} color={palette.purpleDeep} />
+          <Ionicons name="chevron-forward" size={20} color={palette.roseDeep} />
         </PressCard>
       </FadeUp>
 
@@ -191,7 +191,7 @@ export default function ProgressScreen() {
       <Section index={5} title="Cards by stage">
         <StateBar
           parts={[
-            { label: "Learning", value: stats.cards.learning, color: palette.periwinkle },
+            { label: "Learning", value: stats.cards.learning, color: palette.blush },
             { label: "Review", value: stats.cards.review, color: palette.turquoise },
             { label: "Relearning", value: stats.cards.relearning, color: palette.danger },
           ]}

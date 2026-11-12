@@ -90,7 +90,7 @@ export default function HomeScreen() {
 
       {fresh.length ? (
         <FadeUp>
-          <Card stamp tint={palette.purpleSoft} style={styles.fresh}>
+          <Card stamp tint={palette.roseSoft} style={styles.fresh}>
             <BadgeMedal badge={fresh[0]} />
             <View style={{ flex: 1, gap: 4 }}>
               <Text style={type.h3}>New badge: {fresh[0].title}</Text>
@@ -108,7 +108,7 @@ export default function HomeScreen() {
       <FadeUp index={1}>
         <Card stamp style={styles.goal}>
           <FloatingBlob size={150} style={{ right: -40, top: -50 }} />
-          <ProgressRing value={progress} size={112} stroke={12} color={palette.purple} track={palette.purpleSoft}>
+          <ProgressRing value={progress} size={112} stroke={12} color={palette.rose} track={palette.roseSoft}>
             <CountUp value={Math.round(progress * 100)} suffix="%" style={styles.ringValue} />
             <Text style={type.micro}>today</Text>
           </ProgressRing>

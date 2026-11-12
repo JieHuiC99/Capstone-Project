@@ -31,9 +31,9 @@ export function RecordButton({ recording, busy, seconds, onPress, compact }: Pro
           style={[styles.compact, recording ? styles.recording : styles.idleCompact, busy && styles.dimmed]}
         >
           {busy ? (
-            <ActivityIndicator color={palette.purple} />
+            <ActivityIndicator color={palette.rose} />
           ) : (
-            <Ionicons name={recording ? "stop" : "mic"} size={22} color={recording ? "#FFFFFF" : palette.purpleDeep} />
+            <Ionicons name={recording ? "stop" : "mic"} size={22} color={recording ? "#FFFFFF" : palette.roseDeep} />
           )}
         </PressableScale>
       </View>
@@ -78,6 +78,6 @@ const styles = StyleSheet.create({
   label: { fontFamily: fonts.bold, fontSize: 15, color: palette.ink },
   compactWrap: { width: 46, height: 46, alignItems: "center", justifyContent: "center" },
   compact: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center" },
-  idleCompact: { backgroundColor: palette.purpleSoft },
+  idleCompact: { backgroundColor: palette.roseSoft },
   dimmed: { opacity: 0.55 },
 });

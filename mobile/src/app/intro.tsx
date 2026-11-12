@@ -46,7 +46,7 @@ export const SLIDES: { eyebrow: string; title: string; body: string; mood: Masco
 function Dot({ active }: { active: boolean }) {
   const style = useAnimatedStyle(() => ({
     width: withSpring(active ? 22 : 8),
-    backgroundColor: active ? palette.purple : palette.line,
+    backgroundColor: active ? palette.rose : palette.line,
   }));
   return <Animated.View style={[styles.dot, style]} />;
 }
@@ -74,7 +74,7 @@ export default function IntroScreen() {
     <Backdrop>
       <SafeAreaView style={styles.safe}>
         <FloatingBlob size={220} style={{ top: -60, right: -70 }} />
-        <FloatingBlob size={160} style={{ bottom: 120, left: -60 }} colors={[palette.turquoiseLight, palette.purpleSoft]} duration={6400} />
+        <FloatingBlob size={160} style={{ bottom: 120, left: -60 }} colors={[palette.turquoiseLight, palette.roseSoft]} duration={6400} />
         <View style={styles.top}>
           <LinkText title="Skip" onPress={() => void markSeen()} />
         </View>
@@ -96,7 +96,7 @@ export default function IntroScreen() {
                 </FadeUp>
                 <FadeUp index={1} style={styles.center}>
                   <View style={styles.iconBadge}>
-                    <Ionicons name={item.icon} size={24} color={palette.purpleDeep} />
+                    <Ionicons name={item.icon} size={24} color={palette.roseDeep} />
                   </View>
                   <Eyebrow>{item.eyebrow}</Eyebrow>
                   <Text style={[type.h1, styles.text]}>{item.title}</Text>
@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 18,
-    backgroundColor: palette.purpleSoft,
+    backgroundColor: palette.roseSoft,
     alignItems: "center",
     justifyContent: "center",
   },
