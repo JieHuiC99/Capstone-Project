@@ -1,0 +1,229 @@
+{
+  "slug": "en-cafe-order",
+  "title": "Ordering at a café",
+  "level": "A1",
+  "version": 1,
+  "description": "You walk into a café in London. Say how many people you are, order a drink, decide on cake and pay.",
+  "partner_role": "café staff",
+  "start": "greet",
+  "states": {
+    "greet": {
+      "line": "Hello, welcome! How many people?",
+      "hint": "Say how many people you are, e.g. Two, please. or Just me.",
+      "redirect": "Sorry, how many people? (For example: Two, please.)",
+      "intents": [
+        {
+          "name": "say_count",
+          "description": "says how many people",
+          "examples": [
+            "Two, please.",
+            "Just me."
+          ],
+          "patterns": [
+            "one",
+            "two",
+            "three",
+            "four",
+            "five",
+            "just me",
+            "only me",
+            "alone",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "table for"
+          ],
+          "next": "order_drink"
+        }
+      ]
+    },
+    "order_drink": {
+      "line": "Please sit down. What would you like to drink?",
+      "hint": "Order a drink, e.g. A coffee, please. (tea, juice)",
+      "redirect": "Sorry, what would you like? We have coffee, tea and juice.",
+      "intents": [
+        {
+          "name": "order_coffee",
+          "description": "orders coffee",
+          "examples": [
+            "A coffee, please."
+          ],
+          "patterns": [
+            "coffee",
+            "latte",
+            "cappuccino",
+            "espresso"
+          ],
+          "next": "hot_or_iced"
+        },
+        {
+          "name": "order_tea",
+          "description": "orders tea",
+          "examples": [
+            "Tea, please."
+          ],
+          "patterns": [
+            "tea"
+          ],
+          "next": "ask_cake"
+        },
+        {
+          "name": "order_juice",
+          "description": "orders juice",
+          "examples": [
+            "An orange juice, please."
+          ],
+          "patterns": [
+            "juice"
+          ],
+          "next": "ask_cake"
+        }
+      ]
+    },
+    "hot_or_iced": {
+      "line": "Hot or iced?",
+      "hint": "Choose: Hot, please. or Iced, please.",
+      "redirect": "Sorry, hot or iced?",
+      "intents": [
+        {
+          "name": "hot",
+          "description": "wants hot",
+          "examples": [
+            "Hot, please."
+          ],
+          "patterns": [
+            "hot",
+            "warm"
+          ],
+          "next": "ask_cake"
+        },
+        {
+          "name": "iced",
+          "description": "wants iced",
+          "examples": [
+            "Iced, please."
+          ],
+          "patterns": [
+            "iced",
+            "ice",
+            "cold"
+          ],
+          "next": "ask_cake"
+        }
+      ]
+    },
+    "ask_cake": {
+      "line": "Would you like some cake? We have chocolate cake and cheesecake.",
+      "hint": "Say No, thank you. or ask for one, e.g. Cheesecake, please.",
+      "redirect": "Would you like some cake?",
+      "intents": [
+        {
+          "name": "decline",
+          "description": "does not want cake",
+          "examples": [
+            "No, thank you."
+          ],
+          "patterns": [
+            "no",
+            "not today",
+            "nothing"
+          ],
+          "next": "pay"
+        },
+        {
+          "name": "chocolate",
+          "description": "orders chocolate cake",
+          "examples": [
+            "Chocolate cake, please."
+          ],
+          "patterns": [
+            "chocolate"
+          ],
+          "next": "pay"
+        },
+        {
+          "name": "cheese",
+          "description": "orders cheesecake",
+          "examples": [
+            "Cheesecake, please."
+          ],
+          "patterns": [
+            "cheesecake",
+            "cheese"
+          ],
+          "next": "pay"
+        }
+      ]
+    },
+    "pay": {
+      "line": "That's seven pounds fifty. Card or cash?",
+      "hint": "Say how you will pay: By card, please. or Cash.",
+      "redirect": "Sorry, card or cash?",
+      "intents": [
+        {
+          "name": "card",
+          "description": "pays by card",
+          "examples": [
+            "By card, please."
+          ],
+          "patterns": [
+            "card",
+            "phone",
+            "contactless"
+          ],
+          "next": "done"
+        },
+        {
+          "name": "cash",
+          "description": "pays in cash",
+          "examples": [
+            "Cash."
+          ],
+          "patterns": [
+            "cash",
+            "money"
+          ],
+          "next": "done"
+        }
+      ]
+    },
+    "done": {
+      "final": true,
+      "line": "Thank you! Enjoy your drink."
+    }
+  },
+  "vocabulary": [
+    {
+      "expression": "coffee",
+      "reading": "",
+      "meaning": "kopi"
+    },
+    {
+      "expression": "tea",
+      "reading": "",
+      "meaning": "teh"
+    },
+    {
+      "expression": "juice",
+      "reading": "",
+      "meaning": "jus"
+    },
+    {
+      "expression": "cake",
+      "reading": "",
+      "meaning": "kek"
+    },
+    {
+      "expression": "card",
+      "reading": "",
+      "meaning": "kad"
+    },
+    {
+      "expression": "cash",
+      "reading": "",
+      "meaning": "wang tunai"
+    }
+  ]
+}

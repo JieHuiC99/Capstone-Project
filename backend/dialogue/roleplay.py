@@ -130,11 +130,16 @@ class Step:
     classify_ms: int
 
 
-def _hits(pattern: str, norm: str, words: set[str]) -> bool:
+def _hits(pattern: str, norm: str, words: set[str], raw: str = "") -> bool:
     """Short hiragana patterns (はい, みず) must be a whole word: は+いい is not はい.
 
-    Longer or kanji/katakana patterns match anywhere in the normalised text.
+    Patterns in Latin letters (English scripts, ADR-011) match whole words, ignoring
+    case, so "no" is not found in "another". Longer or kanji/katakana patterns match
+    anywhere in the normalised text.
     """
+    if pattern.isascii() and re.search(r"[A-Za-z]", pattern):
+        found = re.search(rf"(?<![a-z]){re.escape(pattern.lower())}(?![a-z])", raw.lower())
+        return found is not None
     pattern = normalise(pattern)
     if len(pattern) <= 2 and SHORT_HIRAGANA.match(pattern):
         return pattern in words
@@ -147,7 +152,7 @@ def match_pattern(state: dict, text: str, level: str = "N5") -> str | None:
     norm = normalise(text)
     words = languages.for_level(level).surfaces(norm)
     for intent in state.get("intents", []):
-        if any(_hits(p, norm, words) for p in intent["patterns"]):
+        if any(_hits(p, norm, words, text) for p in intent["patterns"]):
             return intent["name"]
     return None
 

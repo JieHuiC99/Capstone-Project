@@ -1,0 +1,199 @@
+{
+  "source": "Authored for this project from CEFR A1 grammar points (present simple, articles, questions, be)",
+  "licence": "Project-authored; same licence as the repository",
+  "grammar": [
+    {
+      "id": "en-g01",
+      "level": "A1",
+      "prompt": "She ( ) coffee every morning.",
+      "options": [
+        "drinks",
+        "drink",
+        "drinking",
+        "is drink"
+      ],
+      "answer": 0,
+      "explain": "After he, she or it, a present verb ends in -s."
+    },
+    {
+      "id": "en-g02",
+      "level": "A1",
+      "prompt": "I have ( ) apple.",
+      "options": [
+        "an",
+        "a",
+        "the a",
+        "some an"
+      ],
+      "answer": 0,
+      "explain": "“apple” starts with a vowel sound, so use “an”."
+    },
+    {
+      "id": "en-g03",
+      "level": "A1",
+      "prompt": "He is ( ) university student.",
+      "options": [
+        "a",
+        "an",
+        "the an",
+        "one an"
+      ],
+      "answer": 0,
+      "explain": "“university” starts with a “you” sound, so use “a”."
+    },
+    {
+      "id": "en-g04",
+      "level": "A1",
+      "prompt": "I ( ) with you.",
+      "options": [
+        "agree",
+        "am agree",
+        "agreeing",
+        "agrees"
+      ],
+      "answer": 0,
+      "explain": "“agree” is a verb: say “I agree”, not “I am agree”."
+    },
+    {
+      "id": "en-g05",
+      "level": "A1",
+      "prompt": "They ( ) in Penang.",
+      "options": [
+        "live",
+        "lives",
+        "is live",
+        "living"
+      ],
+      "answer": 0,
+      "explain": "With they, the present verb has no -s."
+    },
+    {
+      "id": "en-g06",
+      "level": "A1",
+      "prompt": "( ) you like tea?",
+      "options": [
+        "Do",
+        "Does",
+        "Are",
+        "Is"
+      ],
+      "answer": 0,
+      "explain": "Questions with you use “Do”."
+    },
+    {
+      "id": "en-g07",
+      "level": "A1",
+      "prompt": "( ) he speak English?",
+      "options": [
+        "Does",
+        "Do",
+        "Is",
+        "Are"
+      ],
+      "answer": 0,
+      "explain": "Questions with he/she use “Does”, and the verb has no -s."
+    },
+    {
+      "id": "en-g08",
+      "level": "A1",
+      "prompt": "I went to the shop ( ).",
+      "options": [
+        "yesterday",
+        "tomorrow",
+        "now",
+        "every day"
+      ],
+      "answer": 0,
+      "explain": "“went” is past, so the time is past: yesterday."
+    },
+    {
+      "id": "en-g09",
+      "level": "A1",
+      "prompt": "There ( ) two cats in the room.",
+      "options": [
+        "are",
+        "is",
+        "am",
+        "be"
+      ],
+      "answer": 0,
+      "explain": "Two cats is plural: there are."
+    },
+    {
+      "id": "en-g10",
+      "level": "A1",
+      "prompt": "I am ( ) a book now.",
+      "options": [
+        "reading",
+        "read",
+        "reads",
+        "to read"
+      ],
+      "answer": 0,
+      "explain": "Now + am: the -ing form (I am reading)."
+    },
+    {
+      "id": "en-g11",
+      "level": "A1",
+      "prompt": "We go to school ( ) bus.",
+      "options": [
+        "by",
+        "on",
+        "with",
+        "in"
+      ],
+      "answer": 0,
+      "explain": "Transport: by bus, by car, by train."
+    },
+    {
+      "id": "en-g12",
+      "level": "A1",
+      "prompt": "It's an ( ).",
+      "options": [
+        "hour",
+        "book",
+        "dog",
+        "car"
+      ],
+      "answer": 0,
+      "explain": "“hour” starts with a vowel sound (the h is silent), so it takes “an”."
+    }
+  ],
+  "free_text": [
+    {
+      "id": "en-t01",
+      "level": "A1",
+      "prompt": "Translate into English: Saya seorang pelajar.",
+      "references": [
+        "I am a student.",
+        "I'm a student."
+      ]
+    },
+    {
+      "id": "en-t02",
+      "level": "A1",
+      "prompt": "Translate into English: Saya suka kopi.",
+      "references": [
+        "I like coffee."
+      ]
+    },
+    {
+      "id": "en-t03",
+      "level": "A1",
+      "prompt": "Translate into English: Terima kasih, selamat tinggal.",
+      "references": [
+        "Thank you, goodbye.",
+        "Thanks, goodbye."
+      ]
+    },
+    {
+      "id": "en-t04",
+      "level": "A1",
+      "prompt": "Translate into English: Di mana stesen?",
+      "references": [
+        "Where is the station?",
+        "Where's the station?"
+      ]
+    }
+  ]
+}

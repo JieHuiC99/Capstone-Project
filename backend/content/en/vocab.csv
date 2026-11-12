@@ -1,0 +1,186 @@
+expression,reading,meaning,pos,level
+I,,saya,pronoun,A1
+you,,"awak, anda",pronoun,A1
+he,,dia (lelaki),pronoun,A1
+she,,dia (perempuan),pronoun,A1
+we,,"kami, kita",pronoun,A1
+they,,mereka,pronoun,A1
+this,,ini,pronoun,A1
+that,,itu,pronoun,A1
+what,,apa,pronoun,A1
+who,,siapa,pronoun,A1
+where,,di mana,adverb,A1
+when,,bila,adverb,A1
+how,,bagaimana,adverb,A1
+man,,lelaki,noun,A1
+woman,,perempuan,noun,A1
+child,,kanak-kanak,noun,A1
+friend,,kawan,noun,A1
+family,,keluarga,noun,A1
+mother,,ibu,noun,A1
+father,,bapa,noun,A1
+brother,,"abang, adik lelaki",noun,A1
+sister,,"kakak, adik perempuan",noun,A1
+teacher,,guru,noun,A1
+student,,pelajar,noun,A1
+doctor,,doktor,noun,A1
+name,,nama,noun,A1
+house,,rumah,noun,A1
+home,,rumah (tempat tinggal),noun,A1
+room,,bilik,noun,A1
+school,,sekolah,noun,A1
+office,,pejabat,noun,A1
+shop,,kedai,noun,A1
+restaurant,,restoran,noun,A1
+hospital,,hospital,noun,A1
+bank,,bank,noun,A1
+station,,stesen,noun,A1
+airport,,lapangan terbang,noun,A1
+city,,bandar,noun,A1
+country,,negara,noun,A1
+street,,jalan,noun,A1
+car,,kereta,noun,A1
+bus,,bas,noun,A1
+train,,kereta api,noun,A1
+taxi,,teksi,noun,A1
+book,,buku,noun,A1
+bag,,beg,noun,A1
+phone,,telefon,noun,A1
+computer,,komputer,noun,A1
+table,,meja,noun,A1
+chair,,kerusi,noun,A1
+door,,pintu,noun,A1
+window,,tingkap,noun,A1
+money,,wang,noun,A1
+water,,air,noun,A1
+coffee,,kopi,noun,A1
+tea,,teh,noun,A1
+milk,,susu,noun,A1
+juice,,jus,noun,A1
+rice,,"nasi, beras",noun,A1
+bread,,roti,noun,A1
+egg,,telur,noun,A1
+apple,,epal,noun,A1
+chicken,,ayam,noun,A1
+fish,,ikan,noun,A1
+cake,,kek,noun,A1
+breakfast,,sarapan,noun,A1
+lunch,,makan tengah hari,noun,A1
+dinner,,makan malam,noun,A1
+day,,hari,noun,A1
+week,,minggu,noun,A1
+month,,bulan,noun,A1
+year,,tahun,noun,A1
+time,,masa,noun,A1
+morning,,pagi,noun,A1
+afternoon,,petang,noun,A1
+evening,,"waktu petang, malam",noun,A1
+night,,malam,noun,A1
+today,,hari ini,adverb,A1
+tomorrow,,esok,adverb,A1
+yesterday,,semalam,adverb,A1
+weather,,cuaca,noun,A1
+rain,,hujan,noun,A1
+sun,,matahari,noun,A1
+dog,,anjing,noun,A1
+cat,,kucing,noun,A1
+film,,filem,noun,A1
+music,,muzik,noun,A1
+game,,permainan,noun,A1
+hour,,jam (tempoh),noun,A1
+one,,satu,number,A1
+two,,dua,number,A1
+three,,tiga,number,A1
+four,,empat,number,A1
+five,,lima,number,A1
+ten,,sepuluh,number,A1
+be,,"ialah, adalah",verb,A1
+have,,"ada, mempunyai",verb,A1
+do,,buat,verb,A1
+go,,pergi,verb,A1
+come,,datang,verb,A1
+eat,,makan,verb,A1
+drink,,minum,verb,A1
+like,,suka,verb,A1
+want,,mahu,verb,A1
+need,,perlu,verb,A1
+know,,"tahu, kenal",verb,A1
+think,,fikir,verb,A1
+see,,"nampak, lihat",verb,A1
+watch,,tonton,verb,A1
+read,,baca,verb,A1
+write,,tulis,verb,A1
+listen,,dengar,verb,A1
+speak,,bercakap,verb,A1
+talk,,bersembang,verb,A1
+buy,,beli,verb,A1
+pay,,bayar,verb,A1
+live,,tinggal,verb,A1
+work,,bekerja,verb,A1
+study,,belajar,verb,A1
+play,,main,verb,A1
+sleep,,tidur,verb,A1
+open,,buka,verb,A1
+close,,tutup,verb,A1
+help,,"tolong, bantu",verb,A1
+agree,,setuju,verb,A1
+understand,,faham,verb,A1
+good,,"baik, bagus",adjective,A1
+bad,,"teruk, buruk",adjective,A1
+big,,besar,adjective,A1
+small,,kecil,adjective,A1
+hot,,panas,adjective,A1
+cold,,sejuk,adjective,A1
+happy,,gembira,adjective,A1
+tired,,penat,adjective,A1
+hungry,,lapar,adjective,A1
+new,,baru,adjective,A1
+old,,"lama, tua",adjective,A1
+cheap,,murah,adjective,A1
+expensive,,mahal,adjective,A1
+beautiful,,cantik,adjective,A1
+please,,"tolong, sila",expression,A1
+thank you,,terima kasih,expression,A1
+sorry,,maaf,expression,A1
+hello,,helo,expression,A1
+goodbye,,selamat tinggal,expression,A1
+yes,,ya,expression,A1
+no,,"tidak, bukan",expression,A1
+husband,,suami,noun,A2
+wife,,isteri,noun,A2
+holiday,,cuti,noun,A2
+ticket,,tiket,noun,A2
+hotel,,hotel,noun,A2
+market,,pasar,noun,A2
+library,,perpustakaan,noun,A2
+umbrella,,payung,noun,A2
+university,,universiti,noun,A2
+idea,,idea,noun,A2
+job,,"kerja, pekerjaan",noun,A2
+problem,,masalah,noun,A2
+question,,soalan,noun,A2
+answer,,jawapan,noun,A2
+birthday,,hari jadi,noun,A2
+present,,hadiah,noun,A2
+travel,,melancong,verb,A2
+visit,,melawat,verb,A2
+wait,,tunggu,verb,A2
+send,,hantar,verb,A2
+remember,,ingat,verb,A2
+forget,,lupa,verb,A2
+learn,,belajar (sesuatu),verb,A2
+teach,,mengajar,verb,A2
+cook,,memasak,verb,A2
+clean,,membersihkan,verb,A2
+busy,,sibuk,adjective,A2
+easy,,mudah,adjective,A2
+difficult,,susah,adjective,A2
+early,,awal,adjective,A2
+late,,lewat,adjective,A2
+near,,dekat,adjective,A2
+far,,jauh,adjective,A2
+quiet,,senyap,adjective,A2
+always,,selalu,adverb,A2
+usually,,biasanya,adverb,A2
+sometimes,,kadang-kadang,adverb,A2
+never,,tidak pernah,adverb,A2
