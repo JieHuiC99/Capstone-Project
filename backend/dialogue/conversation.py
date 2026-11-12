@@ -7,6 +7,7 @@ from django.utils import timezone
 
 from core import languages
 from learning.mistakes import record_grammar_mistakes
+from learning.targets import readings_for, target_words, used_targets
 from learning.vocab import add_word
 
 from . import grammar, roleplay
@@ -148,9 +149,15 @@ def chat_turn(
     user = learner_entry(text, via, pack)
     _mistakes_to_cards(conversation, user)
     history = [*model_history(conversation.transcript), {"role": "user", "content": text}]
-    reply = generate_reply(pack.chat_prompt(conversation.user.level), history, pack)
+    # FR-CHAT-05: ask the partner to reuse the learner's weakest words (from FSRS).
+    targets = target_words(conversation.user)
+    prompt = pack.chat_prompt(conversation.user.level)
+    if targets:
+        prompt += "\n" + pack.targets_note(targets)
+    reply = generate_reply(prompt, history, pack)
     total_ms = round((time.perf_counter() - started) * 1000)
-    partner = partner_entry(reply, pack, total_ms=total_ms)
+    used = used_targets(reply.text, targets, readings_for(conversation.user, targets))
+    partner = partner_entry(reply, pack, total_ms=total_ms, targets=targets, targets_used=used)
     updated = append(conversation.pk, [user, partner])
     return updated, [user, partner]
 

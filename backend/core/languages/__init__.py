@@ -40,6 +40,10 @@ class LanguagePack:
     strict_note: Callable[[], str]  # added when a reply was not in this language
     fallback_reply: Callable[[], str]  # authored line used after two rejected replies
     grammar_llm_prompt: Callable[[], str]
+    # FR-CHAT-05: asks the partner to reuse the learner's weakest words, in this language.
+    targets_note: Callable[[list[str]], str] = lambda words: (
+        "If it is natural, use some of these words in your reply: " + ", ".join(words) + "."
+    )
     # Content readiness: a pack is offered to learners only when it has content.
     has_alphabet_lessons: bool = False
     extra: dict = field(default_factory=dict)

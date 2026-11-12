@@ -350,6 +350,12 @@ function PartnerBubble({
           </Pressable>
         ) : null}
       </View>
+      {message.targets_used?.length ? (
+        <View style={styles.practising} accessibilityLabel={`Practising: ${message.targets_used.join(", ")}`}>
+          <Ionicons name="refresh-circle-outline" size={15} color={palette.turquoiseDeep} />
+          <Text style={styles.practisingText}>Practising: {message.targets_used.join("、")}</Text>
+        </View>
+      ) : null}
       {message.vocabulary_added?.length ? (
         <Text style={styles.notice}>
           New flashcards: {message.vocabulary_added.join("、")}
@@ -414,6 +420,16 @@ const styles = StyleSheet.create({
     padding: 12,
     gap: 8,
   },
+  practising: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    backgroundColor: palette.turquoiseSoft,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+  practisingText: { fontSize: 12, color: palette.turquoiseDeep, fontFamily: fonts.bold },
   notice: { fontSize: 13, color: palette.turquoiseDeep, fontFamily: fonts.semibold },
   inputRow: { flexDirection: "row", gap: 8, alignItems: "flex-end", width: "100%", maxWidth: 720, alignSelf: "center" },
   input: {

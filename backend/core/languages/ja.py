@@ -51,6 +51,10 @@ def _fallback() -> str:
     return FALLBACK_REPLY
 
 
+def _targets_note(words: list[str]) -> str:
+    return "できれば、次の言葉を自然に使ってください：" + "、".join(words) + "。"
+
+
 def _grammar_prompt() -> str:
     from dialogue.prompts import GRAMMAR_SYSTEM_PROMPT
 
@@ -75,6 +79,7 @@ JA = register(
         strict_note=_strict_note,
         fallback_reply=_fallback,
         grammar_llm_prompt=_grammar_prompt,
+        targets_note=_targets_note,
         has_alphabet_lessons=True,
     )
 )

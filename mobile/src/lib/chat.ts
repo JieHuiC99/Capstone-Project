@@ -42,6 +42,9 @@ export type PartnerMessage = {
   filter: string;
   tokens?: Token[];
   created_at: string;
+  /** FR-CHAT-05: weak words the partner was asked to reuse, and those it used. */
+  targets?: string[];
+  targets_used?: string[];
   // Roleplay only
   state?: string;
   hint?: string;
