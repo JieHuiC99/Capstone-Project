@@ -48,6 +48,14 @@ are in [test-cases.md](test-cases.md).
 | NFR-ACC-01 | Voice | `eval/asr_cer.py`; `test_NFR_ACC_01_*` (8) | In progress | Script runs the app's decode + ASR path on `eval/audio/pNN.*`; synthetic smoke test kana CER 0.068 (n=5, 8 Nov). Developer recordings pending (M3); 10 Nov WebAssembly path: smoke set kana CER 0.025 ± 0.049 (n=5 synthetic, `eval/results/asr_cer.csv`, `asr_wasm_spike.csv`); developer recordings still pending |
 | NFR-ACC-02 | Voice | UAT questionnaire | Not started | |
 | NFR-EVAL-01 | FSRS | `eval/fsrs_retention.py`; `test_NFR_EVAL_01_*` (2) | In progress | Retention with Wilson CI and FSRS calibration bins from `review_logs.state_before` (backfilled); needs the developer's and participants' review history |
+| FR-FSRS-06 | FSRS flashcards | `test_FR_FSRS_06_*` (8); TC-FSRS-06 | In progress | Automated tests pass (12 Nov): rule errors only, 5 a day, owner only, switch off; phone test pending |
+| FR-CHAT-05 | Chatbot | `test_FR_CHAT_05_*` (6); `eval/target_words.py`; TC-CHAT-05 | In progress | Automated tests pass (12 Nov) with a stubbed model; compliance with the real model not yet measured |
+| FR-DASH-03 | Dashboard | `test_FR_DASH_03_*` (6); TC-DASH-03 | In progress | Automated tests pass (12 Nov): forecast, at-risk, minimum n, isolation; phone test pending |
+| FR-LANG-01 | Cross-cutting | `test_FR_LANG_01_*` (10 backend, 3 app); TC-LANG-01 | In progress | Japanese suite unchanged after the refactor (362 tests, 12 Nov); per-language filtering tested |
+| FR-LANG-02 | Language packs | `test_FR_LANG_02_*` (34 incl. parametrised, 3 app); TC-LANG-02 | In progress | Automated tests pass (12 Nov); seeded into the dev database; phone test pending |
+| FR-LANG-03 | Language packs | `test_FR_LANG_03_*` (31 incl. parametrised); TC-LANG-03 | In progress | Automated tests pass (12 Nov); seeded; phone test pending |
+| FR-LANG-04 | Language packs | `test_FR_LANG_04_*` (32 incl. parametrised); TC-LANG-04 | In progress | Automated tests pass (12 Nov); seeded; phone test pending |
+| NFR-EVAL-02 | FSRS / evaluation | `test_NFR_EVAL_02_*` (11); `eval/fsrs_vs_leitner.py` | Not started (switched off) | Implementation and statistics tested (Newcombe interval matches the published example); awaits supervisor and ethics approval |
 | NFR-SEC-01 | Backend | `test_NFR_SEC_01_*` (22); TC-SEC-01, TC-SEC-02 | In progress | Automated tests pass locally, including cross-user rating, conversation, roleplay and report attempts (6 Nov); manual cases pending |
 | NFR-SEC-02 | Cross-cutting | `eval/security_scan.py --bundle` | Passed (re-run before submission) | 0 findings across 34 commits, mobile/.env and the exported Android bundle (`eval/results/security_scan.csv`, 8 Nov) |
 | NFR-SEC-03 | Database | `test_NFR_SEC_03_*` (CI, PostgreSQL); `check_rls`; TC-SEC-03 | In progress | Hardening implemented; Supabase verification pending |

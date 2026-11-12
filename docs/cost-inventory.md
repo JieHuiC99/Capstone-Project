@@ -20,6 +20,8 @@ Checked 10 Nov 2026:
 | fsrs (py-fsrs) | 6.3.2 | Scheduler | MIT | Free | — |
 | transitions | 0.9.3 | Roleplay FSM | MIT | Free | — |
 | janome (IPADIC) | 0.5.1 | Japanese tokeniser | Apache-2.0 (IPADIC: permissive NAIST licence) | Free | — |
+| jieba | 0.42.1 | Chinese word segmentation (FR-LANG-03) | MIT | Free | — (pure Python; no native files, `sac_check` unchanged) |
+| pypinyin | 0.55.0 | Pinyin readings and speech scoring (FR-LANG-03) | MIT | Free | — (pure Python) |
 | requests (+ urllib3, idna, certifi, charset-normalizer) | 2.34.2 | HTTP to JWKS, Ollama, ASR service | Apache-2.0 / MIT / BSD / MPL-2.0 | Free | — |
 | SQLite (standard library) | — | Local demo database | Public domain | Free | — |
 | PostgreSQL driver psycopg (CI and Supabase only) | 3.x | Database | LGPL-3.0 | Free | — |

@@ -14,6 +14,8 @@ script in this folder.
 | Free-text answer scoring vs human judgement | FR-CERT-02 | `results/cert_similarity_probe.csv`, `results/cert_similarity.csv` (`cert_similarity.py`) |
 | Secrets in history, mobile env and app bundle | NFR-SEC-02 | `results/security_scan.csv` (`security_scan.py --bundle <export dir>`) |
 | Grammar feedback detection and false-alarm rate (rules / LLM / hybrid) | FR-CHAT-02 | `results/grammar_detection_<model>.csv` (`grammar_eval.py`) |
+| Target-word compliance and recall after exposure (observational) | FR-CHAT-05 | `results/target_words.csv` (`target_words.py`) |
+| FSRS vs Leitner retention, paired per learner, workload, calibration gap | NFR-EVAL-02 | `results/fsrs_vs_leitner_arms.csv`, `results/fsrs_vs_leitner_summary.csv` (`fsrs_vs_leitner.py`; only once `EVAL_SCHEDULER_SPLIT` is on, after approval) |
 
 ## Rules
 

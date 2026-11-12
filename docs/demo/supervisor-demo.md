@@ -35,6 +35,9 @@ open each tab once.
 | 6b | Learn → Speaking practice: read 私は毎日学校に行きます aloud | Whisper base runs on the laptop in WebAssembly (no native code, so SAC can't block it); score from kana CER, wrong kana highlighted; stage timings stored. Then a spoken turn in Conversation (mic button). | FR-VOICE-01/03/04, NFR-PERF-01, ADR-008 |
 | 6c | Learn → Hiragana & katakana → Lesson 1 | Guided lessons for complete beginners: Japanese sound, memory hint, matching and listening; finishing adds the kana to spaced review. | FR-CONT-03 |
 | 6d | Learn → Listening | Hear a sentence in the phone's Japanese voice, type it, scored with the same kana comparison. | FR-VOICE-05 |
+| 6e | Conversation: send 日本語は難しいでした, then open Review and Progress → Weak points | The learner's own rule-detected mistake becomes a "Fix the sentence" card; recurring errors are listed. | FR-FSRS-06, ADR-010 |
+| 6f | Progress: forecast, skills, at-risk words | The learner model is FSRS's memory state made visible: what will be forgotten this week; every skill shows its n. | FR-DASH-03 |
+| 6g | Profile → language 한국어, level K1; Learn → Hangul; chat 저는 학생는 아니에요. | Same system, another language pack: Korean voice, Hangul lessons, particle feedback 는 → 은. Japanese stays the evaluated language. | FR-LANG-01/02, ADR-011 |
 | 7 | Profile: furigana, speaking speed, reminders, delete data | Furigana toggle, phone voice speed, local reminders, privacy controls. | FR-UI-01, FR-FSRS-04, FR-PRIV-01 |
 
 ## What to say about voice (be upfront)
@@ -65,5 +68,9 @@ open each tab once.
 2. **Ethics (Q2):** is clearance needed for the UAT? (The draft pack is in `docs/uat/`.)
 3. Approve ADR-008 (Whisper in WebAssembly) for the voice evaluation (Q3).
 4. A 7–10 day UAT window for retention data (Q5); MOS item for voice (Q7).
-5. Approval of the deviations: Piper/phone TTS instead of XTTS, Ollama, rules instead of LanguageTool,
+5. **Scope (Q12):** accept the Korean, Mandarin and English packs as a demonstration of the
+   language-agnostic claim (ADR-011), or leave them out of the report?
+6. **Ethics (Q13):** may the FSRS vs Leitner study (NFR-EVAL-02, ADR-010) be switched on for
+   consenting UAT participants?
+7. Approval of the deviations: Piper/phone TTS instead of XTTS, Ollama, rules instead of LanguageTool,
    SQLite for local demos (`docs/report-evidence.md` §4).

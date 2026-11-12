@@ -71,3 +71,24 @@ content, rules and testing with about 8 weeks left. It needs the supervisor's ag
 
   All are recorded as limitations when the packs land.
 - The Japanese suite was unchanged after the refactor (362 tests) before the new tests were added.
+
+## Implementation (12 Nov 2026)
+
+| Pack | Commit | Content (authored, see `backend/content/<code>/SOURCES.md`) | Rules | Speech score | Tests |
+|---|---|---|---|---|---|
+| Korean (K1, K2) | fde5414 | 157 words, 9 Hangul lessons (46 letters), 20 sentences, café roleplay, 12 grammar + 4 translation items | 은/는, 이/가, 을/를, 와/과, (으)로, 이에요/예요 after a known noun | jamo CER | 34 |
+| Mandarin (H1, H2) | 0734431 | 176 words with measure words, 10 pinyin/tone lessons (41 units), 20 sentences, café roleplay, 12 + 4 items | missing measure word, 二/两, 是 + adjective | toneless-pinyin CER | 31 |
+| English (A1, A2) | 6f124de | 185 words glossed in Malay, 20 sentences, café roleplay, 12 + 4 items; no alphabet lessons | a/an, third-person -s, be + bare verb | WER | 32 |
+
+- **Loading:** `python manage.py seed_language <code>` loads a pack's folder. Mock questions and
+  alphabet lessons are read from it at run time.
+- **New dependencies:** `jieba` and `pypinyin` (MIT, pure Python). `sac_check` is unchanged.
+- **Licences:** no third-party list was copied, so no licence verification was needed. The
+  candidates (NIKL, open HSK lists, NGSL) were not used.
+- **Roleplay:** patterns written in Latin letters now match whole words, ignoring case.
+- **Still open:**
+  - speech input for the new languages (L-27);
+  - native-speaker review of the content (L-28);
+  - narrow rules (L-29);
+  - tones (L-30);
+  - Korean replies from the small model (L-31).

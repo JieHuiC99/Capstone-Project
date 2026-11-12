@@ -167,3 +167,18 @@ erDiagram
   timezone-aware UTC datetimes).
 - **Audio.** Raw audio is not stored in these tables. Where audio is kept
   (if at all) is decided in the voice sprint, subject to NFR-PRIV-01.
+
+## Additions on 12 Nov 2026 (ADR-010, ADR-011)
+
+| Table | Column | Type | Purpose |
+|---|---|---|---|
+| `profiles` | `target_language` | varchar(2): ja / ko / zh / en | The language being learnt; the level must belong to it (check constraint). Levels: N5, N4, K1, K2, H1, H2, A1, A2 |
+| `profiles` | `mistakes_to_reviews` | boolean, default true | FR-FSRS-06 switch |
+| `conversations` | `language` | varchar(2) | Language of the chat or roleplay; free chats resume per language |
+| `items` | `kind = grammar`, `added_by` set | — | Learner-owned "Fix the sentence" cards from the learner's own errors (FR-FSRS-06) |
+| `cards` | `scheduler` | varchar(8): fsrs / leitner, default fsrs | Study arm, fixed at creation (NFR-EVAL-02) |
+| `cards` | `leitner_box` | smallint, null | Leitner box 1–5 for the baseline arm |
+| `review_logs` | `scheduler` | varchar(8), default fsrs | Arm that set `due_after` |
+
+Chat transcripts also store `targets` and `targets_used` per partner reply (FR-CHAT-05). No new
+tables, so the RLS hardening (NFR-SEC-03) still covers every app table.

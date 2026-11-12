@@ -124,3 +124,51 @@ Factual record of work, decisions and problems. Recorded 10 Nov 2026.
   Dev set rules-only unchanged at 8/10, 0 false alarms.
 - **Tests:** backend 362 passed; app 82 passed; `tsc` clean.
 - **Deferred to the developer (13 Nov):** the phone voice-upload fix.
+
+## 12 Nov 2026 (continued): adaptive loop, language packs, scheduler study
+
+### Why
+The developer judged that the prototype felt "like a hackathon project": the modules worked side
+by side and little was measured. The work below connects them through the FSRS memory state
+(ADR-010) and makes the language-agnostic claim demonstrable (ADR-011). All new requirements are
+Could and DRAFT (requirements v0.10), pending the supervisor (Q12, Q13).
+
+### Work done (commits)
+
+| Commit | Change | Requirement |
+|---|---|---|
+| 17384ce | Language-pack interface; Japanese moved behind it with no behaviour change (362 tests unchanged) | FR-LANG-01 |
+| cf84021 | Rule-based chat errors and missed spoken words become review cards; Weak points screen | FR-FSRS-06 |
+| f4258f6 | Chat prompt names up to 5 weakest words; transcript stores targets and their use | FR-CHAT-05 |
+| 45db692 | Learner model: 7-day forecast, expected recall, at-risk words, five skills with n | FR-DASH-03 |
+| fde5414 | Korean pack: 157 words, 9 Hangul lessons, particle rules, jamo scoring | FR-LANG-02 |
+| 0734431 | Mandarin pack: 176 words, 10 pinyin/tone lessons, measure-word rules, pinyin scoring; `jieba`, `pypinyin` added (pure Python, MIT) | FR-LANG-03 |
+| 6f124de | English pack: 185 words glossed in Malay, a/an and verb-form rules, WER; Latin roleplay patterns match whole words | FR-LANG-04 |
+| 35b37d6 | FSRS vs Leitner study arm (off by default), analysis module and script | NFR-EVAL-02 |
+
+### Problems and fixes
+- **Pack loading order:** importing a pack module directly registered it before the loader ran, so
+  Japanese was skipped and 85 tests failed in a full run. The loader now uses an explicit
+  "loaded" flag.
+- **Test data error:** 지하철로 was listed as a particle error, but it is correct (a final ㄹ takes 로).
+  The test was wrong, not the rule.
+- **jieba output:** jieba keeps chunks such as 两本书 and 喝咖啡 as one word. Chunks it doesn't know
+  are now re-split into known words, and grammar rules run on characters, not on jieba tokens.
+- **English roleplay:** patterns were matched with spaces removed, so "no" matched inside
+  "another". Latin patterns now match whole words, ignoring case.
+- **jieba warnings:** jieba 0.42 triggers Python 3.12 escape-sequence warnings on first import.
+  They are silenced around the import only.
+
+### Verification
+- Backend: 504 passed, 2 skipped (PostgreSQL-only RLS tests).
+- App: 88 jest tests passed; `tsc` clean.
+- `sac_check`: 16 native files, all signed (unchanged).
+- Korean, Mandarin and English content seeded into the local dev database (SQLite). The new
+  migration was applied there.
+
+### Not done / open
+- Speech input for Korean, Mandarin and English: the speech service still fixes Whisper to
+  Japanese (L-27). So the per-language synthetic CER/WER smoke tests in the plan were not run.
+- None of the new features has been tried on the phone yet.
+- New limitations L-27 to L-33.
+- Not pushed: commits since 9190960 are local only.

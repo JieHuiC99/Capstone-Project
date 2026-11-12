@@ -1,6 +1,6 @@
 # Requirements Baseline
 
-> **Status: DRAFT v0.9 (12 Nov 2026). Not yet agreed with the supervisor.**
+> **Status: DRAFT v0.10 (12 Nov 2026). Not yet agreed with the supervisor.**
 > This is the list that Verification & Validation is measured against. Once
 > agreed, changes are recorded in the change log at the bottom.
 
@@ -42,6 +42,7 @@ motivates the requirement.
 | FR-FSRS-03 | User-adjustable desired retention (default 0.9). | Must | Values from 0.70 to 0.97 are accepted; changing it changes the next interval computed for an identical card (test). | 3.5.3 |
 | FR-FSRS-04 | Reminder notification when reviews are due. | Could | With notifications allowed, a reminder appears when ≥ 1 card is due at the user's chosen time. | 2.4.1, 2.4.4 |
 | FR-FSRS-05 | Review cached due cards offline; sync when back online. | Could | With the network off, cached due cards can be rated; on reconnect, ratings are submitted once and the server state matches. | 1.6.5 |
+| FR-FSRS-06 | The learner's own mistakes become review cards. *(Added 12 Nov, pending supervisor; ADR-010.)* | Could | A rule-based grammar error (not an AI suggestion) in chat or roleplay creates one "Fix the sentence" card for that learner only, at most 5 a day, without using new-word slots; words missed in speaking or listening (at most 3 per attempt) become vocabulary cards; the Profile switch turns this off; `GET /api/weak-points/` lists recurring errors and missed words for the caller only. | 2.5 (adaptivity) |
 
 ### AI chatbot (protected core)
 
@@ -50,6 +51,7 @@ motivates the requirement.
 | FR-CHAT-01 | Open-ended written conversation in Japanese. | Must | A user message receives a Japanese reply; the exchange is saved to that user's history; reply latency is logged. | 3.5.2 |
 | FR-CHAT-02 | Corrective grammar feedback on learner messages. | Must | Feedback is shown for each learner message. On a verified set of ≥ 10 typical N5/N4 learner errors, the detection rate is measured and reported (target fixed after the Phase 3 grammar-tool spike). | 3.5.2, 4.4.3 |
 | FR-CHAT-03 | Add an unknown word from a conversation to the flashcards. | Must | Tapping a word creates a new card for this user (no duplicate if the card exists); it appears in the review queue. | 3.5.2 |
+| FR-CHAT-05 | The chat partner reuses the learner's weakest words. *(Added 12 Nov, pending supervisor; ADR-010.)* | Could | Up to 5 of the learner's own cards with the lowest FSRS retrievability (or due within 2 days) are named in the prompt; each reply stores `targets` and `targets_used`; the app marks them; compliance and recall after exposure are reported by `eval/target_words.py` as observational results. | 2.5, 3.5.2 |
 | FR-CHAT-04 | Report an incorrect AI response from inside the app. | Should | A "report" action on any AI message stores the message reference, an optional note and a timestamp; reports are visible to the developer in the admin. | 2.5.3, 4.4.3 |
 
 ### Voice practice (protected core)
@@ -82,6 +84,16 @@ motivates the requirement.
 |---|---|---|---|---|
 | FR-DASH-01 | Activity and retention charts built from the review logs. | Should | Charts show reviews per day and measured retention for the signed-in user; values match an independent recomputation from the review logs. | 3.5.6 |
 | FR-DASH-02 | Certification readiness estimate. | Could | A readiness figure is shown and its formula is documented. | 3.5.5, 3.5.6 |
+| FR-DASH-03 | An explainable learner model. *(Added 12 Nov, pending supervisor; ADR-010.)* | Could | `GET /api/learner-model/` returns, for the caller's current language: cards due on each of the next 7 days (in the learner's time zone), mean expected recall, the words most at risk, and five skills each with n, shown only above a minimum n (vocabulary 10, grammar 5, listening 3, speaking 3); Progress shows the forecast, a skills chart and the at-risk list. | 3.5.6 |
+
+### Languages *(added 12 Nov, pending supervisor; ADR-011)*
+
+| ID | Requirement | Priority | Acceptance criterion | Prop. |
+|---|---|---|---|---|
+| FR-LANG-01 | Language-pack architecture: the learner chooses a target language; all content and statistics follow it. | Could | Japanese behaviour unchanged (existing suite green after the refactor); a learner sees only the current language's review cards, sentences, scenarios, mock questions and alphabet lessons; switching language clears a level from another language; an uninstalled language returns HTTP 400. | 1.6 (language-agnostic claim) |
+| FR-LANG-02 | Korean (TOPIK I levels 1–2). | Could | Seeded with provenance; Hangul lessons; particle and copula rules that follow the final consonant (with negative cases such as 먹는 and 지하철로); jamo-level speech score; café roleplay and mock test complete end to end. | 1.6 |
+| FR-LANG-03 | Mandarin Chinese (HSK 1–2). | Could | Seeded with provenance; pinyin and tone lessons; measure word, 二/两 and 是 + adjective rules with negative cases (他是很好的老师, 十二个, 那家饭店); toneless-pinyin speech score; café roleplay and mock test complete end to end. | 1.6 |
+| FR-LANG-04 | English (CEFR A1–A2), glossed in Malay. | Could | Seeded with provenance; a/an, third-person -s and "am agree" rules with negative cases (an hour, a university, Does he like); word error rate with contractions and digits normalised; café roleplay and mock test complete end to end. | 1.6 |
 
 ### Privacy and interface
 
@@ -104,6 +116,7 @@ motivates the requirement.
 | NFR-ACC-01 | ASR accuracy on learner speech measured. | Must | Kana-normalised CER reported overall and by proficiency, with n; discussed against published Whisper Japanese results (Radford et al., 2023). | 2.5.6.1, 3.6.2 |
 | NFR-ACC-02 | TTS naturalness rated by users. | Should | Mean opinion score (1–5) from UAT participants reported with n and SD (requires adding a MOS item to the questionnaire; see Q7). | 2.5.6.1, 3.6.4 |
 | NFR-EVAL-01 | FSRS retention measured from review logs. | Must | Measured retention (share of Review-state reviews not rated Again) reported with n and 95% CI and compared with the desired retention of 0.9 and published FSRS results (Ye et al., 2022; Su et al., 2023). | 2.5.6.2 |
+| NFR-EVAL-02 | Controlled comparison of FSRS with a Leitner baseline. *(Added 12 Nov, pending supervisor and ethics; ADR-010.)* | Could | Off by default (`EVAL_SCHEDULER_SPLIT=0`); when on, only consenting learners' new vocabulary cards are split about 50/50 by a stable hash; each review log records its arm; the report gives retention per arm with 95% CIs, the paired per-learner difference with a sign test, reviews per card and the calibration gap. | 2.5.6.2, 3.7 |
 | NFR-SEC-01 | Every request authenticated; users' data isolated. | Must | Automated tests: valid token accepted; expired, forged, wrong-audience and wrong-issuer tokens get 401; user A cannot read or change user B's data (404). | 3.4 |
 | NFR-SEC-02 | No secrets in the client or the repository; TLS outside local development. | Must | Repository history contains no secrets; the app bundle contains only `EXPO_PUBLIC_` values; every non-local endpoint uses HTTPS. | 3.4 |
 | NFR-SEC-03 | App tables cannot be reached through the Supabase Data API with the publishable key. | Must | RLS is enabled on every app table and anon/authenticated grants are revoked; a direct Data API request with the publishable key returns no rows (TC-SEC-03). | 3.4 (corrected; ADR-001) |
@@ -145,12 +158,21 @@ motivates the requirement.
    instead of XTTS-v2 for real-time speech (XTTS took 22–31 s per sentence on
    CPU), Ollama as the dialogue-model runtime, and Whisper base?
 
+12. **Scope: extra languages (ADR-011).** The proposal scopes a Japanese demo. On 12 Nov Korean,
+   Mandarin and English packs were added as Could requirements (FR-LANG-01..04), and
+   Japanese stays the only language evaluated with learners. Do you accept them as a
+   demonstration of the language-agnostic claim, or should they be left out of the report?
+13. **Ethics for the scheduler study (NFR-EVAL-02).** May the FSRS vs Leitner split be switched on
+   for consenting UAT participants? It changes how half of their vocabulary is scheduled, so the
+   information sheet would need to say so.
+
 ## Change log
 
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 14 Oct 2026 | First draft from the CP1 proposal and the kickoff seed list. |
 | 0.2 | 28 Oct 2026 | FR-AUTH-01 reset uses an emailed code; questions 10 (UAT email) and 11 (ADR-003 stack changes) added. |
+| 0.10 | 12 Nov 2026 | Added Could requirements FR-FSRS-06 (mistakes become reviews), FR-CHAT-05 (memory-aware chat partner), FR-DASH-03 (learner model), FR-LANG-01..04 (language packs: architecture, Korean, Mandarin, English) and NFR-EVAL-02 (controlled FSRS vs Leitner study, off by default), requested by the developer; pending supervisor (Q12, Q13). ADR-010, ADR-011. |
 | 0.9 | 12 Nov 2026 | Added Could requirements FR-CONT-03 (guided kana lessons), FR-VOICE-05 (listening practice) and FR-UI-05 (badges), requested by the developer; pending supervisor. Kana flashcards now come only from completed lessons. FR-FSRS-02: an implausible answer time is stored as unknown instead of rejecting the rating. FR-VOICE-02: a Japanese device voice is selected explicitly; without one nothing is spoken. |
 | 0.8 | 11 Nov 2026 | Added Could requirements FR-CONT-02 (kana for complete beginners), FR-UI-02 (daily goal and streak), FR-UI-03 (mascot) and FR-UI-04 (walkthrough), requested by the developer; pending supervisor. ADR-008 speech recognition in WebAssembly; ADR-009 animated purple–turquoise design system. |
 | 0.7 | 10 Nov 2026 | ADR-006: core API is pure Python on the signed python.org interpreter (Smart App Control). FR-VOICE-02 spoken replies use the phone's text-to-speech; speech input (FR-VOICE-01/03/04) is off by default and enabled only where Whisper can load. Local demo database is SQLite; Supabase remains the login provider. |
