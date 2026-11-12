@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { Body, Button, CenteredLoading, colors, ErrorMessage, Screen, Title } from "@/components/ui";
 import { fonts, palette } from "@/theme";
 import { errorMessage } from "@/lib/api";
+import { Lotl } from "@/components/lotl";
 import { getTest, submitTest, type CertAttempt, type Question, type ResultItem } from "@/lib/cert";
 
 const TYPE_LABEL: Record<Question["type"], string> = {
@@ -56,7 +57,14 @@ export default function CertTestScreen() {
 
   return (
     <Screen>
-      <Title>{submitted ? "Results" : `JLPT ${attempt.level} mock test`}</Title>
+      <Title>{submitted ? "Results" : `${attempt.level} mock test`}</Title>
+      {submitted ? (
+        <Lotl
+          emotion={Number(attempt.score) >= 0.6 * Number(attempt.max_score) ? "excited" : "encouraging"}
+          size="md"
+          decorative
+        />
+      ) : null}
       {submitted ? (
         <Text style={styles.score}>
           {Number(attempt.score)} / {Number(attempt.max_score)}

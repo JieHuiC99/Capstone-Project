@@ -11,6 +11,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { Lotl } from "@/components/lotl";
+import { LOTL_LINES } from "@/lib/lotl-lines";
 import { JapaneseVoiceNotice, VoiceNotice } from "@/components/voice-notice";
 import { AnimatedBar, Confetti, FadeUp, PressableScale } from "@/components/motion";
 import {
@@ -51,6 +52,9 @@ export default function ReviewScreen() {
   const [lastNextDue, setLastNextDue] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Lotl's reaction to the last rating: oops after Again, proud after 3 Good/Easy in a row.
+  const [lastRating, setLastRating] = useState<Rating | null>(null);
+  const [run, setRun] = useState(0);
   const [offline, setOffline] = useState(false);
   const shownAt = useRef(Date.now());
 
@@ -74,6 +78,8 @@ export default function ReviewScreen() {
     setIndex(0);
     setRevealed(false);
     setReviewed(0);
+    setLastRating(null);
+    setRun(0);
     shownAt.current = Date.now();
   }, []);
 
@@ -117,6 +123,8 @@ export default function ReviewScreen() {
       setOffline(true);
       setLastNextDue(null);
     }
+    setLastRating(rating);
+    setRun((n) => (rating >= 3 ? n + 1 : 0));
     setReviewed((n) => n + 1);
     setIndex((i) => i + 1);
     setRevealed(false);
@@ -187,6 +195,12 @@ export default function ReviewScreen() {
         </View>
         <AnimatedBar value={index / queue.length} height={8} />
       </View>
+
+      {lastRating === 1 ? (
+        <Lotl emotion="oops" size="sm" say={LOTL_LINES.wrong} decorative style={styles.lotl} />
+      ) : run >= 3 ? (
+        <Lotl emotion="proud" size="sm" say={LOTL_LINES.onARoll} decorative style={styles.lotl} />
+      ) : null}
 
       {card.kana ? <JapaneseVoiceNotice /> : <VoiceNotice />}
 
@@ -324,6 +338,7 @@ function FlipCard({
 }
 
 const styles = StyleSheet.create({
+  lotl: { alignSelf: "flex-start" },
   done: { alignItems: "center", gap: 10, paddingTop: 24 },
   progressRow: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
   progress: { ...type.micro },

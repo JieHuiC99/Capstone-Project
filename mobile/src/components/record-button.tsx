@@ -2,6 +2,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { LinearGradient } from "expo-linear-gradient";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 
+import { Lotl } from "@/components/lotl";
 import { PressableScale, PulseRing, WaveBars } from "@/components/motion";
 import { fonts, gradients, palette } from "@/theme";
 
@@ -42,6 +43,12 @@ export function RecordButton({ recording, busy, seconds, onPress, compact }: Pro
 
   return (
     <View style={styles.largeWrap}>
+      {/* Lotl mirrors the recorder: listening while you speak, thinking while it is transcribed. */}
+      {recording ? (
+        <Lotl emotion="listening" size="sm" decorative />
+      ) : busy ? (
+        <Lotl emotion="thinking" size="sm" decorative />
+      ) : null}
       <View style={styles.center}>
         <PulseRing active={recording} size={96} />
         <PressableScale

@@ -45,14 +45,14 @@ describe("FR-UI-03 Lotl mascot (ADR-012)", () => {
 describe("FR-UI-03 coming back after missed days", () => {
   const today = "2026-11-20";
   test("test_FR_UI_03_back_after_two_missed_days", () => {
-    expect(cameBack([{ date: "2026-11-17", count: 5 }], 0, today)).toBe(true);
+    expect(cameBack([{ date: "2026-11-17", count: 5 }], 0, today, true)).toBe(true);
+    expect(cameBack([{ date: "2026-11-15", count: 0 }], 0, today, true)).toBe(true); // nothing in the window
   });
   test("test_FR_UI_03_not_after_one_missed_day", () => {
-    expect(cameBack([{ date: "2026-11-18", count: 5 }], 0, today)).toBe(false);
+    expect(cameBack([{ date: "2026-11-18", count: 5 }], 0, today, true)).toBe(false);
   });
   test("test_FR_UI_03_not_once_reviewed_today_or_brand_new", () => {
-    expect(cameBack([{ date: "2026-11-10", count: 5 }], 3, today)).toBe(false);
-    expect(cameBack([], 0, today)).toBe(false);
-    expect(cameBack([{ date: "2026-11-10", count: 0 }], 0, today)).toBe(false);
+    expect(cameBack([{ date: "2026-11-10", count: 5 }], 3, today, true)).toBe(false);
+    expect(cameBack([], 0, today, false)).toBe(false); // brand-new learner
   });
 });

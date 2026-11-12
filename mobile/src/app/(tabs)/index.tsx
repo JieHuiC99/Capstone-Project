@@ -12,6 +12,7 @@ import { scheduleReviewReminder } from "@/lib/reminders";
 import { getDueQueue } from "@/lib/reviews";
 import { markBadgesSeen, newlyEarned, seenBadges, type Badge } from "@/lib/badges";
 import { GREETING } from "@/lib/languages";
+import { cameBack, LOTL_LINES } from "@/lib/lotl-lines";
 import { getStats, goalProgress, type Stats } from "@/lib/stats";
 import { useProfile } from "@/providers/profile-provider";
 import { fonts, palette, type } from "@/theme";
@@ -66,6 +67,9 @@ export default function HomeScreen() {
   const today = stats?.today;
   const progress = today ? goalProgress(today) : 0;
   const talked = today ? today.conversation_turns + today.practice_attempts : 0;
+  const away =
+    !!stats &&
+    cameBack(stats.reviews_per_day, stats.today.reviews, stats.reviews_per_day.at(-1)?.date ?? "", stats.cards.review + stats.cards.relearning > 0);
 
   return (
     <Screen>
@@ -85,7 +89,13 @@ export default function HomeScreen() {
             </View>
           ) : null}
         </View>
-        <Lotl emotion={today?.goal_met ? "excited" : "happy"} size="md" decorative />
+        {/* Lotl reflects the day: celebrating a goal or badge, glad you're back, or just hello. */}
+        <Lotl
+          emotion={today?.goal_met || fresh.length ? "excited" : away ? "sad" : "happy"}
+          say={away ? LOTL_LINES.welcomeBack : undefined}
+          size="md"
+          decorative={!away}
+        />
       </FadeUp>
 
       {fresh.length ? (
