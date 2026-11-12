@@ -8,6 +8,7 @@ import { ReviewsBarChart, ScoreLineChart, StateBar } from "@/components/charts";
 import { CountUp, FadeUp, FloatingBlob, GrowIn, ProgressRing } from "@/components/motion";
 import {
   Body,
+  Button,
   Card,
   CenteredLoading,
   ErrorMessage,
@@ -17,6 +18,8 @@ import {
   StatTile,
 } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
+import { ForecastBars, SkillsRadar } from "@/components/learner-model";
+import { getLearnerModel, type LearnerModel } from "@/lib/learner-model";
 import { getStats, type Stats } from "@/lib/stats";
 import { fonts, palette, type } from "@/theme";
 
@@ -26,6 +29,7 @@ const percent = (value: number | null | undefined) =>
 /** Progress dashboard (FR-DASH-01, FR-DASH-02); every figure comes from the review logs. */
 export default function ProgressScreen() {
   const [stats, setStats] = useState<Stats | null>(null);
+  const [model, setModel] = useState<LearnerModel | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useFocusEffect(
@@ -33,6 +37,9 @@ export default function ProgressScreen() {
       getStats(30)
         .then(setStats)
         .catch((e) => setError(errorMessage(e)));
+      getLearnerModel()
+        .then(setModel)
+        .catch(() => setModel(null)); // optional section: the rest of Progress still shows
     }, []),
   );
 
@@ -99,6 +106,37 @@ export default function ProgressScreen() {
           <CountUp value={stats.cards.due_now} style={styles.tileValue} />
         </StatTile>
       </FadeUp>
+
+      {model ? (
+        <>
+          <Section
+            index={2}
+            title="Memory forecast"
+            note={model.expected_recall === null ? undefined : `recall now ${Math.round(model.expected_recall * 100)}%`}
+          >
+            <Text style={[type.body, { fontSize: 14 }]}>
+              Cards that reach your recall target each day, so they need a review then.
+            </Text>
+            <ForecastBars forecast={model.forecast} />
+          </Section>
+          <Section index={2} title="Skills">
+            <SkillsRadar skills={model.skills} />
+          </Section>
+          {model.at_risk.length ? (
+            <Section index={2} title="Words at risk" note="lowest recall now">
+              {model.at_risk.slice(0, 5).map((w) => (
+                <View key={w.card_id} style={styles.riskRow}>
+                  <Text style={styles.riskWord}>{w.expression}</Text>
+                  <Text style={type.micro}>{w.reading !== w.expression ? w.reading : ""}</Text>
+                  <View style={{ flex: 1 }} />
+                  <Text style={styles.riskRecall}>{Math.round(w.recall * 100)}%</Text>
+                </View>
+              ))}
+              <Button title="Review now" variant="secondary" onPress={() => router.navigate("/review")} />
+            </Section>
+          ) : null}
+        </>
+      ) : null}
 
       <FadeUp index={2}>
         <PressCard
@@ -225,6 +263,9 @@ const styles = StyleSheet.create({
   tileValue: { fontFamily: fonts.black, fontSize: 24, color: palette.ink },
   sectionHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
   big: { fontFamily: fonts.black, fontSize: 30, color: palette.ink },
+  riskRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  riskWord: { fontSize: 18, fontWeight: "700", color: palette.ink },
+  riskRecall: { fontFamily: fonts.bold, color: palette.danger },
   weakLink: { flexDirection: "row", alignItems: "center", gap: 12 },
   badges: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 8 },
 });

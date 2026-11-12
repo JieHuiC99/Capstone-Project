@@ -27,3 +27,21 @@ class StatsView(APIView):
         query.is_valid(raise_exception=True)
         data = query.validated_data
         return Response(learner_stats(request.user.id, days=data["days"], tz=data["tz"]))
+
+
+class LearnerModelQuery(serializers.Serializer):
+    tz = serializers.CharField(max_length=64, required=False, default="UTC")
+
+    def validate_tz(self, value: str) -> ZoneInfo:
+        return StatsQuery().validate_tz(value)
+
+
+class LearnerModelView(APIView):
+    """GET the forgetting forecast, words at risk and skill estimates (FR-DASH-03)."""
+
+    def get(self, request):
+        from .learner_model import learner_model
+
+        query = LearnerModelQuery(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        return Response(learner_model(request.user.id, tz=query.validated_data["tz"]))
