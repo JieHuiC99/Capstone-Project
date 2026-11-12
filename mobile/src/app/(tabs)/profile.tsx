@@ -7,6 +7,7 @@ import {
   Body,
   Button,
   Card,
+  Chip,
   ChoiceGroup,
   ErrorMessage,
   Eyebrow,
@@ -15,10 +16,11 @@ import {
 } from "@/components/ui";
 import { fonts, palette, type } from "@/theme";
 import { ApiError, errorMessage } from "@/lib/api";
-import { LEVELS, type Level } from "@/lib/profile";
+import { getLanguages, SPEED_SAMPLE, type LanguageInfo } from "@/lib/languages";
+import { LEVELS_BY_LANGUAGE, type LanguageCode, type Level } from "@/lib/profile";
 import { supabase } from "@/lib/supabase";
 import { requestReminderPermission } from "@/lib/reminders";
-import { setSpeechRate, SPEECH_RATES, speakJapanese, speechRate } from "@/lib/speech";
+import { setSpeechRate, SPEECH_RATES, speakLearning, speechRate } from "@/lib/speech";
 import { deleteAccount, deleteVoiceData } from "@/lib/voice";
 import { useProfile } from "@/providers/profile-provider";
 
@@ -57,7 +59,7 @@ export default function ProfileScreen() {
 
   function chooseRate(value: number) {
     setRate(value);
-    void setSpeechRate(value).then(() => speakJapanese("こんにちは。よろしくお願いします。"));
+    void setSpeechRate(value).then(() => speakLearning(SPEED_SAMPLE[profile?.target_language ?? "ja"]));
   }
 
   /** FR-PRIV-01: erase recordings' data, spoken-message transcripts and reply audio. */
@@ -165,9 +167,28 @@ export default function ProfileScreen() {
       </FadeUp>
 
       <FadeUp index={2}>
-        <Text style={styles.section}>JLPT level</Text>
+        <Text style={styles.section}>Language you are learning</Text>
       </FadeUp>
-      <ChoiceGroup options={LEVELS} value={level} onChange={setLevel} />
+      <LanguagePicker
+        current={profile.target_language}
+        onChoose={async (code) => {
+          setError(null);
+          try {
+            // The level is cleared for a new language; the app then asks for it (onboarding).
+            await update({ target_language: code });
+          } catch (e) {
+            setError(e instanceof ApiError ? e : errorMessage(e));
+          }
+        }}
+      />
+      <FadeUp index={2}>
+        <Text style={styles.section}>Level</Text>
+      </FadeUp>
+      <ChoiceGroup
+        options={LEVELS_BY_LANGUAGE[profile.target_language]}
+        value={level}
+        onChange={setLevel}
+      />
 
       <FadeUp index={3}>
         <Text style={styles.section}>Target recall for flashcards</Text>
@@ -237,7 +258,40 @@ export default function ProfileScreen() {
   );
 }
 
+/** Languages with content, as text chips (no flags). */
+function LanguagePicker({
+  current,
+  onChoose,
+}: {
+  current: LanguageCode;
+  onChoose: (code: LanguageCode) => Promise<void>;
+}) {
+  const [all, setAll] = useState<LanguageInfo[]>([]);
+  useEffect(() => {
+    getLanguages()
+      .then(setAll)
+      .catch(() => setAll([]));
+  }, []);
+  const offered = all.filter((l) => l.available || l.code === current);
+  if (offered.length < 2) {
+    return <Body>More languages will appear here as they are added.</Body>;
+  }
+  return (
+    <View style={styles.languages}>
+      {offered.map((l) => (
+        <Chip
+          key={l.code}
+          label={`${l.native} · ${l.name}`}
+          selected={l.code === current}
+          onPress={() => (l.code === current ? undefined : void onChoose(l.code))}
+        />
+      ))}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  languages: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   header: { flexDirection: "row", alignItems: "center", gap: 14 },
   section: { ...type.h3, marginTop: 4 },
   saved: { color: palette.success, fontSize: 14, fontFamily: fonts.semibold },

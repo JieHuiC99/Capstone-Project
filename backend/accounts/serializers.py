@@ -1,6 +1,8 @@
 from django.conf import settings
 from rest_framework import serializers
 
+from core import languages
+
 from .models import Profile
 
 
@@ -18,6 +20,7 @@ class ProfileSerializer(serializers.ModelSerializer):
             "email",
             "display_name",
             "target_cert",
+            "target_language",
             "level",
             "desired_retention",
             "show_furigana",
@@ -40,6 +43,26 @@ class ProfileSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
+
+    def validate(self, attrs):
+        """A level must belong to the target language (ADR-011).
+
+        Switching language without a level for it clears the level, so the app asks for
+        one (the onboarding step) instead of keeping, say, JLPT N5 for Korean.
+        """
+        language = attrs.get("target_language", getattr(self.instance, "target_language", "ja"))
+        if "target_language" in attrs and not languages.is_available(language):
+            raise serializers.ValidationError(
+                {"target_language": "This language is not available yet."}
+            )
+        level = attrs.get("level", getattr(self.instance, "level", ""))
+        if level and languages.language_of_level(level) != language:
+            if "level" in attrs:
+                raise serializers.ValidationError(
+                    {"level": f"{level} is not a level of the language you are learning."}
+                )
+            attrs["level"] = ""
+        return attrs
 
     def get_consent_required(self, obj: Profile) -> bool:
         current = settings.STUDY_CONSENT_VERSION

@@ -5,6 +5,7 @@ import type { ComponentProps } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { FadeUp } from "@/components/motion";
+import { useProfile } from "@/providers/profile-provider";
 import { Body, Eyebrow, PressCard, Screen } from "@/components/ui";
 import { fonts, palette, type } from "@/theme";
 
@@ -65,6 +66,9 @@ const ACTIVITIES: Activity[] = [
 
 /** All practice activities in one place (Learn tab). */
 export default function LearnScreen() {
+  const language = useProfile().profile?.target_language ?? "ja";
+  // Kana lessons are for Japanese; other languages get their own alphabet lessons (packs).
+  const activities = ACTIVITIES.filter((a) => language === "ja" || a.title !== "Hiragana & katakana");
   return (
     <Screen>
       <FadeUp>
@@ -72,7 +76,7 @@ export default function LearnScreen() {
         <Text style={type.h1}>What would you like to practise?</Text>
         <Body>Everything works by text; conversation and roleplay also work by voice.</Body>
       </FadeUp>
-      {ACTIVITIES.map((activity, i) => (
+      {activities.map((activity, i) => (
         <FadeUp key={activity.title} index={i + 1}>
           <PressCard
             accessibilityLabel={`${activity.title}. ${activity.description}`}

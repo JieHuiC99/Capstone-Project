@@ -88,8 +88,13 @@ def _vocab_questions(level: str, rng: random.Random) -> list[dict]:
 
 
 def _from_bank(kind: str, level: str, count: int, rng: random.Random) -> list[dict]:
+    from core import languages
+
+    # Top up from other levels of the *same language* only (never Japanese in a Korean test).
+    siblings = set(languages.levels_of(languages.language_of_level(level)))
     same = [q for q in BANK[kind] if q["level"] == level]
-    pool = same if len(same) >= count else same + [q for q in BANK[kind] if q["level"] != level]
+    others = [q for q in BANK[kind] if q["level"] != level and q["level"] in siblings]
+    pool = same if len(same) >= count else same + others
     return [dict(q) for q in rng.sample(pool, min(count, len(pool)))]
 
 

@@ -50,6 +50,10 @@ class Conversation(models.Model):
     )
     scenario_version = models.PositiveIntegerField(null=True, blank=True)
     mode = models.CharField(max_length=16, choices=Mode.choices, default=Mode.CHAT)
+    # The language of this conversation (ADR-011); free chats are resumed per language.
+    language = models.CharField(
+        max_length=2, choices=Profile.Language.choices, default=Profile.Language.JAPANESE
+    )
     # Current roleplay state; empty for free chat.
     state = models.CharField(max_length=60, blank=True, default="")
     transcript = models.JSONField(default=list)

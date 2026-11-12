@@ -5,14 +5,14 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { CountUp, FadeUp, ProgressRing } from "@/components/motion";
 import { HighlightedSentence } from "@/components/highlighted-sentence";
 import { RecordButton } from "@/components/record-button";
-import { JapaneseVoiceNotice } from "@/components/voice-notice";
+import { VoiceNotice } from "@/components/voice-notice";
 import { Body, Button, CenteredLoading, ErrorMessage, Eyebrow, Screen } from "@/components/ui";
 import { fonts, palette, shadows, type } from "@/theme";
 import { useApiAudio } from "@/hooks/use-api-audio";
 import { useVoiceRecorder } from "@/hooks/use-voice-recorder";
 import { errorMessage } from "@/lib/api";
 import { useFeatures } from "@/lib/features";
-import { speakJapanese } from "@/lib/speech";
+import { speakLearning } from "@/lib/speech";
 import {
   listSentences,
   practise,
@@ -92,7 +92,7 @@ export default function PracticeScreen() {
 
   return (
     <Screen>
-      <JapaneseVoiceNotice />
+      <VoiceNotice />
       <Eyebrow>Speaking</Eyebrow>
       <Text style={type.h1}>Speaking practice</Text>
       <Body>
@@ -113,7 +113,7 @@ export default function PracticeScreen() {
               void audio.play(sentenceAudioPath(sentence.id));
             } else {
               setSpeaking(true);
-              void speakJapanese(sentence.text, () => setSpeaking(false));
+              void speakLearning(sentence.text, () => setSpeaking(false));
             }
           }}
         >

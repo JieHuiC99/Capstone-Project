@@ -6,6 +6,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.models import Profile
+from core.languages import levels_of
 from core.mixins import UserScopedQuerysetMixin
 from dialogue.conversation import ConversationFinished
 from dialogue.llm import DialogueUnavailable
@@ -71,8 +72,9 @@ class SentenceListView(generics.ListAPIView):
 
     def get_queryset(self):
         profile, _ = Profile.objects.get_or_create(user_id=self.request.user.id)
-        sentences = PracticeSentence.objects.all()
-        return sentences.filter(level=profile.level) if profile.level else sentences
+        if profile.level:
+            return PracticeSentence.objects.filter(level=profile.level)
+        return PracticeSentence.objects.filter(level__in=levels_of(profile.target_language))
 
 
 class SentenceAudioView(APIView):

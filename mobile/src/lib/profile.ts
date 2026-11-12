@@ -1,6 +1,7 @@
 import { apiFetch } from "./api";
 
-export type Level = "N5" | "N4";
+export type LanguageCode = "ja" | "ko" | "zh" | "en";
+export type Level = "N5" | "N4" | "K1" | "K2" | "H1" | "H2" | "A1" | "A2";
 
 /** The learner profile as returned by GET /api/me/ (FR-AUTH-02). */
 export type Profile = {
@@ -8,6 +9,8 @@ export type Profile = {
   email: string | null;
   display_name: string;
   target_cert: "JLPT";
+  /** The language being learnt (ADR-011). */
+  target_language: LanguageCode;
   level: Level | ""; // "" until onboarding is completed (FR-AUTH-03)
   desired_retention: number;
   show_furigana: boolean; // FR-UI-01
@@ -25,6 +28,7 @@ export type Profile = {
 export type ProfileChanges = Partial<{
   display_name: string;
   level: Level;
+  target_language: LanguageCode;
   desired_retention: number;
   show_furigana: boolean;
   reminder_enabled: boolean;
@@ -32,10 +36,28 @@ export type ProfileChanges = Partial<{
   study_kana: boolean;
 }>;
 
-export const LEVELS: { value: Level; label: string; description: string }[] = [
-  { value: "N5", label: "JLPT N5", description: "Beginner: basic phrases, hiragana, katakana" },
-  { value: "N4", label: "JLPT N4", description: "Elementary: everyday conversation and basic kanji" },
-];
+/** Levels per language, following each language's own certification (ADR-011). */
+export const LEVELS_BY_LANGUAGE: Record<LanguageCode, { value: Level; label: string; description: string }[]> = {
+  ja: [
+    { value: "N5", label: "JLPT N5", description: "Beginner: basic phrases, hiragana, katakana" },
+    { value: "N4", label: "JLPT N4", description: "Elementary: everyday conversation and basic kanji" },
+  ],
+  ko: [
+    { value: "K1", label: "TOPIK I · level 1", description: "Beginner: Hangul, greetings, basic sentences" },
+    { value: "K2", label: "TOPIK I · level 2", description: "Elementary: daily life and simple conversations" },
+  ],
+  zh: [
+    { value: "H1", label: "HSK 1", description: "Beginner: pinyin, tones and 150 basic words" },
+    { value: "H2", label: "HSK 2", description: "Elementary: simple daily conversations" },
+  ],
+  en: [
+    { value: "A1", label: "CEFR A1", description: "Beginner: everyday words and simple phrases" },
+    { value: "A2", label: "CEFR A2", description: "Elementary: routine tasks and short exchanges" },
+  ],
+};
+
+/** Japanese levels (kept for existing screens). */
+export const LEVELS = LEVELS_BY_LANGUAGE.ja;
 
 export const getMyProfile = () => apiFetch<Profile>("/api/me/");
 

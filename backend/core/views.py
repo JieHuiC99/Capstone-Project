@@ -37,3 +37,34 @@ def features(request):
             "free_text_scoring": settings.CERT_SIMILARITY.rsplit(".", 1)[-1],
         }
     )
+
+
+@api_view(["GET"])
+def languages_view(request):
+    """The languages a learner can study, with their levels and phone voice (ADR-011).
+
+    ``available`` is true when the language has seeded content to learn from.
+    """
+    from core import languages
+    from learning.models import Item
+
+    seeded = set(
+        Item.objects.filter(added_by__isnull=True).values_list("level", flat=True).distinct()
+    )
+    return Response(
+        {
+            "languages": [
+                {
+                    "code": pack.code,
+                    "name": pack.name,
+                    "native": pack.native,
+                    "framework": pack.framework,
+                    "levels": [{"code": c, "label": label} for c, label in pack.levels.items()],
+                    "tts_locale": pack.tts_locale,
+                    "alphabet_lessons": pack.has_alphabet_lessons,
+                    "available": any(level in seeded for level in pack.levels),
+                }
+                for pack in languages.packs()
+            ]
+        }
+    )

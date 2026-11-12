@@ -7,6 +7,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.models import Profile
+from core.languages import levels_of
 
 from . import kana_lessons
 from .models import Card, Item
@@ -39,13 +40,17 @@ class DueQueueView(APIView):
         now = timezone.now()
         introduce_new_cards(profile, now)
         due = (
-            Card.objects.filter(user=profile, due__lte=now)
+            Card.objects.filter(
+                user=profile, due__lte=now, item__level__in=levels_of(profile.target_language)
+            )
             .select_related("item")
             .order_by("due", "id")
         )
         total = due.count()
         upcoming = (
-            Card.objects.filter(user=profile, due__gt=now)
+            Card.objects.filter(
+                user=profile, due__gt=now, item__level__in=levels_of(profile.target_language)
+            )
             .order_by("due")
             .values_list("due", flat=True)
             .first()

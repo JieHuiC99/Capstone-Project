@@ -1,6 +1,13 @@
 import * as Speech from "expo-speech";
 
-import { chooseJapaneseVoice, resetVoiceCache, speakJapanese } from "../speech";
+import {
+  chooseJapaneseVoice,
+  chooseVoice,
+  resetVoiceCache,
+  setLearningLanguage,
+  speakJapanese,
+  speakLearning,
+} from "../speech";
 
 jest.mock("expo-speech", () => ({
   speak: jest.fn(),
@@ -50,5 +57,37 @@ describe("FR-VOICE-02 Japanese voice selection", () => {
     expect(await speakJapanese("あ", done)).toBe(false);
     expect(speak).not.toHaveBeenCalled();
     expect(done).toHaveBeenCalled();
+  });
+});
+
+describe("FR-LANG-01 voices per language", () => {
+  const KO = { identifier: "ko-kr-x-ism-local", language: "ko-KR" };
+  const ZH_TW = { identifier: "zh-tw-x-ctd-local", language: "zh-TW" };
+  const ZH_CN = { identifier: "cmn-cn-x-ccc-local", language: "zh-CN" };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    resetVoiceCache();
+  });
+
+  test("test_FR_LANG_01_mainland_mandarin_preferred_for_zh_CN", () => {
+    expect(chooseVoice([EN, ZH_TW, ZH_CN], "zh-CN")?.identifier).toBe(ZH_CN.identifier);
+    expect(chooseVoice([EN, ZH_TW], "zh-CN")?.identifier).toBe(ZH_TW.identifier);
+  });
+
+  test("test_FR_LANG_01_learning_language_picks_its_own_voice", async () => {
+    voices.mockResolvedValue([EN, JA_LOCAL, KO]);
+    setLearningLanguage("ko");
+    expect(await speakLearning("안녕하세요")).toBe(true);
+    expect(speak).toHaveBeenCalledWith("안녕하세요", expect.objectContaining({ language: "ko-KR", voice: KO.identifier }));
+    setLearningLanguage("ja");
+  });
+
+  test("test_FR_LANG_01_no_voice_for_the_language_means_silence", async () => {
+    voices.mockResolvedValue([EN, JA_LOCAL]);
+    setLearningLanguage("zh");
+    expect(await speakLearning("你好")).toBe(false);
+    expect(speak).not.toHaveBeenCalled();
+    setLearningLanguage("ja");
   });
 });

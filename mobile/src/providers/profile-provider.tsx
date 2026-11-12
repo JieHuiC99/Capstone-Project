@@ -8,6 +8,7 @@ import {
 } from "react";
 
 import { getMyProfile, updateMyProfile, type Profile, type ProfileChanges } from "@/lib/profile";
+import { setLearningLanguage } from "@/lib/speech";
 import { useAuth } from "./auth-provider";
 
 type ProfileState = {
@@ -49,6 +50,11 @@ export function ProfileProvider({ children }: PropsWithChildren) {
   useEffect(() => {
     void refresh();
   }, [refresh]);
+
+  // Spoken text follows the language being learnt (ADR-011).
+  useEffect(() => {
+    setLearningLanguage(profile?.target_language ?? "ja");
+  }, [profile?.target_language]);
 
   const update = useCallback(async (changes: ProfileChanges) => {
     const updated = await updateMyProfile(changes);

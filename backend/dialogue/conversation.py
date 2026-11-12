@@ -5,13 +5,12 @@ import time
 from django.db import transaction
 from django.utils import timezone
 
+from core import languages
 from learning.vocab import add_word
 
 from . import grammar, roleplay
 from .models import Conversation
-from .prompts import chat_system_prompt
 from .replies import generate_reply
-from .words import tokens
 
 # Messages of context sent to the model; small models degrade on long prompts.
 HISTORY_MESSAGES = 10
@@ -26,12 +25,17 @@ def model_history(transcript: list[dict]) -> list[dict]:
     return [{"role": m["role"], "content": m["text"]} for m in recent]
 
 
-def learner_entry(text: str, via: str = "text") -> dict:
+def pack_of(conversation: Conversation):
+    """The language pack of a conversation (ADR-011)."""
+    return languages.get(conversation.language or languages.DEFAULT)
+
+
+def learner_entry(text: str, via: str = "text", pack=None) -> dict:
     """The learner's message with grammar feedback (rules + LLM, ADR-004).
 
     ``via`` is "text" or "voice"; voice transcripts can be erased on request (FR-PRIV-01).
     """
-    feedback = grammar.check(text)
+    feedback = grammar.check(text, pack=pack)
     return {
         "role": "user",
         "text": text,
@@ -42,7 +46,8 @@ def learner_entry(text: str, via: str = "text") -> dict:
     }
 
 
-def partner_entry(reply, **extra) -> dict:
+def partner_entry(reply, pack=None, **extra) -> dict:
+    pack = pack or languages.get(languages.DEFAULT)
     return {
         "role": "assistant",
         "text": reply.text,
@@ -50,7 +55,7 @@ def partner_entry(reply, **extra) -> dict:
         "latency_ms": reply.latency_ms,
         "filter": reply.filter,
         "rejected": list(reply.rejected),
-        "tokens": tokens(reply.text),
+        "tokens": pack.tokens(reply.text),
         "created_at": _now_iso(),
         **extra,
     }
@@ -89,7 +94,8 @@ def roleplay_turn(
     """
     started = time.perf_counter()
     script = conversation.scenario.script
-    user = learner_entry(text, via)
+    pack = pack_of(conversation)
+    user = learner_entry(text, via, pack)
     step = roleplay.advance(script, conversation.state, text)
     fields = {"state": step.state_after}
     added = []
@@ -106,7 +112,7 @@ def roleplay_turn(
         "latency_ms": step.classify_ms,
         "filter": "authored",
         "rejected": [],
-        "tokens": tokens(step.line),
+        "tokens": pack.tokens(step.line),
         "state": step.state_after,
         "intent": step.intent,
         "matched_by": step.matched_by,
@@ -129,11 +135,12 @@ def chat_turn(
     while it runs. Raises ``DialogueUnavailable`` if the model is unreachable.
     """
     started = time.perf_counter()
-    user = learner_entry(text, via)
+    pack = pack_of(conversation)
+    user = learner_entry(text, via, pack)
     history = [*model_history(conversation.transcript), {"role": "user", "content": text}]
-    reply = generate_reply(chat_system_prompt(conversation.user.level), history)
+    reply = generate_reply(pack.chat_prompt(conversation.user.level), history, pack)
     total_ms = round((time.perf_counter() - started) * 1000)
-    partner = partner_entry(reply, total_ms=total_ms)
+    partner = partner_entry(reply, pack, total_ms=total_ms)
     updated = append(conversation.pk, [user, partner])
     return updated, [user, partner]
 

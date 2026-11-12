@@ -16,7 +16,7 @@ import {
 import { FuriganaText } from "@/components/furigana";
 import { FadeUp, PressableScale, TypingDots } from "@/components/motion";
 import { RecordButton } from "@/components/record-button";
-import { JapaneseVoiceNotice } from "@/components/voice-notice";
+import { VoiceNotice } from "@/components/voice-notice";
 import { Backdrop, colors, ErrorMessage } from "@/components/ui";
 import { fonts, gradients, palette, shadows } from "@/theme";
 import { useApiAudio } from "@/hooks/use-api-audio";
@@ -34,7 +34,7 @@ import {
   type Token,
 } from "@/lib/chat";
 import { useFeatures } from "@/lib/features";
-import { speakJapanese } from "@/lib/speech";
+import { speakLearning } from "@/lib/speech";
 import { replyAudioPath, reportTiming, speakTurn } from "@/lib/voice";
 import { useProfile } from "@/providers/profile-provider";
 
@@ -70,7 +70,7 @@ export function ConversationView({ conversation, onChange, header, footer, place
       if (features.server_speech && result.attempt.has_audio) {
         await audio.play(replyAudioPath(result.attempt.id));
       } else {
-        await speakJapanese(reply.text);
+        await speakLearning(reply.text);
       }
       // End of the learner's utterance -> reply starting to play (NFR-PERF-01).
       void reportTiming(result.attempt.id, Date.now() - take.stoppedAt).catch(() => undefined);
@@ -163,7 +163,7 @@ export function ConversationView({ conversation, onChange, header, footer, place
         contentContainerStyle={styles.list}
         data={conversation.transcript}
         keyExtractor={(_, index) => String(index)}
-        ListHeaderComponent={<JapaneseVoiceNotice />}
+        ListHeaderComponent={<VoiceNotice />}
         onContentSizeChange={() => list.current?.scrollToEnd({ animated: true })}
         renderItem={({ item, index }) => (
           <FadeUp>
@@ -335,7 +335,7 @@ function PartnerBubble({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Listen to this reply"
-          onPress={() => void speakJapanese(message.text)}
+          onPress={() => void speakLearning(message.text)}
           hitSlop={8}
         >
           <View style={styles.listenPill}>

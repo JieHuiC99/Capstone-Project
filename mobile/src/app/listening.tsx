@@ -5,9 +5,9 @@ import { StyleSheet, Text, TextInput, View } from "react-native";
 import { HighlightedSentence } from "@/components/highlighted-sentence";
 import { CountUp, FadeUp, PressableScale, ProgressRing, WaveBars } from "@/components/motion";
 import { Body, Button, Card, CenteredLoading, Chip, ErrorMessage, Eyebrow, Screen } from "@/components/ui";
-import { JapaneseVoiceNotice } from "@/components/voice-notice";
+import { VoiceNotice } from "@/components/voice-notice";
 import { errorMessage } from "@/lib/api";
-import { speakJapanese, SPEECH_RATES, setSpeechRate, speechRate } from "@/lib/speech";
+import { speakLearning, SPEECH_RATES, setSpeechRate, speechRate } from "@/lib/speech";
 import { listen, listSentences, type ListeningResult, type PracticeSentence } from "@/lib/voice";
 import { useProfile } from "@/providers/profile-provider";
 import { fonts, palette, radius, type } from "@/theme";
@@ -52,7 +52,7 @@ export default function ListeningScreen() {
 
   async function play() {
     setPlaying(true);
-    const spoke = await speakJapanese(sentence.text, () => setPlaying(false));
+    const spoke = await speakLearning(sentence.text, () => setPlaying(false));
     if (!spoke) setPlaying(false);
   }
 
@@ -91,7 +91,7 @@ export default function ListeningScreen() {
           heard in kana or kanji.
         </Body>
       </FadeUp>
-      <JapaneseVoiceNotice />
+      <VoiceNotice />
 
       <FadeUp index={1}>
         <Card stamp style={styles.player}>

@@ -415,13 +415,13 @@ def parse_llm_findings(text: str, raw: str) -> list[dict]:
     return out
 
 
-def llm_findings(text: str) -> tuple[list[dict], int]:
+def llm_findings(text: str, prompt: str = GRAMMAR_SYSTEM_PROMPT) -> tuple[list[dict], int]:
     """The model's suggested corrections and the time taken (ms)."""
     started = time.perf_counter()
     try:
         completion = get_client().chat(
             [
-                {"role": "system", "content": GRAMMAR_SYSTEM_PROMPT},
+                {"role": "system", "content": prompt},
                 {"role": "user", "content": text},
             ],
             temperature=0.0,
@@ -451,9 +451,14 @@ class Feedback:
     llm_ms: int = 0
 
 
-def check(text: str, *, use_llm: bool = True) -> Feedback:
-    rules = rule_findings(text)
+def check(text: str, *, use_llm: bool = True, pack=None) -> Feedback:
+    """Rule findings from the language pack (ADR-011), plus labelled LLM suggestions."""
+    if pack is None:
+        from core import languages
+
+        pack = languages.get(languages.DEFAULT)
+    rules = pack.grammar(text)
     if not use_llm:
         return Feedback(rules, 0)
-    llm, llm_ms = llm_findings(text)
+    llm, llm_ms = llm_findings(text, pack.grammar_llm_prompt())
     return Feedback(merge(rules, llm), llm_ms)

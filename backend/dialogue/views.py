@@ -3,6 +3,8 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
 from accounts.models import Profile
+from core import languages
+from core.languages.learner import learner_levels
 from core.mixins import UserScopedQuerysetMixin
 
 from .conversation import ConversationFinished, take_turn
@@ -17,7 +19,6 @@ from .serializers import (
     ReportInputSerializer,
     ScenarioSerializer,
 )
-from .words import tokens
 
 UNAVAILABLE = {
     "detail": "The conversation partner is not available right now. Please try again shortly.",
@@ -44,17 +45,19 @@ class ConversationListCreateView(UserScopedQuerysetMixin, generics.GenericAPIVie
         data = ConversationCreateSerializer(data=request.data)
         data.is_valid(raise_exception=True)
         mode = data.validated_data["mode"]
+        profile, _ = Profile.objects.get_or_create(user_id=request.user.id)
         if data.validated_data["resume"]:
             latest = (
                 self.get_queryset()
-                .filter(mode=mode, scenario__isnull=True)
+                .filter(mode=mode, scenario__isnull=True, language=profile.target_language)
                 .order_by("-updated_at")
                 .first()
             )
             if latest is not None:
                 return Response(ConversationSerializer(latest).data)
-        profile, _ = Profile.objects.get_or_create(user_id=request.user.id)
-        conversation = Conversation.objects.create(user=profile, mode=mode)
+        conversation = Conversation.objects.create(
+            user=profile, mode=mode, language=profile.target_language
+        )
         return Response(ConversationSerializer(conversation).data, status=status.HTTP_201_CREATED)
 
 
@@ -119,11 +122,13 @@ class ReportView(UserScopedQuerysetMixin, generics.GenericAPIView):
 
 
 class ScenarioListView(generics.ListAPIView):
-    """GET the available roleplay scenarios (shared content, FR-RP-01)."""
+    """GET the roleplay scenarios of the learner's language (shared content, FR-RP-01)."""
 
-    queryset = Scenario.objects.all()
     serializer_class = ScenarioSerializer
     pagination_class = None
+
+    def get_queryset(self):
+        return Scenario.objects.filter(level__in=learner_levels(self.request.user.id))
 
 
 class ScenarioStartView(generics.GenericAPIView):
@@ -135,10 +140,12 @@ class ScenarioStartView(generics.GenericAPIView):
         scenario = self.get_object()
         profile, _ = Profile.objects.get_or_create(user_id=request.user.id)
         opening = opening_entry(scenario.script)
-        opening["tokens"] = tokens(opening["text"])
+        pack = languages.for_level(scenario.level)
+        opening["tokens"] = pack.tokens(opening["text"])
         conversation = Conversation.objects.create(
             user=profile,
             mode=Conversation.Mode.ROLEPLAY,
+            language=pack.code,
             scenario=scenario,
             scenario_version=scenario.version,
             state=scenario.script["start"],

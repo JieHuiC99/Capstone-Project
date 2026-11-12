@@ -11,7 +11,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { Mascot } from "@/components/mascot";
-import { JapaneseVoiceNotice } from "@/components/voice-notice";
+import { JapaneseVoiceNotice, VoiceNotice } from "@/components/voice-notice";
 import { AnimatedBar, Confetti, FadeUp, PressableScale } from "@/components/motion";
 import {
   Body,
@@ -39,7 +39,7 @@ import {
   type Rating,
   type ReviewCard,
 } from "@/lib/reviews";
-import { speakJapanese } from "@/lib/speech";
+import { speakJapanese, speakLearning } from "@/lib/speech";
 import { fonts, palette, radius, shadows, type } from "@/theme";
 
 /** FR-FSRS-01/02: review due flashcards and rate each one. */
@@ -188,7 +188,7 @@ export default function ReviewScreen() {
         <AnimatedBar value={index / queue.length} height={8} />
       </View>
 
-      {card.kana ? <JapaneseVoiceNotice /> : null}
+      {card.kana ? <JapaneseVoiceNotice /> : <VoiceNotice />}
 
       <FlipCard key={card.id} card={card} revealed={revealed} onReveal={() => setRevealed(true)} />
 
@@ -287,7 +287,7 @@ function FlipCard({
         <PressableScale
           accessibilityRole="button"
           accessibilityLabel="Listen"
-          onPress={() => void speakJapanese(say)}
+          onPress={() => void (kana ? speakJapanese(say) : speakLearning(say))}
           style={styles.listen}
         >
           <Ionicons name="volume-high" size={18} color={palette.purpleDeep} />

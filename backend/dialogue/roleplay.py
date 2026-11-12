@@ -25,8 +25,6 @@ from django.conf import settings
 from django.utils import timezone
 from transitions import Machine, MachineError
 
-from core import japanese
-
 from .llm import DialogueUnavailable, get_client
 
 MATCH_PATTERN = "pattern"
@@ -143,9 +141,11 @@ def _hits(pattern: str, norm: str, words: set[str]) -> bool:
     return pattern in norm
 
 
-def match_pattern(state: dict, text: str) -> str | None:
+def match_pattern(state: dict, text: str, level: str = "N5") -> str | None:
+    from core import languages
+
     norm = normalise(text)
-    words = japanese.surfaces(norm)
+    words = languages.for_level(level).surfaces(norm)
     for intent in state.get("intents", []):
         if any(_hits(p, norm, words) for p in intent["patterns"]):
             return intent["name"]
@@ -197,7 +197,8 @@ def advance(script: dict, state_name: str, text: str, *, use_model: bool | None 
         use_model = settings.ROLEPLAY_MODEL_FALLBACK
     state = script["states"][state_name]
     norm = normalise(text)
-    intent, matched_by, classify_ms = match_pattern(state, text), MATCH_PATTERN, 0
+    level = script.get("level", "N5")
+    intent, matched_by, classify_ms = match_pattern(state, text, level), MATCH_PATTERN, 0
     if intent is None and any(normalise(p) in norm for p in REPEAT_PATTERNS):
         return Step(
             state_name, state_name, None, MATCH_REPEAT, state["line"], state.get("hint", ""),

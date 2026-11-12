@@ -11,6 +11,7 @@ import { cacheQueue, syncPending } from "@/lib/offline";
 import { scheduleReviewReminder } from "@/lib/reminders";
 import { getDueQueue } from "@/lib/reviews";
 import { markBadgesSeen, newlyEarned, seenBadges, type Badge } from "@/lib/badges";
+import { GREETING } from "@/lib/languages";
 import { getStats, goalProgress, type Stats } from "@/lib/stats";
 import { useProfile } from "@/providers/profile-provider";
 import { fonts, palette, type } from "@/theme";
@@ -58,7 +59,8 @@ export default function HomeScreen() {
 
   if (!profile) return null;
 
-  const name = profile.display_name ? `、${profile.display_name}` : "";
+  const sep = profile.target_language === "ja" || profile.target_language === "zh" ? "、" : ", ";
+  const name = profile.display_name ? `${sep}${profile.display_name}` : "";
   const reviewedThisWeek = stats?.reviews_per_day.reduce((sum, d) => sum + d.count, 0) ?? null;
   const recall = stats?.retention.rate;
   const today = stats?.today;
@@ -72,7 +74,10 @@ export default function HomeScreen() {
           <Eyebrow>
             {profile.target_cert} {profile.level}
           </Eyebrow>
-          <Text style={type.h1}>こんにちは{name}!</Text>
+          <Text style={type.h1}>
+            {GREETING[profile.target_language] ?? GREETING.ja}
+            {name}!
+          </Text>
           {stats ? (
             <View style={styles.chips}>
               <Chip icon="flame-outline" label={`${stats.streak}-day streak`} tone="sun" />
@@ -118,7 +123,7 @@ export default function HomeScreen() {
         </Card>
       </FadeUp>
 
-      {profile.study_kana ? (
+      {profile.study_kana && profile.target_language === "ja" ? (
         <FadeUp index={2}>
           <PressCard
             onPress={() => router.push(KANA)}
@@ -175,7 +180,9 @@ export default function HomeScreen() {
         <Chip icon="mic-outline" label="Speaking" tone="turquoise" onPress={() => router.push("/practice")} />
         <Chip icon="cafe-outline" label="Roleplay" tone="sun" onPress={() => router.push("/roleplay")} />
         <Chip icon="document-text-outline" label="Mock test" onPress={() => router.push("/cert")} />
-        <Chip glyph="あ" label="Kana" tone="turquoise" onPress={() => router.push(KANA)} />
+        {profile.target_language === "ja" ? (
+          <Chip glyph="あ" label="Kana" tone="turquoise" onPress={() => router.push(KANA)} />
+        ) : null}
       </FadeUp>
     </Screen>
   );

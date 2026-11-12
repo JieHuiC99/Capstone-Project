@@ -38,6 +38,7 @@ from django.utils import timezone
 
 from accounts.models import Profile
 from cert.models import CertAttempt
+from core import languages
 from dialogue.models import Conversation
 from learning.models import Card, Item, ReviewLog
 from voice.models import VoiceAttempt
@@ -61,8 +62,13 @@ def wilson_interval(successes: int, n: int, z: float = 1.96) -> tuple[float, flo
     return max(0.0, centre - half), min(1.0, centre + half)
 
 
-def retention(user_id, since: datetime | None = None) -> dict:
-    logs = ReviewLog.objects.filter(user_id=user_id, state_before=REVIEW)
+def _in_levels(queryset, levels, field="card__item__level"):
+    """Restrict to one language's levels (ADR-011); None means all languages."""
+    return queryset if levels is None else queryset.filter(**{f"{field}__in": levels})
+
+
+def retention(user_id, since: datetime | None = None, levels=None) -> dict:
+    logs = _in_levels(ReviewLog.objects.filter(user_id=user_id, state_before=REVIEW), levels)
     if since:
         logs = logs.filter(reviewed_at__gte=since)
     agg = logs.aggregate(
@@ -85,10 +91,13 @@ def local_midnight(day: date, tz: tzinfo) -> datetime:
     return datetime(day.year, day.month, day.day, tzinfo=tz)
 
 
-def reviews_per_day(user_id, days: int, today: date, tz: tzinfo = UTC_TZ) -> list[dict]:
+def reviews_per_day(
+    user_id, days: int, today: date, tz: tzinfo = UTC_TZ, levels=None
+) -> list[dict]:
     start = today - timedelta(days=days - 1)
+    logs = ReviewLog.objects.filter(user_id=user_id, reviewed_at__gte=local_midnight(start, tz))
     rows = (
-        ReviewLog.objects.filter(user_id=user_id, reviewed_at__gte=local_midnight(start, tz))
+        _in_levels(logs, levels)
         .annotate(day=TruncDate("reviewed_at", tzinfo=tz))
         .values("day")
         .annotate(count=Count("id"), again=Count("id", filter=Q(rating=AGAIN)))
@@ -154,8 +163,8 @@ def activity_today(user_id, now: datetime, tz: tzinfo = UTC_TZ) -> dict:
     }
 
 
-def card_counts(user_id, now: datetime) -> dict:
-    cards = Card.objects.filter(user_id=user_id)
+def card_counts(user_id, now: datetime, levels=None) -> dict:
+    cards = _in_levels(Card.objects.filter(user_id=user_id), levels, "item__level")
     by_state = dict(cards.values_list("state").annotate(n=Count("id")))
     return {
         "total": cards.count(),
@@ -202,10 +211,15 @@ def learner_stats(
 ) -> dict:
     now = now or timezone.now()
     profile = Profile.objects.filter(user_id=user_id).first()
-    level = (profile.level if profile else "") or Profile.Level.N5
-    ret_all = retention(user_id)
+    language = profile.target_language if profile else Profile.Language.JAPANESE
+    levels = languages.levels_of(language)
+    level = (profile.level if profile else "") or levels[0]
+    ret_all = retention(user_id, levels=levels)
     practice = VoiceAttempt.objects.filter(
-        user_id=user_id, kind=VoiceAttempt.Kind.PRACTICE, created_at__gte=now - timedelta(days=days)
+        user_id=user_id,
+        kind=VoiceAttempt.Kind.PRACTICE,
+        created_at__gte=now - timedelta(days=days),
+        sentence__level__in=levels,
     ).aggregate(n=Count("id"), mean_score=Avg("score"))
     mocks = [
         {
@@ -215,23 +229,26 @@ def learner_stats(
             "score": float(a.score),
             "max_score": float(a.max_score),
         }
-        for a in CertAttempt.objects.filter(user_id=user_id, submitted_at__isnull=False).order_by(
-            "submitted_at"
-        )
+        for a in CertAttempt.objects.filter(
+            user_id=user_id, submitted_at__isnull=False, level__in=levels
+        ).order_by("submitted_at")
     ]
     cov = coverage(user_id, level)
     return {
         "generated_at": now.isoformat(),
         "days": days,
         "time_zone": str(tz),
-        "reviews_per_day": reviews_per_day(user_id, days, now.astimezone(tz).date(), tz),
+        "language": language,
+        "reviews_per_day": reviews_per_day(
+            user_id, days, now.astimezone(tz).date(), tz, levels=levels
+        ),
         "streak": streak(user_id, now, tz),
         "today": activity_today(user_id, now, tz),
         "badges": badges(user_id, tz),
         "retention": ret_all,
-        "retention_recent": retention(user_id, since=now - timedelta(days=days)),
+        "retention_recent": retention(user_id, since=now - timedelta(days=days), levels=levels),
         "desired_retention": profile.desired_retention if profile else 0.9,
-        "cards": card_counts(user_id, now),
+        "cards": card_counts(user_id, now, levels=levels),
         "coverage": cov,
         "voice_practice": {
             "n": practice["n"],

@@ -10,8 +10,21 @@ class Profile(models.Model):
     """A learner's settings, keyed by their Supabase Auth user id (ADR-001)."""
 
     class Level(models.TextChoices):
+        # Two-character codes; each belongs to one language (core/languages, ADR-011).
         N5 = "N5", "JLPT N5"
         N4 = "N4", "JLPT N4"
+        K1 = "K1", "TOPIK I level 1"
+        K2 = "K2", "TOPIK I level 2"
+        H1 = "H1", "HSK 1"
+        H2 = "H2", "HSK 2"
+        A1 = "A1", "CEFR A1"
+        A2 = "A2", "CEFR A2"
+
+    class Language(models.TextChoices):
+        JAPANESE = "ja", "Japanese"
+        KOREAN = "ko", "Korean"
+        CHINESE = "zh", "Chinese (Mandarin)"
+        ENGLISH = "en", "English"
 
     class Certification(models.TextChoices):
         JLPT = "JLPT", "Japanese-Language Proficiency Test"
@@ -25,7 +38,11 @@ class Profile(models.Model):
     target_cert = models.CharField(
         max_length=16, choices=Certification.choices, default=Certification.JLPT
     )
-    # Empty until the learner completes onboarding (FR-AUTH-03).
+    # The language being learnt (ADR-011); cards, chats and stats are per language.
+    target_language = models.CharField(
+        max_length=2, choices=Language.choices, default=Language.JAPANESE
+    )
+    # Empty until the learner completes onboarding (FR-AUTH-03); belongs to target_language.
     level = models.CharField(max_length=2, choices=Level.choices, blank=True, default="")
     desired_retention = models.FloatField(
         default=0.9,
@@ -55,7 +72,7 @@ class Profile(models.Model):
                 name="profiles_desired_retention_range",
             ),
             models.CheckConstraint(
-                condition=Q(level__in=["", "N5", "N4"]),
+                condition=Q(level__in=["", "N5", "N4", "K1", "K2", "H1", "H2", "A1", "A2"]),
                 name="profiles_level_valid",
             ),
         ]

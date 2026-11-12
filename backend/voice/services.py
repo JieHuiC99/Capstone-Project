@@ -12,6 +12,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from accounts.models import Profile
+from core import languages
 from dialogue.conversation import take_turn
 from dialogue.models import Conversation
 
@@ -50,7 +51,7 @@ def practise(profile: Profile, sentence: PracticeSentence, data: bytes, device: 
     """Score a reading of a reference sentence (FR-VOICE-01, FR-VOICE-03)."""
     started = time.perf_counter()
     transcript, timings = _recognise(data)
-    result = kana.feedback(sentence.text, transcript)
+    result = languages.for_level(sentence.level).feedback(sentence.text, transcript)
     attempt = VoiceAttempt.objects.create(
         user=profile,
         kind=VoiceAttempt.Kind.PRACTICE,
@@ -74,7 +75,7 @@ def listen(profile: Profile, sentence: PracticeSentence, answer: str):
     full. No audio is involved; the typed answer is stored as the transcript, so voice-data
     deletion (FR-PRIV-01) removes it with the other attempts.
     """
-    result = kana.feedback(sentence.text, answer)
+    result = languages.for_level(sentence.level).feedback(sentence.text, answer)
     attempt = VoiceAttempt.objects.create(
         user=profile,
         kind=VoiceAttempt.Kind.LISTENING,
