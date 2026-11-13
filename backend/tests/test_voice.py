@@ -359,3 +359,35 @@ def test_NFR_PRIV_01_oversized_upload_rejected_before_parsing(client_for, senten
     )
     assert response.status_code == 413 and response.data["code"] == "audio_too_large"
     assert not VoiceAttempt.objects.exists()
+
+
+# --- FR-VOICE-06 shadowing -----------------------------------------------------------------
+def test_FR_VOICE_06_shadowing_repeats_are_scored_and_recorded_as_shadowing(
+    client_for, sentences, fake_asr
+):
+    user_id = uuid.uuid4()
+    client = client_for(user_id)
+    sentence = PracticeSentence.objects.get(text="私は毎日学校に行きます。")
+    scores = []
+    for heard in ("私は毎日学校に", "私は毎日学校に行きます"):  # a partial, then a full repeat
+        fake_asr.text = heard
+        response = client.post(
+            "/api/voice/practice/",
+            {"audio": recording(), "sentence_id": sentence.pk, "mode": "shadowing"},
+            format="multipart",
+        )
+        assert response.status_code == 201, response.data
+        scores.append(response.data["score"])
+    assert scores[0] < scores[1] == 100
+    kinds = set(VoiceAttempt.objects.filter(user_id=user_id).values_list("kind", flat=True))
+    assert kinds == {VoiceAttempt.Kind.SHADOWING}
+
+
+def test_FR_VOICE_06_unknown_mode_is_rejected(client_for, sentences, fake_asr):
+    sentence = PracticeSentence.objects.first()
+    response = client_for(uuid.uuid4()).post(
+        "/api/voice/practice/",
+        {"audio": recording(), "sentence_id": sentence.pk, "mode": "karaoke"},
+        format="multipart",
+    )
+    assert response.status_code == 400

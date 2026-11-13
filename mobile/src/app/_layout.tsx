@@ -111,6 +111,7 @@ function RootNavigator() {
         <Stack.Screen name="exam" options={{ title: "Exam centre" }} />
         <Stack.Screen name="paper/[id]" options={{ title: "Past paper" }} />
         <Stack.Screen name="tutors" options={{ title: "Tutors" }} />
+        <Stack.Screen name="shadowing" options={{ title: "Shadowing" }} />
         <Stack.Screen name="tutor-dashboard" options={{ title: "Tutor dashboard" }} />
         <Stack.Screen name="kana" options={{ title: "Hiragana & katakana" }} />
         <Stack.Screen name="kana-lesson/[id]" options={{ title: "Kana lesson" }} />

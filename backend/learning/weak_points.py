@@ -59,7 +59,11 @@ def weak_points(user_id) -> dict:
 
     missed = Counter()
     attempts = VoiceAttempt.objects.filter(
-        user_id=user_id, kind__in=[VoiceAttempt.Kind.PRACTICE, VoiceAttempt.Kind.LISTENING],
+        user_id=user_id, kind__in=[
+            VoiceAttempt.Kind.PRACTICE,
+            VoiceAttempt.Kind.LISTENING,
+            VoiceAttempt.Kind.SHADOWING,
+        ],
         sentence__level__in=levels,
     ).exclude(transcript="").order_by("-created_at")[:RECENT_ATTEMPTS]  # fmt: skip
     for attempt in attempts:

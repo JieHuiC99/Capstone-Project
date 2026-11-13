@@ -44,6 +44,10 @@ class UploadSerializer(serializers.Serializer):
 
 class PracticeUploadSerializer(UploadSerializer):
     sentence_id = serializers.IntegerField(min_value=1)
+    # FR-VOICE-06: the same scoring, recorded as shadowing (repeat straight after listening).
+    mode = serializers.ChoiceField(
+        choices=["practice", "shadowing"], required=False, default="practice"
+    )
 
 
 class AttemptTimingSerializer(serializers.ModelSerializer):

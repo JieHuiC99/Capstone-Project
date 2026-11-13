@@ -105,14 +105,17 @@ def learner_model(user_id, tz: tzinfo, now: datetime | None = None) -> dict:
 
     month = now - timedelta(days=30)
 
-    def mean_score(kind):
+    def mean_score(*kinds):
         agg = VoiceAttempt.objects.filter(
-            user_id=user_id, kind=kind, created_at__gte=month, sentence__level__in=levels
+            user_id=user_id, kind__in=kinds, created_at__gte=month, sentence__level__in=levels
         ).aggregate(n=Count("id"), mean=Avg("score"))
         return agg["mean"], agg["n"]
 
     listening = _skill(*mean_score(VoiceAttempt.Kind.LISTENING), MIN_N["listening"])
-    speaking = _skill(*mean_score(VoiceAttempt.Kind.PRACTICE), MIN_N["speaking"])
+    # Speaking includes shadowing repeats (FR-VOICE-06).
+    speaking = _skill(
+        *mean_score(VoiceAttempt.Kind.PRACTICE, VoiceAttempt.Kind.SHADOWING), MIN_N["speaking"]
+    )
 
     alphabet = {"value": None, "n": 0}
     if language == Profile.Language.JAPANESE:

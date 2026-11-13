@@ -72,6 +72,13 @@ const ACTIVITIES: Activity[] = [
     colors: [palette.turquoiseDeep, palette.turquoise],
   },
   {
+    href: "/shadowing" as Href,
+    title: "Shadowing",
+    description: "Hear a sentence and repeat it straight away, three rounds, scored word by word.",
+    icon: "repeat-outline",
+    colors: [palette.turquoise, palette.rose],
+  },
+  {
     href: "/listening" as Href,
     title: "Listening",
     description: "Hear a sentence and type what you heard.",

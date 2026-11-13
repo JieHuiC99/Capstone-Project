@@ -48,15 +48,21 @@ def _recognise(data: bytes) -> tuple[str, dict]:
     return transcript, timings
 
 
-def practise(profile: Profile, sentence: PracticeSentence, data: bytes, device: dict):
-    """Score a reading of a reference sentence (FR-VOICE-01, FR-VOICE-03)."""
+def practise(
+    profile: Profile,
+    sentence: PracticeSentence,
+    data: bytes,
+    device: dict,
+    kind: str = VoiceAttempt.Kind.PRACTICE,
+):
+    """Score a reading (or a shadowing repeat) of a reference sentence (FR-VOICE-01/03/06)."""
     started = time.perf_counter()
     transcript, timings = _recognise(data)
     result = languages.for_level(sentence.level).feedback(sentence.text, transcript)
     record_missed_words(profile, result.words, "speaking")  # FR-FSRS-06
     attempt = VoiceAttempt.objects.create(
         user=profile,
-        kind=VoiceAttempt.Kind.PRACTICE,
+        kind=kind,
         sentence=sentence,
         reference_text=sentence.text,
         transcript=transcript,

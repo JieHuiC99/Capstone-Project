@@ -108,6 +108,7 @@ class PracticeView(APIView):
             attempt, result = services.practise(
                 profile, sentence, data.validated_data["audio"].read(),
                 data.validated_data["device"],
+                kind=data.validated_data.get("mode", "practice"),
             )  # fmt: skip
         except AudioError as exc:
             return audio_error(exc)

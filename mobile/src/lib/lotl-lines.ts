@@ -19,6 +19,7 @@ export const LOTL_LINES = {
   lessonDone: "Lesson complete!",
   notFound: "Hmm, this page isn't here.",
   firstPaper: "Try your first real paper!",
+  listenFirst: "Listen first…",
 } as const;
 
 export type LotlLine = keyof typeof LOTL_LINES;

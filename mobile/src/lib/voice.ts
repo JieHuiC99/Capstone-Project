@@ -62,10 +62,10 @@ function recordingForm(uri: string, extra: Record<string, string> = {}): FormDat
 export const listSentences = () => apiFetch<PracticeSentence[]>("/api/voice/sentences/");
 
 /** FR-VOICE-01/03: score a recording of a practice sentence. */
-export const practise = (sentenceId: number, uri: string) =>
+export const practise = (sentenceId: number, uri: string, mode: "practice" | "shadowing" = "practice") =>
   apiFetch<PracticeResult>("/api/voice/practice/", {
     method: "POST",
-    body: recordingForm(uri, { sentence_id: String(sentenceId) }),
+    body: recordingForm(uri, { sentence_id: String(sentenceId), mode }),
     timeoutMs: VOICE_TIMEOUT_MS,
   });
 
@@ -114,3 +114,12 @@ export const deleteVoiceData = () =>
 
 /** FR-PRIV-01: delete the whole account (Supabase Auth user and all data). */
 export const deleteAccount = () => apiFetch<null>("/api/me/", { method: "DELETE" });
+
+/**
+ * FR-VOICE-06: how long to record a shadowing repeat: about 0.35 s per character, at least 3 s,
+ * times 1.5 for breathing room, capped at the recorder's 15 s limit.
+ */
+export function shadowSeconds(text: string): number {
+  const spoken = Math.max(3, text.replace(/[\s。、.,!?！？]/g, "").length * 0.35);
+  return Math.min(15, Math.round(spoken * 1.5 * 10) / 10);
+}
