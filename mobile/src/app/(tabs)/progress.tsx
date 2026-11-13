@@ -4,6 +4,7 @@ import { useCallback, useState, type ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { BadgeMedal } from "@/components/badge-medal";
+import { Lotl } from "@/components/lotl";
 import { ReviewsBarChart, ScoreLineChart, StateBar } from "@/components/charts";
 import { CountUp, FadeUp, FloatingBlob, GrowIn, ProgressRing } from "@/components/motion";
 import {
@@ -63,9 +64,12 @@ export default function ProgressScreen() {
 
   return (
     <Screen>
-      <FadeUp>
-        <Eyebrow>Progress</Eyebrow>
-        <Text style={type.h1}>Your progress</Text>
+      <FadeUp style={styles.header}>
+        <View style={{ flex: 1, gap: 4 }}>
+          <Eyebrow>Progress</Eyebrow>
+          <Text style={type.h1}>Your progress</Text>
+        </View>
+        <Lotl emotion="happy" size="sm" decorative />
       </FadeUp>
 
       <FadeUp index={1}>
@@ -257,6 +261,7 @@ function Section({
 }
 
 const styles = StyleSheet.create({
+  header: { flexDirection: "row", alignItems: "center", gap: 12 },
   hero: { flexDirection: "row", alignItems: "center", gap: 16, overflow: "hidden" },
   ringValue: { fontFamily: fonts.black, fontSize: 30, color: palette.ink },
   tiles: { flexDirection: "row", gap: 10, flexWrap: "wrap" },
