@@ -6,11 +6,13 @@ import { CountUp, FadeUp, ProgressRing } from "@/components/motion";
 import { HighlightedSentence } from "@/components/highlighted-sentence";
 import { RecordButton } from "@/components/record-button";
 import { VoiceNotice } from "@/components/voice-notice";
+import { Lotl } from "@/components/lotl";
 import { Body, Button, CenteredLoading, ErrorMessage, Eyebrow, Screen } from "@/components/ui";
 import { fonts, palette, shadows, type } from "@/theme";
 import { useApiAudio } from "@/hooks/use-api-audio";
 import { useVoiceRecorder } from "@/hooks/use-voice-recorder";
 import { errorMessage } from "@/lib/api";
+import { LOTL_LINES } from "@/lib/lotl-lines";
 import { useFeatures } from "@/lib/features";
 import { speakLearning } from "@/lib/speech";
 import {
@@ -147,16 +149,27 @@ export default function PracticeScreen() {
             value={result.score / 100}
             size={96}
             stroke={10}
-            color={result.score >= 80 ? palette.turquoise : result.score >= 50 ? palette.purple : palette.danger}
+            color={result.score >= 80 ? palette.turquoise : result.score >= 50 ? palette.rose : palette.danger}
           >
             <CountUp value={result.score} style={styles.score} />
           </ProgressRing>
           <View style={{ flex: 1, gap: 6 }}>
+          {/* Lotl: confused if nothing was recognised, proud for a strong score, else encouraging. */}
+          {!result.transcript.trim() ? (
+            <Lotl emotion="confused" size="sm" say={LOTL_LINES.didNotCatch} style={styles.lotl} />
+          ) : (
+            <Lotl
+              emotion={result.score >= 80 ? "proud" : "encouraging"}
+              size="sm"
+              decorative
+              style={styles.lotl}
+            />
+          )}
           <Text style={styles.heard}>We heard: {result.transcript}</Text>
           {result.words.some((w) => !w.ok) ? (
             <Text style={styles.meaning}>Words in red were not recognised as expected.</Text>
           ) : (
-            <Text style={styles.meaning}>Every word was recognised. よくできました!</Text>
+            <Text style={styles.meaning}>Every word was recognised. Well done!</Text>
           )}
           {result.extra ? (
             <Text style={styles.meaning}>Extra sounds heard: {result.extra}</Text>
@@ -182,6 +195,7 @@ export default function PracticeScreen() {
 }
 
 const styles = StyleSheet.create({
+  lotl: { alignSelf: "flex-start" },
   card: {
     backgroundColor: palette.paper,
     borderRadius: 20,
@@ -194,7 +208,7 @@ const styles = StyleSheet.create({
   resultRow: { flexDirection: "row", alignItems: "center", gap: 16 },
   sentence: { fontSize: 26, color: palette.ink, fontWeight: "700" },
   meaning: { fontSize: 15, color: palette.muted, fontFamily: fonts.regular },
-  link: { color: palette.purpleDeep, fontSize: 15, fontFamily: fonts.bold },
+  link: { color: palette.roseDeep, fontSize: 15, fontFamily: fonts.bold },
   score: { fontSize: 28, fontFamily: fonts.black, color: palette.ink },
   heard: { fontSize: 17, color: palette.ink, fontFamily: fonts.semibold },
   note: { fontSize: 12, color: palette.muted, fontFamily: fonts.regular },

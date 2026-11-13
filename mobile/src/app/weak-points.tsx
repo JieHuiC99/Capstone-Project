@@ -96,7 +96,7 @@ export default function WeakPointsScreen() {
         <FadeUp index={data.grammar.length + 1}>
           <Card>
             <View style={styles.head}>
-              <Ionicons name="ear-outline" size={18} color={palette.purpleDeep} />
+              <Ionicons name="ear-outline" size={18} color={palette.roseDeep} />
               <Text style={type.h3}>Words you often miss</Text>
             </View>
             <View style={styles.words}>
@@ -118,14 +118,14 @@ const label = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 const styles = StyleSheet.create({
   head: { flexDirection: "row", alignItems: "center", gap: 8, justifyContent: "space-between" },
-  count: { fontFamily: fonts.black, fontSize: 18, color: palette.purpleDeep },
+  count: { fontFamily: fonts.black, fontSize: 18, color: palette.roseDeep },
   example: { fontSize: 18 },
   wrong: { color: palette.danger, textDecorationLine: "line-through" },
   arrow: { color: palette.muted },
   right: { color: palette.success, fontWeight: "700" },
   words: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   word: {
-    backgroundColor: palette.purpleSoft,
+    backgroundColor: palette.roseSoft,
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 8,

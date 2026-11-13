@@ -1,33 +1,44 @@
 /**
- * Design tokens (ADR-009). Purple + light turquoise on a soft paper wash, after the KenaScam
- * system (purple 600, cards, stamp shadows, eyebrow labels) and paygap.asia (Figtree, periwinkle
- * pills, drawn underline). Turquoise is a background behind ink, never small text on white, so
- * every text pair stays at WCAG AA.
+ * Design tokens. The Lotl palette (ADR-012, docs/brand/README.md) replaces ADR-009's first palette; the
+ * motion kit and type scale are unchanged. Pink, coral and teal are surfaces and decoration only:
+ * text uses ink, muted, rose or roseDeep, so every text pair stays at WCAG AA (4.5:1). The pairs
+ * are checked by src/theme/__tests__/contrast.test.ts.
  */
 import { Platform, type TextStyle, type ViewStyle } from "react-native";
 
 export const palette = {
-  ink: "#141A3C", // text: 16.9:1 on white
-  inkSoft: "#2A3157",
-  muted: "#5A6178", // secondary text: 6.2:1 on white, 5.9:1 on the wash
-  line: "#E6E4F2",
+  // Lotl brand colours
+  lotlPink: "#F7B6C8", // surfaces and decoration only (1.7:1 on white)
+  lotlCream: "#FFE9EF",
+  lotlCoral: "#FF8FA3", // decoration only (2.2:1 on white)
+  lotlTeal: "#2EC4B6", // the speech-bubble badge and the listening state; ink text on it 7.9:1
+  lotlOutline: "#8C4A5A", // 6.5:1 on white, 5.6:1 on cream
+
+  ink: "#2A1520", // text: 17.1:1 on white
+  inkSoft: "#4A2F3B",
+  muted: "#6B4F5C", // secondary text: 7.3:1 on white, 6.3:1 on cream
+  line: "#F2DCE3",
   paper: "#FFFFFF",
-  wash: "#FBFAFF",
-  purple: "#6D4AFF", // 5.2:1 with white text
-  purpleDeep: "#5A38E0", // text on purpleSoft: 5.9:1 (purple itself is only 4.4:1 there)
-  purpleSoft: "#EFEBFF",
-  periwinkle: "#9B9DEA",
+  wash: "#FFF7F9",
+  rose: "#B83A62", // primary: white text 5.5:1; as text on the wash 5.2:1
+  roseDeep: "#9E2F55", // text on roseSoft: 6.1:1
+  roseSoft: "#FFE9EF",
+  blush: "#F7B6C8",
   turquoise: "#2EC4B6",
-  turquoiseDeep: "#0E7C72", // turquoise for text/icons: 5.1:1 on white, 4.5:1 on turquoiseSoft
+  turquoiseDeep: "#0E7C72", // teal for text/icons: 5.1:1 on white, 4.5:1 on turquoiseSoft
   turquoiseSoft: "#DDF7F4",
   turquoiseLight: "#7FE3DC",
   sun: "#FFC857", // streak flame
-  danger: "#C2264B",
-  dangerSoft: "#FDECF0",
+  sunSoft: "#FFF3D6",
+  amber: "#F2A93B",
+  danger: "#B42318", // a true red, so errors never look like the brand pink: white text 6.6:1
+  dangerSoft: "#FEF0EE",
+  dangerLine: "#F4C7C0",
   success: "#127A5A",
   successSoft: "#E3F6EE",
   warn: "#A85C08",
   warnSoft: "#FFF4E6",
+  warnLine: "#F3D7AE",
 };
 
 /** Backwards-compatible names used across the app (src/components/ui.tsx re-exports these). */
@@ -37,10 +48,10 @@ export const colors = {
   text: palette.ink,
   muted: palette.muted,
   border: palette.line,
-  primary: palette.purple,
+  primary: palette.rose,
   primaryText: "#FFFFFF",
   danger: palette.danger,
-  selected: palette.purpleSoft,
+  selected: palette.roseSoft,
   accent: palette.turquoise,
   accentText: palette.turquoiseDeep,
   accentSoft: palette.turquoiseSoft,
@@ -50,9 +61,9 @@ export const colors = {
 };
 
 export const gradients = {
-  wash: [palette.wash, "#F4F2FF", "#EEFAF8"] as const,
-  primary: [palette.purple, "#7656FF"] as const, // white text >= 4.6:1 across the gradient
-  hero: [palette.purple, palette.periwinkle, palette.turquoiseLight] as const,
+  wash: [palette.wash, "#FFF0F4", "#F0FAF8"] as const,
+  primary: [palette.rose, "#C9466F"] as const, // white text >= 4.58:1 across the gradient
+  hero: [palette.lotlCoral, palette.lotlPink, palette.lotlCream] as const,
   accent: [palette.turquoise, palette.turquoiseLight] as const,
 };
 
@@ -80,15 +91,15 @@ export const type = {
     fontSize: 11,
     letterSpacing: 1.1,
     textTransform: "uppercase",
-    color: palette.purple,
+    color: palette.rose,
   },
   micro: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 17, color: palette.muted },
   button: { fontFamily: fonts.bold, fontSize: 16, letterSpacing: 0.1 },
 } satisfies Record<string, TextStyle>;
 
-function shadow(y: number, blur: number, opacity: number, color = "#2A1F6B"): ViewStyle {
+function shadow(y: number, blur: number, opacity: number, color = "#5A1F38"): ViewStyle {
   return Platform.select<ViewStyle>({
-    web: { boxShadow: `0 ${y}px ${blur}px rgba(42,31,107,${opacity})` } as ViewStyle,
+    web: { boxShadow: `0 ${y}px ${blur}px rgba(90,31,56,${opacity})` } as ViewStyle,
     default: {
       shadowColor: color,
       shadowOffset: { width: 0, height: y },

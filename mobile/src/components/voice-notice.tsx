@@ -75,7 +75,7 @@ export function VoiceNotice({ language }: { language?: string }) {
 export const JapaneseVoiceNotice = () => <VoiceNotice language="ja" />;
 
 const styles = StyleSheet.create({
-  card: { borderColor: "#F3D7AE" },
+  card: { borderColor: palette.warnLine },
   head: { flexDirection: "row", alignItems: "center", gap: 8 },
   text: { fontSize: 14 },
   steps: { fontFamily: fonts.semibold, fontSize: 13, lineHeight: 19, color: palette.ink },

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Mascot } from "@/components/mascot";
+import { Lotl } from "@/components/lotl";
 import { FadeUp, FloatingBlob, Underline } from "@/components/motion";
 import { Body, Button, Card, Chip, ErrorMessage, Field, LinkText, Screen, Title } from "@/components/ui";
 import { fonts, palette } from "@/theme";
@@ -54,24 +54,24 @@ export default function SignInScreen() {
         <FloatingBlob
           size={140}
           style={{ top: 60, left: -50 }}
-          colors={[palette.turquoiseLight, palette.purpleSoft]}
+          colors={[palette.turquoiseLight, palette.roseSoft]}
           duration={6800}
         />
         <FadeUp style={styles.brand}>
-          <Mascot mood="wave" size={112} />
-          <Text style={styles.brandMark}>日本語</Text>
+          <Lotl emotion="happy" size="sm" />
+          <Text style={styles.brandMark}>Lotl</Text>
           <Underline width={130} />
-          <Text style={styles.brandName}>Language Coach</Text>
+          <Text style={styles.brandName}>Speak it. Keep it.</Text>
         </FadeUp>
         <FadeUp index={1} style={styles.chips}>
-          <Chip icon="albums-outline" label="Flashcards" tone="purple" />
+          <Chip icon="albums-outline" label="Flashcards" tone="rose" />
           <Chip icon="chatbubbles-outline" label="Conversation" tone="turquoise" />
           <Chip icon="mic-outline" label="Speaking" tone="sun" />
         </FadeUp>
       </View>
       <FadeUp index={2}>
         <Title>Welcome back</Title>
-        <Body>Practise Japanese conversation, speaking and revision for the JLPT.</Body>
+        <Body>Practise conversation, speaking and revision for your language exam.</Body>
       </FadeUp>
       <FadeUp index={3}>
       <Card>
@@ -109,7 +109,7 @@ export default function SignInScreen() {
 const styles = StyleSheet.create({
   hero: { alignItems: "center", gap: 14, paddingTop: 8 },
   brand: { alignItems: "center", gap: 2 },
-  brandMark: { fontSize: 40, fontFamily: fonts.black, color: palette.purple, marginTop: 6 },
+  brandMark: { fontSize: 40, fontFamily: fonts.black, color: palette.rose, marginTop: 6 },
   brandName: { fontSize: 15, fontFamily: fonts.semibold, color: palette.muted, letterSpacing: 0.5 },
   chips: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 8 },
 });

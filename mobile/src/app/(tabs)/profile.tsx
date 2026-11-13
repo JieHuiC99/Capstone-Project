@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { Alert, StyleSheet, Switch, Text, View } from "react-native";
+import { type Href, router } from "expo-router";
+import { Alert, Pressable, StyleSheet, Switch, Text, View } from "react-native";
 
-import { Mascot } from "@/components/mascot";
+import { Lotl } from "@/components/lotl";
 import { FadeUp } from "@/components/motion";
 import {
   Body,
@@ -143,12 +144,18 @@ export default function ProfileScreen() {
     }
   }
 
-  const switchProps = { trackColor: { true: palette.purple, false: palette.line }, thumbColor: "#FFFFFF" };
+  const switchProps = { trackColor: { true: palette.rose, false: palette.line }, thumbColor: "#FFFFFF" };
 
   return (
     <Screen>
       <FadeUp style={styles.header}>
-        <Mascot mood="wave" size={78} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Meet Lotl: see all of Lotl's moods"
+          onPress={() => router.push("/lotl-gallery" as Href)}
+        >
+          <Lotl emotion="happy" size="md" decorative />
+        </Pressable>
         <View style={{ flex: 1, gap: 2 }}>
           <Eyebrow>Profile</Eyebrow>
           <Text style={type.h1}>{profile.display_name || "Your profile"}</Text>
@@ -260,7 +267,7 @@ export default function ProfileScreen() {
       <Button title="Save changes" onPress={save} loading={busy} />
       <Button title="Sign out" variant="secondary" onPress={() => void supabase.auth.signOut()} />
 
-      <Card tint={palette.dangerSoft} style={{ borderColor: "#F6C9D4" }}>
+      <Card tint={palette.dangerSoft} style={{ borderColor: palette.dangerLine }}>
         <Text style={type.h3}>Privacy</Text>
         <Body>
           Recordings are processed on the server and not kept. Spoken replies are deleted after 24

@@ -14,7 +14,7 @@ import {
   type ViewStyle,
 } from "react-native";
 
-import { Mascot } from "@/components/mascot";
+import { Lotl, type LotlEmotion } from "@/components/lotl";
 import { FadeUp, PressableScale } from "@/components/motion";
 import {
   MAX_CONTENT_WIDTH,
@@ -65,7 +65,7 @@ export function Body({ children }: PropsWithChildren) {
 }
 
 /** Small uppercase label above a heading (KenaScam "eyebrow"). */
-export function Eyebrow({ children, color = palette.purple }: PropsWithChildren<{ color?: string }>) {
+export function Eyebrow({ children, color = palette.rose }: PropsWithChildren<{ color?: string }>) {
   return <Text style={[type.eyebrow, { color }]}>{children}</Text>;
 }
 
@@ -117,22 +117,22 @@ export function Chip({
   glyph,
   onPress,
   selected,
-  tone = "purple",
+  tone = "rose",
 }: {
   label: string;
   icon?: IconName;
   glyph?: string;
   onPress?: () => void;
   selected?: boolean;
-  tone?: "purple" | "turquoise" | "sun";
+  tone?: "rose" | "turquoise" | "sun";
 }) {
   const bg = selected
-    ? palette.purple
+    ? palette.rose
     : tone === "turquoise"
       ? palette.turquoiseSoft
       : tone === "sun"
-        ? "#FFF3D6"
-        : palette.purpleSoft;
+        ? palette.sunSoft
+        : palette.roseSoft;
   const fg = selected ? "#FFFFFF" : palette.ink;
   const content = (
     <View style={[styles.chip, { backgroundColor: bg }]}>
@@ -191,7 +191,7 @@ type ButtonProps = {
   icon?: ReactNode;
 };
 
-/** Gradient purple pill (primary), white outline (secondary) or turquoise (accent). */
+/** Gradient rose pill (primary), white outline (secondary) or turquoise (accent). */
 export function Button({ title, onPress, loading, disabled, variant = "primary", icon }: ButtonProps) {
   const isDisabled = disabled || loading;
   const filled = variant !== "secondary";
@@ -284,7 +284,7 @@ export function ChoiceGroup<T extends string | number>({
               <View style={styles.choiceRow}>
                 {option.icon ? (
                   <View style={styles.choiceIcon}>
-                    <Ionicons name={option.icon} size={20} color={palette.purpleDeep} />
+                    <Ionicons name={option.icon} size={20} color={palette.roseDeep} />
                   </View>
                 ) : option.glyph ? (
                   <View style={styles.choiceIcon}>
@@ -309,23 +309,28 @@ export function ChoiceGroup<T extends string | number>({
   );
 }
 
-/** Full-screen loading: Musubi thinking. */
+/** Full-screen loading: Lotl thinking. */
 export function CenteredLoading({ label = "Loading…" }: { label?: string }) {
   return (
     <Backdrop>
       <View style={styles.centered} accessibilityLabel={label}>
-        <Mascot mood="think" size={96} />
+        <Lotl emotion="thinking" size="md" decorative />
         <Text style={styles.body}>{label}</Text>
       </View>
     </Backdrop>
   );
 }
 
-/** Friendly empty state with the mascot. */
-export function EmptyState({ title, body, children }: PropsWithChildren<{ title: string; body?: string }>) {
+/** Friendly empty state with Lotl (sleepy by default: nothing to do here). */
+export function EmptyState({
+  title,
+  body,
+  emotion = "sleepy",
+  children,
+}: PropsWithChildren<{ title: string; body?: string; emotion?: LotlEmotion }>) {
   return (
     <FadeUp style={styles.empty}>
-      <Mascot mood="sleepy" size={104} />
+      <Lotl emotion={emotion} size="md" decorative />
       <Text style={[type.h2, { textAlign: "center" }]}>{title}</Text>
       {body ? <Text style={[styles.body, { textAlign: "center" }]}>{body}</Text> : null}
       {children}
@@ -383,7 +388,7 @@ const styles = StyleSheet.create({
   buttonDimmed: { opacity: 0.55 },
   buttonText: { ...type.button },
   link: { paddingVertical: 6, alignSelf: "center" },
-  linkText: { fontFamily: fonts.bold, color: palette.purpleDeep, fontSize: 15 },
+  linkText: { fontFamily: fonts.bold, color: palette.roseDeep, fontSize: 15 },
   errorBox: {
     backgroundColor: palette.dangerSoft,
     borderRadius: radius.field,
@@ -399,17 +404,17 @@ const styles = StyleSheet.create({
     borderRadius: radius.card,
     padding: 14,
   },
-  choiceSelected: { borderColor: palette.purple, backgroundColor: palette.purpleSoft },
+  choiceSelected: { borderColor: palette.rose, backgroundColor: palette.roseSoft },
   choiceRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   choiceIcon: {
     width: 38,
     height: 38,
     borderRadius: 12,
-    backgroundColor: palette.purpleSoft,
+    backgroundColor: palette.roseSoft,
     alignItems: "center",
     justifyContent: "center",
   },
-  choiceGlyph: { fontSize: 20, fontWeight: "700", color: palette.purpleDeep },
+  choiceGlyph: { fontSize: 20, fontWeight: "700", color: palette.roseDeep },
   choiceLabel: { fontFamily: fonts.bold, fontSize: 16, color: palette.ink },
   choiceDescription: { ...type.body, fontSize: 14, lineHeight: 19 },
   radio: {
@@ -421,8 +426,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  radioOn: { borderColor: palette.purple },
-  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: palette.purple },
+  radioOn: { borderColor: palette.rose },
+  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: palette.rose },
   centered: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12, padding: 20 },
   empty: { alignItems: "center", gap: 10, paddingVertical: 24 },
 });

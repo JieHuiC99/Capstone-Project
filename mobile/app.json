@@ -1,43 +1,49 @@
 {
   "expo": {
-    "name": "Language Coach",
-    "slug": "language-coach",
+    "name": "Lotl",
+    "slug": "lotl",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "languagecoach",
+    "scheme": "lotl",
     "userInterfaceStyle": "light",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "bundleIdentifier": "com.jiehuic99.lotl"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#FFE9EF",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.jiehuic99.lotl"
     },
     "web": {
       "output": "static",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/favicon.png",
+      "name": "Lotl",
+      "shortName": "Lotl",
+      "description": "Speak it. Keep it. Conversation, voice practice and spaced revision.",
+      "themeColor": "#B83A62",
+      "backgroundColor": "#FFE9EF"
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#FFE9EF",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 160
         }
       ],
       "expo-secure-store",
       [
         "expo-audio",
         {
-          "microphonePermission": "Allow Language Coach to use the microphone for speaking practice.",
+          "microphonePermission": "Allow Lotl to use the microphone for speaking practice.",
           "recordAudioAndroid": true
         }
       ],
@@ -47,6 +53,7 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "description": "Lotl: speak it, keep it. Conversation, voice practice and spaced revision for language exams."
   }
 }

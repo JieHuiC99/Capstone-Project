@@ -1,6 +1,6 @@
 import { StyleSheet, View } from "react-native";
 
-import { Mascot } from "@/components/mascot";
+import { Lotl } from "@/components/lotl";
 import { Backdrop, Body, Button, CenteredLoading, ErrorMessage, Title } from "@/components/ui";
 import { supabase } from "@/lib/supabase";
 import { useProfile } from "@/providers/profile-provider";
@@ -15,7 +15,7 @@ export default function LoadingScreen() {
     <Backdrop>
     <View style={styles.container}>
       <View style={{ alignItems: "center" }}>
-        <Mascot mood="sleepy" size={110} />
+        <Lotl emotion="thinking" size="md" decorative />
       </View>
       <Title>Can&apos;t load your profile</Title>
       <Body>You are signed in, but the app could not reach the learning server.</Body>

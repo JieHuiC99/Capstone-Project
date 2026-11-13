@@ -14,6 +14,7 @@ import {
 } from "react-native";
 
 import { FuriganaText } from "@/components/furigana";
+import { Lotl } from "@/components/lotl";
 import { FadeUp, PressableScale, TypingDots } from "@/components/motion";
 import { RecordButton } from "@/components/record-button";
 import { VoiceNotice } from "@/components/voice-notice";
@@ -34,6 +35,7 @@ import {
   type Token,
 } from "@/lib/chat";
 import { useFeatures } from "@/lib/features";
+import { LOTL_LINES } from "@/lib/lotl-lines";
 import { speakLearning } from "@/lib/speech";
 import { replyAudioPath, reportTiming, speakTurn } from "@/lib/voice";
 import { useProfile } from "@/providers/profile-provider";
@@ -150,6 +152,8 @@ export function ConversationView({ conversation, onChange, header, footer, place
     ]);
   }
 
+  const lastLearner = conversation.transcript.reduce((last, m, i) => (m.role === "user" ? i : last), -1);
+
   return (
     <Backdrop>
     <KeyboardAvoidingView
@@ -168,7 +172,7 @@ export function ConversationView({ conversation, onChange, header, footer, place
         renderItem={({ item, index }) => (
           <FadeUp>
             {item.role === "user" ? (
-              <LearnerBubble message={item} />
+              <LearnerBubble message={item} latest={index === lastLearner} />
             ) : (
               <PartnerBubble
                 message={item}
@@ -182,8 +186,11 @@ export function ConversationView({ conversation, onChange, header, footer, place
         ListFooterComponent={
           sending ? (
             <FadeUp>
-              <View style={[styles.bubble, styles.partner, styles.typing]}>
-                <TypingDots />
+              <View style={styles.waitingRow}>
+                <Lotl emotion="thinking" size="sm" decorative />
+                <View style={[styles.bubble, styles.partner, styles.typing]}>
+                  <TypingDots />
+                </View>
               </View>
             </FadeUp>
           ) : undefined
@@ -234,7 +241,7 @@ export function ConversationView({ conversation, onChange, header, footer, place
   );
 }
 
-function LearnerBubble({ message }: { message: LearnerMessage }) {
+function LearnerBubble({ message, latest }: { message: LearnerMessage; latest: boolean }) {
   if (message.deleted) {
     return (
       <View style={styles.learnerGroup}>
@@ -263,6 +270,10 @@ function LearnerBubble({ message }: { message: LearnerMessage }) {
       <View style={styles.feedback}>
         {errors.length === 0 && hints.length === 0 ? (
           <Text style={styles.feedbackOk}>No grammar issues found</Text>
+        ) : null}
+        {/* Only on the newest message, so Lotl never repeats down the conversation. */}
+        {latest && errors.length ? (
+          <Lotl emotion="encouraging" size="sm" say={LOTL_LINES.keepGoing} decorative style={styles.coach} />
         ) : null}
         {[...errors, ...hints].map((finding, i) => (
           <FadeUp key={i} index={i + 1}>
@@ -339,7 +350,7 @@ function PartnerBubble({
           hitSlop={8}
         >
           <View style={styles.listenPill}>
-            <Ionicons name="volume-high" size={14} color={palette.purpleDeep} />
+            <Ionicons name="volume-high" size={14} color={palette.roseDeep} />
             <Text style={styles.listen}>Listen</Text>
           </View>
         </Pressable>
@@ -380,9 +391,11 @@ const styles = StyleSheet.create({
     ...shadows.card,
   },
   typing: { paddingVertical: 8 },
+  waitingRow: { flexDirection: "row", alignItems: "flex-end", gap: 6 },
+  coach: { alignSelf: "flex-end" },
   learnerText: { color: "#FFFFFF", fontSize: 17, lineHeight: 24 },
   partnerText: { color: palette.ink, fontSize: 17, lineHeight: 26 },
-  word: { color: palette.ink, textDecorationLine: "underline", textDecorationColor: palette.periwinkle },
+  word: { color: palette.ink, textDecorationLine: "underline", textDecorationColor: palette.blush },
   partnerMeta: { flexDirection: "row", gap: 14, paddingHorizontal: 4, alignItems: "center" },
   meta: { fontSize: 12, color: palette.muted, fontFamily: fonts.medium },
   report: { fontSize: 12, color: palette.danger, fontFamily: fonts.bold },
@@ -390,12 +403,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    backgroundColor: palette.purpleSoft,
+    backgroundColor: palette.roseSoft,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 999,
   },
-  listen: { fontSize: 13, color: palette.purpleDeep, fontFamily: fonts.bold },
+  listen: { fontSize: 13, color: palette.roseDeep, fontFamily: fonts.bold },
   feedback: { maxWidth: "85%", gap: 6 },
   feedbackOk: { fontSize: 13, color: palette.turquoiseDeep, fontFamily: fonts.semibold },
   finding: {

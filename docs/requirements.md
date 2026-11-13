@@ -1,6 +1,6 @@
 # Requirements Baseline
 
-> **Status: DRAFT v0.10 (12 Nov 2026). Not yet agreed with the supervisor.**
+> **Status: DRAFT v0.11 (12 Nov 2026). Not yet agreed with the supervisor.**
 > This is the list that Verification & Validation is measured against. Once
 > agreed, changes are recorded in the change log at the bottom.
 
@@ -102,7 +102,7 @@ motivates the requirement.
 | FR-PRIV-01 | The user can delete their voice data and their account. | Must | "Delete voice data" removes all of the user's stored audio and voice transcripts; "Delete account" removes the profile, all user rows and the Supabase Auth user; the old token then gets 401. | 3.4 |
 | FR-UI-01 | Furigana on/off toggle for Japanese text. | Could | With the toggle on, kanji in lesson text show readings; the setting persists. | 2.5.1 |
 | FR-UI-02 | Daily goal and review streak on Home and Progress. *(Added 11 Nov, pending supervisor.)* | Could | Goal = 10 reviews + 1 conversation turn or speaking attempt today; streak = consecutive days with ≥ 1 review in the learner's own time zone; both computed from existing tables. | 2.5 (motivation) |
-| FR-UI-03 | A study-buddy mascot on empty, loading and finish states. *(Added 11 Nov, pending supervisor.)* | Could | Original SVG artwork (no third-party assets); every pose has a screen-reader label; animation stops with the phone's reduce-motion setting. | 2.5 |
+| FR-UI-03 | A study-buddy mascot on empty, loading and finish states. *(Added 11 Nov, pending supervisor.)* | Could | The Lotl axolotl (ADR-012): ten emotion poses from the developer's character brief, shown only in the states listed in `docs/brand/README.md`; every pose has a screen-reader label or is marked decorative; animation stops with the phone's reduce-motion setting. | 2.5 |
 | FR-UI-04 | A first-run walkthrough of the three main areas. *(Added 11 Nov, pending supervisor.)* | Could | Shown once per device after consent and the level choice; can be skipped; never shown before consent. | 3.7 (UAT unguided use) |
 | FR-UI-05 | Badges for learning milestones. *(Added 12 Nov, pending supervisor.)* | Could | Ten badges computed from existing data (no stored badges); progress shown before a badge is earned; newly earned badges celebrated once. | 2.5 (motivation) |
 
@@ -172,6 +172,7 @@ motivates the requirement.
 |---|---|---|
 | 0.1 | 14 Oct 2026 | First draft from the CP1 proposal and the kickoff seed list. |
 | 0.2 | 28 Oct 2026 | FR-AUTH-01 reset uses an emailed code; questions 10 (UAT email) and 11 (ADR-003 stack changes) added. |
+| 0.11 | 12 Nov 2026 | The app is named Lotl (ADR-012); the whole interface uses the Lotl pink palette with contrast checked by a test; FR-UI-03 mascot is now the Lotl axolotl (image poses) instead of the SVG rice ball. |
 | 0.10 | 12 Nov 2026 | Added Could requirements FR-FSRS-06 (mistakes become reviews), FR-CHAT-05 (memory-aware chat partner), FR-DASH-03 (learner model), FR-LANG-01..04 (language packs: architecture, Korean, Mandarin, English) and NFR-EVAL-02 (controlled FSRS vs Leitner study, off by default), requested by the developer; pending supervisor (Q12, Q13). ADR-010, ADR-011. |
 | 0.9 | 12 Nov 2026 | Added Could requirements FR-CONT-03 (guided kana lessons), FR-VOICE-05 (listening practice) and FR-UI-05 (badges), requested by the developer; pending supervisor. Kana flashcards now come only from completed lessons. FR-FSRS-02: an implausible answer time is stored as unknown instead of rejecting the rating. FR-VOICE-02: a Japanese device voice is selected explicitly; without one nothing is spoken. |
 | 0.8 | 11 Nov 2026 | Added Could requirements FR-CONT-02 (kana for complete beginners), FR-UI-02 (daily goal and streak), FR-UI-03 (mascot) and FR-UI-04 (walkthrough), requested by the developer; pending supervisor. ADR-008 speech recognition in WebAssembly; ADR-009 animated purple–turquoise design system. |

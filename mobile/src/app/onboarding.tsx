@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
 
-import { Mascot } from "@/components/mascot";
+import { Lotl } from "@/components/lotl";
 import { FadeUp } from "@/components/motion";
 import { Body, Button, Card, ChoiceGroup, ErrorMessage, Eyebrow, Field, Screen } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
@@ -60,11 +60,11 @@ export default function OnboardingScreen() {
           <Eyebrow>Step 1 of 2</Eyebrow>
           <Text style={type.h1}>Let&apos;s set your goal</Text>
         </View>
-        <Mascot mood="wave" size={84} />
+        <Lotl emotion="happy" size="md" decorative />
       </FadeUp>
       <Body>
-        Choose the JLPT level you are working towards. Your practice and flashcards will match it. You
-        can change this later in your profile.
+        Choose the level you are working towards. Your practice and flashcards will match it. You can
+        change this later in your profile.
       </Body>
       <ChoiceGroup
         options={levels.map((l, i) => ({ ...l, icon: LEVEL_ICON[i] ?? LEVEL_ICON[1] }))}

@@ -3,7 +3,7 @@ import { router, useFocusEffect, type Href } from "expo-router";
 import { useCallback, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
-import { Mascot } from "@/components/mascot";
+import { Lotl } from "@/components/lotl";
 import { BadgeMedal } from "@/components/badge-medal";
 import { Confetti, CountUp, FadeUp, FloatingBlob, ProgressRing } from "@/components/motion";
 import { Button, Card, Chip, Eyebrow, PressCard, Screen, StatTile } from "@/components/ui";
@@ -12,6 +12,7 @@ import { scheduleReviewReminder } from "@/lib/reminders";
 import { getDueQueue } from "@/lib/reviews";
 import { markBadgesSeen, newlyEarned, seenBadges, type Badge } from "@/lib/badges";
 import { GREETING } from "@/lib/languages";
+import { cameBack, LOTL_LINES } from "@/lib/lotl-lines";
 import { getStats, goalProgress, type Stats } from "@/lib/stats";
 import { useProfile } from "@/providers/profile-provider";
 import { fonts, palette, type } from "@/theme";
@@ -66,6 +67,9 @@ export default function HomeScreen() {
   const today = stats?.today;
   const progress = today ? goalProgress(today) : 0;
   const talked = today ? today.conversation_turns + today.practice_attempts : 0;
+  const away =
+    !!stats &&
+    cameBack(stats.reviews_per_day, stats.today.reviews, stats.reviews_per_day.at(-1)?.date ?? "", stats.cards.review + stats.cards.relearning > 0);
 
   return (
     <Screen>
@@ -85,12 +89,18 @@ export default function HomeScreen() {
             </View>
           ) : null}
         </View>
-        <Mascot mood={today?.goal_met ? "cheer" : "wave"} size={92} />
+        {/* Lotl reflects the day: celebrating a goal or badge, glad you're back, or just hello. */}
+        <Lotl
+          emotion={today?.goal_met || fresh.length ? "excited" : away ? "sad" : "happy"}
+          say={away ? LOTL_LINES.welcomeBack : undefined}
+          size="md"
+          decorative={!away}
+        />
       </FadeUp>
 
       {fresh.length ? (
         <FadeUp>
-          <Card stamp tint={palette.purpleSoft} style={styles.fresh}>
+          <Card stamp tint={palette.roseSoft} style={styles.fresh}>
             <BadgeMedal badge={fresh[0]} />
             <View style={{ flex: 1, gap: 4 }}>
               <Text style={type.h3}>New badge: {fresh[0].title}</Text>
@@ -108,7 +118,7 @@ export default function HomeScreen() {
       <FadeUp index={1}>
         <Card stamp style={styles.goal}>
           <FloatingBlob size={150} style={{ right: -40, top: -50 }} />
-          <ProgressRing value={progress} size={112} stroke={12} color={palette.purple} track={palette.purpleSoft}>
+          <ProgressRing value={progress} size={112} stroke={12} color={palette.rose} track={palette.roseSoft}>
             <CountUp value={Math.round(progress * 100)} suffix="%" style={styles.ringValue} />
             <Text style={type.micro}>today</Text>
           </ProgressRing>

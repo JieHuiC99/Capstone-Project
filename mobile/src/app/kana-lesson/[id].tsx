@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 
-import { Mascot } from "@/components/mascot";
+import { Lotl } from "@/components/lotl";
 import {
   AnimatedBar,
   Confetti,
@@ -167,7 +167,7 @@ function Meet({ kana, onDone }: { kana: Kana[]; onDone: () => void }) {
 function SoundButton({ label, onPress }: { label: string; onPress: () => void }) {
   return (
     <PressableScale accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={styles.sound}>
-      <Ionicons name="volume-high" size={16} color={palette.purpleDeep} />
+      <Ionicons name="volume-high" size={16} color={palette.roseDeep} />
       <Text style={styles.soundText}>{label}</Text>
     </PressableScale>
   );
@@ -418,7 +418,7 @@ function Done({
   return (
     <View>
       <FadeUp style={{ alignItems: "center", gap: 10 }}>
-        <Mascot mood="cheer" size={130} />
+        <Lotl emotion="excited" size="lg" decorative />
         <Text style={type.h1}>よくできました!</Text>
         {score.total ? (
           <Body>
@@ -451,18 +451,18 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", gap: 10, flexWrap: "wrap", justifyContent: "center" },
   meet: { alignItems: "center", gap: 10, paddingVertical: 26 },
   glyph: { fontSize: 96, lineHeight: 112, fontWeight: "700", color: palette.ink },
-  romaji: { fontFamily: fonts.black, fontSize: 28, color: palette.purpleDeep },
-  romajiBig: { fontFamily: fonts.black, fontSize: 52, color: palette.purpleDeep },
+  romaji: { fontFamily: fonts.black, fontSize: 28, color: palette.roseDeep },
+  romajiBig: { fontFamily: fonts.black, fontSize: 52, color: palette.roseDeep },
   sound: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    backgroundColor: palette.purpleSoft,
+    backgroundColor: palette.roseSoft,
     paddingHorizontal: 14,
     paddingVertical: 9,
     borderRadius: 999,
   },
-  soundText: { fontFamily: fonts.bold, fontSize: 14, color: palette.purpleDeep },
+  soundText: { fontFamily: fonts.bold, fontSize: 14, color: palette.roseDeep },
   matchGrid: { flexDirection: "row", gap: 12 },
   column: { flex: 1, gap: 10 },
   tile: {
@@ -474,7 +474,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     minHeight: 64,
   },
-  tilePicked: { borderColor: palette.purple, backgroundColor: palette.purpleSoft, borderWidth: 2.5 },
+  tilePicked: { borderColor: palette.rose, backgroundColor: palette.roseSoft, borderWidth: 2.5 },
   tileDone: { borderColor: palette.success, backgroundColor: palette.successSoft },
   tileWrong: { borderColor: palette.danger, backgroundColor: palette.dangerSoft },
   tileKana: { fontSize: 34, fontWeight: "700", color: palette.ink },
@@ -483,7 +483,7 @@ const styles = StyleSheet.create({
     width: 84,
     height: 84,
     borderRadius: 42,
-    backgroundColor: palette.purple,
+    backgroundColor: palette.rose,
     alignItems: "center",
     justifyContent: "center",
     marginTop: 8,

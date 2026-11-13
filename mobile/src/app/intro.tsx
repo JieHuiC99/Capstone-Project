@@ -13,32 +13,32 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import Ionicons from "@expo/vector-icons/Ionicons";
 
-import { Mascot, type MascotMood } from "@/components/mascot";
+import { Lotl, type LotlEmotion } from "@/components/lotl";
 import { FadeUp, FloatingBlob } from "@/components/motion";
 import { Backdrop, Button, Eyebrow, LinkText, type IconName } from "@/components/ui";
 import { useIntro } from "@/providers/intro-provider";
 import { MAX_CONTENT_WIDTH, palette, type } from "@/theme";
 
-export const SLIDES: { eyebrow: string; title: string; body: string; mood: MascotMood; icon: IconName }[] = [
+export const SLIDES: { eyebrow: string; title: string; body: string; emotion: LotlEmotion; icon: IconName }[] = [
   {
     eyebrow: "Review",
     title: "A few cards a day, at the right time",
     body: "The scheduler shows each word just before you would forget it. Rate how well you remembered and it plans the next review.",
-    mood: "wave",
+    emotion: "happy",
     icon: "albums-outline",
   },
   {
     eyebrow: "Learn",
     title: "Talk, role-play and test yourself",
-    body: "Chat in Japanese with grammar tips, act out a café order, practise speaking aloud, and try a mock JLPT test.",
-    mood: "think",
+    body: "Chat with grammar tips, act out a café order, practise speaking aloud, and try a mock exam.",
+    emotion: "thinking",
     icon: "chatbubbles-outline",
   },
   {
     eyebrow: "Progress",
     title: "See yourself improve",
-    body: "Your daily goal, streak, recall rate and readiness are worked out from what you actually do. New to Japanese? Start with kana.",
-    mood: "cheer",
+    body: "Your daily goal, streak, recall rate and readiness are worked out from what you actually do. New to the alphabet? Start with the lessons.",
+    emotion: "excited",
     icon: "stats-chart-outline",
   },
 ];
@@ -46,7 +46,7 @@ export const SLIDES: { eyebrow: string; title: string; body: string; mood: Masco
 function Dot({ active }: { active: boolean }) {
   const style = useAnimatedStyle(() => ({
     width: withSpring(active ? 22 : 8),
-    backgroundColor: active ? palette.purple : palette.line,
+    backgroundColor: active ? palette.rose : palette.line,
   }));
   return <Animated.View style={[styles.dot, style]} />;
 }
@@ -74,7 +74,7 @@ export default function IntroScreen() {
     <Backdrop>
       <SafeAreaView style={styles.safe}>
         <FloatingBlob size={220} style={{ top: -60, right: -70 }} />
-        <FloatingBlob size={160} style={{ bottom: 120, left: -60 }} colors={[palette.turquoiseLight, palette.purpleSoft]} duration={6400} />
+        <FloatingBlob size={160} style={{ bottom: 120, left: -60 }} colors={[palette.turquoiseLight, palette.roseSoft]} duration={6400} />
         <View style={styles.top}>
           <LinkText title="Skip" onPress={() => void markSeen()} />
         </View>
@@ -92,11 +92,11 @@ export default function IntroScreen() {
             renderItem={({ item }) => (
               <View style={[styles.slide, { width: pageWidth }]}>
                 <FadeUp style={styles.center}>
-                  <Mascot mood={item.mood} size={150} />
+                  <Lotl emotion={item.emotion} size="lg" />
                 </FadeUp>
                 <FadeUp index={1} style={styles.center}>
                   <View style={styles.iconBadge}>
-                    <Ionicons name={item.icon} size={24} color={palette.purpleDeep} />
+                    <Ionicons name={item.icon} size={24} color={palette.roseDeep} />
                   </View>
                   <Eyebrow>{item.eyebrow}</Eyebrow>
                   <Text style={[type.h1, styles.text]}>{item.title}</Text>
@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 18,
-    backgroundColor: palette.purpleSoft,
+    backgroundColor: palette.roseSoft,
     alignItems: "center",
     justifyContent: "center",
   },

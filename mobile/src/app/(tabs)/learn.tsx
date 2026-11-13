@@ -32,14 +32,14 @@ const ACTIVITIES: Activity[] = [
     title: "Conversation",
     description: "Chat by text or voice; get grammar feedback and save new words.",
     icon: "chatbubbles-outline",
-    colors: [palette.purple, "#8F7BFF"],
+    colors: [palette.rose, palette.lotlCoral],
   },
   {
     href: "/roleplay",
     title: "Roleplay",
     description: "Order at a café or ask for directions, step by step.",
     icon: "cafe-outline",
-    colors: [palette.periwinkle, "#C3C4F5"],
+    colors: [palette.lotlCoral, palette.blush],
   },
   {
     href: "/practice",
@@ -53,14 +53,14 @@ const ACTIVITIES: Activity[] = [
     title: "Listening",
     description: "Hear a sentence in Japanese and type what you heard.",
     icon: "ear-outline",
-    colors: [palette.periwinkle, palette.turquoiseLight],
+    colors: [palette.blush, palette.turquoiseLight],
   },
   {
     href: "/cert",
     title: "Mock test",
     description: "20 JLPT-style questions and 2 translations, scored instantly.",
     icon: "document-text-outline",
-    colors: ["#F2A93B", palette.sun],
+    colors: [palette.amber, palette.sun],
   },
 ];
 

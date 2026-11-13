@@ -4,7 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 
-import { Mascot } from "@/components/mascot";
+import { Lotl } from "@/components/lotl";
 import { VoiceNotice } from "@/components/voice-notice";
 import { AnimatedBar, Confetti, FadeUp, PressableScale, usePop, usePulse, useShake } from "@/components/motion";
 import {
@@ -288,7 +288,7 @@ function Quiz({ kana }: { kana: Kana[] }) {
     return (
       <FadeUp style={{ gap: 14 }}>
         <Card style={{ alignItems: "center" }}>
-          <Mascot mood="think" size={96} />
+          <Lotl emotion="thinking" size="md" decorative />
           <Text style={type.h2}>Quick quiz</Text>
           <Body>10 questions: read the letter, or find the letter for a sound.</Body>
           <View style={styles.switchRow}>
@@ -324,7 +324,7 @@ function Quiz({ kana }: { kana: Kana[] }) {
     return (
       <View>
         <FadeUp style={{ alignItems: "center", gap: 10 }}>
-          <Mascot mood={score >= questions.length * 0.7 ? "cheer" : "think"} size={120} />
+          <Lotl emotion={score >= questions.length * 0.7 ? "excited" : "encouraging"} size="lg" decorative />
           <Text style={type.h1}>
             {score} / {questions.length}
           </Text>
@@ -407,7 +407,7 @@ const styles = StyleSheet.create({
     borderColor: palette.line,
     backgroundColor: palette.paper,
   },
-  stopNext: { borderColor: palette.purple, backgroundColor: palette.purpleSoft },
+  stopNext: { borderColor: palette.rose, backgroundColor: palette.roseSoft },
   stopDone: { borderColor: palette.turquoise, backgroundColor: palette.turquoiseSoft },
   stopLocked: { opacity: 0.6 },
   stopBadge: {
@@ -418,7 +418,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: palette.line,
   },
-  stopBadgeNext: { backgroundColor: palette.purple },
+  stopBadgeNext: { backgroundColor: palette.rose },
   stopBadgeDone: { backgroundColor: palette.turquoiseDeep },
   stopNumber: { fontFamily: fonts.black, color: "#FFFFFF", fontSize: 14 },
   stopKana: { fontSize: 15, color: palette.muted, marginTop: 2 },
@@ -426,12 +426,12 @@ const styles = StyleSheet.create({
   toggle: { flexDirection: "row", alignItems: "center", gap: 12 },
   detail: { flexDirection: "row", alignItems: "center", gap: 16 },
   detailChar: { fontSize: 56, fontWeight: "700", color: palette.ink, minWidth: 70, textAlign: "center" },
-  detailRomaji: { fontFamily: fonts.black, fontSize: 24, color: palette.purpleDeep },
+  detailRomaji: { fontFamily: fonts.black, fontSize: 24, color: palette.roseDeep },
   speak: {
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: palette.purple,
+    backgroundColor: palette.rose,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -446,14 +446,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: 8,
   },
-  cellStarted: { borderColor: palette.periwinkle, backgroundColor: palette.purpleSoft },
+  cellStarted: { borderColor: palette.blush, backgroundColor: palette.roseSoft },
   cellLearnt: { borderColor: palette.turquoise, backgroundColor: palette.turquoiseSoft },
-  cellSelected: { borderColor: palette.purple, borderWidth: 2.5 },
+  cellSelected: { borderColor: palette.rose, borderWidth: 2.5 },
   cellChar: { fontSize: 24, fontWeight: "700", color: palette.ink },
   cellRomaji: { fontFamily: fonts.semibold, fontSize: 11, color: palette.muted },
   prompt: { alignItems: "center", paddingVertical: 24 },
   promptKana: { fontSize: 72, fontWeight: "700", color: palette.ink },
-  promptRomaji: { fontFamily: fonts.black, fontSize: 48, color: palette.purpleDeep },
+  promptRomaji: { fontFamily: fonts.black, fontSize: 48, color: palette.roseDeep },
   options: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   optionWrap: { width: "47%", flexGrow: 1 },
   option: {

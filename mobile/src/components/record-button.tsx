@@ -2,6 +2,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { LinearGradient } from "expo-linear-gradient";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 
+import { Lotl } from "@/components/lotl";
 import { PressableScale, PulseRing, WaveBars } from "@/components/motion";
 import { fonts, gradients, palette } from "@/theme";
 
@@ -31,9 +32,9 @@ export function RecordButton({ recording, busy, seconds, onPress, compact }: Pro
           style={[styles.compact, recording ? styles.recording : styles.idleCompact, busy && styles.dimmed]}
         >
           {busy ? (
-            <ActivityIndicator color={palette.purple} />
+            <ActivityIndicator color={palette.rose} />
           ) : (
-            <Ionicons name={recording ? "stop" : "mic"} size={22} color={recording ? "#FFFFFF" : palette.purpleDeep} />
+            <Ionicons name={recording ? "stop" : "mic"} size={22} color={recording ? "#FFFFFF" : palette.roseDeep} />
           )}
         </PressableScale>
       </View>
@@ -42,6 +43,12 @@ export function RecordButton({ recording, busy, seconds, onPress, compact }: Pro
 
   return (
     <View style={styles.largeWrap}>
+      {/* Lotl mirrors the recorder: listening while you speak, thinking while it is transcribed. */}
+      {recording ? (
+        <Lotl emotion="listening" size="sm" decorative />
+      ) : busy ? (
+        <Lotl emotion="thinking" size="sm" decorative />
+      ) : null}
       <View style={styles.center}>
         <PulseRing active={recording} size={96} />
         <PressableScale
@@ -78,6 +85,6 @@ const styles = StyleSheet.create({
   label: { fontFamily: fonts.bold, fontSize: 15, color: palette.ink },
   compactWrap: { width: 46, height: 46, alignItems: "center", justifyContent: "center" },
   compact: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center" },
-  idleCompact: { backgroundColor: palette.purpleSoft },
+  idleCompact: { backgroundColor: palette.roseSoft },
   dimmed: { opacity: 0.55 },
 });

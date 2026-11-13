@@ -138,8 +138,8 @@ export function ProgressRing({
   value,
   size = 120,
   stroke = 12,
-  color = palette.purple,
-  track = palette.purpleSoft,
+  color = palette.rose,
+  track = palette.roseSoft,
   children,
 }: PropsWithChildren<{ value: number; size?: number; stroke?: number; color?: string; track?: string }>) {
   const r = (size - stroke) / 2;
@@ -177,8 +177,8 @@ export function ProgressRing({
 export function AnimatedBar({
   value,
   height = 10,
-  color = palette.purple,
-  track = palette.purpleSoft,
+  color = palette.rose,
+  track = palette.roseSoft,
   delay = 0,
 }: {
   value: number;
@@ -199,7 +199,7 @@ export function AnimatedBar({
 /** A soft gradient blob that drifts slowly (hero backgrounds). Decorative only. */
 export function FloatingBlob({
   size = 180,
-  colors = [palette.periwinkle, palette.turquoiseLight] as const,
+  colors = [palette.blush, palette.turquoiseLight] as const,
   style,
   duration = 5200,
 }: {
@@ -328,7 +328,7 @@ export function WaveBars({ active }: { active: boolean }) {
   );
 }
 
-const CONFETTI_COLORS = [palette.purple, palette.turquoise, palette.sun, palette.periwinkle, palette.turquoiseLight];
+const CONFETTI_COLORS = [palette.rose, palette.turquoise, palette.sun, palette.blush, palette.turquoiseLight];
 
 function Piece({ index, width }: { index: number; width: number }) {
   const t = useSharedValue(0);
@@ -447,9 +447,9 @@ export function usePop(trigger: unknown) {
 
 const styles = StyleSheet.create({
   wave: { flexDirection: "row", alignItems: "center", gap: 5, height: 28 },
-  waveBar: { width: 5, height: 28, borderRadius: 3, backgroundColor: palette.purple },
+  waveBar: { width: 5, height: 28, borderRadius: 3, backgroundColor: palette.rose },
   confetti: { position: "absolute", top: 0, left: 0, right: 0, height: 360, overflow: "hidden" },
   piece: { position: "absolute", width: 9, height: 13, top: 0, left: 0 },
   dots: { flexDirection: "row", gap: 5, paddingVertical: 6, paddingHorizontal: 2 },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: palette.periwinkle },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: palette.blush },
 });

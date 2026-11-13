@@ -68,7 +68,7 @@ function RootNavigator() {
         headerTitleAlign: "center",
         headerShadowVisible: false,
         headerStyle: { backgroundColor: palette.wash },
-        headerTintColor: palette.purpleDeep,
+        headerTintColor: palette.roseDeep,
         headerTitleStyle: { fontFamily: fonts.bold, color: palette.ink },
         contentStyle: { backgroundColor: colors.background },
         animation: "slide_from_right",
@@ -102,6 +102,7 @@ function RootNavigator() {
         <Stack.Screen name="practice" options={{ title: "Speaking practice" }} />
         <Stack.Screen name="listening" options={{ title: "Listening" }} />
         <Stack.Screen name="weak-points" options={{ title: "Weak points" }} />
+        <Stack.Screen name="lotl-gallery" options={{ title: "Meet Lotl" }} />
         <Stack.Screen name="kana" options={{ title: "Hiragana & katakana" }} />
         <Stack.Screen name="kana-lesson/[id]" options={{ title: "Kana lesson" }} />
         <Stack.Screen name="cert/index" options={{ title: "Mock test" }} />

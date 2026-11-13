@@ -10,7 +10,8 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
-import { Mascot } from "@/components/mascot";
+import { Lotl } from "@/components/lotl";
+import { LOTL_LINES } from "@/lib/lotl-lines";
 import { JapaneseVoiceNotice, VoiceNotice } from "@/components/voice-notice";
 import { AnimatedBar, Confetti, FadeUp, PressableScale } from "@/components/motion";
 import {
@@ -51,6 +52,9 @@ export default function ReviewScreen() {
   const [lastNextDue, setLastNextDue] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Lotl's reaction to the last rating: oops after Again, proud after 3 Good/Easy in a row.
+  const [lastRating, setLastRating] = useState<Rating | null>(null);
+  const [run, setRun] = useState(0);
   const [offline, setOffline] = useState(false);
   const shownAt = useRef(Date.now());
 
@@ -74,6 +78,8 @@ export default function ReviewScreen() {
     setIndex(0);
     setRevealed(false);
     setReviewed(0);
+    setLastRating(null);
+    setRun(0);
     shownAt.current = Date.now();
   }, []);
 
@@ -117,6 +123,8 @@ export default function ReviewScreen() {
       setOffline(true);
       setLastNextDue(null);
     }
+    setLastRating(rating);
+    setRun((n) => (rating >= 3 ? n + 1 : 0));
     setReviewed((n) => n + 1);
     setIndex((i) => i + 1);
     setRevealed(false);
@@ -153,7 +161,7 @@ export default function ReviewScreen() {
       <View style={{ flex: 1 }}>
         <Screen>
           <FadeUp style={styles.done}>
-            <Mascot mood="cheer" size={130} />
+            <Lotl emotion="excited" size="lg" decorative />
             <Title>Session complete!</Title>
             <Body>
               {`You reviewed ${reviewed} card${reviewed === 1 ? "" : "s"}. FSRS has scheduled each one for just before you would forget it.`}
@@ -187,6 +195,12 @@ export default function ReviewScreen() {
         </View>
         <AnimatedBar value={index / queue.length} height={8} />
       </View>
+
+      {lastRating === 1 ? (
+        <Lotl emotion="oops" size="sm" say={LOTL_LINES.wrong} decorative style={styles.lotl} />
+      ) : run >= 3 ? (
+        <Lotl emotion="proud" size="sm" say={LOTL_LINES.onARoll} decorative style={styles.lotl} />
+      ) : null}
 
       {card.kana ? <JapaneseVoiceNotice /> : <VoiceNotice />}
 
@@ -224,7 +238,7 @@ export default function ReviewScreen() {
 const RATING_COLORS: Record<Rating, { bg: string; fg: string }> = {
   1: { bg: palette.dangerSoft, fg: palette.danger },
   2: { bg: palette.warnSoft, fg: palette.warn },
-  3: { bg: palette.purple, fg: "#FFFFFF" },
+  3: { bg: palette.rose, fg: "#FFFFFF" },
   4: { bg: palette.turquoiseSoft, fg: palette.turquoiseDeep },
 };
 
@@ -315,7 +329,7 @@ function FlipCard({
           onPress={() => void (kana ? speakJapanese(say) : speakLearning(say))}
           style={styles.listen}
         >
-          <Ionicons name="volume-high" size={18} color={palette.purpleDeep} />
+          <Ionicons name="volume-high" size={18} color={palette.roseDeep} />
           <Text style={styles.listenText}>Listen</Text>
         </PressableScale>
       </Animated.View>
@@ -324,6 +338,7 @@ function FlipCard({
 }
 
 const styles = StyleSheet.create({
+  lotl: { alignSelf: "flex-start" },
   done: { alignItems: "center", gap: 10, paddingTop: 24 },
   progressRow: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
   progress: { ...type.micro },
@@ -345,7 +360,7 @@ const styles = StyleSheet.create({
     gap: 14,
     backfaceVisibility: "hidden",
   },
-  cardBack: { backgroundColor: "#FDFCFF", borderColor: palette.purpleSoft },
+  cardBack: { backgroundColor: palette.wash, borderColor: palette.roseSoft },
   kindTag: { ...type.eyebrow, color: palette.turquoiseDeep },
   expression: { fontSize: 44, fontWeight: "700", color: palette.ink, textAlign: "center" },
   kanaFace: { fontSize: 76 },
@@ -354,18 +369,18 @@ const styles = StyleSheet.create({
   fixedPart: { color: palette.success, textDecorationLine: "underline" },
   hint: { ...type.micro },
   answer: { alignItems: "center", gap: 6 },
-  reading: { fontSize: 24, fontFamily: fonts.bold, color: palette.purpleDeep },
+  reading: { fontSize: 24, fontFamily: fonts.bold, color: palette.roseDeep },
   meaning: { ...type.body, fontSize: 17, textAlign: "center" },
   listen: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    backgroundColor: palette.purpleSoft,
+    backgroundColor: palette.roseSoft,
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 999,
   },
-  listenText: { fontFamily: fonts.bold, color: palette.purpleDeep, fontSize: 14 },
+  listenText: { fontFamily: fonts.bold, color: palette.roseDeep, fontSize: 14 },
   ratings: { flexDirection: "row", gap: 8 },
   rating: { borderRadius: 16, paddingVertical: 15, alignItems: "center" },
   ratingText: { fontFamily: fonts.bold, fontSize: 15 },
