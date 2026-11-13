@@ -1,0 +1,162 @@
+import { useEffect, useState } from "react";
+import { StyleSheet, Switch, Text, View } from "react-native";
+
+import { FadeUp } from "@/components/motion";
+import { Body, Button, Card, CenteredLoading, Chip, ErrorMessage, Eyebrow, Field, Screen } from "@/components/ui";
+import { getDeckSettings, saveDeckSettings, type DeckSettings } from "@/lib/anki";
+import { ApiError, errorMessage } from "@/lib/api";
+import { NATIVE_NAME } from "@/lib/languages";
+import { useProfile } from "@/providers/profile-provider";
+import { fonts, palette, type } from "@/theme";
+
+const RETENTIONS = [0.8, 0.85, 0.9, 0.95];
+const CARD_TYPES: { value: DeckSettings["card_types"][number]; label: string }[] = [
+  { value: "reverse", label: "Reverse (meaning → word)" },
+  { value: "listening", label: "Listening (audio first)" },
+  { value: "cloze", label: "Cloze (fill the gap)" },
+];
+
+const steps = (text: string) =>
+  text
+    .split(/[\s,]+/)
+    .filter(Boolean)
+    .map((s) => Number(s));
+
+/** FR-FSRS-07: Anki-style options for the current language's deck. */
+export default function DeckOptionsScreen() {
+  const { profile } = useProfile();
+  const language = profile?.target_language ?? "ja";
+  const [deck, setDeck] = useState<DeckSettings | null>(null);
+  const [form, setForm] = useState<Record<string, string>>({});
+  const [retention, setRetention] = useState<number | null>(null);
+  const [random, setRandom] = useState(false);
+  const [types, setTypes] = useState<DeckSettings["card_types"]>([]);
+  const [error, setError] = useState<string | ApiError | null>(null);
+  const [saved, setSaved] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    getDeckSettings(language)
+      .then((d) => {
+        setDeck(d);
+        setForm({
+          new_per_day: String(d.new_per_day),
+          max_reviews_per_day: String(d.max_reviews_per_day),
+          learning_steps: (d.learning_steps.length ? d.learning_steps : [1, 10]).join(" "),
+          relearning_steps: (d.relearning_steps.length ? d.relearning_steps : [10]).join(" "),
+          maximum_interval_days: String(d.maximum_interval_days),
+          leech_threshold: String(d.leech_threshold),
+        });
+        setRetention(d.desired_retention);
+        setRandom(d.new_order === "random");
+        setTypes(d.card_types);
+      })
+      .catch((e) => setError(errorMessage(e)));
+  }, [language]);
+
+  if (!deck) {
+    return error ? (
+      <Screen>
+        <ErrorMessage message={error instanceof ApiError ? error.message : error} />
+      </Screen>
+    ) : (
+      <CenteredLoading label="Loading deck options…" />
+    );
+  }
+
+  async function save() {
+    setBusy(true);
+    setError(null);
+    setSaved(false);
+    try {
+      const next = await saveDeckSettings(language, {
+        new_per_day: Number(form.new_per_day),
+        max_reviews_per_day: Number(form.max_reviews_per_day),
+        learning_steps: steps(form.learning_steps),
+        relearning_steps: steps(form.relearning_steps),
+        maximum_interval_days: Number(form.maximum_interval_days),
+        leech_threshold: Number(form.leech_threshold),
+        desired_retention: retention,
+        new_order: random ? "random" : "sequence",
+        card_types: types,
+      });
+      setDeck(next);
+      setSaved(true);
+    } catch (e) {
+      setError(e instanceof ApiError ? e : errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const fieldErrors = error instanceof ApiError ? error.fieldErrors : {};
+  const set = (key: string) => (value: string) => setForm((f) => ({ ...f, [key]: value }));
+
+  return (
+    <Screen>
+      <FadeUp>
+        <Eyebrow>Deck options · {NATIVE_NAME[language]}</Eyebrow>
+        <Text style={type.h1}>How you study</Text>
+        <Body>Like Anki&apos;s deck options. FSRS uses these when it schedules your cards.</Body>
+      </FadeUp>
+
+      <Card style={styles.card}>
+        <Text style={styles.section}>Daily limits</Text>
+        <Field label="New cards per day" keyboardType="number-pad" value={form.new_per_day} onChangeText={set("new_per_day")} error={fieldErrors.new_per_day?.[0]} />
+        <Field label="Maximum reviews per day" keyboardType="number-pad" value={form.max_reviews_per_day} onChangeText={set("max_reviews_per_day")} error={fieldErrors.max_reviews_per_day?.[0]} />
+        <View style={styles.switchRow}>
+          <Text style={styles.label}>Show new cards in random order</Text>
+          <Switch value={random} onValueChange={setRandom} trackColor={{ true: palette.rose, false: palette.line }} />
+        </View>
+      </Card>
+
+      <Card style={styles.card}>
+        <Text style={styles.section}>Steps (minutes)</Text>
+        <Field label="Learning steps" value={form.learning_steps} onChangeText={set("learning_steps")} error={fieldErrors.learning_steps?.[0]} />
+        <Field label="Relearning steps" value={form.relearning_steps} onChangeText={set("relearning_steps")} error={fieldErrors.relearning_steps?.[0]} />
+        <Text style={type.micro}>Separate with spaces, e.g. &quot;1 10&quot;. After the last step FSRS takes over.</Text>
+      </Card>
+
+      <Card style={styles.card}>
+        <Text style={styles.section}>Memory</Text>
+        <Text style={styles.label}>Desired retention</Text>
+        <View style={styles.chips}>
+          <Chip label={`Profile (${Math.round((deck.profile_retention ?? 0.9) * 100)}%)`} selected={retention === null} onPress={() => setRetention(null)} />
+          {RETENTIONS.map((r) => (
+            <Chip key={r} label={`${Math.round(r * 100)}%`} selected={retention === r} onPress={() => setRetention(r)} />
+          ))}
+        </View>
+        <Text style={type.micro}>Higher means more reviews but fewer words forgotten.</Text>
+        <Field label="Maximum interval (days)" keyboardType="number-pad" value={form.maximum_interval_days} onChangeText={set("maximum_interval_days")} error={fieldErrors.maximum_interval_days?.[0]} />
+        <Field label="Leech after this many lapses (0 = off)" keyboardType="number-pad" value={form.leech_threshold} onChangeText={set("leech_threshold")} error={fieldErrors.leech_threshold?.[0]} />
+      </Card>
+
+      <Card style={styles.card}>
+        <Text style={styles.section}>Extra cards for new words</Text>
+        {CARD_TYPES.map((t) => (
+          <View key={t.value} style={styles.switchRow}>
+            <Text style={styles.label}>{t.label}</Text>
+            <Switch
+              value={types.includes(t.value)}
+              onValueChange={(on) => setTypes((all) => (on ? [...all, t.value] : all.filter((x) => x !== t.value)))}
+              trackColor={{ true: palette.rose, false: palette.line }}
+            />
+          </View>
+        ))}
+      </Card>
+
+      <ErrorMessage message={error instanceof ApiError ? error.message : error} />
+      {saved ? <Text style={styles.saved}>Saved. The next review session uses these options.</Text> : null}
+      <Button title="Save options" onPress={save} loading={busy} />
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { gap: 10 },
+  section: { fontFamily: fonts.bold, fontSize: 16, color: palette.ink },
+  label: { fontFamily: fonts.semibold, fontSize: 14, color: palette.ink, flex: 1 },
+  switchRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  saved: { fontFamily: fonts.semibold, color: palette.success },
+});

@@ -1,5 +1,5 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { router, useFocusEffect } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams, type Href } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, {
@@ -18,11 +18,13 @@ import {
   Body,
   Button,
   CenteredLoading,
+  Chip,
   EmptyState,
   ErrorMessage,
   Screen,
   Title,
 } from "@/components/ui";
+import { customStudy, type CustomMode } from "@/lib/anki";
 import { errorMessage } from "@/lib/api";
 import {
   cachedQueue,
@@ -34,6 +36,7 @@ import {
 } from "@/lib/offline";
 import {
   describeNextDue,
+  formatInterval,
   getDueQueue,
   RATINGS,
   submitReview,
@@ -45,6 +48,10 @@ import { fonts, palette, radius, shadows, type } from "@/theme";
 
 /** FR-FSRS-01/02: review due flashcards and rate each one. */
 export default function ReviewScreen() {
+  // FR-FSRS-11: /review?custom=ahead&days=3 runs a one-off custom study session instead.
+  const params = useLocalSearchParams<{ custom?: CustomMode; days?: string; tag?: string }>();
+  const custom = params.custom;
+  const [notice, setNotice] = useState<string | null>(null);
   const [queue, setQueue] = useState<ReviewCard[] | null>(null);
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
@@ -62,10 +69,19 @@ export default function ReviewScreen() {
     setError(null);
     try {
       await syncPending(); // send ratings made offline before fetching the queue
-      const data = await getDueQueue();
-      void cacheQueue(data.cards);
-      setOffline(false);
-      setQueue(data.cards);
+      if (custom) {
+        const session = await customStudy(custom, {
+          days: params.days ? Number(params.days) : undefined,
+          tag: params.tag,
+        });
+        setOffline(false);
+        setQueue(session.cards);
+      } else {
+        const data = await getDueQueue();
+        void cacheQueue(data.cards);
+        setOffline(false);
+        setQueue(data.cards);
+      }
     } catch (e) {
       if (!isOffline(e)) {
         setError(errorMessage(e));
@@ -80,8 +96,9 @@ export default function ReviewScreen() {
     setReviewed(0);
     setLastRating(null);
     setRun(0);
+    setNotice(null);
     shownAt.current = Date.now();
-  }, []);
+  }, [custom, params.days, params.tag]);
 
   useEffect(() => {
     void load();
@@ -108,6 +125,8 @@ export default function ReviewScreen() {
         reviewedAt: pending.reviewedAt,
       });
       setLastNextDue(result.next_due);
+      // FR-FSRS-10: the card was forgotten too often and is now suspended as a leech.
+      setNotice(result.leech ? "This word keeps slipping, so it was moved to Leeches. Find it in Browse." : null);
       if (offline) {
         setOffline(false);
         void syncPending().catch(() => undefined); // send ratings queued while offline
@@ -149,11 +168,14 @@ export default function ReviewScreen() {
       return (
         <Screen>
           <EmptyState
-            title="Nothing due right now"
+            title={custom ? "Nothing to study in this session" : "Nothing due right now"}
             body="Come back later: cards appear when FSRS predicts you are about to forget them."
           >
             <Button title="Check for more cards" variant="secondary" onPress={load} />
+            <Button title="Custom study" variant="secondary" onPress={() => router.push("/custom-study" as Href)} />
           </EmptyState>
+          {custom ? <CustomBanner /> : null}
+          <StudyTools />
         </Screen>
       );
     }
@@ -179,6 +201,9 @@ export default function ReviewScreen() {
 
   return (
     <Screen>
+      <StudyTools />
+      {custom ? <CustomBanner /> : null}
+      {notice ? <Text style={styles.notice}>{notice}</Text> : null}
       {offline ? (
         <Text style={styles.offline}>
           Offline: ratings are saved on this phone and sent when you reconnect.
@@ -224,6 +249,11 @@ export default function ReviewScreen() {
                 ]}
               >
                 <Text style={[styles.ratingText, { color: RATING_COLORS[r.value].fg }]}>{r.label}</Text>
+                {card.preview ? (
+                  <Text style={[styles.interval, { color: RATING_COLORS[r.value].fg }]}>
+                    {formatInterval(card.preview[String(r.value) as "1" | "2" | "3" | "4"])}
+                  </Text>
+                ) : null}
               </PressableScale>
             </View>
           ))}
@@ -232,6 +262,27 @@ export default function ReviewScreen() {
         <Body>How well do you remember it? Think of the reading and meaning, then tap the card.</Body>
       )}
     </Screen>
+  );
+}
+
+/** Shown during custom study, with a way back to the normal due cards (FR-FSRS-11). */
+function CustomBanner() {
+  return (
+    <View style={styles.banner}>
+      <Text style={[styles.offline, { flex: 1 }]}>Custom study: these reviews still update FSRS normally.</Text>
+      <Chip label="Due cards" icon="arrow-back" onPress={() => router.setParams({ custom: undefined, days: undefined, tag: undefined })} />
+    </View>
+  );
+}
+
+/** Anki-style tools: browse every card, deck options, custom study (FR-FSRS-07/09/11). */
+function StudyTools() {
+  return (
+    <View style={styles.tools}>
+      <Chip label="Browse" icon="search-outline" onPress={() => router.push("/cards" as Href)} />
+      <Chip label="Options" icon="options-outline" onPress={() => router.push("/deck-options" as Href)} />
+      <Chip label="Custom study" icon="flash-outline" tone="turquoise" onPress={() => router.push("/custom-study" as Href)} />
+    </View>
   );
 }
 
@@ -384,4 +435,8 @@ const styles = StyleSheet.create({
   ratings: { flexDirection: "row", gap: 8 },
   rating: { borderRadius: 16, paddingVertical: 15, alignItems: "center" },
   ratingText: { fontFamily: fonts.bold, fontSize: 15 },
+  interval: { fontFamily: fonts.medium, fontSize: 12, marginTop: 2 },
+  banner: { flexDirection: "row", alignItems: "center", gap: 8 },
+  tools: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
+  notice: { fontFamily: fonts.semibold, fontSize: 14, color: palette.warn, backgroundColor: palette.warnSoft, padding: 10, borderRadius: 12 },
 });

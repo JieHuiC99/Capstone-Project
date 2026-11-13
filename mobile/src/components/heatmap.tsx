@@ -1,0 +1,113 @@
+import { useMemo, useState } from "react";
+import { StyleSheet, Text, View, type LayoutChangeEvent } from "react-native";
+import Svg, { G, Rect, Text as SvgText } from "react-native-svg";
+
+import { heatLevel, type Heatmap } from "@/lib/anki";
+import { fonts, palette, type } from "@/theme";
+
+const SHADES = [palette.line, palette.lotlCream, palette.blush, palette.lotlCoral, palette.rose];
+const GAP = 3;
+const LABEL_H = 14;
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/**
+ * FR-DASH-04: a year of study as week columns (Mon..Sun rows), like Anki's review heatmap.
+ * Darker = more reviews that day. Tap a square for its count; screen readers get a summary.
+ */
+export function ReviewHeatmap({ data }: { data: Heatmap }) {
+  const [width, setWidth] = useState(0);
+  const [picked, setPicked] = useState<{ date: string; count: number } | null>(null);
+
+  // Pad the start so the first column begins on a Monday.
+  const weeks = useMemo(() => {
+    if (!data.days.length) return [] as ({ date: string; count: number } | null)[][];
+    const first = new Date(`${data.days[0].date}T12:00:00`);
+    const lead = (first.getDay() + 6) % 7;
+    const cells: ({ date: string; count: number } | null)[] = [...Array(lead).fill(null), ...data.days];
+    const out = [];
+    for (let i = 0; i < cells.length; i += 7) out.push(cells.slice(i, i + 7));
+    return out;
+  }, [data.days]);
+
+  const cell = width ? Math.max(4, Math.min(14, (width - GAP * weeks.length) / Math.max(weeks.length, 1))) : 0;
+  const height = LABEL_H + 7 * (cell + GAP);
+
+  return (
+    <View style={{ gap: 8 }}>
+      <View
+        onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}
+        accessible
+        accessibilityLabel={`Review calendar: ${data.total_reviews} reviews on ${data.active_days} days in the last ${data.days.length} days. Current streak ${data.current_streak} days, longest ${data.longest_streak}.`}
+      >
+        {cell > 0 ? (
+          <Svg width={width} height={height}>
+            {weeks.map((week, w) => {
+              const firstDay = week.find(Boolean);
+              const isMonthStart = firstDay && Number(firstDay.date.slice(8, 10)) <= 7;
+              return (
+                <G key={w}>
+                  {isMonthStart ? (
+                    <SvgText x={w * (cell + GAP)} y={10} fontSize={9} fill={palette.muted}>
+                      {MONTHS[Number(firstDay!.date.slice(5, 7)) - 1]}
+                    </SvgText>
+                  ) : null}
+                  {week.map((day, d) =>
+                    day ? (
+                      <Rect
+                        key={day.date}
+                        x={w * (cell + GAP)}
+                        y={LABEL_H + d * (cell + GAP)}
+                        width={cell}
+                        height={cell}
+                        rx={2}
+                        fill={SHADES[heatLevel(day.count, data.max_per_day)]}
+                        stroke={picked?.date === day.date ? palette.ink : "none"}
+                        onPress={() => setPicked(day)}
+                      />
+                    ) : null,
+                  )}
+                </G>
+              );
+            })}
+          </Svg>
+        ) : null}
+      </View>
+      <View style={styles.legendRow}>
+        <Text style={type.micro}>
+          {picked ? `${picked.date}: ${picked.count} review${picked.count === 1 ? "" : "s"}` : "Tap a day"}
+        </Text>
+        <View style={styles.legend}>
+          <Text style={type.micro}>Less</Text>
+          {SHADES.map((c) => (
+            <View key={c} style={[styles.swatch, { backgroundColor: c }]} />
+          ))}
+          <Text style={type.micro}>More</Text>
+        </View>
+      </View>
+      <View style={styles.stats}>
+        <Stat label="Current streak" value={`${data.current_streak} d`} />
+        <Stat label="Longest streak" value={`${data.longest_streak} d`} />
+        <Stat label="Days studied" value={`${data.active_days}`} />
+        <Stat label="Reviews" value={`${data.total_reviews}`} />
+      </View>
+    </View>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={styles.stat}>
+      <Text style={styles.statValue}>{value}</Text>
+      <Text style={type.micro}>{label}</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  legendRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 6 },
+  legend: { flexDirection: "row", alignItems: "center", gap: 3 },
+  swatch: { width: 10, height: 10, borderRadius: 2 },
+  stats: { flexDirection: "row", justifyContent: "space-between", flexWrap: "wrap", gap: 8 },
+  stat: { alignItems: "center", minWidth: 64 },
+  statValue: { fontFamily: fonts.bold, fontSize: 17, color: palette.ink },
+});

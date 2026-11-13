@@ -134,3 +134,52 @@ const styles = StyleSheet.create({
   stateWrap: { gap: 6 },
   stateBar: { flexDirection: "row", height: 14, borderRadius: 7, overflow: "hidden", backgroundColor: colors.border },
 });
+
+/**
+ * FR-FSRS-09: predicted chance of recalling one card over the coming days if it is not reviewed
+ * (py-fsrs retrievability), with the learner's target retention as a dashed line.
+ */
+export function ForgettingCurve({ points, target }: { points: { day: number; recall: number }[]; target: number }) {
+  const { width, onLayout } = useWidth();
+  const lastDay = points.at(-1)?.day ?? 1;
+  const x = scaleLinear()
+    .domain([0, Math.max(1, lastDay)])
+    .range([PAD.left, Math.max(PAD.left + 1, width - PAD.right)]);
+  const y = scaleLinear().domain([0, 1]).range([HEIGHT - PAD.bottom, PAD.top]);
+  const path = line<{ day: number; recall: number }>()
+    .x((p) => x(p.day))
+    .y((p) => y(p.recall))(points);
+  return (
+    <View
+      onLayout={onLayout}
+      accessible
+      accessibilityLabel={`Forgetting curve: ${Math.round((points[0]?.recall ?? 0) * 100)}% now, ${Math.round((points.at(-1)?.recall ?? 0) * 100)}% after ${lastDay} days without review`}
+    >
+      {width > 0 ? (
+        <Svg width={width} height={HEIGHT}>
+          {[0, 0.5, 1].map((t) => (
+            <G key={t}>
+              <Line x1={PAD.left} x2={width - PAD.right} y1={y(t)} y2={y(t)} stroke={colors.border} strokeWidth={1} />
+              <SvgText x={PAD.left - 6} y={y(t) + 4} fontSize={10} fill={colors.muted} textAnchor="end">
+                {Math.round(t * 100)}%
+              </SvgText>
+            </G>
+          ))}
+          <Line
+            x1={PAD.left}
+            x2={width - PAD.right}
+            y1={y(target)}
+            y2={y(target)}
+            stroke={colors.accent}
+            strokeWidth={1.5}
+            strokeDasharray="5 4"
+          />
+          {path ? <Path d={path} stroke={colors.primary} strokeWidth={2.5} fill="none" /> : null}
+          <SvgText x={width - PAD.right} y={HEIGHT - 4} fontSize={10} fill={colors.muted} textAnchor="end">
+            {lastDay} days
+          </SvgText>
+        </Svg>
+      ) : null}
+    </View>
+  );
+}

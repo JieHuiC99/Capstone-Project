@@ -1,5 +1,6 @@
 import { answerDuration } from "./answer-time";
 import { apiFetch } from "./api";
+import { deviceTimeZone } from "./stats";
 
 export { answerDuration, MAX_ANSWER_MS } from "./answer-time";
 
@@ -33,11 +34,17 @@ export type ReviewCard = {
   state: 1 | 2 | 3; // Learning, Review, Relearning (py-fsrs State)
   due: string;
   last_review: string | null;
+  /** FR-FSRS-08: when each rating would bring the card back (review queue only). */
+  preview?: Record<"1" | "2" | "3" | "4", string> | null;
+  tags?: string[];
+  lapses?: number;
+  suspended?: boolean;
 };
 
 export type DueQueue = {
   due_count: number;
   new_per_day: number;
+  max_reviews_per_day?: number;
   desired_retention: number;
   next_due: string | null; // earliest future due time (FR-FSRS-04)
   cards: ReviewCard[];
@@ -51,7 +58,8 @@ export const RATINGS: { value: Rating; label: string }[] = [
 ];
 
 /** FR-FSRS-01: cards due now (also introduces today's new cards). */
-export const getDueQueue = () => apiFetch<DueQueue>("/api/reviews/due/");
+export const getDueQueue = () =>
+  apiFetch<DueQueue>(`/api/reviews/due/?tz=${encodeURIComponent(deviceTimeZone())}`);
 
 /** FR-FSRS-02: rate a card; the server schedules it with FSRS. */
 export const submitReview = (
@@ -60,7 +68,7 @@ export const submitReview = (
   durationMs: number | null,
   offline?: { clientReviewId: string; reviewedAt: string },
 ) =>
-  apiFetch<{ card: ReviewCard; next_due: string }>("/api/reviews/", {
+  apiFetch<{ card: ReviewCard; next_due: string; leech?: boolean }>("/api/reviews/", {
     method: "POST",
     body: JSON.stringify({
       card_id: cardId,
@@ -80,4 +88,20 @@ export function describeNextDue(nextDue: string, now = Date.now()): string {
   if (hours < 24) return `in ${hours} h`;
   const days = Math.round(hours / 24);
   return `in ${days} day${days === 1 ? "" : "s"}`;
+}
+
+/**
+ * FR-FSRS-08: the interval label under a rating button, Anki style: "10m", "3h", "5d",
+ * "2mo", "1.5y". Rounded the way a learner reads it, not exact.
+ */
+export function formatInterval(due: string, now = Date.now()): string {
+  const minutes = Math.max(1, Math.round((new Date(due).getTime() - now) / 60_000));
+  if (minutes < 60) return `${minutes}m`;
+  const hours = minutes / 60;
+  if (hours < 24) return `${Math.round(hours)}h`;
+  const days = hours / 24;
+  if (days < 30) return `${Math.round(days)}d`;
+  if (days < 365) return `${Math.round(days / 30)}mo`;
+  const years = days / 365;
+  return `${years < 10 ? Math.round(years * 10) / 10 : Math.round(years)}y`;
 }

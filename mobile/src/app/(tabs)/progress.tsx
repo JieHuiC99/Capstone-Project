@@ -4,6 +4,8 @@ import { useCallback, useState, type ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { BadgeMedal } from "@/components/badge-medal";
+import { ReviewHeatmap } from "@/components/heatmap";
+import { getHeatmap, type Heatmap } from "@/lib/anki";
 import { Lotl } from "@/components/lotl";
 import { ReviewsBarChart, ScoreLineChart, StateBar } from "@/components/charts";
 import { CountUp, FadeUp, FloatingBlob, GrowIn, ProgressRing } from "@/components/motion";
@@ -12,6 +14,7 @@ import {
   Button,
   Card,
   CenteredLoading,
+  Chip,
   ErrorMessage,
   Eyebrow,
   PressCard,
@@ -31,6 +34,7 @@ const percent = (value: number | null | undefined) =>
 export default function ProgressScreen() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [model, setModel] = useState<LearnerModel | null>(null);
+  const [heat, setHeat] = useState<Heatmap | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useFocusEffect(
@@ -41,6 +45,9 @@ export default function ProgressScreen() {
       getLearnerModel()
         .then(setModel)
         .catch(() => setModel(null)); // optional section: the rest of Progress still shows
+      getHeatmap()
+        .then(setHeat)
+        .catch(() => setHeat(null));
     }, []),
   );
 
@@ -71,6 +78,18 @@ export default function ProgressScreen() {
         </View>
         <Lotl emotion="happy" size="sm" decorative />
       </FadeUp>
+
+      {heat ? (
+        <FadeUp index={1}>
+          <Card style={{ gap: 10 }}>
+            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+              <Text style={type.h2}>Study calendar</Text>
+              <Chip label="Browse cards" icon="search-outline" onPress={() => router.push("/cards" as Href)} />
+            </View>
+            <ReviewHeatmap data={heat} />
+          </Card>
+        </FadeUp>
+      ) : null}
 
       <FadeUp index={1}>
         <Card stamp style={styles.hero}>
