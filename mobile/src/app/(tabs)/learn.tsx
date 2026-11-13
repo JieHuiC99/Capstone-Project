@@ -43,6 +43,13 @@ const ACTIVITIES: Activity[] = [
     colors: [palette.rose, palette.lotlCoral],
   },
   {
+    href: "/tutors" as Href,
+    title: "Tutors",
+    description: "Share your progress with a tutor, get word lists, or request a lesson (demo, no payment).",
+    icon: "people-outline",
+    colors: [palette.turquoiseDeep, palette.lotlCoral],
+  },
+  {
     href: "/read" as Href,
     title: "Read & mine",
     description: "Read a text, tap new words and turn them into cards with their sentence.",

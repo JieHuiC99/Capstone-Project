@@ -31,6 +31,7 @@ class ProfileSerializer(serializers.ModelSerializer):
             "reminder_time",
             "study_kana",
             "mistakes_to_reviews",
+            "role",
             "consent_version",
             "consented_at",
             "retention_study",

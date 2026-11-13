@@ -25,5 +25,6 @@ urlpatterns = [
     path("api/", include("voice.urls")),
     path("api/", include("cert.urls")),
     path("api/", include("dashboard.urls")),
+    path("api/", include("tutoring.urls")),
     path("admin/", admin.site.urls),
 ]

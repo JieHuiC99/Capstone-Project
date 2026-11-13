@@ -8,6 +8,7 @@ const base: Profile = {
   target_cert: "JLPT",
   target_language: "ja",
   studied_languages: ["ja"],
+  role: "learner",
   level: "N5",
   desired_retention: 0.9,
   show_furigana: true,

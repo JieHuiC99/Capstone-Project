@@ -16,6 +16,7 @@ import { GREETING } from "@/lib/languages";
 import { cameBack, LOTL_LINES } from "@/lib/lotl-lines";
 import { levelLabel } from "@/lib/profile";
 import { getStats, goalProgress, type Stats } from "@/lib/stats";
+import { myAssignments } from "@/lib/tutoring";
 import { useProfile } from "@/providers/profile-provider";
 import { fonts, palette, type } from "@/theme";
 
@@ -27,6 +28,7 @@ export default function HomeScreen() {
   const [dueCount, setDueCount] = useState<number | null>(null);
   const [stats, setStats] = useState<Stats | null>(null);
   const [fresh, setFresh] = useState<Badge[]>([]);
+  const [fromTutor, setFromTutor] = useState(0);
   const userId = profile?.user_id;
 
   // Refresh whenever the learner returns to this screen.
@@ -47,6 +49,10 @@ export default function HomeScreen() {
           }).catch(() => undefined);
         })
         .catch(() => setDueCount(null));
+      // FR-TUTOR-02: word lists the learner's tutor sent and they haven't added yet.
+      myAssignments()
+        .then((list) => setFromTutor(list.filter((a) => !a.accepted).length))
+        .catch(() => setFromTutor(0));
       getStats(7)
         .then(async (s) => {
           setStats(s);
@@ -76,6 +82,21 @@ export default function HomeScreen() {
   return (
     <Screen>
       <LanguageSwitcher />
+
+      {profile.role === "tutor" ? (
+        <PressCard onPress={() => router.push("/tutor-dashboard" as Href)} accessibilityLabel="Open the tutor dashboard">
+          <Text style={type.h3}>Tutor dashboard</Text>
+          <Text style={type.micro}>Your linked learners, lesson requests and directory profile.</Text>
+        </PressCard>
+      ) : null}
+      {fromTutor ? (
+        <PressCard onPress={() => router.push("/tutors" as Href)} tint={palette.turquoiseSoft} accessibilityLabel="Words from your tutor">
+          <Text style={type.h3}>From your tutor</Text>
+          <Text style={type.micro}>
+            {fromTutor} new word list{fromTutor === 1 ? "" : "s"} to add to your cards.
+          </Text>
+        </PressCard>
+      ) : null}
 
       <FadeUp style={styles.greeting}>
         <View style={{ flex: 1, gap: 4 }}>

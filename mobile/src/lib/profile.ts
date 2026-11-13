@@ -20,6 +20,7 @@ export type Profile = {
   reminder_time: string | null; // "HH:MM:SS", device local time
   study_kana: boolean; // FR-CONT-02: learn hiragana/katakana first
   mistakes_to_reviews: boolean; // FR-FSRS-06
+  role: "learner" | "tutor"; // FR-TUTOR-01
   consent_version: number | null; // NFR-PRIV-01: study consent agreed in the app
   consented_at: string | null;
   retention_study: boolean; // optional consent item 7
@@ -38,6 +39,7 @@ export type ProfileChanges = Partial<{
   reminder_time: string | null;
   study_kana: boolean;
   mistakes_to_reviews: boolean;
+  role: "learner" | "tutor";
 }>;
 
 /** Levels per language, following each language's own certification (ADR-011). */

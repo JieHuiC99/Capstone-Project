@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     "voice",
     "cert",
     "dashboard",
+    "tutoring",
 ]
 
 MIDDLEWARE = [

@@ -50,6 +50,7 @@ export default function ProfileScreen() {
   const [furigana, setFurigana] = useState(profile?.show_furigana ?? true);
   const [studyKana, setStudyKana] = useState(profile?.study_kana ?? false);
   const [fromMistakes, setFromMistakes] = useState(profile?.mistakes_to_reviews ?? true);
+  const [tutor, setTutor] = useState(profile?.role === "tutor");
   const [reminders, setReminders] = useState(profile?.reminder_enabled ?? false);
   const [reminderTime, setReminderTime] = useState(profile?.reminder_time ?? "19:00:00");
   const [error, setError] = useState<ApiError | string | null>(null);
@@ -135,6 +136,7 @@ export default function ProfileScreen() {
         show_furigana: furigana,
         study_kana: studyKana,
         mistakes_to_reviews: fromMistakes,
+        role: tutor ? "tutor" : "learner",
         reminder_enabled: reminders,
         reminder_time: reminderTime,
       });
@@ -219,6 +221,15 @@ export default function ProfileScreen() {
               <Text style={[type.body, { fontSize: 13 }]}>Show the kana lessons first on Home.</Text>
             </View>
             <Switch value={studyKana} onValueChange={setStudyKana} accessibilityLabel="Start with kana" {...switchProps} />
+          </View>
+          <View style={styles.switchRow}>
+            <View style={{ flex: 1 }}>
+              <Text style={type.bodyStrong}>I am a tutor</Text>
+              <Text style={[type.body, { fontSize: 13 }]}>
+                Adds a tutor dashboard: link learners with their invite code and list yourself for lessons.
+              </Text>
+            </View>
+            <Switch value={tutor} onValueChange={setTutor} accessibilityLabel="I am a tutor" {...switchProps} />
           </View>
           <View style={styles.switchRow}>
             <View style={{ flex: 1 }}>

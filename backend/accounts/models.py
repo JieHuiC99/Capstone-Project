@@ -26,6 +26,12 @@ class Profile(models.Model):
         CHINESE = "zh", "Chinese (Mandarin)"
         ENGLISH = "en", "English"
 
+    class Role(models.TextChoices):
+        """FR-TUTOR-01: a learner studies; a tutor follows linked learners (ADR-015)."""
+
+        LEARNER = "learner", "Learner"
+        TUTOR = "tutor", "Tutor"
+
     class Certification(models.TextChoices):
         JLPT = "JLPT", "Japanese-Language Proficiency Test"
 
@@ -63,6 +69,7 @@ class Profile(models.Model):
     retention_study = models.BooleanField(default=False)  # optional consent item 7
     # FR-CONT-02: a complete beginner learns hiragana and katakana first.
     study_kana = models.BooleanField(default=False)
+    role = models.CharField(max_length=8, choices=Role.choices, default=Role.LEARNER)
     # FR-FSRS-06: turn the learner's own mistakes into review cards.
     mistakes_to_reviews = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
