@@ -3,6 +3,7 @@ import { router, useFocusEffect, type Href } from "expo-router";
 import { useCallback, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { Lotl } from "@/components/lotl";
 import { BadgeMedal } from "@/components/badge-medal";
 import { Confetti, CountUp, FadeUp, FloatingBlob, ProgressRing } from "@/components/motion";
@@ -13,6 +14,7 @@ import { getDueQueue } from "@/lib/reviews";
 import { markBadgesSeen, newlyEarned, seenBadges, type Badge } from "@/lib/badges";
 import { GREETING } from "@/lib/languages";
 import { cameBack, LOTL_LINES } from "@/lib/lotl-lines";
+import { levelLabel } from "@/lib/profile";
 import { getStats, goalProgress, type Stats } from "@/lib/stats";
 import { useProfile } from "@/providers/profile-provider";
 import { fonts, palette, type } from "@/theme";
@@ -55,7 +57,7 @@ export default function HomeScreen() {
           await markBadgesSeen(userId, s.badges);
         })
         .catch(() => setStats(null));
-    }, [profile?.reminder_enabled, profile?.reminder_time, userId]),
+    }, [profile?.reminder_enabled, profile?.reminder_time, profile?.target_language, userId]),
   );
 
   if (!profile) return null;
@@ -73,11 +75,11 @@ export default function HomeScreen() {
 
   return (
     <Screen>
+      <LanguageSwitcher />
+
       <FadeUp style={styles.greeting}>
         <View style={{ flex: 1, gap: 4 }}>
-          <Eyebrow>
-            {profile.target_cert} {profile.level}
-          </Eyebrow>
+          <Eyebrow>{levelLabel(profile.level)}</Eyebrow>
           <Text style={type.h1}>
             {GREETING[profile.target_language] ?? GREETING.ja}
             {name}!

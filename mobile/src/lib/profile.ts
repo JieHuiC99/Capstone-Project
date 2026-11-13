@@ -12,6 +12,8 @@ export type Profile = {
   /** The language being learnt (ADR-011). */
   target_language: LanguageCode;
   level: Level | ""; // "" until onboarding is completed (FR-AUTH-03)
+  /** FR-LANG-05: every language this learner studies, in the order they were added. */
+  studied_languages: LanguageCode[];
   desired_retention: number;
   show_furigana: boolean; // FR-UI-01
   reminder_enabled: boolean; // FR-FSRS-04
@@ -39,6 +41,15 @@ export type ProfileChanges = Partial<{
 }>;
 
 /** Levels per language, following each language's own certification (ADR-011). */
+/** "TOPIK I · level 1" for K1: the level in its own exam's words (FR-LANG-05). */
+export function levelLabel(level: Level | ""): string {
+  for (const levels of Object.values(LEVELS_BY_LANGUAGE)) {
+    const found = levels.find((l) => l.value === level);
+    if (found) return found.label;
+  }
+  return "";
+}
+
 export const LEVELS_BY_LANGUAGE: Record<LanguageCode, { value: Level; label: string; description: string }[]> = {
   ja: [
     { value: "N5", label: "JLPT N5", description: "Beginner: basic phrases, hiragana, katakana" },

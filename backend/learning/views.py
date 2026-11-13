@@ -96,9 +96,9 @@ class AddWordView(APIView):
     """POST a word from a conversation to create (or find) the learner's card (FR-CHAT-03)."""
 
     def post(self, request):
-        data = AddWordSerializer(data=request.data)
-        data.is_valid(raise_exception=True)
         profile, _ = Profile.objects.get_or_create(user_id=request.user.id)
+        data = AddWordSerializer(data=request.data, context={"language": profile.target_language})
+        data.is_valid(raise_exception=True)
         added = add_word(profile, **data.validated_data)
         return Response(
             {

@@ -44,6 +44,9 @@ class Profile(models.Model):
     )
     # Empty until the learner completes onboarding (FR-AUTH-03); belongs to target_language.
     level = models.CharField(max_length=2, choices=Level.choices, blank=True, default="")
+    # FR-LANG-05: every language the learner studies, with the level chosen for it, in the
+    # order they were added ({"ja": "N5", "ko": "K1"}). Switching back restores the level.
+    levels = models.JSONField(default=dict, blank=True)
     desired_retention = models.FloatField(
         default=0.9,
         validators=[MinValueValidator(MIN_RETENTION), MaxValueValidator(MAX_RETENTION)],

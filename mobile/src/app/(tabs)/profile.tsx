@@ -45,6 +45,8 @@ export default function ProfileScreen() {
   const [name, setName] = useState(profile?.display_name ?? "");
   const [level, setLevel] = useState<Level | undefined>(profile?.level || undefined);
   const [retention, setRetention] = useState(profile?.desired_retention ?? 0.9);
+  // Switching language (here or on Home) brings back that language's level (FR-LANG-05).
+  useEffect(() => setLevel(profile?.level || undefined), [profile?.target_language, profile?.level]);
   const [furigana, setFurigana] = useState(profile?.show_furigana ?? true);
   const [studyKana, setStudyKana] = useState(profile?.study_kana ?? false);
   const [fromMistakes, setFromMistakes] = useState(profile?.mistakes_to_reviews ?? true);
@@ -183,7 +185,7 @@ export default function ProfileScreen() {
         onChoose={async (code) => {
           setError(null);
           try {
-            // The level is cleared for a new language; the app then asks for it (onboarding).
+            // A language studied before comes back with its level; a new one asks for a level.
             await update({ target_language: code });
           } catch (e) {
             setError(e instanceof ApiError ? e : errorMessage(e));

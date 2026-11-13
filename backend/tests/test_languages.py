@@ -159,3 +159,33 @@ def test_FR_LANG_01_mock_grammar_questions_never_come_from_another_language(monk
 
     picked = mock_tests._from_bank("grammar", "K1", 5, random.Random(1))
     assert {q["q"] for q in picked} == {"ko1", "ko2"}
+
+
+# --- FR-LANG-05: learners keep several languages and switch between them --------------------
+def test_FR_LANG_05_switching_back_restores_the_level_and_lists_studied_languages(client_for):
+    client = client_for(uuid.uuid4())
+    assert client.patch("/api/me/", {"level": "N5"}, format="json").status_code == 200
+
+    first_ko = client.patch("/api/me/", {"target_language": "ko"}, format="json").data
+    assert first_ko["level"] == ""  # never studied: the app asks for a level
+    client.patch("/api/me/", {"level": "K1"}, format="json")
+
+    back = client.patch("/api/me/", {"target_language": "ja"}, format="json").data
+    assert back["level"] == "N5"  # remembered, no onboarding again
+    assert back["studied_languages"] == ["ja", "ko"]
+    again = client.patch("/api/me/", {"target_language": "ko"}, format="json").data
+    assert again["level"] == "K1"
+
+
+def test_FR_LANG_05_words_are_checked_against_the_language_being_learnt(client_for):
+    client = client_for(uuid.uuid4())
+    client.patch("/api/me/", {"target_language": "en", "level": "A1"}, format="json")
+    ok = client.post("/api/cards/from-word/", {"expression": "coffee"}, format="json")
+    assert ok.status_code == 201
+    wrong = client.post("/api/cards/from-word/", {"expression": "커피"}, format="json")
+    assert wrong.status_code == 400
+    client.patch("/api/me/", {"target_language": "ko", "level": "K1"}, format="json")
+    assert (
+        client.post("/api/cards/from-word/", {"expression": "커피"}, format="json").status_code
+        == 201
+    )

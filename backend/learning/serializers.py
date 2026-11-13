@@ -1,3 +1,5 @@
+import re
+
 from rest_framework import serializers
 
 from .models import Card, Item, ReviewLog
@@ -59,14 +61,35 @@ class ReviewInputSerializer(serializers.Serializer):
     reviewed_at = serializers.DateTimeField(required=False, allow_null=True)
 
 
-JAPANESE = r"[぀-ヿ一-鿿]"
+# The script a word must contain, per language (ADR-011): kana/kanji, Hangul, Han, Latin.
+WORD_SCRIPT = {
+    "ja": re.compile(r"[぀-ヿ一-鿿]"),
+    "ko": re.compile(r"[가-힯ᄀ-ᇿ㄰-㆏]"),
+    "zh": re.compile(r"[㐀-䶿一-鿿]"),
+    "en": re.compile(r"^[A-Za-z][A-Za-z' -]*$"),
+}
+KANA_READING = re.compile(r"^[぀-ヿー]*$")
 
 
 class AddWordSerializer(serializers.Serializer):
-    """A word tapped in a conversation (FR-CHAT-03)."""
+    """A word tapped in a conversation or a text (FR-CHAT-03, FR-LANG-05).
 
-    expression = serializers.RegexField(rf"^.*{JAPANESE}.*$", max_length=60)
-    reading = serializers.RegexField(
-        r"^[぀-ヿー]*$", max_length=60, required=False, allow_blank=True, default=""
-    )
+    The word must be written in the script of the language being learnt, passed in the
+    serializer context as ``language``. Japanese readings are kana.
+    """
+
+    expression = serializers.CharField(max_length=60)
+    reading = serializers.CharField(max_length=60, required=False, allow_blank=True, default="")
     meaning = serializers.CharField(max_length=200, required=False, allow_blank=True, default="")
+
+    def validate(self, attrs):
+        language = self.context.get("language", "ja")
+        expression = attrs["expression"].strip()
+        if not WORD_SCRIPT.get(language, WORD_SCRIPT["ja"]).search(expression):
+            raise serializers.ValidationError(
+                {"expression": "This word is not in the language you are learning."}
+            )
+        if language == "ja" and not KANA_READING.match(attrs.get("reading", "")):
+            raise serializers.ValidationError({"reading": "Write the reading in kana."})
+        attrs["expression"] = expression
+        return attrs

@@ -17,6 +17,9 @@ export const getLanguages = () =>
   apiFetch<{ languages: LanguageInfo[] }>("/api/languages/").then((r) => r.languages);
 
 /** "Hello" in each language, for the Home greeting. */
+/** The language's name in itself, for the Home switcher (FR-LANG-05). */
+export const NATIVE_NAME: Record<LanguageCode, string> = { ja: "日本語", ko: "한국어", zh: "中文", en: "English" };
+
 export const GREETING: Record<LanguageCode, string> = {
   ja: "こんにちは",
   ko: "안녕하세요",

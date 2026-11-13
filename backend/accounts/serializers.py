@@ -12,6 +12,8 @@ class ProfileSerializer(serializers.ModelSerializer):
     # Once chosen, the level can be changed but not cleared.
     level = serializers.ChoiceField(choices=Profile.Level.choices, required=False)
     consent_required = serializers.SerializerMethodField()
+    # FR-LANG-05: the languages this learner studies, in the order they were added.
+    studied_languages = serializers.SerializerMethodField()
 
     class Meta:
         model = Profile
@@ -22,6 +24,7 @@ class ProfileSerializer(serializers.ModelSerializer):
             "target_cert",
             "target_language",
             "level",
+            "studied_languages",
             "desired_retention",
             "show_furigana",
             "reminder_enabled",
@@ -48,14 +51,19 @@ class ProfileSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         """A level must belong to the target language (ADR-011).
 
-        Switching language without a level for it clears the level, so the app asks for
-        one (the onboarding step) instead of keeping, say, JLPT N5 for Korean.
+        Switching language without a level restores the level last chosen for that language
+        (FR-LANG-05); for a language never studied it clears the level, so the app asks for one
+        (the onboarding step) instead of keeping, say, JLPT N5 for Korean.
         """
         language = attrs.get("target_language", getattr(self.instance, "target_language", "ja"))
         if "target_language" in attrs and not languages.is_available(language):
             raise serializers.ValidationError(
                 {"target_language": "This language is not available yet."}
             )
+        if "target_language" in attrs and "level" not in attrs and self.instance is not None:
+            remembered = (self.instance.levels or {}).get(language, "")
+            if remembered and languages.language_of_level(remembered) == language:
+                attrs["level"] = remembered
         level = attrs.get("level", getattr(self.instance, "level", ""))
         if level and languages.language_of_level(level) != language:
             if "level" in attrs:
@@ -64,6 +72,22 @@ class ProfileSerializer(serializers.ModelSerializer):
                 )
             attrs["level"] = ""
         return attrs
+
+    def update(self, instance: Profile, validated_data):
+        profile = super().update(instance, validated_data)
+        if profile.level:  # remember this language and its level (FR-LANG-05)
+            levels = dict(profile.levels or {})
+            if levels.get(profile.target_language) != profile.level:
+                levels[profile.target_language] = profile.level
+                profile.levels = levels
+                profile.save(update_fields=["levels", "updated_at"])
+        return profile
+
+    def get_studied_languages(self, obj: Profile) -> list[str]:
+        studied = list((obj.levels or {}).keys())
+        if obj.target_language not in studied:
+            studied.append(obj.target_language)
+        return studied
 
     def get_consent_required(self, obj: Profile) -> bool:
         current = settings.STUDY_CONSENT_VERSION
