@@ -32,7 +32,8 @@ contrast fails the tests.
 The poses are in `docs/brand/mascot/` as `lotl-<emotion>.png` (512 px, transparent); `lotl-base.png`
 is the calm wave used for the app icon. `node scripts/lotl-assets.mjs` makes the app copies
 (`mobile/assets/lotl/`, 320 px), and `node scripts/lotl-icons.mjs` makes the icon, splash and
-favicon. The poses were generated with an image-generation tool from the developer's own
+favicon, plus the web-app icons in `mobile/public/` (with `manifest.webmanifest`; the page
+title and theme colour are set in `mobile/src/app/+html.tsx`). The poses were generated with an image-generation tool from the developer's own
 character brief, then cut out and named by script.
 
 | Emotion | When it appears |

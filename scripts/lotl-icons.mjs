@@ -15,6 +15,7 @@ const Jimp = require("jimp-compact");
 
 const SOURCE = join(repo, "docs", "brand", "mascot", "lotl-base.png");
 const OUT = join(repo, "mobile", "assets", "images");
+const PUBLIC = join(repo, "mobile", "public"); // copied as-is into the web build (manifest icons)
 const CREAM = 0xffe9efff; // lotlCream
 const CLEAR = 0x00000000;
 
@@ -36,8 +37,8 @@ function silhouette(image) {
   return image;
 }
 
-async function write(image, name) {
-  await image.deflateLevel(9).writeAsync(join(OUT, name));
+async function write(image, name, dir = OUT) {
+  await image.deflateLevel(9).writeAsync(join(dir, name));
   console.log(`${name}: ${image.bitmap.width} px`);
 }
 
@@ -50,8 +51,8 @@ async function main() {
   await write(silhouette(await placed(pose, 1024, 0.6, CLEAR)), "android-icon-monochrome.png");
   await write(await placed(pose, 512, 1, CLEAR), "splash-icon.png");
   await write(await placed(pose, 48, 0.92, CREAM), "favicon.png");
-  await write(await placed(pose, 192, 0.86, CREAM), "pwa-192.png");
-  await write(await placed(pose, 512, 0.86, CREAM), "pwa-512.png");
+  await write(await placed(pose, 192, 0.86, CREAM), "pwa-192.png", PUBLIC);
+  await write(await placed(pose, 512, 0.86, CREAM), "pwa-512.png", PUBLIC);
 }
 
 main().catch((error) => {
