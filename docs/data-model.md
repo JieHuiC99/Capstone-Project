@@ -182,3 +182,18 @@ erDiagram
 
 Chat transcripts also store `targets` and `targets_used` per partner reply (FR-CHAT-05). No new
 tables, so the RLS hardening (NFR-SEC-03) still covers every app table.
+
+## Additions on 13 Nov 2026 (ADR-013..015)
+
+| Table | Column / change | Purpose |
+|---|---|---|
+| `profiles` | `levels` JSON {language: level} | FR-LANG-05: restore the level when switching back |
+| `profiles` | `role` learner / tutor | FR-TUTOR-01 |
+| `cards` | `suspended`, `buried_until`, `lapses`, `tags`, `template` | FR-FSRS-09/10/13; unique (user, item, template) replaces unique (user, item) |
+| `deck_settings` (new) | user, language, limits, steps, retention, max interval, leech threshold, order, exam date, card types | FR-FSRS-07, FR-CERT-04 |
+| `paper_attempts` (new) | user, exam, language, label, sections, answers, answer_key, seconds, result | FR-CERT-03 (no question text) |
+| `voice_attempts` | kind `shadowing` | FR-VOICE-06 |
+| `tutor_links`, `tutor_assignments`, `tutor_profiles`, `tutor_bookings` (new) | consented links with scopes, word lists, directory, lesson requests | FR-TUTOR-01..03 |
+
+New tables are in the public schema, so `core/security.py` enables RLS on them after `migrate`
+(NFR-SEC-03); every view filters by the caller and has isolation tests.

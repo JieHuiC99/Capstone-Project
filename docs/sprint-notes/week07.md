@@ -172,3 +172,40 @@ Could and DRAFT (requirements v0.10), pending the supervisor (Q12, Q13).
 - None of the new features has been tried on the phone yet.
 - New limitations L-27 to L-33.
 - Not pushed: commits since 9190960 are local only.
+
+## 13 Nov 2026: exam-focused depth (FSRS like Anki, past papers, planner, mining, tutors)
+
+### Why
+The developer judged the app "too similar to Duolingo" and asked for a Home language switcher,
+deeper Anki-style FSRS, real past papers (the original goal), a tutor option and other features
+that set it apart. Decisions (13 Nov): past papers are brought by the learner with links to the
+official sites (copyright); tutors get a consented teacher view and a directory with booking
+requests, with no payments; all four Anki areas and four extras.
+
+### Work done (commits)
+
+| Commit | Change | Requirement |
+|---|---|---|
+| c91ced0 | Web console errors from native-only SVG props fixed | — |
+| a684dc5 … 745a73e, a0cda44, 7e0c2ed | Lotl rebrand: name, pink theme, mascot, icons, 404, web title (merged 7cd7541) | FR-UI-03, ADR-012 |
+| 0d9b84a | Switch studied languages on Home; level remembered per language | FR-LANG-05 |
+| a1a5b31, 6f25f68 | Deck options, interval preview, card browser and info, leeches, custom study, Anki/CSV import and export, heatmap | FR-FSRS-07..12, FR-DASH-04 |
+| 84ef608 | Card types (reverse, listening, cloze) and Read & mine | FR-FSRS-13, FR-READ-01 |
+| d153f67 | Bring-your-own past papers and exam-date planner | FR-CERT-03/04 |
+| a7fa6c6 | Tutor links with scopes, word lists, demo directory and booking requests | FR-TUTOR-01..03 |
+| 369405e | Shadowing practice | FR-VOICE-06 |
+
+### Checks
+- Official exam figures were checked on the exam bodies' sites (jlpt.jp guideline pages,
+  chinesetest.cn HSK 1/2 pages, Cambridge A2 Key format page) and recorded in exams.json;
+  TOPIK I figures from secondary sources consistent with each other.
+- New dependency `expo-document-picker` (approved by the developer); no new Python dependency;
+  `sac_check` unchanged (16 signed native files).
+
+### Verification
+- Backend: 564 passed, 2 skipped (PostgreSQL-only RLS tests).
+- App: 143 jest tests passed; `tsc` clean.
+
+### Not done / open
+- Phone and browser checks of the signed-in screens (need the developer's sign-in).
+- New limitations L-34 to L-39; supervisor questions Q14 (tutor role) and Q15 (past papers).

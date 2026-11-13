@@ -1,6 +1,6 @@
 # Requirements Baseline
 
-> **Status: DRAFT v0.11 (12 Nov 2026). Not yet agreed with the supervisor.**
+> **Status: DRAFT v0.12 (13 Nov 2026). Not yet agreed with the supervisor.**
 > This is the list that Verification & Validation is measured against. Once
 > agreed, changes are recorded in the change log at the bottom.
 
@@ -42,6 +42,13 @@ motivates the requirement.
 | FR-FSRS-03 | User-adjustable desired retention (default 0.9). | Must | Values from 0.70 to 0.97 are accepted; changing it changes the next interval computed for an identical card (test). | 3.5.3 |
 | FR-FSRS-04 | Reminder notification when reviews are due. | Could | With notifications allowed, a reminder appears when ≥ 1 card is due at the user's chosen time. | 2.4.1, 2.4.4 |
 | FR-FSRS-05 | Review cached due cards offline; sync when back online. | Could | With the network off, cached due cards can be rated; on reconnect, ratings are submitted once and the server state matches. | 1.6.5 |
+| FR-FSRS-07 | Deck options per language (Anki-style). *(Added 13 Nov, pending supervisor.)* | Could | New cards per day and reviews per day (local day), learning/relearning steps, desired retention, maximum interval, leech threshold and new-card order are saved per learner and language and used by the scheduler; invalid values return 400; one learner's options never affect another's. | 3.5.3 |
+| FR-FSRS-08 | The next interval is shown on each rating button. *(Added 13 Nov, pending supervisor.)* | Could | Each queue card carries the due time for Again/Hard/Good/Easy from the same scheduler without fuzzing; rating Good gives exactly the previewed due time (test). | 3.5.3 |
+| FR-FSRS-09 | Card browser and card info; suspend, bury, reset. *(Added 13 Nov, pending supervisor.)* | Could | The learner's cards in the current language can be searched and filtered (state, tag, suspended); card info shows history, stability, difficulty, recall now and a forgetting curve; suspended and buried cards leave the queue; other learners' cards give 404. | 3.5.3 |
+| FR-FSRS-10 | Leeches are detected and suspended. *(Added 13 Nov, pending supervisor.)* | Could | A Review-state card rated Again as often as the leech threshold is suspended and tagged leech; learning-step failures are not lapses. | 3.5.3 |
+| FR-FSRS-11 | Custom study (review ahead, forgotten cards, a tag, extra new cards). *(Added 13 Nov, pending supervisor.)* | Could | Each mode returns the right cards with previews; ratings go through the normal FSRS update. | 3.5.3 |
+| FR-FSRS-12 | Import Anki decks and CSV; export cards. *(Added 13 Nov, pending supervisor.)* | Could | A .apkg or CSV (≤ 5 MB, ≤ 2,000 notes) becomes the learner's own notes, introduced at the new-cards pace, private to them, idempotent; the newer compressed format is refused with instructions; export lists only the caller's cards. | 1.6 (self-directed learners) |
+| FR-FSRS-13 | Several card types per word: recognition, reverse, listening, cloze. *(Added 13 Nov, pending supervisor.)* | Could | The deck chooses extra types for new words; each type is scheduled on its own; cloze cards need a context sentence. | 3.5.3 |
 | FR-FSRS-06 | The learner's own mistakes become review cards. *(Added 12 Nov, pending supervisor; ADR-010.)* | Could | A rule-based grammar error (not an AI suggestion) in chat or roleplay creates one "Fix the sentence" card for that learner only, at most 5 a day, without using new-word slots; words missed in speaking or listening (at most 3 per attempt) become vocabulary cards; the Profile switch turns this off; `GET /api/weak-points/` lists recurring errors and missed words for the caller only. | 2.5 (adaptivity) |
 
 ### AI chatbot (protected core)
@@ -84,6 +91,7 @@ motivates the requirement.
 |---|---|---|---|---|
 | FR-DASH-01 | Activity and retention charts built from the review logs. | Should | Charts show reviews per day and measured retention for the signed-in user; values match an independent recomputation from the review logs. | 3.5.6 |
 | FR-DASH-02 | Certification readiness estimate. | Could | A readiness figure is shown and its formula is documented. | 3.5.5, 3.5.6 |
+| FR-DASH-04 | A year-long review heatmap with streaks. *(Added 13 Nov, pending supervisor.)* | Could | Reviews per local day for up to 400 days, current and longest streak, only the caller's reviews; Progress shows it with a screen-reader summary. | 3.5.6 |
 | FR-DASH-03 | An explainable learner model. *(Added 12 Nov, pending supervisor; ADR-010.)* | Could | `GET /api/learner-model/` returns, for the caller's current language: cards due on each of the next 7 days (in the learner's time zone), mean expected recall, the words most at risk, and five skills each with n, shown only above a minimum n (vocabulary 10, grammar 5, listening 3, speaking 3); Progress shows the forecast, a skills chart and the at-risk list. | 3.5.6 |
 
 ### Languages *(added 12 Nov, pending supervisor; ADR-011)*
@@ -93,6 +101,7 @@ motivates the requirement.
 | FR-LANG-01 | Language-pack architecture: the learner chooses a target language; all content and statistics follow it. | Could | Japanese behaviour unchanged (existing suite green after the refactor); a learner sees only the current language's review cards, sentences, scenarios, mock questions and alphabet lessons; switching language clears a level from another language; an uninstalled language returns HTTP 400. | 1.6 (language-agnostic claim) |
 | FR-LANG-02 | Korean (TOPIK I levels 1–2). | Could | Seeded with provenance; Hangul lessons; particle and copula rules that follow the final consonant (with negative cases such as 먹는 and 지하철로); jamo-level speech score; café roleplay and mock test complete end to end. | 1.6 |
 | FR-LANG-03 | Mandarin Chinese (HSK 1–2). | Could | Seeded with provenance; pinyin and tone lessons; measure word, 二/两 and 是 + adjective rules with negative cases (他是很好的老师, 十二个, 那家饭店); toneless-pinyin speech score; café roleplay and mock test complete end to end. | 1.6 |
+| FR-LANG-05 | Learners keep several languages and switch on Home. *(Added 13 Nov, pending supervisor.)* | Could | Switching back restores the level chosen before (no repeated onboarding); Home lists the studied languages; words can be added in each language's script. | 1.6 |
 | FR-LANG-04 | English (CEFR A1–A2), glossed in Malay. | Could | Seeded with provenance; a/an, third-person -s and "am agree" rules with negative cases (an hour, a university, Does he like); word error rate with contractions and digits normalised; café roleplay and mock test complete end to end. | 1.6 |
 
 ### Privacy and interface
@@ -105,6 +114,18 @@ motivates the requirement.
 | FR-UI-03 | A study-buddy mascot on empty, loading and finish states. *(Added 11 Nov, pending supervisor.)* | Could | The Lotl axolotl (ADR-012): ten emotion poses from the developer's character brief, shown only in the states listed in `docs/brand/README.md`; every pose has a screen-reader label or is marked decorative; animation stops with the phone's reduce-motion setting. | 2.5 |
 | FR-UI-04 | A first-run walkthrough of the three main areas. *(Added 11 Nov, pending supervisor.)* | Could | Shown once per device after consent and the level choice; can be skipped; never shown before consent. | 3.7 (UAT unguided use) |
 | FR-UI-05 | Badges for learning milestones. *(Added 12 Nov, pending supervisor.)* | Could | Ten badges computed from existing data (no stored badges); progress shown before a badge is earned; newly earned badges celebrated once. | 2.5 (motivation) |
+
+### Exam preparation, reading and tutors *(added 13 Nov, pending supervisor; ADR-013..015)*
+
+| ID | Requirement | Priority | Acceptance criterion | Prop. |
+|---|---|---|---|---|
+| FR-CERT-03 | Official past papers on the learner's own copy. | Could | For each language the app links to the official paper page and gives a timed answer sheet per section with the official timings; marking against the learner's key applies the official pass rules (section minimums for JLPT, levels for TOPIK); results are labelled estimates; no question text is stored; attempts are private. | 3.5.5 |
+| FR-CERT-04 | Exam-date planner from the memory model. | Could | With an exam date set, the plan reports days left, coverage on exam day, recall if reviewing continues or stops, predicted words known and the new cards per day needed, with the formulas documented; without a date it shows the 14-day workload. | 3.5.5, 3.5.6 |
+| FR-READ-01 | Reading and sentence mining. | Could | A pasted or sample text is split into words with known words marked; tapping a new word creates a note with its sentence plus a recognition and a cloze card; notes are private; graded sample texts exist for each language. | 2.5 (input-based learning) |
+| FR-TUTOR-01 | A learner links a tutor with consent. | Could | A single-use invite code links a tutor account; the learner chooses and can change the shared scopes and revoke the link at any time. | 1.6 |
+| FR-TUTOR-02 | A tutor sees only what is shared and can send word lists. | Could | A tutor sees a linked learner's progress, weak points or exam results only for scopes that are on; otherwise 404; word lists become cards only when the learner accepts. | 1.6 |
+| FR-TUTOR-03 | Tutor directory and lesson requests, without payment. | Could | Listed tutors (demo profiles marked) can be requested for a lesson; the fee is shown but no payment is taken and no payment details are asked for; tutors accept or decline their own requests. | 1.6 |
+| FR-VOICE-06 | Shadowing practice. | Could | Recording starts after the sentence is spoken and stops after a time set by its length; three scored rounds per sentence; attempts are stored as shadowing and count towards the speaking skill. | 2.5.7 |
 
 ## Non-functional requirements
 
@@ -166,12 +187,19 @@ motivates the requirement.
    for consenting UAT participants? It changes how half of their vocabulary is scheduled, so the
    information sheet would need to say so.
 
+14. **Tutor role (ADR-015).** Is a tutor role with learner-consented data sharing acceptable
+   for the UAT, and should it be in the evaluated scope or demonstrated only? No payments are
+   taken; directory tutors are fictional demo profiles.
+15. **Past papers (ADR-014).** Do you agree with the bring-your-own approach (links to the
+   official papers; only the learner's answers are stored) rather than embedding papers?
+
 ## Change log
 
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 14 Oct 2026 | First draft from the CP1 proposal and the kickoff seed list. |
 | 0.2 | 28 Oct 2026 | FR-AUTH-01 reset uses an emailed code; questions 10 (UAT email) and 11 (ADR-003 stack changes) added. |
+| 0.12 | 13 Nov 2026 | Added Could requirements FR-LANG-05 (switch languages on Home), FR-FSRS-07..13 (deck options, interval preview, browser and card info, leeches, custom study, Anki import/export, card types), FR-DASH-04 (heatmap), FR-READ-01 (reading and mining), FR-CERT-03 (bring-your-own past papers), FR-CERT-04 (exam-date planner), FR-TUTOR-01..03 (tutors, no payments) and FR-VOICE-06 (shadowing), requested by the developer; ADR-013..015; supervisor questions Q14–Q15. |
 | 0.11 | 12 Nov 2026 | The app is named Lotl (ADR-012); the whole interface uses the Lotl pink palette with contrast checked by a test; FR-UI-03 mascot is now the Lotl axolotl (image poses) instead of the SVG rice ball. |
 | 0.10 | 12 Nov 2026 | Added Could requirements FR-FSRS-06 (mistakes become reviews), FR-CHAT-05 (memory-aware chat partner), FR-DASH-03 (learner model), FR-LANG-01..04 (language packs: architecture, Korean, Mandarin, English) and NFR-EVAL-02 (controlled FSRS vs Leitner study, off by default), requested by the developer; pending supervisor (Q12, Q13). ADR-010, ADR-011. |
 | 0.9 | 12 Nov 2026 | Added Could requirements FR-CONT-03 (guided kana lessons), FR-VOICE-05 (listening practice) and FR-UI-05 (badges), requested by the developer; pending supervisor. Kana flashcards now come only from completed lessons. FR-FSRS-02: an implausible answer time is stored as unknown instead of rejecting the rating. FR-VOICE-02: a Japanese device voice is selected explicitly; without one nothing is spoken. |

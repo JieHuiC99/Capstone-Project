@@ -56,6 +56,22 @@ are in [test-cases.md](test-cases.md).
 | FR-LANG-03 | Language packs | `test_FR_LANG_03_*` (31 incl. parametrised); TC-LANG-03 | In progress | Automated tests pass (12 Nov); seeded; phone test pending |
 | FR-LANG-04 | Language packs | `test_FR_LANG_04_*` (32 incl. parametrised); TC-LANG-04 | In progress | Automated tests pass (12 Nov); seeded; phone test pending |
 | NFR-EVAL-02 | FSRS / evaluation | `test_NFR_EVAL_02_*` (11); `eval/fsrs_vs_leitner.py` | Not started (switched off) | Implementation and statistics tested (Newcombe interval matches the published example); awaits supervisor and ethics approval |
+| FR-LANG-05 | Cross-cutting | `test_FR_LANG_05_*` (2) | In progress | Automated tests pass (13 Nov); phone and browser checks pending |
+| FR-FSRS-07 | FSRS flashcards | `test_FR_FSRS_07_*` (5) | In progress | Automated tests pass (13 Nov); phone and browser checks pending |
+| FR-FSRS-08 | FSRS flashcards | `test_FR_FSRS_08_*` (2 backend, 7 app) | In progress | Automated tests pass (13 Nov); phone and browser checks pending |
+| FR-FSRS-09 | FSRS flashcards | `test_FR_FSRS_09_*` (3) | In progress | Automated tests pass (13 Nov); phone and browser checks pending |
+| FR-FSRS-10 | FSRS flashcards | `test_FR_FSRS_10_*` (2) | In progress | Automated tests pass (13 Nov); phone and browser checks pending |
+| FR-FSRS-11 | FSRS flashcards | `test_FR_FSRS_11_*` (1) | In progress | Automated tests pass (13 Nov); phone and browser checks pending |
+| FR-FSRS-12 | FSRS flashcards | `test_FR_FSRS_12_*` (6) | In progress | Automated tests pass (13 Nov); phone and browser checks pending |
+| FR-FSRS-13 | FSRS flashcards | `test_FR_FSRS_13_*` (4) | In progress | Automated tests pass (13 Nov); phone and browser checks pending |
+| FR-DASH-04 | Dashboard | `test_FR_DASH_04_*` (1 backend, 3 app) | In progress | Automated tests pass (13 Nov); phone and browser checks pending |
+| FR-READ-01 | Reading | `test_FR_READ_01_*` (7 backend, 2 app) | In progress | Automated tests pass (13 Nov); phone and browser checks pending |
+| FR-CERT-03 | Certification prep | `test_FR_CERT_03_*` (11 incl. parametrised, 2 app) | In progress | Automated tests pass (13 Nov); phone and browser checks pending |
+| FR-CERT-04 | Certification prep | `test_FR_CERT_04_*` (3) | In progress | Automated tests pass (13 Nov); phone and browser checks pending |
+| FR-TUTOR-01 | Tutors | `test_FR_TUTOR_01_*` (3) | In progress | Automated tests pass (13 Nov); phone and browser checks pending |
+| FR-TUTOR-02 | Tutors | `test_FR_TUTOR_02_*` (4 backend, 2 app) | In progress | Automated tests pass (13 Nov); phone and browser checks pending |
+| FR-TUTOR-03 | Tutors | `test_FR_TUTOR_03_*` (4) | In progress | Automated tests pass (13 Nov); phone and browser checks pending |
+| FR-VOICE-06 | Voice | `test_FR_VOICE_06_*` (2 backend, 2 app) | In progress | Automated tests pass (13 Nov); phone and browser checks pending |
 | NFR-SEC-01 | Backend | `test_NFR_SEC_01_*` (22); TC-SEC-01, TC-SEC-02 | In progress | Automated tests pass locally, including cross-user rating, conversation, roleplay and report attempts (6 Nov); manual cases pending |
 | NFR-SEC-02 | Cross-cutting | `eval/security_scan.py --bundle` | Passed (re-run before submission) | 0 findings across 34 commits, mobile/.env and the exported Android bundle (`eval/results/security_scan.csv`, 8 Nov) |
 | NFR-SEC-03 | Database | `test_NFR_SEC_03_*` (CI, PostgreSQL); `check_rls`; TC-SEC-03 | In progress | Hardening implemented; Supabase verification pending |
