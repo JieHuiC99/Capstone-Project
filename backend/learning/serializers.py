@@ -17,12 +17,14 @@ class CardSerializer(serializers.ModelSerializer):
     kana = serializers.SerializerMethodField()
     # FR-FSRS-06: "Fix the sentence" cards made from the learner's own errors.
     mistake = serializers.SerializerMethodField()
+    # FR-FSRS-08: when each rating would bring the card back (only in the review queue).
+    preview = serializers.SerializerMethodField()
 
     class Meta:
         model = Card
         fields = [
             "id", "expression", "reading", "meaning", "level", "kind", "kana", "mistake",
-            "state", "due", "last_review",
+            "state", "due", "last_review", "preview", "tags", "lapses", "suspended",
         ]  # fmt: skip
         read_only_fields = fields
 
@@ -34,6 +36,9 @@ class CardSerializer(serializers.ModelSerializer):
             return None
         content = card.item.content
         return {key: content.get(key) for key in ("script", "romaji", "row", "group", "example")}
+
+    def get_preview(self, card: Card) -> dict | None:
+        return self.context.get("previews", {}).get(card.id)
 
 
 def _mistake(card: Card) -> dict | None:

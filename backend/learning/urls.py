@@ -1,5 +1,14 @@
 from django.urls import path
 
+from .anki_views import (
+    CardActionView,
+    CardDetailView,
+    CardListView,
+    CustomStudyView,
+    DeckSettingsView,
+    ExportView,
+    ImportView,
+)
 from .views import (
     AddWordView,
     DueQueueView,
@@ -11,6 +20,14 @@ from .views import (
 )
 
 urlpatterns = [
+    # FR-FSRS-07..12: Anki-style deck options, browser, custom study, import/export (ADR-013)
+    path("decks/<str:language>/settings/", DeckSettingsView.as_view(), name="deck-settings"),
+    path("cards/", CardListView.as_view(), name="cards"),
+    path("cards/<int:pk>/", CardDetailView.as_view(), name="card-detail"),
+    path("cards/<int:pk>/action/", CardActionView.as_view(), name="card-action"),
+    path("study/custom/", CustomStudyView.as_view(), name="custom-study"),
+    path("import/", ImportView.as_view(), name="import"),
+    path("export/cards.csv", ExportView.as_view(), name="export-cards"),
     path("reviews/due/", DueQueueView.as_view(), name="reviews-due"),
     path("reviews/", ReviewView.as_view(), name="reviews"),
     path("cards/from-word/", AddWordView.as_view(), name="cards-from-word"),

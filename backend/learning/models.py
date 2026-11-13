@@ -91,6 +91,11 @@ class Card(models.Model):
     # FSRS memory state too (so both arms have predictions); only their due date differs.
     scheduler = models.CharField(max_length=8, choices=Scheduler.choices, default=Scheduler.FSRS)
     leitner_box = models.PositiveSmallIntegerField(null=True, blank=True)
+    # Anki-style card management (FR-FSRS-09/10, ADR-013).
+    suspended = models.BooleanField(default=False)  # never shown until unsuspended
+    buried_until = models.DateTimeField(null=True, blank=True)  # hidden until the next day
+    lapses = models.PositiveIntegerField(default=0)  # times forgotten after reaching Review
+    tags = models.JSONField(default=list, blank=True)  # e.g. ["leech", "import:deck.apkg"]
 
     class Meta:
         db_table = "cards"
@@ -154,3 +159,39 @@ class ReviewLog(models.Model):
 
     def __str__(self) -> str:
         return f"Review {self.pk}: card {self.card_id} rated {self.rating}"
+
+
+class DeckSettings(models.Model):
+    """One learner's study options for one language, like an Anki deck preset (FR-FSRS-07).
+
+    Missing rows mean the defaults below; ``desired_retention`` falls back to the Profile.
+    """
+
+    class NewOrder(models.TextChoices):
+        SEQUENCE = "sequence", "In course order"
+        RANDOM = "random", "Random"
+
+    user = models.ForeignKey(
+        Profile, on_delete=models.CASCADE, db_column="user_id", related_name="decks"
+    )
+    language = models.CharField(max_length=2, choices=Profile.Language.choices)
+    new_per_day = models.PositiveSmallIntegerField(default=10)
+    max_reviews_per_day = models.PositiveSmallIntegerField(default=200)
+    learning_steps = models.JSONField(default=list)  # minutes; [] means FSRS defaults
+    relearning_steps = models.JSONField(default=list)  # minutes
+    desired_retention = models.FloatField(null=True, blank=True)  # None: Profile's value
+    maximum_interval_days = models.PositiveIntegerField(default=36500)
+    leech_threshold = models.PositiveSmallIntegerField(default=8)  # 0 turns leeches off
+    new_order = models.CharField(max_length=8, choices=NewOrder.choices, default=NewOrder.SEQUENCE)
+    exam_date = models.DateField(null=True, blank=True)  # FR-CERT-04 planner
+    card_types = models.JSONField(default=list)  # extra templates for new words (FR-FSRS-13)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "deck_settings"
+        constraints = [
+            models.UniqueConstraint(fields=["user", "language"], name="deck_settings_unique"),
+        ]
+
+    def __str__(self) -> str:
+        return f"Deck {self.user_id} {self.language}"

@@ -21,12 +21,12 @@ from .models import Card, Item, ReviewLog
 SCHEDULER_VERSION = f"py-fsrs {version('fsrs')}"
 
 
-def scheduler_for(profile: Profile) -> fsrs.Scheduler:
-    """A scheduler using the learner's own desired retention (FR-FSRS-03)."""
-    return fsrs.Scheduler(
-        desired_retention=profile.desired_retention,
-        enable_fuzzing=settings.FSRS_ENABLE_FUZZING,
-    )
+def scheduler_for(profile: Profile, language: str | None = None) -> fsrs.Scheduler:
+    """A scheduler with the learner's own options for a language (FR-FSRS-03/07): desired
+    retention, learning and relearning steps and the maximum interval (learning/decks.py)."""
+    from .decks import deck_for, scheduler_from
+
+    return scheduler_from(profile, deck_for(profile, language), settings.FSRS_ENABLE_FUZZING)
 
 
 # --- NFR-EVAL-02: Leitner baseline arm -----------------------------------------------
@@ -78,32 +78,56 @@ def start_of_day(now: datetime) -> datetime:
     return now.replace(hour=0, minute=0, second=0, microsecond=0)
 
 
-def introduce_new_cards(profile: Profile, now: datetime | None = None) -> int:
-    """Create today's new cards for the learner's level, up to the daily limit.
+def introduce_new_cards(
+    profile: Profile, now: datetime | None = None, tz=None, extra: int = 0
+) -> int:
+    """Create today's new cards for the learner's level, up to the deck's daily limit.
 
-    Returns the number of cards created. Learners who have not chosen a level
-    (onboarding not finished) get none.
+    "Today" is the learner's local day (``tz``; UTC if unknown). ``extra`` adds cards beyond
+    the limit (custom study, FR-FSRS-11). Returns the number of cards created. Learners who
+    have not chosen a level (onboarding not finished) get none.
     """
+    from core import languages
+
+    from .decks import UTC, deck_for, local_day_start
+
     if not profile.level:
         return 0
     now = now or timezone.now()
+    deck = deck_for(profile)
     # Cards made from the learner's own mistakes (FR-FSRS-06) don't use up new-word slots.
     created_today = (
-        Card.objects.filter(user=profile, created_at__gte=start_of_day(now))
+        Card.objects.filter(
+            user=profile,
+            created_at__gte=local_day_start(now, tz or UTC),
+            item__level__in=languages.levels_of(profile.target_language),
+        )
         .exclude(item__kind=Item.Kind.GRAMMAR, item__added_by__isnull=False)
         .count()
     )
-    allowance = settings.FSRS_NEW_CARDS_PER_DAY - created_today
+    allowance = (deck.new_per_day if deck.pk else settings.FSRS_NEW_CARDS_PER_DAY) - created_today
+    allowance = max(allowance, 0) + extra
     if allowance <= 0:
         return 0
     # Kana cards come only from completed kana lessons (FR-CONT-03, learning/kana_lessons.py),
     # so a learner is never asked to recall a kana they have not been taught.
-    items = list(
-        Item.objects.filter(added_by__isnull=True, level=profile.level)
-        .exclude(kind=Item.Kind.KANA)
-        .exclude(cards__user=profile)
-        .order_by("sequence", "id")[:allowance]
+    # The learner's own imported deck (FR-FSRS-12) comes first, then the course words.
+    owned = Item.objects.filter(
+        added_by=profile,
+        key__startswith="import:",
+        level__in=languages.levels_of(profile.target_language),
     )
+    course = Item.objects.filter(added_by__isnull=True, level=profile.level)
+    order = ("?",) if deck.new_order == "random" else ("sequence", "id")
+    items = []
+    for source in (owned, course):
+        if len(items) >= allowance:
+            break
+        items += list(
+            source.exclude(kind=Item.Kind.KANA)
+            .exclude(cards__user=profile)
+            .order_by(*order)[: allowance - len(items)]
+        )
     new_cards = [
         Card(
             user=profile,
@@ -112,6 +136,7 @@ def introduce_new_cards(profile: Profile, now: datetime | None = None) -> int:
             step=0,
             due=now,
             scheduler=study_arm(profile, item),
+            tags=list(item.content.get("tags", [])),
         )
         for item in items
     ]
@@ -145,12 +170,17 @@ def apply_rating(
         # Row lock: two simultaneous ratings of the same card are applied one at a time.
         card = (
             Card.objects.select_for_update(of=("self",))
-            .select_related("user")
+            .select_related("user", "item")
             .get(pk=card_id, user_id=user_id)
         )
         if card.last_review and now < card.last_review:
             now = card.last_review  # an offline rating older than a newer review elsewhere
-        scheduler = scheduler_for(card.user)
+        from core import languages
+
+        from .decks import deck_for, scheduler_from
+
+        deck = deck_for(card.user, languages.language_of_level(card.item.level))
+        scheduler = scheduler_from(card.user, deck, settings.FSRS_ENABLE_FUZZING)
         before = to_fsrs(card)
         state_before = card.state
         retrievability = (
@@ -169,9 +199,20 @@ def apply_rating(
             # Same FSRS memory estimate (for predictions), but Leitner sets the date.
             card.leitner_box, card.due = leitner_next(card.leitner_box, rating, now)
             version_used = f"{LEITNER_VERSION}+{SCHEDULER_VERSION}"[:40]
+        # FR-FSRS-10: a card forgotten again and again is a leech; Anki suspends it so it stops
+        # costing reviews, and the learner can rewrite or relearn it.
+        card.became_leech = False
+        if state_before == Card.State.REVIEW and rating == fsrs.Rating.Again:
+            card.lapses += 1
+            if deck.leech_threshold and card.lapses >= deck.leech_threshold and not card.suspended:
+                card.suspended = True
+                card.tags = sorted({*(card.tags or []), "leech"})
+                card.became_leech = True
+        card.buried_until = None
         card.save(
             update_fields=[
                 "state", "step", "stability", "difficulty", "due", "last_review", "leitner_box",
+                "lapses", "suspended", "tags", "buried_until",
             ]
         )  # fmt: skip
 

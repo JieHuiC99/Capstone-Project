@@ -45,3 +45,40 @@ class LearnerModelView(APIView):
         query = LearnerModelQuery(data=request.query_params)
         query.is_valid(raise_exception=True)
         return Response(learner_model(request.user.id, tz=query.validated_data["tz"]))
+
+
+class HeatmapQuery(StatsQuery):
+    days = serializers.IntegerField(min_value=7, max_value=400, default=365)
+
+
+class HeatmapView(APIView):
+    """GET reviews per local day for a year-long calendar, like Anki's heatmap (FR-DASH-04).
+
+    Across all languages, like the streak: it shows the study habit.
+    """
+
+    def get(self, request):
+        from django.utils import timezone
+
+        from .stats import reviews_per_day, streak
+
+        query = HeatmapQuery(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        days, tz = query.validated_data["days"], query.validated_data["tz"]
+        now = timezone.now()
+        rows = reviews_per_day(request.user.id, days, now.astimezone(tz).date(), tz)
+        longest = run = 0
+        for row in rows:
+            run = run + 1 if row["count"] else 0
+            longest = max(longest, run)
+        active = [r for r in rows if r["count"]]
+        return Response(
+            {
+                "days": [{"date": r["date"], "count": r["count"]} for r in rows],
+                "current_streak": streak(request.user.id, now, tz),
+                "longest_streak": longest,
+                "active_days": len(active),
+                "total_reviews": sum(r["count"] for r in rows),
+                "max_per_day": max((r["count"] for r in rows), default=0),
+            }
+        )

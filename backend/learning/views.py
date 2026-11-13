@@ -11,13 +11,19 @@ from core.languages import levels_of
 from core.languages.learner import learner_levels
 
 from . import kana_lessons
-from .models import Card, Item
+from .decks import deck_for, local_day_start, parse_tz, preview, scheduler_from
+from .models import Card, Item, ReviewLog
 from .scheduling import apply_rating, introduce_new_cards
 from .serializers import AddWordSerializer, CardSerializer, ReviewInputSerializer
 from .vocab import add_word
 
 QUEUE_LIMIT = 100
 MAX_OFFLINE_AGE = timedelta(days=7)
+
+
+def studyable(cards, now):
+    """Cards that may be shown now: not suspended, not buried until later (FR-FSRS-09)."""
+    return cards.filter(suspended=False).exclude(buried_until__gt=now)
 
 
 def offline_review_time(reviewed_at):
@@ -39,15 +45,33 @@ class DueQueueView(APIView):
     def get(self, request):
         profile, _ = Profile.objects.get_or_create(user_id=request.user.id)
         now = timezone.now()
-        introduce_new_cards(profile, now)
+        tz = parse_tz(request.query_params.get("tz"))
+        deck = deck_for(profile)
+        introduce_new_cards(profile, now, tz)
         due = (
-            Card.objects.filter(
-                user=profile, due__lte=now, item__level__in=levels_of(profile.target_language)
-            )
+            studyable(Card.objects.filter(user=profile), now)
+            .filter(due__lte=now, item__level__in=levels_of(profile.target_language))
             .select_related("item")
             .order_by("due", "id")
         )
-        total = due.count()
+        # FR-FSRS-07: at most max_reviews_per_day Review-state cards a local day (learning and
+        # relearning steps are never held back, as in Anki).
+        reviewed_today = ReviewLog.objects.filter(
+            user=profile,
+            reviewed_at__gte=local_day_start(now, tz),
+            state_before=Card.State.REVIEW,
+            card__item__level__in=levels_of(profile.target_language),
+        ).count()
+        room = max(deck.max_reviews_per_day - reviewed_today, 0)
+        reviews = list(due.filter(state=Card.State.REVIEW)[: min(room, QUEUE_LIMIT)])
+        steps = list(due.exclude(state=Card.State.REVIEW)[:QUEUE_LIMIT])
+        cards = sorted(reviews + steps, key=lambda c: (c.due, c.id))[:QUEUE_LIMIT]
+        total = (
+            min(due.filter(state=Card.State.REVIEW).count(), room)
+            + due.exclude(state=Card.State.REVIEW).count()
+        )
+        exact = scheduler_from(profile, deck, fuzzing=False)
+        previews = {c.id: preview(c, exact, now) for c in cards}
         upcoming = (
             Card.objects.filter(
                 user=profile, due__gt=now, item__level__in=levels_of(profile.target_language)
@@ -59,11 +83,12 @@ class DueQueueView(APIView):
         return Response(
             {
                 "due_count": total,
-                "new_per_day": settings.FSRS_NEW_CARDS_PER_DAY,
-                "desired_retention": profile.desired_retention,
+                "new_per_day": deck.new_per_day if deck.pk else settings.FSRS_NEW_CARDS_PER_DAY,
+                "max_reviews_per_day": deck.max_reviews_per_day,
+                "desired_retention": deck.desired_retention or profile.desired_retention,
                 # Earliest future due time: lets the app schedule a reminder (FR-FSRS-04).
                 "next_due": upcoming,
-                "cards": CardSerializer(due[:QUEUE_LIMIT], many=True).data,
+                "cards": CardSerializer(cards, many=True, context={"previews": previews}).data,
             }
         )
 
@@ -87,7 +112,12 @@ class ReviewView(APIView):
             # Another learner's card and a missing card look the same (ADR-001).
             raise Http404 from None
         return Response(
-            {"card": CardSerializer(card).data, "review_id": log.pk, "next_due": card.due},
+            {
+                "card": CardSerializer(card).data,
+                "review_id": log.pk,
+                "next_due": card.due,
+                "leech": getattr(card, "became_leech", False),  # FR-FSRS-10
+            },
             status=201,
         )
 
