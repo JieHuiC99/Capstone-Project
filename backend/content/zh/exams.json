@@ -1,0 +1,103 @@
+{
+ "source": "Official exam structure, checked against the exam bodies' sites on 2026-11-13. No exam questions are stored.",
+ "exams": [
+  {
+   "id": "hsk-1",
+   "name": "HSK 1",
+   "levels": [
+    "H1"
+   ],
+   "url": "https://www.chinesetest.cn/HSK/1",
+   "url_label": "HSK Level 1 on the official site (chinesetest.cn): mock tests and resources",
+   "sources": [
+    "https://www.chinesetest.cn/HSK/1"
+   ],
+   "sections": [
+    {
+     "id": "listening",
+     "name": "Listening (听力)",
+     "minutes": 15,
+     "questions": 20
+    },
+    {
+     "id": "reading",
+     "name": "Reading (阅读)",
+     "minutes": 17,
+     "questions": 20
+    }
+   ],
+   "scoring": {
+    "groups": [
+     {
+      "name": "Listening",
+      "sections": [
+       "listening"
+      ],
+      "max": 100,
+      "min": 0
+     },
+     {
+      "name": "Reading",
+      "sections": [
+       "reading"
+      ],
+      "max": 100,
+      "min": 0
+     }
+    ],
+    "total_max": 200,
+    "total_pass": 120
+   },
+   "note": "HSK 2.0 format (HSK 3.0 is being introduced). Sections are 100 points each; Lotl weights questions equally."
+  },
+  {
+   "id": "hsk-2",
+   "name": "HSK 2",
+   "levels": [
+    "H2"
+   ],
+   "url": "https://www.chinesetest.cn/HSK/2",
+   "url_label": "HSK Level 2 on the official site (chinesetest.cn): mock tests and resources",
+   "sources": [
+    "https://www.chinesetest.cn/HSK/2"
+   ],
+   "sections": [
+    {
+     "id": "listening",
+     "name": "Listening (听力)",
+     "minutes": 25,
+     "questions": 35
+    },
+    {
+     "id": "reading",
+     "name": "Reading (阅读)",
+     "minutes": 22,
+     "questions": 25
+    }
+   ],
+   "scoring": {
+    "groups": [
+     {
+      "name": "Listening",
+      "sections": [
+       "listening"
+      ],
+      "max": 100,
+      "min": 0
+     },
+     {
+      "name": "Reading",
+      "sections": [
+       "reading"
+      ],
+      "max": 100,
+      "min": 0
+     }
+    ],
+    "total_max": 200,
+    "total_pass": 120
+   },
+   "note": "HSK 2.0 format (HSK 3.0 is being introduced). Sections are 100 points each; Lotl weights questions equally."
+  }
+ ]
+}

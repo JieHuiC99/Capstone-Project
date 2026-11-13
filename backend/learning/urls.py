@@ -9,6 +9,7 @@ from .anki_views import (
     ExportView,
     ImportView,
 )
+from .planner import PlanView
 from .reading import MineView, TextsView, TokensView
 from .views import (
     AddWordView,
@@ -30,6 +31,8 @@ urlpatterns = [
     path("import/", ImportView.as_view(), name="import"),
     # FR-READ-01: reading and sentence mining
     path("read/texts/", TextsView.as_view(), name="read-texts"),
+    # FR-CERT-04: exam-date planner
+    path("plan/", PlanView.as_view(), name="plan"),
     path("read/tokens/", TokensView.as_view(), name="read-tokens"),
     path("cards/from-sentence/", MineView.as_view(), name="cards-from-sentence"),
     path("export/cards.csv", ExportView.as_view(), name="export-cards"),

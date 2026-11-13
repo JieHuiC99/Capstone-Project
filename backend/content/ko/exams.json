@@ -1,0 +1,65 @@
+{
+ "source": "Official exam structure, checked against the exam bodies' sites on 2026-11-13. No exam questions are stored.",
+ "exams": [
+  {
+   "id": "topik-1",
+   "name": "TOPIK I",
+   "levels": [
+    "K1",
+    "K2"
+   ],
+   "url": "https://www.topik.go.kr/",
+   "url_label": "TOPIK official site (topik.go.kr): past papers and sample questions",
+   "sources": [
+    "https://www.topik.go.kr/",
+    "https://en.wikipedia.org/wiki/Test_of_Proficiency_in_Korean"
+   ],
+   "sections": [
+    {
+     "id": "listening",
+     "name": "Listening (듣기)",
+     "minutes": 40,
+     "questions": 30
+    },
+    {
+     "id": "reading",
+     "name": "Reading (읽기)",
+     "minutes": 60,
+     "questions": 40
+    }
+   ],
+   "scoring": {
+    "groups": [
+     {
+      "name": "Listening",
+      "sections": [
+       "listening"
+      ],
+      "max": 100,
+      "min": 0
+     },
+     {
+      "name": "Reading",
+      "sections": [
+       "reading"
+      ],
+      "max": 100,
+      "min": 0
+     }
+    ],
+    "total_max": 200,
+    "grades": [
+     {
+      "name": "Level 1",
+      "min": 80
+     },
+     {
+      "name": "Level 2",
+      "min": 140
+     }
+    ]
+   },
+   "note": "Real TOPIK questions are worth 3 or 4 points each; Lotl weights them equally, so the score is an estimate."
+  }
+ ]
+}

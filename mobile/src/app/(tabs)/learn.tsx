@@ -20,6 +20,14 @@ type Activity = {
 
 const ACTIVITIES: Activity[] = [
   {
+    href: "/exam" as Href,
+    title: "Exam centre",
+    description: "Set your exam date, see what you will know on the day, and mark real past papers.",
+    icon: "school-outline",
+    colors: [palette.roseDeep, palette.lotlCoral],
+    tag: "Exam",
+  },
+  {
     href: "/kana" as Href,
     title: "Hiragana & katakana",
     description: "New to Japanese? Learn the two alphabets with a chart, sounds and a quiz.",

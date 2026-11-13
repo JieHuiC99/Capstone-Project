@@ -1,0 +1,119 @@
+{
+ "source": "Official exam structure, checked against the exam bodies' sites on 2026-11-13. No exam questions are stored.",
+ "exams": [
+  {
+   "id": "jlpt-n5",
+   "name": "JLPT N5",
+   "levels": [
+    "N5"
+   ],
+   "url": "https://www.jlpt.jp/e/samples/forlearners.html",
+   "url_label": "JLPT sample questions and Official Practice Workbook (jlpt.jp)",
+   "sources": [
+    "https://www.jlpt.jp/e/guideline/testsections.html",
+    "https://www.jlpt.jp/e/guideline/results.html"
+   ],
+   "sections": [
+    {
+     "id": "vocab",
+     "name": "Language Knowledge (Vocabulary)",
+     "minutes": 20,
+     "questions": 33
+    },
+    {
+     "id": "grammar_reading",
+     "name": "Language Knowledge (Grammar)・Reading",
+     "minutes": 40,
+     "questions": 32
+    },
+    {
+     "id": "listening",
+     "name": "Listening",
+     "minutes": 30,
+     "questions": 24
+    }
+   ],
+   "scoring": {
+    "groups": [
+     {
+      "name": "Language Knowledge・Reading",
+      "sections": [
+       "vocab",
+       "grammar_reading"
+      ],
+      "max": 120,
+      "min": 38
+     },
+     {
+      "name": "Listening",
+      "sections": [
+       "listening"
+      ],
+      "max": 60,
+      "min": 19
+     }
+    ],
+    "total_max": 180,
+    "total_pass": 80
+   },
+   "note": "JLPT reports scaled scores; the conversion from raw answers is not published, so Lotl's section scores are estimates (raw share × section maximum). Question counts vary by paper: adjust them to match yours."
+  },
+  {
+   "id": "jlpt-n4",
+   "name": "JLPT N4",
+   "levels": [
+    "N4"
+   ],
+   "url": "https://www.jlpt.jp/e/samples/forlearners.html",
+   "url_label": "JLPT sample questions and Official Practice Workbook (jlpt.jp)",
+   "sources": [
+    "https://www.jlpt.jp/e/guideline/testsections.html",
+    "https://www.jlpt.jp/e/guideline/results.html"
+   ],
+   "sections": [
+    {
+     "id": "vocab",
+     "name": "Language Knowledge (Vocabulary)",
+     "minutes": 25,
+     "questions": 35
+    },
+    {
+     "id": "grammar_reading",
+     "name": "Language Knowledge (Grammar)・Reading",
+     "minutes": 55,
+     "questions": 35
+    },
+    {
+     "id": "listening",
+     "name": "Listening",
+     "minutes": 35,
+     "questions": 28
+    }
+   ],
+   "scoring": {
+    "groups": [
+     {
+      "name": "Language Knowledge・Reading",
+      "sections": [
+       "vocab",
+       "grammar_reading"
+      ],
+      "max": 120,
+      "min": 38
+     },
+     {
+      "name": "Listening",
+      "sections": [
+       "listening"
+      ],
+      "max": 60,
+      "min": 19
+     }
+    ],
+    "total_max": 180,
+    "total_pass": 90
+   },
+   "note": "JLPT reports scaled scores; the conversion from raw answers is not published, so Lotl's section scores are estimates (raw share × section maximum). Question counts vary by paper: adjust them to match yours."
+  }
+ ]
+}
