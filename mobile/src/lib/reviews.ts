@@ -39,6 +39,10 @@ export type ReviewCard = {
   tags?: string[];
   lapses?: number;
   suspended?: boolean;
+  /** FR-FSRS-13: what the card asks; a word can have several cards. */
+  template?: "recognition" | "reverse" | "listening" | "cloze";
+  /** FR-READ-01: the sentence a mined word came from (cloze cards blank the word out). */
+  sentence?: string;
 };
 
 export type DueQueue = {

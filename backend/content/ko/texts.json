@@ -1,0 +1,24 @@
+{
+  "source": "Authored for this project (graded TOPIK I reading passages)",
+  "licence": "Project-authored; same licence as the repository",
+  "texts": [
+    {
+      "id": "ko-1",
+      "level": "K1",
+      "title": "저의 하루",
+      "text": "저는 아침 일곱 시에 일어나요.\n아침에 빵을 먹고 커피를 마셔요.\n지하철을 타고 학교에 가요.\n점심은 친구와 식당에서 먹어요.\n저녁에는 집에서 책을 읽어요."
+    },
+    {
+      "id": "ko-2",
+      "level": "K1",
+      "title": "주말",
+      "text": "주말에 친구를 만났어요.\n날씨가 좋아서 공원에 갔어요.\n공원에서 사진을 많이 찍었어요.\n그리고 카페에서 주스를 마셨어요."
+    },
+    {
+      "id": "ko-3",
+      "level": "K2",
+      "title": "한국어 공부",
+      "text": "저는 작년부터 한국어를 배우고 있어요.\n한국어는 어렵지만 재미있어요.\n매일 한국 노래를 들어요.\n내년에 한국으로 여행을 가고 싶어요."
+    }
+  ]
+}

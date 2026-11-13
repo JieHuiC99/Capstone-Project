@@ -72,13 +72,19 @@ def card_for_item(profile: Profile, item: Item) -> tuple[Card, bool]:
     """Get or create the learner's card for ``item``; a new card is due now."""
     try:
         with transaction.atomic():
-            return Card.objects.get_or_create(
+            card, created = Card.objects.get_or_create(
                 user=profile,
                 item=item,
+                template=Card.Template.RECOGNITION,
                 defaults={"state": Card.State.LEARNING, "step": 0, "due": timezone.now()},
             )
-    except IntegrityError:  # unique (user, item) raced
-        return Card.objects.get(user=profile, item=item), False
+    except IntegrityError:  # unique (user, item, template) raced
+        return Card.objects.get(user=profile, item=item, template=Card.Template.RECOGNITION), False
+    if created:
+        from .templates import add_extra_cards
+
+        add_extra_cards(profile, [item])
+    return card, created
 
 
 def add_word(profile: Profile, expression: str, reading: str = "", meaning: str = "") -> AddedWord:

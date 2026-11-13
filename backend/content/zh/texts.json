@@ -1,0 +1,24 @@
+{
+  "source": "Authored for this project (graded HSK 1-2 reading passages)",
+  "licence": "Project-authored; same licence as the repository",
+  "texts": [
+    {
+      "id": "zh-1",
+      "level": "H1",
+      "title": "我的一天",
+      "text": "我每天七点起床。\n早上我吃面包，喝咖啡。\n我坐出租车去学校。\n中午我和朋友在饭店吃米饭。\n晚上我在家看书。"
+    },
+    {
+      "id": "zh-2",
+      "level": "H1",
+      "title": "我的家",
+      "text": "我家有四个人。\n爸爸是医生，妈妈是老师。\n我有一个弟弟，他是学生。\n我们都很喜欢猫。"
+    },
+    {
+      "id": "zh-3",
+      "level": "H2",
+      "title": "学汉语",
+      "text": "我去年开始学习汉语。\n汉字很难，但是很有意思。\n我每天听中国歌。\n明年我想去北京旅游。"
+    }
+  ]
+}

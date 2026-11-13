@@ -19,12 +19,15 @@ class CardSerializer(serializers.ModelSerializer):
     mistake = serializers.SerializerMethodField()
     # FR-FSRS-08: when each rating would bring the card back (only in the review queue).
     preview = serializers.SerializerMethodField()
+    # FR-FSRS-13 / FR-READ-01: the context sentence of a mined word (cloze cards).
+    sentence = serializers.CharField(source="item.content.sentence", read_only=True, default="")
 
     class Meta:
         model = Card
         fields = [
             "id", "expression", "reading", "meaning", "level", "kind", "kana", "mistake",
             "state", "due", "last_review", "preview", "tags", "lapses", "suspended",
+            "template", "sentence",
         ]  # fmt: skip
         read_only_fields = fields
 

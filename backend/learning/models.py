@@ -69,6 +69,14 @@ class Card(models.Model):
         REVIEW = 2, "Review"
         RELEARNING = 3, "Relearning"
 
+    class Template(models.TextChoices):
+        """What the card asks (FR-FSRS-13). One note (Item) can have several cards."""
+
+        RECOGNITION = "recognition", "Word → meaning"
+        REVERSE = "reverse", "Meaning → word"
+        LISTENING = "listening", "Audio → word"
+        CLOZE = "cloze", "Sentence with a gap"
+
     class Scheduler(models.TextChoices):
         """Which policy sets the due date (NFR-EVAL-02, ADR-010). FSRS is the product;
         Leitner is the baseline arm of the controlled retention study, off by default."""
@@ -96,11 +104,16 @@ class Card(models.Model):
     buried_until = models.DateTimeField(null=True, blank=True)  # hidden until the next day
     lapses = models.PositiveIntegerField(default=0)  # times forgotten after reaching Review
     tags = models.JSONField(default=list, blank=True)  # e.g. ["leech", "import:deck.apkg"]
+    template = models.CharField(
+        max_length=12, choices=Template.choices, default=Template.RECOGNITION
+    )
 
     class Meta:
         db_table = "cards"
         constraints = [
-            models.UniqueConstraint(fields=["user", "item"], name="cards_unique_user_item"),
+            models.UniqueConstraint(
+                fields=["user", "item", "template"], name="cards_unique_user_item_template"
+            ),
         ]
         indexes = [models.Index(fields=["user", "due"], name="cards_user_due_idx")]
 

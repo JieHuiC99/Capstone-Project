@@ -9,6 +9,7 @@ from .anki_views import (
     ExportView,
     ImportView,
 )
+from .reading import MineView, TextsView, TokensView
 from .views import (
     AddWordView,
     DueQueueView,
@@ -27,6 +28,10 @@ urlpatterns = [
     path("cards/<int:pk>/action/", CardActionView.as_view(), name="card-action"),
     path("study/custom/", CustomStudyView.as_view(), name="custom-study"),
     path("import/", ImportView.as_view(), name="import"),
+    # FR-READ-01: reading and sentence mining
+    path("read/texts/", TextsView.as_view(), name="read-texts"),
+    path("read/tokens/", TokensView.as_view(), name="read-tokens"),
+    path("cards/from-sentence/", MineView.as_view(), name="cards-from-sentence"),
     path("export/cards.csv", ExportView.as_view(), name="export-cards"),
     path("reviews/due/", DueQueueView.as_view(), name="reviews-due"),
     path("reviews/", ReviewView.as_view(), name="reviews"),

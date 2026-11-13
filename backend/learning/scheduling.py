@@ -142,6 +142,11 @@ def introduce_new_cards(
     ]
     # ignore_conflicts: a concurrent request may already have created the card.
     Card.objects.bulk_create(new_cards, ignore_conflicts=True)
+    from .templates import add_extra_cards
+
+    add_extra_cards(
+        profile, items, now
+    )  # reverse / listening / cloze, if the deck asks (FR-FSRS-13)
     return len(new_cards)
 
 

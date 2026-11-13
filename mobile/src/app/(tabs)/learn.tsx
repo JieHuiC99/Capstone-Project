@@ -35,6 +35,14 @@ const ACTIVITIES: Activity[] = [
     colors: [palette.rose, palette.lotlCoral],
   },
   {
+    href: "/read" as Href,
+    title: "Read & mine",
+    description: "Read a text, tap new words and turn them into cards with their sentence.",
+    icon: "book-outline",
+    colors: [palette.roseDeep, palette.rose],
+    tag: "New",
+  },
+  {
     href: "/roleplay",
     title: "Roleplay",
     description: "Order at a café or ask for directions, step by step.",
@@ -51,14 +59,14 @@ const ACTIVITIES: Activity[] = [
   {
     href: "/listening" as Href,
     title: "Listening",
-    description: "Hear a sentence in Japanese and type what you heard.",
+    description: "Hear a sentence and type what you heard.",
     icon: "ear-outline",
     colors: [palette.blush, palette.turquoiseLight],
   },
   {
     href: "/cert",
     title: "Mock test",
-    description: "20 JLPT-style questions and 2 translations, scored instantly.",
+    description: "20 exam-style questions and 2 translations, scored instantly.",
     icon: "document-text-outline",
     colors: [palette.amber, palette.sun],
   },

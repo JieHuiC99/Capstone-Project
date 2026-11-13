@@ -286,6 +286,12 @@ function StudyTools() {
   );
 }
 
+const TEMPLATE_TAG: Record<string, string> = {
+  reverse: "Meaning → word",
+  listening: "Listening",
+  cloze: "Fill the gap",
+};
+
 const RATING_COLORS: Record<Rating, { bg: string; fg: string }> = {
   1: { bg: palette.dangerSoft, fg: palette.danger },
   2: { bg: palette.warnSoft, fg: palette.warn },
@@ -318,6 +324,13 @@ function FlipCard({
   }));
   const kana = card.kana;
   const mistake = card.mistake;
+  const template = card.template ?? "recognition";
+  // FR-FSRS-13: a listening card plays the word before anything is shown.
+  useEffect(() => {
+    if (template === "listening" && !revealed) void speakLearning(card.expression);
+  }, [template, revealed, card.expression]);
+  const clozeText =
+    template === "cloze" && card.sentence ? card.sentence.split(card.expression).join("＿＿") : null;
   // A mistake card says the corrected sentence; a kana card its example word.
   const say = mistake ? card.reading : (kana?.example?.word ?? card.expression);
   const meaning = kana
@@ -338,8 +351,26 @@ function FlipCard({
         style={[styles.card, shadows.lift, front]}
         pointerEvents={revealed ? "none" : "auto"}
       >
-        <Text style={styles.kindTag}>{mistake ? "Fix the sentence" : kana ? kana.script : card.level}</Text>
-        {mistake ? (
+        <Text style={styles.kindTag}>
+          {mistake ? "Fix the sentence" : kana ? kana.script : TEMPLATE_TAG[template] ?? card.level}
+        </Text>
+        {template === "reverse" && !mistake && !kana ? (
+          <Text style={styles.sentence}>{card.meaning}</Text>
+        ) : template === "listening" && !mistake && !kana ? (
+          <PressableScale
+            accessibilityRole="button"
+            accessibilityLabel="Play the word again"
+            onPress={() => void speakLearning(card.expression)}
+            style={styles.bigPlay}
+          >
+            <Ionicons name="volume-high" size={42} color={palette.roseDeep} />
+          </PressableScale>
+        ) : clozeText ? (
+          <View style={styles.answer}>
+            <Text style={styles.sentence}>{clozeText}</Text>
+            {card.meaning ? <Text style={styles.hint}>({card.meaning})</Text> : null}
+          </View>
+        ) : mistake ? (
           <Text style={styles.sentence}>
             {card.expression.slice(0, mistake.start)}
             <Text style={styles.wrongPart}>{card.expression.slice(mistake.start, mistake.end)}</Text>
@@ -349,7 +380,15 @@ function FlipCard({
           <Text style={[styles.expression, kana ? styles.kanaFace : null]}>{card.expression}</Text>
         )}
         <Text style={styles.hint}>
-          {mistake ? "From your own message. What should it be? Tap to check." : "Tap to reveal"}
+          {mistake
+            ? "From your own message. What should it be? Tap to check."
+            : template === "reverse"
+              ? "Which word is it? Tap to check."
+              : template === "listening"
+                ? "What word did you hear? Tap to check."
+                : clozeText
+                  ? "Which word fills the gap? Tap to check."
+                  : "Tap to reveal"}
         </Text>
       </Animated.View>
       <Animated.View
@@ -371,6 +410,7 @@ function FlipCard({
             <View style={styles.answer}>
               <Text style={styles.reading}>{kana ? kana.romaji : card.reading}</Text>
               <Text style={styles.meaning}>{meaning}</Text>
+              {card.sentence ? <Text style={styles.hint}>{card.sentence}</Text> : null}
             </View>
           </>
         )}
@@ -395,6 +435,7 @@ const styles = StyleSheet.create({
   progress: { ...type.micro },
   offline: { color: palette.warn, fontSize: 14, fontFamily: fonts.semibold },
   cardArea: { minHeight: 270 },
+  bigPlay: { alignSelf: "center", padding: 18, borderRadius: 999, backgroundColor: palette.roseSoft },
   card: {
     position: "absolute",
     top: 0,
