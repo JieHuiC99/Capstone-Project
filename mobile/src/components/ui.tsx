@@ -188,7 +188,8 @@ type ButtonProps = {
   loading?: boolean;
   disabled?: boolean;
   variant?: "primary" | "secondary" | "accent";
-  icon?: ReactNode;
+  /** An Ionicons name (e.g. "play") or a ready-made icon element. */
+  icon?: IconName | ReactNode;
 };
 
 /** Gradient rose pill (primary), white outline (secondary) or turquoise (accent). */
@@ -200,7 +201,8 @@ export function Button({ title, onPress, loading, disabled, variant = "primary",
     <ActivityIndicator color={textColor} />
   ) : (
     <View style={styles.buttonRow}>
-      {icon}
+      {/* A bare string inside a View crashes React Native, so names become Ionicons. */}
+      {typeof icon === "string" ? <Ionicons name={icon as IconName} size={18} color={textColor} /> : icon}
       <Text style={[styles.buttonText, { color: textColor }]}>{title}</Text>
     </View>
   );
