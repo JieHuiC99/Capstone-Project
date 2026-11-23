@@ -1,0 +1,14 @@
+{
+ "about": "Hand-written part of the HSK curriculum (FR-CHAT-06, ADR-019). Chinese grammar is mostly carried by function words (比, 着, 过 at H2; 把, 被 at H3), so the word check covers it; no extra grammar patterns yet. See SOURCES.md.",
+ "certificate": "HSK 3.0",
+ "levels": ["H1", "H2", "H3", "H4", "H5", "H6", "H7"],
+ "labels": {"H1": "HSK一级", "H2": "HSK二级", "H3": "HSK三级", "H4": "HSK四级", "H5": "HSK五级", "H6": "HSK六级", "H7": "HSK七至九级"},
+ "mode": "enforce",
+ "retry_note": "上一个回答里有超过{label}的词语：{words}。请只用{label}的简单词语，再短短地回答一次。",
+ "fallback": {
+  "H1": ["是吗？请再多说一点儿。", "好的。你今天做什么了？"],
+  "H2": ["是吗？请再多说一点儿。", "好的。你今天做什么了？"]
+ },
+ "allow": ["嗯", "哦", "哇", "呀", "啦", "嘛"],
+ "grammar": []
+}

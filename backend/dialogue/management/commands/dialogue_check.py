@@ -16,11 +16,14 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("message", nargs="?", default="こんにちは。週末に映画を見ました。")
+        parser.add_argument("--level", default="N5", help="JLPT level to check against")
 
-    def handle(self, *args, message, **options):
+    def handle(self, *args, message, level, **options):
         self.stdout.write(f"Client: {settings.DIALOGUE_CLIENT}  model: {settings.DIALOGUE_MODEL}")
         try:
-            reply = generate_reply(chat_system_prompt("N5"), [{"role": "user", "content": message}])
+            reply = generate_reply(
+                chat_system_prompt(level), [{"role": "user", "content": message}], level=level
+            )
         except DialogueUnavailable as exc:
             raise CommandError(
                 f"Dialogue model unreachable at {settings.OLLAMA_URL}: {exc}. Is Ollama running?"
@@ -29,4 +32,8 @@ class Command(BaseCommand):
         self.stdout.write(f"Reply:   {reply.text}")
         self.stdout.write(
             f"Latency: {reply.latency_ms} ms  filter: {reply.filter}  model: {reply.model}"
+        )
+        self.stdout.write(
+            f"Level:   {reply.level} {reply.level_check}  retries: {reply.level_retries}  "
+            f"out of level: {[i['surface'] for i in reply.out_of_level]}"
         )

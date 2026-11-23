@@ -257,7 +257,8 @@ ZH = register(
         strict_note=lambda: (
             "上一个回答里有不是汉语的内容。请只用简单的简体中文，再短短地回答一次。"
         ),
-        fallback_reply=lambda: "对不起，请再说一遍。",
+        # In HSK 1 words only (FR-CHAT-07): 再说一遍 uses H3-H4 words.
+        fallback_reply=lambda: "对不起，我不知道你说什么。",
         grammar_llm_prompt=lambda: (
             "You check Mandarin Chinese sentences written by beginner learners (HSK 1-2). Find "
             "clear grammar mistakes only: measure words, word order, 了, 是 with adjectives, "

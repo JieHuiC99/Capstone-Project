@@ -1,0 +1,32 @@
+{
+ "about": "Situational words each roleplay scenario's authored lines use above the scenario's level (FR-CHAT-07, ADR-019). They are allowed only in that scenario, are written by the developer, and are listed so that every exception to the level is visible and reviewed. The test test_FR_CHAT_07_authored_lines_are_in_level fails if a line uses an out-of-level word not listed here.",
+ "scenarios": {
+  "asking-directions": {
+   "words": [
+    "郵便",
+    "郵便局",
+    "コンビニ"
+   ],
+   "why": "Place names a station asks about; コンビニ is not in the community list."
+  },
+  "cafe-order": {
+   "words": [
+    "席",
+    "ジュース",
+    "ホット",
+    "アイス",
+    "かしこまる",
+    "チョコレート",
+    "チーズ",
+    "注文",
+    "よろしい",
+    "会計",
+    "支払い",
+    "カード",
+    "ござる",
+    "越し"
+   ],
+   "why": "Shop language a café partner really says (かしこまりました, ご注文は以上でよろしいですか, お越しください) and menu words."
+  }
+ }
+}

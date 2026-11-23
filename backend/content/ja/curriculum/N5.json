@@ -1,0 +1,11 @@
+{
+ "certificate": "JLPT",
+ "level": "N5",
+ "includes": [],
+ "source": {
+  "id": "elzup-jlpt-word-list",
+  "retrieved": "2026-11-23",
+  "url": "https://github.com/elzup/jlpt-word-list"
+ },
+ "vocabulary_file": "learning/data/n5_vocab.csv"
+}

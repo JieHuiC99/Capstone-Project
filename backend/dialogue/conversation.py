@@ -6,11 +6,12 @@ from django.db import transaction
 from django.utils import timezone
 
 from core import languages
+from core.languages import curriculum
 from learning.mistakes import record_grammar_mistakes
 from learning.targets import readings_for, target_words, used_targets
 from learning.vocab import add_word
 
-from . import grammar, roleplay
+from . import grammar, level, roleplay
 from .models import Conversation
 from .replies import generate_reply
 
@@ -57,6 +58,11 @@ def learner_entry(text: str, via: str = "text", pack=None) -> dict:
 
 def partner_entry(reply, pack=None, **extra) -> dict:
     pack = pack or languages.get(languages.DEFAULT)
+    tokens = pack.tokens(reply.text)
+    if reply.level_check == level.LEVEL_GLOSSED:
+        tokens = level.annotate_tokens(
+            tokens, level.LevelResult(reply.level, "enforce", reply.out_of_level)
+        )
     return {
         "role": "assistant",
         "text": reply.text,
@@ -64,10 +70,29 @@ def partner_entry(reply, pack=None, **extra) -> dict:
         "latency_ms": reply.latency_ms,
         "filter": reply.filter,
         "rejected": list(reply.rejected),
-        "tokens": pack.tokens(reply.text),
+        "tokens": tokens,
+        **reply.level_fields(),
         "created_at": _now_iso(),
         **extra,
     }
+
+
+def learner_level(user, pack) -> str:
+    """The learner's level in this pack's language (FR-LANG-05 keeps one per language)."""
+    levels = user.levels or {}
+    return levels.get(pack.code) or user.level
+
+
+def level_allow(conversation: Conversation, text: str, pack, targets=()) -> frozenset[str]:
+    """Words the partner may use whatever their level (FR-CHAT-07): the learner's own words
+    in this conversation, their target words, and the scenario's vocabulary."""
+    learner = [m["text"] for m in conversation.transcript if m.get("role") == "user"]
+    words = list(targets)
+    if conversation.scenario_id:
+        script = conversation.scenario.script
+        words += [w["expression"] for w in script.get("vocabulary", [])]
+        words += curriculum.scenario_words(pack.code).get(script.get("slug", ""), [])
+    return level.allow_keys(pack, [*learner, text], words)
 
 
 class ConversationFinished(Exception):
@@ -154,7 +179,10 @@ def chat_turn(
     prompt = pack.chat_prompt(conversation.user.level)
     if targets:
         prompt += "\n" + pack.targets_note(targets)
-    reply = generate_reply(prompt, history, pack)
+    allow = level_allow(conversation, text, pack, targets)
+    reply = generate_reply(
+        prompt, history, pack, level=learner_level(conversation.user, pack), allow=allow
+    )
     total_ms = round((time.perf_counter() - started) * 1000)
     used = used_targets(reply.text, targets, readings_for(conversation.user, targets))
     partner = partner_entry(reply, pack, total_ms=total_ms, targets=targets, targets_used=used)

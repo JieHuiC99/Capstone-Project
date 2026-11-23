@@ -63,6 +63,10 @@ minute limit affects development only, not running costs.
 |---|---|---|
 | N5 vocabulary (718 items) | elzup/jlpt-word-list via open-anki-jlpt-decks, from the tanos.co.uk list | Repo MIT; underlying list Creative Commons Attribution, **to verify** (`backend/learning/data/SOURCES.md`) |
 | Practice sentences, grammar questions, roleplay scripts | Authored for this project | Repository licence |
+| JLPT N4 and N3–N1 word lists (curriculum, ADR-019) | elzup/jlpt-word-list, from the tanos.co.uk lists | Repo MIT; underlying list CC BY (`backend/content/ja/curriculum/SOURCES.md`) |
+| HSK 3.0 word lists, 2026 syllabus (words and pinyin only) | drkameleon/complete-hsk-vocabulary | MIT |
+| CEFR A1–B2 word list | CEFR-J Wordlist 1.5 (Tono Laboratory, TUFS) via olp-en-cefrj | Free for research, education and commercial use with citation |
+| JLPT grammar point levels (names and levels only) | Wikibooks *JLPT Guide* | CC BY-SA 4.0 (cited; no text copied) |
 
 ## Actions before UAT
 - **Supabase:** open the dashboard or use the app at least every few days, so the project isn't paused

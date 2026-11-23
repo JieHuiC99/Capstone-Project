@@ -1,0 +1,14 @@
+{
+ "about": "Hand-written part of the English curriculum (FR-CHAT-06, ADR-019). English runs in report mode: replies are checked and the result is stored, but nothing is retried or replaced, because word forms are matched by simple rules only. See SOURCES.md.",
+ "certificate": "CEFR (Cambridge A2 Key)",
+ "levels": ["A1", "A2", "B1", "B2"],
+ "labels": {"A1": "A1", "A2": "A2", "B1": "B1", "B2": "B2"},
+ "mode": "report",
+ "retry_note": "Your last answer used words above CEFR {label}: {words}. Answer again, briefly, using only simple {label} words.",
+ "fallback": {
+  "A1": ["I see. Please tell me more.", "That is nice. What did you do then?"],
+  "A2": ["I see. Please tell me more.", "That is nice. What did you do then?"]
+ },
+ "allow": ["ok", "okay", "oh", "hi", "hello", "wow", "um", "yeah"],
+ "grammar": []
+}

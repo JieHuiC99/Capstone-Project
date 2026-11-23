@@ -50,12 +50,16 @@ are in [test-cases.md](test-cases.md).
 | NFR-EVAL-01 | FSRS | `eval/fsrs_retention.py`; `test_NFR_EVAL_01_*` (2) | In progress | Retention with Wilson CI and FSRS calibration bins from `review_logs.state_before` (backfilled); needs the developer's and participants' review history |
 | FR-FSRS-06 | FSRS flashcards | `test_FR_FSRS_06_*` (8); TC-FSRS-06 | In progress | Automated tests pass (12 Nov): rule errors only, 5 a day, owner only, switch off; phone test pending |
 | FR-CHAT-05 | Chatbot | `test_FR_CHAT_05_*` (6); `eval/target_words.py`; TC-CHAT-05 | In progress | Automated tests pass (12 Nov) with a stubbed model; compliance with the real model not yet measured |
+| FR-CHAT-06 | Chatbot / content | `test_FR_CHAT_06_*` (30); `scripts/build_curriculum.py` | In progress | 23 Nov: JLPT N5 (718) + N4 (668), HSK 3.0 L1 (294) + L2 (197), CEFR-J A1 (1,164) + A2 (1,411) words; 52 Japanese grammar detectors; licences in each `SOURCES.md` |
+| FR-CHAT-07 | Chatbot / roleplay | `test_FR_CHAT_07_*` (16); TC-CHAT-06 | In progress | 23 Nov: automated tests pass with a stubbed model (retry note, fallback, gloss, storage per message, every authored line in level); not yet run against the real model (only 0.80 GB RAM free) |
+| FR-CHAT-08 | Chatbot | — | Not started | Phases 2–3 of Workstream C (dataset, notebook, Ollama model selection) |
 | FR-DASH-03 | Dashboard | `test_FR_DASH_03_*` (6); TC-DASH-03 | In progress | Automated tests pass (12 Nov): forecast, at-risk, minimum n, isolation; phone test pending |
 | FR-LANG-01 | Cross-cutting | `test_FR_LANG_01_*` (10 backend, 3 app); TC-LANG-01 | In progress | Japanese suite unchanged after the refactor (362 tests, 12 Nov); per-language filtering tested |
 | FR-LANG-02 | Language packs | `test_FR_LANG_02_*` (34 incl. parametrised, 3 app); TC-LANG-02 | In progress | Automated tests pass (12 Nov); seeded into the dev database; phone test pending |
 | FR-LANG-03 | Language packs | `test_FR_LANG_03_*` (31 incl. parametrised); TC-LANG-03 | In progress | Automated tests pass (12 Nov); seeded; phone test pending |
 | FR-LANG-04 | Language packs | `test_FR_LANG_04_*` (32 incl. parametrised); TC-LANG-04 | In progress | Automated tests pass (12 Nov); seeded; phone test pending |
 | NFR-EVAL-02 | FSRS / evaluation | `test_NFR_EVAL_02_*` (11); `eval/fsrs_vs_leitner.py` | Not started (switched off) | Implementation and statistics tested (Newcombe interval matches the published example); awaits supervisor and ethics approval |
+| NFR-EVAL-03 | Chatbot / evaluation | `eval/level_ablation.py` (planned) | Not started | Phase 4 of Workstream C |
 | FR-LANG-05 | Cross-cutting | `test_FR_LANG_05_*` (2) | In progress | Automated tests pass (13 Nov); phone and browser checks pending |
 | FR-FSRS-07 | FSRS flashcards | `test_FR_FSRS_07_*` (5) | In progress | Automated tests pass (13 Nov); phone and browser checks pending |
 | FR-FSRS-08 | FSRS flashcards | `test_FR_FSRS_08_*` (2 backend, 7 app) | In progress | Automated tests pass (13 Nov); phone and browser checks pending |

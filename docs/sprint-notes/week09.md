@@ -215,3 +215,50 @@ Factual record of work, decisions and problems. Recorded 23 Nov 2026.
     11 s. That is the reload the fixed context avoids, since Django now always sends 2048.
   - The 1 GB headroom target for `core` still needs one run with the checklist applied and the
     phone (TC-RES-01).
+
+## Curriculum-constrained replies, Workstream C Phase 1 (23 Nov 2026)
+
+### Decisions recorded
+- **Scope:** FR-CHAT-06, FR-CHAT-07, FR-CHAT-08 and NFR-EVAL-03 were added as Should
+  requirements, requested by the supervisor ("an AI trained on the certificate").
+  Requirements are now DRAFT v0.16. ADR-019 is Proposed.
+- **Developer's decisions on the Phase 0 plan (23 Nov):**
+  - The free Colab/Kaggle GPU counts as a one-off training step, not a runtime dependency.
+  - `LEVEL_ON_FAIL` defaults to `fallback`.
+  - HSK lists follow HSK 3.0 (2026 syllabus).
+  - English targets Cambridge A2 Key, not IELTS.
+  - The fine-tune covers JLPT only in this workstream.
+- **Sources** (licences in `backend/content/<code>/curriculum/SOURCES.md`):
+  - elzup/jlpt-word-list for N4 and N3–N1 (MIT; data CC BY);
+  - complete-hsk-vocabulary, `newest-*` levels (MIT; words and pinyin only, because the
+    meanings are CC-CEDICT, CC BY-SA);
+  - CEFR-J Wordlist 1.5 (free with citation; terms read on cefr-j.org).
+  - tanos.co.uk was still unreachable.
+  - Korean gets no inventory: no list with a confirmed reusable licence.
+
+### Built
+- `scripts/build_curriculum.py` builds `<level>.json` and `beyond.json`.
+- Hand-written `rules.json` and `scenarios.json`:
+  - 52 Japanese grammar detectors over janome tokens, with levels from the Wikibooks JLPT
+    grammar lists;
+  - allow-listed set phrases;
+  - retry notes and fallback lines.
+- `dialogue/level.py` and `core/languages/curriculum.py`:
+  - `generate_reply()` now runs the language filter (still one retry), then the level check
+    (up to 2 retries naming the words), then a fallback line or glosses.
+  - Each partner message stores `level`, `level_check`, `out_of_level` and `level_retries`.
+- The Mandarin fallback line changed to 对不起，我不知道你说什么。 because 再说一遍 is above HSK 1.
+
+### Measurements
+- Checker cost: about 7 MB of private memory once the three inventories are loaded, and
+  1.5 ms per Japanese reply (mean of 50).
+- Tests: 46 new; full suite 673 passed, 4 skipped.
+
+### Problems
+- The community N5 list lacks or files high some first-lesson words: こんにちは, すみません
+  and ありがとう at N3, 日本 at N3, いらっしゃいませ at N4. They are allow-listed by name
+  (L-50).
+- Every authored café line used shop words above N5 (かしこまりました, 注文, カード). These
+  are declared per scenario in `scenarios.json`, and a test fails on any undeclared word.
+- No live run with the real model: only 0.80 GB of RAM was free (ADR-018). This moves to
+  NFR-EVAL-03.

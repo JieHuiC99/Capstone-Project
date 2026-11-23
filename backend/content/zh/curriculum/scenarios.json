@@ -1,0 +1,25 @@
+{
+ "about": "Situational words each roleplay scenario's authored lines use above the scenario's level (FR-CHAT-07, ADR-019). They are allowed only in that scenario, are written by the developer, and are listed so that every exception to the level is visible and reviewed. The test test_FR_CHAT_07_authored_lines_are_in_level fails if a line uses an out-of-level word not listed here.",
+ "scenarios": {
+  "zh-cafe-order": {
+   "words": [
+    "欢迎",
+    "光临",
+    "欢迎光临",
+    "位",
+    "比如",
+    "果汁",
+    "还是",
+    "冰",
+    "巧克力",
+    "芝士",
+    "一共",
+    "用",
+    "付",
+    "慢",
+    "慢用"
+   ],
+   "why": "Shop language a café partner really says (欢迎光临, 请慢用) and menu words."
+  }
+ }
+}

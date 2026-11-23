@@ -137,6 +137,11 @@ DIALOGUE_KEEP_ALIVE = env("DIALOGUE_KEEP_ALIVE", default="30m")
 DIALOGUE_NUM_CTX = env.int("DIALOGUE_NUM_CTX", default=2048)
 # Let the model classify roleplay input that no authored pattern matches (off: see L-15).
 ROLEPLAY_MODEL_FALLBACK = env.bool("ROLEPLAY_MODEL_FALLBACK", default=False)
+# Level checker (FR-CHAT-07, ADR-019): replies must use the learner's level. Retries name the
+# out-of-level words; then "fallback" uses an authored line and "gloss" keeps the reply glossed.
+LEVEL_CHECK = env.bool("LEVEL_CHECK", default=True)
+LEVEL_MAX_RETRIES = env.int("LEVEL_MAX_RETRIES", default=2)
+LEVEL_ON_FAIL = env("LEVEL_ON_FAIL", default="fallback")
 
 # NFR-PRIV-01: version of the in-app study consent (docs/uat/consent-form.md). Learners who
 # have not agreed to this version see the consent screen; 0 switches the screen off.
