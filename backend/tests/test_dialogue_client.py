@@ -82,3 +82,26 @@ def test_ollama_client_sends_expected_payload(monkeypatch):
     assert sent["url"] == "http://h:1/api/chat"
     assert sent["json"]["format"] == "json"
     assert sent["json"]["stream"] is False
+
+
+def test_NFR_RES_01_every_request_sends_the_same_context_size(monkeypatch, settings):
+    """A fixed num_ctx keeps Ollama from reloading the model between callers (ADR-018)."""
+    settings.DIALOGUE_NUM_CTX = 2048
+    sent = []
+
+    class Response:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"message": {"content": "はい。"}}
+
+    def fake_post(url, json, timeout):
+        sent.append(json)
+        return Response()
+
+    monkeypatch.setattr(llm.requests, "post", fake_post)
+    client = llm.OllamaClient(url="http://h:1", model="qwen2.5:1.5b")
+    client.chat([{"role": "user", "content": "a"}])
+    client.chat([{"role": "user", "content": "b"}], json_output=True, max_tokens=200)
+    assert [p["options"]["num_ctx"] for p in sent] == [2048, 2048]

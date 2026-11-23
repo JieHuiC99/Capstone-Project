@@ -1,0 +1,5 @@
+timestamp_utc,label,model,num_ctx,n_warm,latency_p50_ms,latency_p90_ms,prompt_tokens_max,language_filter_pass,runner_private_mb
+2026-11-23T11:44:41Z,ctx4096_default,qwen2.5:1.5b,4096,9,598,814,237,10/10,1225
+2026-11-23T11:45:04Z,ctx2048_default,qwen2.5:1.5b,2048,9,656,976,237,10/10,1167
+2026-11-23T11:45:26Z,ctx2048_fa_q8,qwen2.5:1.5b,2048,9,656,957,237,10/10,1143
+2026-11-23T11:52:11Z,after_demo_running_ctx2048,qwen2.5:1.5b,2048,9,633,855,237,10/10,

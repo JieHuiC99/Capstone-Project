@@ -51,6 +51,9 @@ class OllamaClient:
             "options": {
                 "num_predict": max_tokens or settings.DIALOGUE_MAX_TOKENS,
                 "temperature": temperature,
+                # One fixed context for every caller: a different num_ctx makes Ollama reload
+                # the model. Prompts are at most ~240 tokens; 2048 saves ~60 MB over 4096.
+                "num_ctx": settings.DIALOGUE_NUM_CTX,
             },
         }
         if json_output:
