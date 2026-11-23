@@ -33,10 +33,10 @@ def _models_used() -> dict:
     return {"decoder": getattr(engines.decoder(), "name", "unknown"), "asr": engines.asr().name}
 
 
-def _recognise(data: bytes) -> tuple[str, dict]:
+def _recognise(data: bytes, language: str = "ja") -> tuple[str, dict]:
     """Decode and transcribe an upload; returns the transcript and stage timings."""
     decoded = engines.decode_upload(data)
-    heard = engines.transcribe(decoded.value)
+    heard = engines.transcribe(decoded.value, language)
     transcript = (heard.value or "").strip()
     timings = {
         "decode_ms": decoded.ms,
@@ -57,7 +57,7 @@ def practise(
 ):
     """Score a reading (or a shadowing repeat) of a reference sentence (FR-VOICE-01/03/06)."""
     started = time.perf_counter()
-    transcript, timings = _recognise(data)
+    transcript, timings = _recognise(data, engines.asr_language(sentence.level))
     result = languages.for_level(sentence.level).feedback(sentence.text, transcript)
     record_missed_words(profile, result.words, "speaking")  # FR-FSRS-06
     attempt = VoiceAttempt.objects.create(

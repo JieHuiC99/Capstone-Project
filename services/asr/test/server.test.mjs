@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 
 import { decodeToSamples, parseWav, resample, SAMPLE_RATE } from "../audio.mjs";
-import { createServer, MODEL_NAME } from "../server.mjs";
+import { createServer, lazyRecognizers, MODEL_NAME } from "../server.mjs";
 
 function wav(samples, rate, channels = 1) {
   const data = Buffer.alloc(samples.length * 2);
@@ -29,9 +29,9 @@ let base;
 const heard = [];
 
 before(async () => {
-  server = createServer((pcm) => {
-    heard.push(pcm.length);
-    return "こんにちは。";
+  server = createServer((pcm, language) => {
+    heard.push([pcm.length, language]);
+    return language === "zh" ? "你好。" : "こんにちは。";
   });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   base = `http://127.0.0.1:${server.address().port}`;
@@ -73,8 +73,33 @@ test("oversized upload gives 413", async () => {
 test("transcribe returns the text and model", async () => {
   const pcm = new Float32Array(SAMPLE_RATE);
   const response = await fetch(`${base}/transcribe`, { method: "POST", body: pcm });
-  assert.deepEqual(await response.json(), { text: "こんにちは。", model: MODEL_NAME });
-  assert.equal(heard.at(-1), SAMPLE_RATE);
+  assert.deepEqual(await response.json(), { text: "こんにちは。", model: MODEL_NAME, language: "ja" });
+  assert.deepEqual(heard.at(-1), [SAMPLE_RATE, "ja"]);
+});
+
+test("transcribe passes the requested language (L-27)", async () => {
+  const pcm = new Float32Array(SAMPLE_RATE);
+  const response = await fetch(`${base}/transcribe?language=zh`, { method: "POST", body: pcm });
+  assert.deepEqual(await response.json(), { text: "你好。", model: MODEL_NAME, language: "zh" });
+  assert.deepEqual(heard.at(-1), [SAMPLE_RATE, "zh"]);
+});
+
+test("transcribe rejects a language the service does not offer", async () => {
+  const pcm = new Float32Array(SAMPLE_RATE);
+  const response = await fetch(`${base}/transcribe?language=ko`, { method: "POST", body: pcm });
+  assert.equal(response.status, 400);
+});
+
+test("each language's recogniser is loaded once, on first use", () => {
+  const loads = [];
+  const transcribe = lazyRecognizers((_dir, language) => {
+    loads.push(language);
+    return () => language;
+  });
+  assert.equal(transcribe(new Float32Array(1), "ja"), "ja");
+  assert.equal(transcribe(new Float32Array(1), "ja"), "ja");
+  assert.equal(transcribe(new Float32Array(1), "zh"), "zh");
+  assert.deepEqual(loads, ["ja", "zh"]);
 });
 
 test("transcribe rejects a body that is not float32", async () => {

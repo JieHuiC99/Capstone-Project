@@ -7,7 +7,9 @@
 //
 //   GET  /health      -> {status, model}
 //   POST /decode      body: upload bytes (m4a/AAC or WAV) -> float32 LE PCM, 16 kHz mono
-//   POST /transcribe  body: float32 LE PCM, 16 kHz mono  -> {text, model}
+//   POST /transcribe  body: float32 LE PCM, 16 kHz mono  -> {text, model, language}
+//                     ?language=ja|zh (default ja). Each language's recogniser is loaded on its
+//                     first request, so a Japanese-only demo pays no extra RAM (L-27, ADR-016).
 //
 // Usage: node server.mjs [port]   (env ASR_MODEL_DIR, default ~/.cache/capstone/sherpa-onnx-whisper-base)
 import http from "node:http";
@@ -23,6 +25,7 @@ const require = createRequire(import.meta.url);
 export const MODEL_NAME = "sherpa-onnx-wasm:whisper-base-int8";
 const MAX_UPLOAD_BYTES = 2_000_000; // same limit as VOICE_MAX_UPLOAD_BYTES
 const MAX_PCM_BYTES = SAMPLE_RATE * 4 * 31; // 31 s of float32, above VOICE_MAX_SECONDS
+export const LANGUAGES = ["ja", "zh"]; // Whisper language codes this service accepts
 
 export function defaultModelDir() {
   return (
@@ -31,8 +34,8 @@ export function defaultModelDir() {
   );
 }
 
-/** Load Whisper once; returns transcribe(Float32Array) -> string. */
-export function loadRecognizer(modelDir = defaultModelDir()) {
+/** Load Whisper once for one language; returns transcribe(Float32Array) -> string. */
+export function loadRecognizer(modelDir = defaultModelDir(), language = "ja") {
   const sherpa = require("sherpa-onnx");
   const recognizer = sherpa.createOfflineRecognizer({
     featConfig: { sampleRate: SAMPLE_RATE, featureDim: 80 },
@@ -40,7 +43,7 @@ export function loadRecognizer(modelDir = defaultModelDir()) {
       whisper: {
         encoder: path.join(modelDir, "base-encoder.int8.onnx"),
         decoder: path.join(modelDir, "base-decoder.int8.onnx"),
-        language: "ja",
+        language,
         task: "transcribe",
         tailPaddings: -1,
       },
@@ -84,7 +87,16 @@ function json(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
-/** The HTTP handler; `transcribe` is injectable so tests need no model. */
+/** One recogniser per language, created on first use; returns transcribe(pcm, language). */
+export function lazyRecognizers(load = loadRecognizer) {
+  const loaded = new Map();
+  return (pcm, language) => {
+    if (!loaded.has(language)) loaded.set(language, load(defaultModelDir(), language));
+    return loaded.get(language)(pcm);
+  };
+}
+
+/** The HTTP handler; `transcribe(pcm, language)` is injectable so tests need no model. */
 export function createServer(transcribe) {
   return http.createServer(async (req, res) => {
     try {
@@ -96,11 +108,14 @@ export function createServer(transcribe) {
         res.writeHead(200, { "Content-Type": "application/octet-stream" });
         return res.end(Buffer.from(samples.buffer, samples.byteOffset, samples.byteLength));
       }
-      if (req.method === "POST" && req.url === "/transcribe") {
+      const url = new URL(req.url, "http://localhost");
+      if (req.method === "POST" && url.pathname === "/transcribe") {
+        const language = url.searchParams.get("language") || "ja";
         const body = await readBody(req, MAX_PCM_BYTES);
+        if (!LANGUAGES.includes(language)) return json(res, 400, { error: "unsupported language" });
         if (!body.length || body.length % 4) return json(res, 400, { error: "expected float32 PCM" });
         const pcm = new Float32Array(body.buffer.slice(body.byteOffset, body.byteOffset + body.length));
-        return json(res, 200, { text: transcribe(pcm), model: MODEL_NAME });
+        return json(res, 200, { text: transcribe(pcm, language), model: MODEL_NAME, language });
       }
       return json(res, 404, { error: "not found" });
     } catch (error) {
@@ -115,8 +130,8 @@ export function createServer(transcribe) {
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const port = Number(process.argv[2] || process.env.ASR_PORT || 8002);
   const started = performance.now();
-  const transcribe = loadRecognizer();
-  transcribe(new Float32Array(SAMPLE_RATE)); // warm up on 1 s of silence
+  const transcribe = lazyRecognizers();
+  transcribe(new Float32Array(SAMPLE_RATE), "ja"); // load Japanese and warm up on 1 s of silence
   createServer(transcribe).listen(port, "127.0.0.1", () => {
     const ms = Math.round(performance.now() - started);
     console.log(`ASR (${MODEL_NAME}) on 127.0.0.1:${port} (localhost only), ready in ${ms} ms.`);

@@ -75,13 +75,14 @@ def _float32_bytes(samples) -> bytes:
     return pcm.tobytes()
 
 
-def _service_post(path: str, body: bytes, timeout: float):
+def _service_post(path: str, body: bytes, timeout: float, params: dict | None = None):
     import requests
 
     try:
         return requests.post(
             f"{settings.VOICE_ASR_URL.rstrip('/')}{path}",
             data=body,
+            params=params,
             headers={"Content-Type": "application/octet-stream"},
             timeout=timeout,
         )
@@ -123,8 +124,10 @@ class ServiceASR:
         except (requests.RequestException, ValueError, KeyError) as exc:
             raise VoiceUnavailable("The speech service is not running.") from exc
 
-    def transcribe(self, samples) -> str:
-        response = _service_post("/transcribe", _float32_bytes(samples), timeout=60)
+    def transcribe(self, samples, language: str = "ja") -> str:
+        response = _service_post(
+            "/transcribe", _float32_bytes(samples), timeout=60, params={"language": language}
+        )
         if response.status_code != 200:
             raise VoiceUnavailable(f"Speech service error {response.status_code}.")
         return str(response.json().get("text", "")).strip()
@@ -201,14 +204,14 @@ class WhisperASR:
         self.processor = WhisperProcessor.from_pretrained(self.model_id)
         self.model = WhisperForConditionalGeneration.from_pretrained(self.model_id).eval()
 
-    def transcribe(self, samples) -> str:
+    def transcribe(self, samples, language: str = "ja") -> str:
         import numpy as np
 
         audio = np.asarray(samples, dtype=np.float32)
         with self._lock, self._torch.inference_mode():
             features = self.processor(audio, sampling_rate=SAMPLE_RATE, return_tensors="pt")
             ids = self.model.generate(
-                features.input_features, language="ja", task="transcribe", max_new_tokens=96
+                features.input_features, language=language, task="transcribe", max_new_tokens=96
             )
         return self.processor.batch_decode(ids, skip_special_tokens=True)[0].strip()
 
@@ -221,8 +224,10 @@ class FakeASR:
 
     def __init__(self):
         self.texts: list[str] = []
+        self.languages: list[str] = []  # the language of each call, for tests
 
-    def transcribe(self, samples) -> str:
+    def transcribe(self, samples, language: str = "ja") -> str:
+        self.languages.append(language)
         return self.texts.pop(0) if self.texts else self.text
 
 
@@ -299,8 +304,20 @@ def decode_upload(data: bytes) -> Timed:
     return timed
 
 
-def transcribe(samples) -> Timed:
-    return _timed(asr().transcribe, samples)
+def asr_language(level: str) -> str:
+    """The Whisper language for a level's pack, if the ASR service offers it; else Japanese.
+
+    The service accepts the languages in VOICE_ASR_LANGUAGES (ja, zh: ADR-016, L-27);
+    other packs keep the earlier Japanese behaviour until their speech input is added.
+    """
+    from core import languages
+
+    language = languages.for_level(level).asr_language
+    return language if language in settings.VOICE_ASR_LANGUAGES else "ja"
+
+
+def transcribe(samples, language: str = "ja") -> Timed:
+    return _timed(asr().transcribe, samples, language)
 
 
 def synthesize(text: str) -> Timed:

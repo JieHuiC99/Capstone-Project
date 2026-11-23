@@ -30,8 +30,9 @@ def service(monkeypatch, settings):
     calls = []
     replies = {}
 
-    def post(url, data=None, headers=None, timeout=None):
+    def post(url, data=None, headers=None, timeout=None, params=None):
         calls.append(("POST", url, data, timeout))
+        replies.setdefault("_params", []).append(params)
         reply = replies[url.rsplit("/", 1)[-1]]
         if isinstance(reply, Exception):
             raise reply
@@ -100,6 +101,21 @@ def test_FR_VOICE_01_service_asr_sends_pcm_and_names_the_model(service):
     _, url, body, timeout = calls[-1]
     assert url.endswith("/transcribe") and timeout == 60
     assert body == array("f", [0.25, -0.25]).tobytes()
+
+
+def test_FR_AR_03_service_asr_sends_the_requested_language(service):
+    calls, replies = service
+    replies["health"] = FakeResponse(200, payload={"status": "ok", "model": "wasm:whisper-base"})
+    replies["transcribe"] = FakeResponse(200, payload={"text": "你好", "model": "x"})
+
+    assert engines.ServiceASR().transcribe([0.0], "zh") == "你好"
+    assert replies["_params"][-1] == {"language": "zh"}
+
+
+def test_FR_AR_03_asr_language_follows_the_pack_where_the_service_offers_it():
+    assert engines.asr_language("N5") == "ja"
+    assert engines.asr_language("H1") == "zh"
+    assert engines.asr_language("K1") == "ja"  # Korean speech input not offered yet (L-27)
 
 
 def test_FR_VOICE_01_service_error_during_transcription(service):
