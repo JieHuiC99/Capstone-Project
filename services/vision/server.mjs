@@ -26,7 +26,7 @@ import { fileURLToPath } from "node:url";
 import { CropError } from "./clip.mjs";
 import { MODELS } from "./detect.mjs";
 import { decodeJpeg, ImageError } from "./image.mjs";
-import { createLazy } from "./lazy.mjs";
+import { createLazy } from "../shared/lazy.mjs";
 import { spawnModel } from "./model-worker.mjs";
 
 export const MAX_FRAME_BYTES = 500_000; // same limit as AR_MAX_FRAME_BYTES in Django

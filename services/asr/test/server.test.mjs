@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 
 import { decodeToSamples, parseWav, resample, SAMPLE_RATE } from "../audio.mjs";
-import { createServer, lazyRecognizers, MODEL_NAME } from "../server.mjs";
+import { multiLanguage, recognizerConfig } from "../recognizer.mjs";
+import { createServer, MODEL_NAME } from "../server.mjs";
 
 function wav(samples, rate, channels = 1) {
   const data = Buffer.alloc(samples.length * 2);
@@ -90,16 +91,60 @@ test("transcribe rejects a language the service does not offer", async () => {
   assert.equal(response.status, 400);
 });
 
-test("each language's recogniser is loaded once, on first use", () => {
-  const loads = [];
-  const transcribe = lazyRecognizers((_dir, language) => {
-    loads.push(language);
-    return () => language;
-  });
+/** A stub sherpa-onnx recogniser that "transcribes" its current Whisper language. */
+function stubRecognizer(log) {
+  return (config) => {
+    log.push(`create:${config.modelConfig.whisper.language}`);
+    let language = config.modelConfig.whisper.language;
+    return {
+      setConfig(next) {
+        language = next.modelConfig.whisper.language;
+        log.push(`switch:${language}`);
+      },
+      createStream: () => ({ acceptWaveform() {}, free: () => log.push("free") }),
+      decode() {},
+      getResult: () => ({ text: ` ${language} ` }),
+    };
+  };
+}
+
+test("NFR_RES_01 one recogniser serves ja and zh, switching only on a language change", () => {
+  const log = [];
+  const transcribe = multiLanguage(stubRecognizer(log), "/models");
   assert.equal(transcribe(new Float32Array(1), "ja"), "ja");
   assert.equal(transcribe(new Float32Array(1), "ja"), "ja");
   assert.equal(transcribe(new Float32Array(1), "zh"), "zh");
-  assert.deepEqual(loads, ["ja", "zh"]);
+  assert.equal(transcribe(new Float32Array(1), "zh"), "zh");
+  assert.equal(transcribe(new Float32Array(1), "ja"), "ja");
+  const lifecycle = log.filter((entry) => entry !== "free");
+  assert.deepEqual(lifecycle, ["create:ja", "switch:zh", "switch:ja"], "one model, never reloaded");
+  assert.equal(log.filter((entry) => entry === "free").length, 5, "every stream is freed");
+});
+
+test("NFR_RES_01 recogniser config points at the Whisper base int8 files", () => {
+  const config = recognizerConfig("/models", "zh");
+  assert.equal(config.modelConfig.whisper.language, "zh");
+  assert.match(config.modelConfig.whisper.encoder, /base-encoder\.int8\.onnx$/);
+  assert.equal(config.modelConfig.numThreads, 1);
+});
+
+test("NFR_RES_01 health reports whether Whisper is loaded", async () => {
+  const lazyServer = createServer(() => "x", () => false);
+  await new Promise((resolve) => lazyServer.listen(0, "127.0.0.1", resolve));
+  const url = `http://127.0.0.1:${lazyServer.address().port}/health`;
+  const body = await (await fetch(url)).json();
+  lazyServer.close();
+  assert.equal(body.loaded, false);
+});
+
+test("transcribe waits for an asynchronous recogniser (worker)", async () => {
+  const asyncServer = createServer(async (_pcm, language) => `async ${language}`);
+  await new Promise((resolve) => asyncServer.listen(0, "127.0.0.1", resolve));
+  const url = `http://127.0.0.1:${asyncServer.address().port}/transcribe?language=zh`;
+  const response = await fetch(url, { method: "POST", body: new Float32Array(4) });
+  const body = await response.json();
+  asyncServer.close();
+  assert.equal(body.text, "async zh");
 });
 
 test("transcribe rejects a body that is not float32", async () => {

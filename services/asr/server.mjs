@@ -5,65 +5,30 @@
 // has nothing to block (ADR-006). It listens on 127.0.0.1 only, like Ollama, so no firewall
 // rule is involved. Audio is processed in memory and never written to disk (NFR-PRIV-01).
 //
-//   GET  /health      -> {status, model}
+//   GET  /health      -> {status, model, loaded}
 //   POST /decode      body: upload bytes (m4a/AAC or WAV) -> float32 LE PCM, 16 kHz mono
 //   POST /transcribe  body: float32 LE PCM, 16 kHz mono  -> {text, model, language}
-//                     ?language=ja|zh (default ja). Each language's recogniser is loaded on its
-//                     first request, so a Japanese-only demo pays no extra RAM (L-27, ADR-016).
+//                     ?language=ja|zh (default ja). One recogniser switches language per
+//                     request (recognizer.mjs), so Mandarin costs no extra RAM (L-27).
 //
-// Usage: node server.mjs [port]   (env ASR_MODEL_DIR, default ~/.cache/capstone/sherpa-onnx-whisper-base)
+// RAM budget (Workstream R): Whisper loads on the first /transcribe in a worker thread, which
+// ends after ASR_IDLE_MIN idle minutes (default 5; 0 keeps it loaded); the next request loads
+// it again (about 1 s).
+//
+// Usage: node server.mjs [port]   (env ASR_MODEL_DIR, default ~/.cache/capstone/sherpa-onnx-whisper-base;
+//                                  ASR_IDLE_MIN)
 import http from "node:http";
-import os from "node:os";
 import path from "node:path";
-import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
+import { createLazy } from "../shared/lazy.mjs";
 import { AudioError, decodeToSamples, SAMPLE_RATE } from "./audio.mjs";
+import { LANGUAGES, MODEL_NAME } from "./recognizer.mjs";
 
-const require = createRequire(import.meta.url);
+export { defaultModelDir, LANGUAGES, loadRecognizer, MODEL_NAME } from "./recognizer.mjs";
 
-export const MODEL_NAME = "sherpa-onnx-wasm:whisper-base-int8";
 const MAX_UPLOAD_BYTES = 2_000_000; // same limit as VOICE_MAX_UPLOAD_BYTES
 const MAX_PCM_BYTES = SAMPLE_RATE * 4 * 31; // 31 s of float32, above VOICE_MAX_SECONDS
-export const LANGUAGES = ["ja", "zh"]; // Whisper language codes this service accepts
-
-export function defaultModelDir() {
-  return (
-    process.env.ASR_MODEL_DIR ||
-    path.join(os.homedir(), ".cache", "capstone", "sherpa-onnx-whisper-base")
-  );
-}
-
-/** Load Whisper once for one language; returns transcribe(Float32Array) -> string. */
-export function loadRecognizer(modelDir = defaultModelDir(), language = "ja") {
-  const sherpa = require("sherpa-onnx");
-  const recognizer = sherpa.createOfflineRecognizer({
-    featConfig: { sampleRate: SAMPLE_RATE, featureDim: 80 },
-    modelConfig: {
-      whisper: {
-        encoder: path.join(modelDir, "base-encoder.int8.onnx"),
-        decoder: path.join(modelDir, "base-decoder.int8.onnx"),
-        language,
-        task: "transcribe",
-        tailPaddings: -1,
-      },
-      tokens: path.join(modelDir, "base-tokens.txt"),
-      numThreads: 1, // the WebAssembly build is single-threaded
-      provider: "cpu",
-      debug: 0,
-    },
-  });
-  return (samples) => {
-    const stream = recognizer.createStream();
-    try {
-      stream.acceptWaveform(SAMPLE_RATE, samples);
-      recognizer.decode(stream);
-      return recognizer.getResult(stream).text.trim();
-    } finally {
-      stream.free();
-    }
-  };
-}
 
 function readBody(req, limit) {
   return new Promise((resolve, reject) => {
@@ -87,21 +52,17 @@ function json(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
-/** One recogniser per language, created on first use; returns transcribe(pcm, language). */
-export function lazyRecognizers(load = loadRecognizer) {
-  const loaded = new Map();
-  return (pcm, language) => {
-    if (!loaded.has(language)) loaded.set(language, load(defaultModelDir(), language));
-    return loaded.get(language)(pcm);
-  };
-}
-
-/** The HTTP handler; `transcribe(pcm, language)` is injectable so tests need no model. */
-export function createServer(transcribe) {
+/**
+ * The HTTP handler. `transcribe(pcm, language)` returns (a promise of) the text and is
+ * injectable so tests need no model; `loaded()` optionally reports whether Whisper is in RAM.
+ */
+export function createServer(transcribe, loaded = null) {
   return http.createServer(async (req, res) => {
     try {
       if (req.method === "GET" && req.url === "/health") {
-        return json(res, 200, { status: "ok", model: MODEL_NAME });
+        const body = { status: "ok", model: MODEL_NAME };
+        if (loaded) body.loaded = loaded();
+        return json(res, 200, body);
       }
       if (req.method === "POST" && req.url === "/decode") {
         const samples = await decodeToSamples(new Uint8Array(await readBody(req, MAX_UPLOAD_BYTES)));
@@ -115,7 +76,8 @@ export function createServer(transcribe) {
         if (!LANGUAGES.includes(language)) return json(res, 400, { error: "unsupported language" });
         if (!body.length || body.length % 4) return json(res, 400, { error: "expected float32 PCM" });
         const pcm = new Float32Array(body.buffer.slice(body.byteOffset, body.byteOffset + body.length));
-        return json(res, 200, { text: transcribe(pcm, language), model: MODEL_NAME, language });
+        const text = await transcribe(pcm, language);
+        return json(res, 200, { text, model: MODEL_NAME, language });
       }
       return json(res, 404, { error: "not found" });
     } catch (error) {
@@ -128,12 +90,21 @@ export function createServer(transcribe) {
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  const { spawnRecognizer } = await import("./model-worker.mjs");
   const port = Number(process.argv[2] || process.env.ASR_PORT || 8002);
-  const started = performance.now();
-  const transcribe = lazyRecognizers();
-  transcribe(new Float32Array(SAMPLE_RATE), "ja"); // load Japanese and warm up on 1 s of silence
-  createServer(transcribe).listen(port, "127.0.0.1", () => {
-    const ms = Math.round(performance.now() - started);
-    console.log(`ASR (${MODEL_NAME}) on 127.0.0.1:${port} (localhost only), ready in ${ms} ms.`);
+  const idleMin = Number(process.env.ASR_IDLE_MIN ?? 5);
+  const whisper = createLazy({
+    load: spawnRecognizer,
+    unload: (worker) => worker.terminate(),
+    idleMs: idleMin * 60_000,
+    onChange: (event) => console.log(`Whisper ${event}`),
+  });
+  const transcribe = (pcm, language) => whisper.use((worker) => worker.call({ pcm, language }));
+  createServer(transcribe, () => whisper.isLoaded()).listen(port, "127.0.0.1", () => {
+    const unload = idleMin > 0 ? `unloaded after ${idleMin} min idle` : "kept loaded";
+    console.log(
+      `ASR (${MODEL_NAME}) on 127.0.0.1:${port} (localhost only). ` +
+        `Whisper loads on the first request and is ${unload}.`,
+    );
   });
 }

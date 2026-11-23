@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { createLazy } from "../lazy.mjs";
+import { createLazy } from "../../shared/lazy.mjs";
 
 function fakeClock() {
   let now = 0;
