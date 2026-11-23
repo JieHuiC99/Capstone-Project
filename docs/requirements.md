@@ -1,6 +1,6 @@
 # Requirements Baseline
 
-> **Status: DRAFT v0.12 (13 Nov 2026). Not yet agreed with the supervisor.**
+> **Status: DRAFT v0.13 (23 Nov 2026). Not yet agreed with the supervisor.**
 > This is the list that Verification & Validation is measured against. Once
 > agreed, changes are recorded in the change log at the bottom.
 
@@ -127,12 +127,25 @@ motivates the requirement.
 | FR-TUTOR-03 | Tutor directory and lesson requests, without payment. | Could | Listed tutors (demo profiles marked) can be requested for a lesson; the fee is shown but no payment is taken and no payment details are asked for; tutors accept or decline their own requests. | 1.6 |
 | FR-VOICE-06 | Shadowing practice. | Could | Recording starts after the sentence is spoken and stops after a time set by its length; three scored rounds per sentence; attempts are stored as shadowing and count towards the speaking skill. | 2.5.7 |
 
+### Camera AR *(added 23 Nov, pending supervisor; ADR-016, Q16)*
+
+"Camera-based AR": tags follow object detections on snapshots taken about once a second; there
+is no surface tracking. Off by default (`VISION_AR_ENABLED`); the app hides the entry when it is
+off and explains a denied camera permission.
+
+| ID | Requirement | Priority | Acceptance criterion | Prop. |
+|---|---|---|---|---|
+| FR-AR-01 | **Look & label.** The camera labels detected objects with the word in the learner's current language, marked new / learning / known for this learner; tapping a tag speaks it (phone TTS, existing voice selection) and adds a card if none exists. | Could | Each mapped detection at or above the confidence threshold (0.5) returns the pack's item; unmapped classes and the person class are never labelled; tags are placed inside the object's box on the preview (cover mapping, unit-tested); a tap creates exactly one card (no duplicate); only the caller's card states are used; an item that is not an AR object in the caller's language is 404. | 2.5 (multimodal input); Ibrahim et al. (2018) |
+| FR-AR-02 | **Lotl's hunt.** Lotl asks the learner to find objects whose words are due or most at risk; finding one counts as an FSRS review. | Could | Targets come only from the caller's due, then lowest-retrievability, recognition cards that have a mapping (not suspended); found without hint = Good, found after hint = Hard, gave up = Again, skip = no review; "found" is accepted only if the server detected that object for this learner in the last 30 s (else 409); the rating goes through the single-transaction `select_for_update` path and appends exactly one review log with source `ar` (equal to py-fsrs); another user's card is 404; a resent result is applied once. | 2.5.6.2 |
+| FR-AR-03 | **Say it to catch it.** A tag's word is hidden; the learner says it; the existing ASR and the pack's FR-VOICE-03 scoring mark it, then the word is revealed. | Could | Offered for Japanese (kana-normalised CER) and Mandarin (toneless-pinyin CER), with the pack's ASR language passed to the service; other languages get 400 and the mic is hidden; stored as a voice attempt of kind `ar` with per-stage latency; removed by "Delete voice data". | 2.5.7 |
+
 ## Non-functional requirements
 
 | ID | Requirement | Priority | Acceptance criterion | Prop. |
 |---|---|---|---|---|
 | NFR-PERF-01 | Voice round-trip ≤ 5 s (target 3–5 s), end of utterance to feedback. | Must | Over ≥ 30 utterances on a named mid-range Android phone, p50 and p90 are reported per stage (upload, ASR, dialogue, TTS) and in total; p50 ≤ 5 s. | 3.7.3 |
 | NFR-PERF-02 | TTS synthesis latency reported separately. | Should | TTS p50/p90 per utterance reported (Objective 3 names "TTS latency"). | 1.4, 2.5.6.1 |
+| NFR-PERF-04 | Camera-AR detection latency. *(Added 23 Nov, ADR-016.)* | Could | Over ≥ 30 frames on a named Android phone, with the laptop on mains power, p50 and p90 of upload, decode, detect and total (snapshot taken -> tags shown) are reported (`eval/ar_latency.py`); target p50 total ≤ 1.0 s. Laptop spike (23 Nov, mains): YOLOX-Nano p50 38 ms inference + ~40 ms decode. | 3.7.3 |
 | NFR-PERF-03 | Responsive non-voice API. | Should | p95 < 500 ms for profile, queue and rating endpoints under normal single-user LAN load. | 3.7.3 |
 | NFR-ACC-01 | ASR accuracy on learner speech measured. | Must | Kana-normalised CER reported overall and by proficiency, with n; discussed against published Whisper Japanese results (Radford et al., 2023). | 2.5.6.1, 3.6.2 |
 | NFR-ACC-02 | TTS naturalness rated by users. | Should | Mean opinion score (1–5) from UAT participants reported with n and SD (requires adding a MOS item to the questionnaire; see Q7). | 2.5.6.1, 3.6.4 |
@@ -142,6 +155,7 @@ motivates the requirement.
 | NFR-SEC-02 | No secrets in the client or the repository; TLS outside local development. | Must | Repository history contains no secrets; the app bundle contains only `EXPO_PUBLIC_` values; every non-local endpoint uses HTTPS. | 3.4 |
 | NFR-SEC-03 | App tables cannot be reached through the Supabase Data API with the publishable key. | Must | RLS is enabled on every app table and anon/authenticated grants are revoked; a direct Data API request with the publishable key returns no rows (TC-SEC-03). | 3.4 (corrected; ADR-001) |
 | NFR-PRIV-01 | Voice data kept only as long as needed; deleted on request; consent captured. | Must | Retention period documented and enforced; deletion verified (FR-PRIV-01); consent recorded before any UAT recording. | 3.4, 3.7.4 |
+| NFR-PRIV-02 | Camera frames are never stored. *(Added 23 Nov, ADR-016.)* | Could | A test proves that no table, log, cache entry or file contains a frame's bytes; frames > 500 KB get 413 before parsing; each learner is rate-limited (default 90 frames/min, 429); the phone deletes each snapshot after upload; the consent form and UAT information sheet mention camera use; only timings and the device model are kept per frame (`ar_frames`). | 3.4, 3.7.4 |
 | NFR-USAB-01 | Usability measured with the System Usability Scale. | Must | Mean SUS reported with n, SD and 95% CI and compared with the benchmarks 70.09 (educational technology) and 73.62 (mobile apps) from Vlachogianni & Tselios (2022). | 2.5.6.3, 3.7.4 |
 | NFR-COST-01 | Zero recurring cost. | Must | Every component is free/open-source and runs without a paid plan or usage-capped service (see Q4). | Table 3.2 |
 | NFR-COMPAT-01 | Runs on a mid-range Android phone. | Must | All Must requirements pass on a named Android device (model and OS version recorded in the test log). | 3.7.3 |
@@ -192,6 +206,12 @@ motivates the requirement.
    taken; directory tutors are fictional demo profiles.
 15. **Past papers (ADR-014).** Do you agree with the bring-your-own approach (links to the
    official papers; only the learner's answers are stored) rather than embedding papers?
+16. **Camera AR scope and ethics (ADR-016).** The proposal does not mention AR or the camera. Do you
+   agree to camera-based AR (FR-AR-01..03, NFR-PRIV-02, NFR-PERF-04) as a Could-level addition,
+   demonstrated and timed, but outside the evaluated core? On ethics: snapshots may show
+   bystanders, so frames are never stored, people are never labelled (the person class is not
+   mapped), and the consent form gains a camera item. Should UAT sessions use AR only in a
+   controlled room with no bystanders?
 
 ## Change log
 
@@ -199,6 +219,7 @@ motivates the requirement.
 |---|---|---|
 | 0.1 | 14 Oct 2026 | First draft from the CP1 proposal and the kickoff seed list. |
 | 0.2 | 28 Oct 2026 | FR-AUTH-01 reset uses an emailed code; questions 10 (UAT email) and 11 (ADR-003 stack changes) added. |
+| 0.13 | 23 Nov 2026 | Added Could requirements FR-AR-01..03 (camera AR: look & label, Lotl's hunt, say it to catch it), NFR-PRIV-02 (camera frames never stored) and NFR-PERF-04 (AR detection latency), requested by the developer; ADR-016; supervisor question Q16. FR-AR-03 uses each pack's own FR-VOICE-03 scoring, not kana CER for every language; the ASR service now takes a per-request language (ja, zh). |
 | 0.12 | 13 Nov 2026 | Added Could requirements FR-LANG-05 (switch languages on Home), FR-FSRS-07..13 (deck options, interval preview, browser and card info, leeches, custom study, Anki import/export, card types), FR-DASH-04 (heatmap), FR-READ-01 (reading and mining), FR-CERT-03 (bring-your-own past papers), FR-CERT-04 (exam-date planner), FR-TUTOR-01..03 (tutors, no payments) and FR-VOICE-06 (shadowing), requested by the developer; ADR-013..015; supervisor questions Q14–Q15. |
 | 0.11 | 12 Nov 2026 | The app is named Lotl (ADR-012); the whole interface uses the Lotl pink palette with contrast checked by a test; FR-UI-03 mascot is now the Lotl axolotl (image poses) instead of the SVG rice ball. |
 | 0.10 | 12 Nov 2026 | Added Could requirements FR-FSRS-06 (mistakes become reviews), FR-CHAT-05 (memory-aware chat partner), FR-DASH-03 (learner model), FR-LANG-01..04 (language packs: architecture, Korean, Mandarin, English) and NFR-EVAL-02 (controlled FSRS vs Leitner study, off by default), requested by the developer; pending supervisor (Q12, Q13). ADR-010, ADR-011. |

@@ -101,11 +101,33 @@ Whisper base (int8 ONNX) and the AAC decoder run as **WebAssembly** inside Node,
 cd services\asr
 npm ci --ignore-scripts
 npm run fetch-model     # ~160 MB once, to ~/.cache/capstone, checksums verified
-npm test                # 9 tests, no model needed
+npm test                # 12 tests, no model needed
 node server.mjs 8002    # then start Django with VOICE_ASR_ENABLED=true
 ```
 
 `python manage.py sac_check` also checks the modules the running service has loaded.
+
+The service takes `?language=ja|zh` per request (Japanese is loaded at start, Mandarin on first use).
+
+### Camera AR: local object-detection service (ADR-016)
+
+Look & label, Lotl's hunt and Say it (FR-AR-01..03) send a small camera snapshot about once a
+second. YOLOX-Nano runs as **WebAssembly** (onnxruntime-web) in `services/vision`, listening on
+127.0.0.1 only. Frames are processed in memory and never stored (NFR-PRIV-02). Off by default;
+`scripts/demo.ps1` switches it on when the model is present (`-NoAR` keeps it off). By hand:
+
+```powershell
+cd services\vision
+npm ci --ignore-scripts
+npm run fetch-model     # all candidates (63 MB) or `node fetch-model.mjs yolox-nano` (3.7 MB)
+npm test                # 16 tests, no model needed
+node server.mjs 8003    # then start Django with VISION_AR_ENABLED=true
+```
+
+Run the laptop on mains power: on battery, detection was about 8× slower (ADR-016).
+Spike: `node eval/vision_spike.mjs` (photos for the accuracy check go in git-ignored
+`eval/raw/ar_photos/` with labels in `eval/raw/ar_labels.csv`). Phone latency:
+`python eval/ar_latency.py` after an AR session.
 
 ### Server speech and in-process voice (optional dependencies, ADR-005)
 

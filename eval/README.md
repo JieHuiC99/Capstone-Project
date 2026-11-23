@@ -10,6 +10,8 @@ script in this folder.
 | Voice round-trip latency, per stage and total (p50/p90) | NFR-PERF-01/02 | `results/voice_latency_<kind>.csv` (`voice_latency.py`, from the app's `voice_attempts`) |
 | FSRS measured retention vs desired retention, with calibration | NFR-EVAL-01 | `results/fsrs_retention.csv`, `results/fsrs_calibration.csv` (`fsrs_retention.py`) |
 | System Usability Scale (SUS) summary | NFR-USAB-01 | `results/sus_summary.csv` (`sus_summary.py`, from `data/sus_responses.csv`) |
+| Camera-AR detection latency: upload, decode, detect, total (p50/p90) | NFR-PERF-04 | `results/ar_latency.csv` (`ar_latency.py`, from the app's `ar_frames`; laptop on mains power) |
+| Camera-AR detector spike: load, p50/p90 inference, RAM, recall on own photos | ADR-016 | `results/ar_detector_spike.csv` (`vision_spike.mjs`; photos in git-ignored `raw/`) |
 | Non-voice API latency (p50/p95) | NFR-PERF-03 | `results/api_latency.csv` (`api_latency.py`, test account only) |
 | Free-text answer scoring vs human judgement | FR-CERT-02 | `results/cert_similarity_probe.csv`, `results/cert_similarity.csv` (`cert_similarity.py`) |
 | Secrets in history, mobile env and app bundle | NFR-SEC-02 | `results/security_scan.csv` (`security_scan.py --bundle <export dir>`) |

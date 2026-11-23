@@ -64,6 +64,12 @@ export default function ConsentScreen() {
         />
       </View>
 
+      <Body>
+        Camera AR (Learn → Look &amp; label) is optional and asks for the camera only when you open it.
+        Small snapshots go to the researcher&apos;s laptop to label objects and are never stored;
+        people are never labelled (consent form item 9).
+      </Body>
+
       <ErrorMessage message={error} />
       <Button title="I agree" onPress={agree} loading={busy} />
       <LinkText title="Not now (sign out)" onPress={() => void supabase.auth.signOut({ scope: "local" })} />

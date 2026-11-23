@@ -1,7 +1,9 @@
 # ADR-016: Camera-based AR with object detection in WebAssembly, in a local Node service
 
-- **Status:** Proposed (2026-11-23). Detector spike done; the accuracy smoke test on the developer's
-  own photos is still to run. Scope addition: supervisor approval pending (Q16).
+- **Status:** Accepted by the developer on 2026-11-23 (the developer asked for all phases to be
+  finished without further approval gates). Supervisor approval pending (Q16, scope addition). The
+  accuracy smoke test on the developer's own photos is still to run; if Nano misses too much, the
+  SSD fallback below replaces it.
 - **Date:** 2026-11-23
 - **Deciders:** Developer; reviewed with supervisor (no)
 - **Related requirements (draft):** FR-AR-01 (Look & label), FR-AR-02 (Lotl's hunt), FR-AR-03 (Say it
@@ -72,7 +74,7 @@
   `eval/raw/`). It reports recall of the labelled classes at score 0.4 and 0.5, and the count of extra
   classes. The columns exist in the CSV.
 
-## Decision (proposed)
+## Decision
 
 1. **`services/vision/`:** a small Node service using only `node:http`.
    - Dependencies, pinned: `onnxruntime-web@1.31.1` (MIT) and `jpeg-js@0.4.4` (BSD-3-Clause), both
@@ -145,8 +147,18 @@
 - **Live:** `GET /health` returned `onnxruntime-web-wasm:yolox-nano@416`; `Get-NetTCPConnection`
   shows port 8003 bound to 127.0.0.1 only; `sac_check` is OK.
 - **Backend:** ruff, `manage.py check` and `pytest` all pass (564 passed, 2 PostgreSQL-only skipped).
-- **To do before Accepted:** the accuracy smoke test on the developer's photos; the supervisor's answer
-  to Q16.
+- **Implementation (23 Nov):**
+  - The Django `ar` app has 39 tests (`tests/test_ar.py`): isolation (404), no duplicate cards,
+    equality with py-fsrs, frames never stored, size and rate limits, and the feature switched off.
+  - The ASR service takes a per-request language (ja, zh).
+  - The app has 19 jest tests (geometry, hunt machine, labels).
+  - A live JPEG went through Django to the running detector and returned 200.
+  - Per-frame timings go to `ar_frames` for `eval/ar_latency.py`.
+- **Still open:**
+  - the accuracy smoke test on the developer's photos;
+  - at least 30 phone frames for NFR-PERF-04;
+  - the phone test cases TC-AR-01..06;
+  - the supervisor's answer to Q16.
 
 ## References
 

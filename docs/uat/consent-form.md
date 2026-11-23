@@ -17,8 +17,9 @@ Please tick each box you agree with.
 | 6 | I agree that anonymous results (totals and averages, never my name) may be used in the project report and presentation. | ☐ |
 | 7 | *(Optional)* I agree to review flashcards for about 5 minutes a day for 7–10 days, and that my review results are used for the memory-retention analysis. | ☐ |
 | 8 | *(Optional)* I agree to be contacted once after the session with a short follow-up question. | ☐ |
+| 9 | *(Optional)* I agree to use camera AR: the phone sends small camera snapshots to the researcher's laptop to label objects. I understand the snapshots are not stored, people are never labelled, and I will point the camera only at the objects provided. | ☐ |
 
-Items 1–6 are needed to take part. Items 7 and 8 are optional.
+Items 1–6 are needed to take part. Items 7, 8 and 9 are optional.
 
 | | Participant | Researcher |
 |---|---|---|

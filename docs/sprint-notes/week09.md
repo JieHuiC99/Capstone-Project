@@ -1,0 +1,96 @@
+# Week 9 (23–29 Nov 2026): camera-based AR
+
+Factual record of work, decisions and problems. Recorded 23 Nov 2026.
+
+## Work done
+
+### Decisions recorded
+- **Scope:** camera AR (FR-AR-01..03, NFR-PRIV-02, NFR-PERF-04) was added as Could requirements at
+  the developer's request.
+  - The proposal does not mention AR or the camera, so the supervisor is asked to approve it in
+    requirements Q16 (scope and camera ethics). Requirements are now DRAFT v0.13.
+- **ADR-016:** object detection runs as WebAssembly (onnxruntime-web 1.31.1, jpeg-js 0.4.4) in a
+  localhost Node service, `services/vision`. The model is YOLOX-Nano at 416 with 4 threads.
+- **Developer's decisions (23 Nov):**
+  - The hunt has a Skip that records no review.
+  - "Found" counts only if the server saw the object in the last 30 s.
+  - Say it is offered for Japanese and Mandarin only.
+  - The COCO person class is never mapped.
+  - The developer asked for Phases 3 and 4 to be completed without stopping at each gate.
+- **New dependencies:**
+  - `expo-camera` ~58.0.14 (MIT, in Expo Go);
+  - `onnxruntime-web` 1.31.1 (MIT);
+  - `jpeg-js` 0.4.4 (BSD-3-Clause).
+  - Ultralytics YOLO was rejected (AGPL-3.0). RT-DETR was rejected (no ready ONNX export; an export
+    needs torch, which SAC blocks).
+
+### Built
+- **`services/vision`:**
+  - `GET /health`, and `POST /detect` (JPEG ≤ 500 KB in, COCO-80 boxes out);
+  - EXIF orientation is applied;
+  - listens on 127.0.0.1:8003 only;
+  - 16 Node tests that need no model;
+  - CI job "Vision service", which also fails if a native `.node` file is installed;
+  - `fetch-model` checks a pinned size and SHA-256 for each model.
+    - SSD hashes match the ONNX Model Zoo LFS values.
+    - YOLOX has no published digest, so its hash was fixed at the first download.
+- **Detector spike** (`eval/vision_spike.mjs` → `eval/results/ar_detector_spike.csv`): 4 models,
+  320/416 input, 1 and 4 threads, 50 runs each, with ASR and qwen2.5:1.5b loaded.
+- **ASR service:** `/transcribe?language=ja|zh`, with each recogniser loaded on first use.
+  - Django passes the pack's `asr_language` where offered.
+  - This closes L-27 for Mandarin only.
+- **Django `ar` app:**
+  - `POST /api/ar/detect/`, `POST /api/ar/cards/`, `GET /api/ar/hunt/`,
+    `POST /api/ar/hunt/<id>/result/` and `POST /api/ar/say/<item_id>/`;
+  - `VISION_AR_ENABLED` (off by default); frame cap 500 KB checked before parsing; per-user limit
+    90 frames/min;
+  - `ReviewLog.source` (`review` / `ar`); voice-attempt kind `ar`;
+  - `ar_frames` (timings and device model only);
+  - `ar_objects.json` per pack, mapping 30 / 13 / 13 / 16 classes (ja / ko / zh / en);
+  - `sac_check` now checks every local service process.
+- **Mobile:**
+  - Learn → Look & label (shown only when `features.ar` is on);
+  - camera permission states (ask, denied with Open settings, feature off);
+  - a capture loop at about 1 fps, one request in flight, paused when unfocused, recording or
+    speaking; each snapshot is deleted after upload;
+  - box-to-preview cover mapping;
+  - hunt state machine with Lotl lines; Say it with the existing recorder.
+  - `scripts/demo.ps1` starts the vision service (`-NoAR`, `-Only vision`) and warns when the laptop
+    is on battery.
+- **Evaluation:** `eval/ar_latency.py` gives p50/p90 of decode, infer, server, phone total and
+  estimated upload from `ar_frames`.
+- **Documents:**
+  - traceability and test cases TC-AR-01..06, TC-PRIV-04;
+  - limitations L-40..L-45, with L-27 now partly mitigated;
+  - UAT information sheet and consent item 9 (optional camera AR), plus a camera note on the in-app
+    consent screen;
+  - cost inventory; README.
+
+## Measurements (23 Nov 2026)
+- **Spike** (mains power, ASR and Qwen loaded): YOLOX-Nano 416, 4 threads.
+  - Inference p50 38 ms / p90 57 ms; load 435 ms; process RSS 251 MB.
+  - System memory in use during the runs: 6.7–7.3 of 7.71 GB.
+- **SSD-MobileNetV1-int8** at 416 with 4 threads: inference p50 72 ms, load about 18 s.
+- **Battery power:** the same YOLOX-Nano configuration gave p50 306 ms, and JPEG decode rose from about
+  40 to 85–260 ms, with the CPU otherwise idle (BatteryStatus 1, 92%).
+- **Live round trip:** a JPEG through Django to the running vision service returned 200 (opt-in test
+  `test_FR_AR_01_live_round_trip_through_the_vision_service`).
+- **`sac_check`:** 106 native files, all signed, with both services running. Port 8003 is bound to
+  127.0.0.1 only.
+- **Tests:**
+  - backend 605 passed, 3 skipped (2 PostgreSQL-only, 1 opt-in live test);
+  - ASR service 12; vision service 16;
+  - mobile: the 19 new tests pass, and the earlier full run had 163 passing;
+  - `tsc --noEmit` clean.
+
+## Problems
+- **Battery power:** detection speed depends heavily on the laptop's power source, so demos and the
+  NFR-PERF-04 measurement need mains power.
+- **expo-doctor:** reports 16 Expo patch updates. They were outstanding before this work, and
+  expo-camera is not among them.
+- **`npx expo lint`:** installs ESLint and a config on first use, because the project has no ESLint
+  installed. It was undone; lint has not run.
+- **The local SQLite database** has not been migrated yet, so `eval/ar_latency.py` stops at the
+  missing `ar_frames` table. `scripts/demo.ps1 -Prepare` runs the migrations.
+- **Accuracy:** the accuracy smoke test on the developer's own photos and the phone tests
+  (TC-AR-01..06, TC-PRIV-04) have not been run yet.

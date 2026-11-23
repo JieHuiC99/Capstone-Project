@@ -29,10 +29,15 @@ Checked 10 Nov 2026:
 | sherpa-onnx (WebAssembly) | 2.0.1 | Whisper inference (ADR-008) | Apache-2.0 | Free | — |
 | @audio/aac-decode (FAAD2, WebAssembly) | 1.0.2 | AAC decoding | GPL-2.0 | Free | Copyleft: fine for this non-distributed prototype; a distributed build would need GPL-compatible terms or another decoder |
 | Whisper base weights (OpenAI; sherpa-onnx int8 export) | — | Speech recognition | MIT | Free | — |
+| onnxruntime-web (WebAssembly) | 1.31.1 | Object detection for camera AR (ADR-016) | MIT | Free | — (WebAssembly only; no native `.node` files, checked in CI) |
+| jpeg-js | 0.4.4 | JPEG decoding in the vision service | BSD-3-Clause | Free | — (pure JavaScript) |
+| YOLOX-Nano weights (Megvii, ONNX release 0.1.1rc0) | — | Camera-AR detector | Apache-2.0 | Free | Trained on COCO (annotations CC BY 4.0; images under Flickr terms), L-41 |
+| SSD-MobileNetV1-12 weights (ONNX Model Zoo), spike only | — | Fallback detector candidate | Apache-2.0 | Free | — |
 | Ollama | — | Local LLM runtime | MIT | Free | — |
 | Qwen2.5-1.5B-Instruct | — | Dialogue model | Apache-2.0 | Free | — (the 3B variant used only in the 6 Nov comparison has the Qwen Research licence) |
 | Piper TTS (optional, off by default) | — | Server speech | Open source (MIT for the original release; check the version installed) | Free | Japanese voice dataset licence to verify before any use beyond the spike |
 | Expo SDK / React Native | 58 / 0.88 | Mobile app | MIT | Free | — |
+| expo-camera | 58.0.14 | Camera preview and snapshots for camera AR (FR-AR-01) | MIT | Free | — (included in Expo Go; approved by the developer, 23 Nov) |
 | expo-document-picker | 58.0.5 | Pick an Anki/CSV file to import (FR-FSRS-12) | MIT | Free | — (approved by the developer, 13 Nov) |
 | react-native-reanimated, react-native-svg, expo-linear-gradient | 4.7 / 15.16 / 58 | Animations, charts, mascot, gradients (ADR-009) | MIT | Free | — |
 | Figtree font (`@expo-google-fonts/figtree`) | 0.4 | Interface typeface | SIL Open Font Licence 1.1 | Free | — |
