@@ -35,6 +35,9 @@ def features(request):
             "server_speech": settings.VOICE_SERVER_TTS_ENABLED,
             "dialogue_model": settings.DIALOGUE_MODEL,
             "free_text_scoring": settings.CERT_SIMILARITY.rsplit(".", 1)[-1],
+            # Camera AR (ADR-016) and the languages whose Say it mode can score speech.
+            "ar": settings.VISION_AR_ENABLED,
+            "ar_say_languages": settings.AR_SAY_LANGUAGES if settings.VOICE_ASR_ENABLED else [],
         }
     )
 

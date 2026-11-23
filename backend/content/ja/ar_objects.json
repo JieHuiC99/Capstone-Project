@@ -1,0 +1,105 @@
+{
+ "detector": "coco80",
+ "source": "Authored for this project from learning/data/n5_vocab.csv",
+ "licence": "Project-authored; same licence as the repository",
+ "note": "COCO-80 class index (YOLOX/SSD output, services/vision/detect.mjs) -> curated vocabulary item key (expression|reading) of this pack. Hand-mapped for this project on 2026-11-23 (ADR-016); no third-party list copied. 'loose' marks an approximate match (a related word rather than the object's exact name). Class 0 (person) is never mapped (ethics, Q16).",
+ "map": {
+  "1": {
+   "key": "自転車|じてんしゃ"
+  },
+  "2": {
+   "key": "車|くるま"
+  },
+  "4": {
+   "key": "飛行機|ひこうき"
+  },
+  "5": {
+   "key": "バス|バス"
+  },
+  "6": {
+   "key": "電車|でんしゃ"
+  },
+  "14": {
+   "key": "鳥|とり"
+  },
+  "15": {
+   "key": "猫|ねこ"
+  },
+  "16": {
+   "key": "犬|いぬ"
+  },
+  "24": {
+   "key": "かばん|かばん",
+   "loose": true
+  },
+  "25": {
+   "key": "傘|かさ"
+  },
+  "26": {
+   "key": "かばん|かばん",
+   "loose": true
+  },
+  "27": {
+   "key": "ネクタイ|ネクタイ"
+  },
+  "40": {
+   "key": "コップ|コップ",
+   "loose": true
+  },
+  "41": {
+   "key": "カップ|カップ"
+  },
+  "42": {
+   "key": "フォーク|フォーク"
+  },
+  "43": {
+   "key": "ナイフ|ナイフ"
+  },
+  "44": {
+   "key": "スプーン|スプーン"
+  },
+  "45": {
+   "key": "茶碗|ちゃわん",
+   "loose": true
+  },
+  "48": {
+   "key": "パン|パン",
+   "loose": true
+  },
+  "56": {
+   "key": "椅子|いす"
+  },
+  "58": {
+   "key": "花|はな",
+   "loose": true
+  },
+  "59": {
+   "key": "ベッド|ベッド"
+  },
+  "60": {
+   "key": "テーブル|テーブル"
+  },
+  "61": {
+   "key": "トイレ|トイレ"
+  },
+  "62": {
+   "key": "テレビ|テレビ"
+  },
+  "67": {
+   "key": "電話|でんわ",
+   "loose": true
+  },
+  "72": {
+   "key": "冷蔵庫|れいぞうこ"
+  },
+  "73": {
+   "key": "本|ほん"
+  },
+  "74": {
+   "key": "時計|とけい"
+  },
+  "75": {
+   "key": "花瓶|かびん"
+  }
+ }
+}

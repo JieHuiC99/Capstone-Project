@@ -130,6 +130,10 @@ class ReviewLog(models.Model):
         GOOD = 3, "Good"
         EASY = 4, "Easy"
 
+    class Source(models.TextChoices):
+        REVIEW = "review", "Review session"
+        AR = "ar", "Camera AR hunt"  # FR-AR-02, ADR-016
+
     user = models.ForeignKey(
         Profile, on_delete=models.CASCADE, db_column="user_id", related_name="review_logs"
     )
@@ -156,6 +160,8 @@ class ReviewLog(models.Model):
     )
     # Set by the app for every rating; makes re-sent offline ratings idempotent (FR-FSRS-05).
     client_review_id = models.UUIDField(null=True, blank=True)
+    # Where the rating came from: a review session, or finding the object in camera AR.
+    source = models.CharField(max_length=8, choices=Source.choices, default=Source.REVIEW)
 
     class Meta:
         db_table = "review_logs"

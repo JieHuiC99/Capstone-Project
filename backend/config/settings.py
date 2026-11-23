@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     "cert",
     "dashboard",
     "tutoring",
+    "ar",
 ]
 
 MIDDLEWARE = [
@@ -152,10 +153,19 @@ VOICE_SERVER_TTS_ENABLED = env.bool("VOICE_SERVER_TTS_ENABLED", default=False)
 VOICE_DECODER = env("VOICE_DECODER", default="voice.engines.ServiceDecoder")
 VOICE_ASR = env("VOICE_ASR", default="voice.engines.ServiceASR")
 VOICE_ASR_URL = env("VOICE_ASR_URL", default="http://127.0.0.1:8002")
+# Whisper languages the ASR service accepts per request (services/asr LANGUAGES; L-27).
+VOICE_ASR_LANGUAGES = ["ja", "zh"]
 VOICE_TTS = env("VOICE_TTS", default="voice.engines.PiperTTS")
-# Camera AR (ADR-016): the local object-detection service (services/vision, WebAssembly,
-# localhost only). The AR endpoints themselves arrive with the `ar` app.
+# Camera AR (ADR-016, FR-AR-01..03): off by default. The detector is the local service
+# services/vision (WebAssembly, localhost only); frames are never stored (NFR-PRIV-02).
+VISION_AR_ENABLED = env.bool("VISION_AR_ENABLED", default=False)
 VISION_URL = env("VISION_URL", default="http://127.0.0.1:8003")
+VISION_DETECTOR = env("VISION_DETECTOR", default="ar.engines.ServiceDetector")
+AR_MAX_FRAME_BYTES = env.int("AR_MAX_FRAME_BYTES", default=500_000)
+AR_MIN_SCORE = env.float("AR_MIN_SCORE", default=0.5)  # confidence threshold for a tag
+AR_RATE = env("AR_RATE", default="90/min")  # per-user frame limit (~1 fps plus slack)
+AR_SEEN_SECONDS = 30  # a hunt "found" counts only if the object was detected this recently
+AR_SAY_LANGUAGES = ["ja", "zh"]  # Say it to catch it (FR-AR-03): packs with speech input
 WHISPER_MODEL = env("WHISPER_MODEL", default="openai/whisper-base")
 PIPER_REPO = "rhasspy/piper-voices"
 PIPER_VOICE = env("PIPER_VOICE", default="ja/ja_JP/hi_fi_captain/medium/ja_JP-hi_fi_captain-medium")
@@ -237,5 +247,6 @@ LOGGING = {
         "learning": {"handlers": ["console"], "level": "INFO"},
         "dialogue": {"handlers": ["console"], "level": "INFO"},
         "voice": {"handlers": ["console"], "level": "INFO"},
+        "ar": {"handlers": ["console"], "level": "INFO"},
     },
 }

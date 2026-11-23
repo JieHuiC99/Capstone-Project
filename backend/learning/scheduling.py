@@ -158,12 +158,14 @@ def apply_rating(
     duration_ms: int | None = None,
     now: datetime | None = None,
     client_review_id: UUID | None = None,
+    source: str = ReviewLog.Source.REVIEW,
 ) -> tuple[Card, ReviewLog]:
     """Rate one of the learner's cards and log it, in a single transaction (FR-FSRS-02).
 
     Raises Card.DoesNotExist if the card does not belong to ``user_id``. If
     ``client_review_id`` was already applied, the earlier result is returned
-    and nothing changes (offline sync may resend a rating, FR-FSRS-05).
+    and nothing changes (offline sync may resend a rating, FR-FSRS-05). ``source`` records
+    where the rating came from (a review session, or the camera AR hunt, FR-AR-02).
     """
     now = now or timezone.now()
     with transaction.atomic():
@@ -236,5 +238,6 @@ def apply_rating(
             scheduler_version=version_used,
             scheduler=card.scheduler,
             client_review_id=client_review_id,
+            source=source,
         )
     return card, log

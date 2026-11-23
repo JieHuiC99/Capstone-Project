@@ -107,6 +107,30 @@ jobs:
       - name: Tests (node --test)
         run: npm test
 
+  vision-service:
+    name: Vision service (Node tests, no model)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/vision
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: services/vision/package-lock.json
+
+      - name: Install dependencies (WebAssembly only, no install scripts)
+        run: npm ci --ignore-scripts
+
+      - name: No native modules installed (ADR-016)
+        run: test -z "$(find node_modules -name '*.node')"
+
+      - name: Tests (node --test)
+        run: npm test
+
   commit-message-hygiene:
     name: commit-message hygiene
     runs-on: ubuntu-latest

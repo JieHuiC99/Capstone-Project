@@ -120,6 +120,22 @@ async function measureOne(model, size, threads, runs) {
   );
 }
 
+/** "battery", "mains" or "unknown": laptop CPUs run far slower on battery (23 Nov: ~8x). */
+function powerSource() {
+  if (process.platform !== "win32") return "unknown";
+  try {
+    const out = execFileSync(
+      "powershell",
+      ["-NoProfile", "-Command", "(Get-CimInstance Win32_Battery).BatteryStatus"],
+      { encoding: "utf8" },
+    ).trim();
+    if (!out) return "mains"; // no battery
+    return out === "1" ? "battery" : "mains"; // 1 = discharging
+  } catch {
+    return "unknown";
+  }
+}
+
 async function asrLoaded() {
   try {
     return (await fetch("http://127.0.0.1:8002/health")).ok;
@@ -144,11 +160,12 @@ if (args[0] === "--one") {
   const runs = Number(args[args.indexOf("--runs") + 1]) || 50;
   const asr = await asrLoaded();
   const llm = await llmLoaded();
-  console.log(`ASR service loaded: ${asr}; qwen2.5:1.5b loaded: ${llm}; runs per config: ${runs}`);
+  const power = powerSource();
+  console.log(`ASR loaded: ${asr}; qwen2.5:1.5b loaded: ${llm}; power: ${power}; runs: ${runs}`);
   const header = [
     "model", "input", "threads", "runtime", "load_ms", "decode_640x480_ms", "infer_p50_ms",
     "infer_p90_ms", "runs", "process_rss_mb", "system_used_gb", "system_total_gb", "asr_loaded",
-    "llm_loaded", "photos", "labels", "recall_at_0.4", "recall_at_0.5", "extra_classes_at_0.5",
+    "llm_loaded", "power", "photos", "labels", "recall_at_0.4", "recall_at_0.5", "extra_classes_at_0.5",
     "licence",
   ]; // fmt: skip
   const rows = [header.join(",")];
@@ -167,7 +184,7 @@ if (args[0] === "--one") {
           model, size, threads, `onnxruntime-web 1.31.1 wasm`, Math.round(r.loadMs),
           r.decodeP50.toFixed(1), Math.round(r.p50), Math.round(r.p90), runs,
           Math.round(r.rss / 2 ** 20), (r.systemUsed / 2 ** 30).toFixed(2),
-          (os.totalmem() / 2 ** 30).toFixed(2), asr, llm, r.photos, a5 ? a5.wanted : 0,
+          (os.totalmem() / 2 ** 30).toFixed(2), asr, llm, power, r.photos, a5 ? a5.wanted : 0,
           a4 ? (a4.hits / a4.wanted).toFixed(3) : "", a5 ? (a5.hits / a5.wanted).toFixed(3) : "",
           a5 ? a5.extra : "", `"${LICENCES[model]}"`,
         ]; // fmt: skip

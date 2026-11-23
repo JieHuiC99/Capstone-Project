@@ -41,6 +41,7 @@ class VoiceAttempt(models.Model):
         CONVERSATION = "conversation", "Spoken conversation turn"
         LISTENING = "listening", "Listening practice (typed answer)"  # FR-VOICE-05
         SHADOWING = "shadowing", "Shadowing (listen, then repeat)"  # FR-VOICE-06
+        AR = "ar", "Camera AR: say the labelled word"  # FR-AR-03
 
     user = models.ForeignKey(
         Profile, on_delete=models.CASCADE, db_column="user_id", related_name="voice_attempts"

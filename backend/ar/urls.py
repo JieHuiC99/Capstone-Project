@@ -1,0 +1,11 @@
+from django.urls import path
+
+from .views import CardView, DetectView, HuntResultView, HuntView, SayView
+
+urlpatterns = [
+    path("ar/detect/", DetectView.as_view(), name="ar-detect"),
+    path("ar/cards/", CardView.as_view(), name="ar-cards"),
+    path("ar/hunt/", HuntView.as_view(), name="ar-hunt"),
+    path("ar/hunt/<int:card_id>/result/", HuntResultView.as_view(), name="ar-hunt-result"),
+    path("ar/say/<int:item_id>/", SayView.as_view(), name="ar-say"),
+]

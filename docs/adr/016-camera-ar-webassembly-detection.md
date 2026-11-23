@@ -105,6 +105,12 @@
     measured in Phase 4 with `eval/ar_latency.py`.
   - Four threads take CPU from ASR and the LLM. Requests are serialised per frame (one in flight per
     phone).
+- **Power source matters:** on 23 Nov afternoon the laptop was on battery and the same
+  configuration (YOLOX-Nano, 416, 4 threads) gave p50 306 ms instead of 38 ms. JPEG decode also went
+  from about 40 to 85–260 ms, with the CPU otherwise idle.
+  - The morning spike figures are labelled as measured on mains power.
+  - `eval/vision_spike.mjs` now records the power source in a `power` column.
+  - Demos and the NFR-PERF-04 measurement should run on mains power.
 - **Memory:** about 250 MB more, on a machine at 6.7–7.3 / 7.7 GB with ASR and Qwen loaded. L-17
   stays open; AR is off by default (`VISION_AR_ENABLED`) and `demo.ps1` starts the service only when
   asked.

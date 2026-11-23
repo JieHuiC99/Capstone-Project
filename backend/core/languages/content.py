@@ -11,6 +11,7 @@ folder plus a pack module:
 * ``sentences.json``    voice-practice sentences
 * ``questions.json``    mock-test grammar and free-text questions
 * ``scenarios/*.json``  roleplay scripts (validated like the Japanese ones)
+* ``ar_objects.json``   camera AR: detector class -> vocabulary item key (ADR-016; also ja)
 """
 
 import csv
@@ -51,6 +52,12 @@ def vocabulary(code: str) -> list[dict]:
 
 def alphabet(code: str) -> dict | None:
     return _json(code, "alphabet.json")
+
+
+def ar_objects(code: str) -> dict:
+    """Camera-AR mapping {class_id: {key, loose?}} for a language (FR-AR-01); {} if none."""
+    data = _json(code, "ar_objects.json") or {}
+    return {int(k): v for k, v in data.get("map", {}).items()}
 
 
 def sentences(code: str) -> dict | None:

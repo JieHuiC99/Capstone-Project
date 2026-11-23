@@ -45,3 +45,6 @@ CERT_SIMILARITY = "cert.similarity.KanaSimilarity"
 # The voice tests exercise the pipeline with fakes, so both are switched on here.
 VOICE_ASR_ENABLED = True
 VOICE_SERVER_TTS_ENABLED = True
+# Camera AR with a fake detector (ar/engines.py); tests switch it off where needed.
+VISION_AR_ENABLED = True
+VISION_DETECTOR = "ar.engines.FakeDetector"

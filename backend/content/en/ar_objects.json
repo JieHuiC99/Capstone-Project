@@ -1,0 +1,59 @@
+{
+ "detector": "coco80",
+ "source": "Authored for this project from content/en/vocab.csv",
+ "licence": "Project-authored; same licence as the repository",
+ "note": "COCO-80 class index (YOLOX/SSD output, services/vision/detect.mjs) -> curated vocabulary item key (expression|reading) of this pack. Hand-mapped for this project on 2026-11-23 (ADR-016); no third-party list copied. 'loose' marks an approximate match (a related word rather than the object's exact name). Class 0 (person) is never mapped (ethics, Q16).",
+ "map": {
+  "2": {
+   "key": "car|"
+  },
+  "5": {
+   "key": "bus|"
+  },
+  "6": {
+   "key": "train|"
+  },
+  "15": {
+   "key": "cat|"
+  },
+  "16": {
+   "key": "dog|"
+  },
+  "24": {
+   "key": "bag|",
+   "loose": true
+  },
+  "25": {
+   "key": "umbrella|"
+  },
+  "26": {
+   "key": "bag|",
+   "loose": true
+  },
+  "47": {
+   "key": "apple|"
+  },
+  "48": {
+   "key": "bread|",
+   "loose": true
+  },
+  "55": {
+   "key": "cake|"
+  },
+  "56": {
+   "key": "chair|"
+  },
+  "60": {
+   "key": "table|"
+  },
+  "63": {
+   "key": "computer|"
+  },
+  "67": {
+   "key": "phone|"
+  },
+  "73": {
+   "key": "book|"
+  }
+ }
+}

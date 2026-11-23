@@ -1,0 +1,235 @@
+"""Camera AR: Look & label, Lotl's hunt and Say it to catch it (FR-AR-01..03, ADR-016).
+
+Everything is computed from the caller's own rows. A camera frame is passed to the detector
+and then dropped: it is never written to disk, the database, the cache or a log (NFR-PRIV-02).
+The only thing remembered is which detector classes were seen, and when (for 30 s), so a hunt
+"found" can be checked against what the camera actually saw.
+"""
+
+import time
+from dataclasses import dataclass
+from datetime import datetime
+
+import fsrs
+from django.conf import settings
+from django.core.cache import cache
+from django.utils import timezone
+
+from accounts.models import Profile
+from core import languages
+from learning.models import Card, Item, ReviewLog
+from learning.scheduling import apply_rating, scheduler_for, to_fsrs
+from voice import engines as voice_engines
+from voice.models import VoiceAttempt
+from voice.services import _models_used, _recognise
+
+from . import engines, mapping
+
+KNOWN_STABILITY_DAYS = 21  # Anki's "mature" interval: a card this stable counts as known
+HUNT_SIZE = 5
+
+# Hunt outcome -> FSRS rating (developer's mapping, 23 Nov). Skip records no review: the
+# detector may simply have missed an object that was there (bad light, odd angle).
+OUTCOMES = {
+    "found": fsrs.Rating.Good,
+    "found_after_hint": fsrs.Rating.Hard,
+    "gave_up": fsrs.Rating.Again,
+    "skip": None,
+}
+
+
+class NotSeen(Exception):
+    """A hunt target was reported found, but the camera has not seen it recently."""
+
+
+class LanguageUnsupported(Exception):
+    """Say it is not offered for this language (no speech input for it yet, L-27)."""
+
+
+def status_of(card: Card | None) -> str:
+    """new (no card) / learning / known, for a tag's chip (FR-AR-01)."""
+    if card is None:
+        return "new"
+    if card.state == Card.State.REVIEW and card.stability >= KNOWN_STABILITY_DAYS:
+        return "known"
+    return "learning"
+
+
+def item_json(item: Item) -> dict:
+    return {
+        "id": item.pk,
+        "expression": item.content.get("expression", ""),
+        "reading": item.content.get("reading", ""),
+        "meaning": item.content.get("meaning", ""),
+    }
+
+
+def _seen_key(user_id) -> str:
+    return f"ar:seen:{user_id}"
+
+
+def remember_seen(user_id, class_ids: set[int], now: float | None = None) -> None:
+    """Remember for AR_SEEN_SECONDS which classes this learner's camera just saw."""
+    now = now if now is not None else time.time()
+    window = settings.AR_SEEN_SECONDS
+    seen = {c: t for c, t in (cache.get(_seen_key(user_id)) or {}).items() if now - t <= window}
+    seen.update(dict.fromkeys(class_ids, now))
+    cache.set(_seen_key(user_id), seen, timeout=window)
+
+
+def seen_recently(user_id, class_ids: set[int], now: float | None = None) -> bool:
+    now = now if now is not None else time.time()
+    seen = cache.get(_seen_key(user_id)) or {}
+    return any(now - seen.get(c, -1e12) <= settings.AR_SEEN_SECONDS for c in class_ids)
+
+
+def recognition_cards(profile: Profile, items) -> dict[int, Card]:
+    """The caller's own recognition card per item id (only their rows, ADR-001)."""
+    cards = Card.objects.filter(
+        user=profile, item__in=list(items), template=Card.Template.RECOGNITION
+    )
+    return {card.item_id: card for card in cards}
+
+
+def detect(profile: Profile, frame: bytes, upload_ms: int | None = None) -> dict:
+    """Detect objects in one frame and return tags for the mapped ones (FR-AR-01)."""
+    started = time.perf_counter()
+    result = engines.detector().detect(frame)  # the frame is not kept after this (NFR-PRIV-02)
+    by_class = mapping.items_by_class(profile.target_language)
+    hits = [
+        d
+        for d in result.get("detections", [])
+        if d.get("score", 0) >= settings.AR_MIN_SCORE and d.get("class_id") in by_class
+    ]
+    cards = recognition_cards(profile, {by_class[d["class_id"]] for d in hits})
+    remember_seen(profile.user_id, {d["class_id"] for d in hits})
+    tags = []
+    for d in hits:
+        item = by_class[d["class_id"]]
+        card = cards.get(item.pk)
+        tags.append(
+            {
+                "class_id": d["class_id"],
+                "score": round(float(d["score"]), 3),
+                "box": [int(v) for v in d["box"]],
+                "item": item_json(item),
+                "status": status_of(card),
+                "card_id": card.pk if card else None,
+            }
+        )
+    timings = dict(result.get("timings", {}))
+    timings["server_ms"] = round((time.perf_counter() - started) * 1000)
+    if upload_ms is not None:
+        timings["upload_ms"] = upload_ms
+    return {
+        "width": result.get("width"),
+        "height": result.get("height"),
+        "model": result.get("model", ""),
+        "tags": tags,
+        "timings": timings,
+    }
+
+
+def mapped_item(profile: Profile, item_id: int) -> Item:
+    """The item if it is one of this language's AR objects; else Item.DoesNotExist (404)."""
+    for item in mapping.items_by_class(profile.target_language).values():
+        if item.pk == item_id:
+            return item
+    raise Item.DoesNotExist
+
+
+@dataclass(frozen=True)
+class Target:
+    card: Card
+    reason: str  # "due" or "at_risk"
+    recall: float | None
+
+
+def hunt_targets(profile: Profile, now: datetime | None = None, size: int = HUNT_SIZE):
+    """Objects for Lotl's hunt: the caller's due, then least-remembered, mapped words (FR-AR-02)."""
+    now = now or timezone.now()
+    items = {item.pk: item for item in mapping.items_by_class(profile.target_language).values()}
+    cards = [
+        card
+        for card in recognition_cards(profile, items.values()).values()
+        if not card.suspended and not (card.buried_until and card.buried_until > now)
+    ]
+    scheduler = scheduler_for(profile)
+
+    def recall(card: Card) -> float | None:
+        if not card.last_review:
+            return None
+        return scheduler.get_card_retrievability(to_fsrs(card), now)
+
+    due = sorted((c for c in cards if c.due <= now), key=lambda c: c.due)
+    rest = [(recall(c), c) for c in cards if c.due > now and c.last_review]
+    at_risk = [c for _, c in sorted(rest, key=lambda x: x[0])]
+    targets = [Target(c, "due", recall(c)) for c in due]
+    targets += [Target(c, "at_risk", recall(c)) for c in at_risk]
+    return targets[:size]
+
+
+def hunt_result(
+    profile: Profile, card_id: int, outcome: str, client_review_id=None, now=None
+) -> ReviewLog | None:
+    """Apply a hunt outcome as one FSRS review with source "ar" (FR-AR-02).
+
+    Raises Card.DoesNotExist (404) for another learner's card or a card that is not an AR
+    object in this language, and NotSeen (409) when "found" was reported but the camera has
+    not seen the object in the last AR_SEEN_SECONDS. "skip" changes nothing.
+    """
+    card = Card.objects.select_related("item").get(
+        pk=card_id, user=profile, template=Card.Template.RECOGNITION
+    )
+    try:
+        mapped_item(profile, card.item_id)
+    except Item.DoesNotExist:
+        raise Card.DoesNotExist from None
+    rating = OUTCOMES[outcome]
+    if rating is None:
+        return None
+    if client_review_id:  # a resent result returns the earlier log (FR-FSRS-05)
+        done = ReviewLog.objects.filter(user=profile, client_review_id=client_review_id).first()
+        if done:
+            return done
+    if outcome != "gave_up":
+        classes = mapping.classes_of(profile.target_language, card.item)
+        if not seen_recently(profile.user_id, classes):
+            raise NotSeen
+    _, log = apply_rating(
+        user_id=profile.user_id,
+        card_id=card.pk,
+        rating=int(rating),
+        now=now,
+        client_review_id=client_review_id,
+        source=ReviewLog.Source.AR,
+    )
+    return log
+
+
+def say(profile: Profile, item: Item, data: bytes, device: dict):
+    """Score the learner saying a hidden AR word (FR-AR-03), like FR-VOICE-03.
+
+    Uses the pack's own scoring (kana CER for Japanese, toneless-pinyin CER for Chinese) and
+    stores a voice attempt of kind "ar"; "Delete voice data" removes it (FR-PRIV-01).
+    """
+    language = languages.language_of_level(item.level)
+    if language not in settings.AR_SAY_LANGUAGES:
+        raise LanguageUnsupported
+    started = time.perf_counter()
+    reference = item.content.get("expression", "")
+    transcript, timings = _recognise(data, voice_engines.asr_language(item.level))
+    result = languages.for_level(item.level).feedback(reference, transcript)
+    attempt = VoiceAttempt.objects.create(
+        user=profile,
+        kind=VoiceAttempt.Kind.AR,
+        reference_text=reference,
+        transcript=transcript,
+        cer=round(result.cer, 4),
+        score=result.score,
+        server_ms=round((time.perf_counter() - started) * 1000),
+        model_versions=_models_used(),
+        device=device,
+        **timings,
+    )
+    return attempt, result
