@@ -124,6 +124,11 @@ npm test                # 16 tests, no model needed
 node server.mjs 8003    # then start Django with VISION_AR_ENABLED=true
 ```
 
+**What's this?** (FR-AR-04, ADR-017) uses CLIP ViT-B/32 (MIT, 607 MB) for objects the detector
+cannot box. `node fetch-model.mjs clip` downloads it and `npm run build-concepts` encodes the
+concept list; then, from `backend`, `python manage.py seed_ar_words` loads the "Around me" words.
+`demo.ps1 -Prepare` does all three.
+
 Run the laptop on mains power: on battery, detection was about 8× slower (ADR-016).
 Spike: `node eval/vision_spike.mjs` (photos for the accuracy check go in git-ignored
 `eval/raw/ar_photos/` with labels in `eval/raw/ar_labels.csv`). Phone latency:

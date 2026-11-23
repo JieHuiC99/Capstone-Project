@@ -67,7 +67,7 @@ export default function ConsentScreen() {
       <Body>
         Camera AR (Learn → Look &amp; label) is optional and asks for the camera only when you open it.
         Small snapshots go to the researcher&apos;s laptop to label objects and are never stored;
-        people are never labelled (consent form item 9).
+        people are shown only as &quot;person&quot;, never identified (consent form item 9).
       </Body>
 
       <ErrorMessage message={error} />

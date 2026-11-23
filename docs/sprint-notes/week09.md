@@ -94,3 +94,35 @@ Factual record of work, decisions and problems. Recorded 23 Nov 2026.
   missing `ar_frames` table. `scripts/demo.ps1 -Prepare` runs the migrations.
 - **Accuracy:** the accuracy smoke test on the developer's own photos and the phone tests
   (TC-AR-01..06, TC-PRIV-04) have not been run yet.
+
+## Camera AR v2 (23 Nov 2026, after the first phone test)
+- **Phone test result:** only a computer was tagged.
+  - The detector knows 80 COCO classes and few had a word.
+  - A Korean word appeared without a clear box.
+  - Tapping saved at once.
+  - The developer asked for more words, the English term, clearer boxes, a word sheet with an
+    explicit Save, and asked whether people should be labelled.
+- **Developer's decisions:**
+  - "What's this?" with CLIP;
+  - an "Around me" word list per language;
+  - people labelled generically (person), never identified.
+  - ADR-017 was accepted by the developer.
+- **Spike** (`eval/results/ar_clip_spike.csv`, battery, ASR and Qwen loaded):
+  - CLIP ViT-B/32 at 4 threads: p50 253–314 ms, process RSS 355–427 MB;
+  - top-1 8/10 and top-3 10/10 on the developer's 10 photos (labels from the developer's own
+    descriptions).
+- **Built:**
+  - `/identify` in services/vision (lazy CLIP load), a pure-JS CLIP tokenizer and `build-concepts`;
+  - 151 concepts with a word in 4 languages (course word first, otherwise "Around me" items, new
+    kind `object`, kept out of the new-card queue and coverage);
+  - `POST /api/ar/identify/`, generic people labels, English terms, tag threshold 0.4;
+  - the app's word sheet, centre target, tap-to-identify, and halo boxes with labels on the box edge.
+- **Measured:**
+  - backend 626 passed (3 skipped); vision service 28 tests; mobile 174 jest tests; `tsc` clean;
+  - live identify through Django: first call 7.6 s (CLIP loading), then about 0.5 s;
+  - `sac_check`: 105 native files, all signed.
+- **Problems:**
+  - A closed earbuds case is ranked "eraser" (L-46).
+  - Memory reached 7.71 of 7.71 GB with everything running (L-48).
+  - The removal of the old `ar_objects.json` files landed in the vision-service commit (dd5c7dd)
+    instead of the backend commit.

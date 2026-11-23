@@ -33,6 +33,7 @@ Checked 10 Nov 2026:
 | jpeg-js | 0.4.4 | JPEG decoding in the vision service | BSD-3-Clause | Free | — (pure JavaScript) |
 | YOLOX-Nano weights (Megvii, ONNX release 0.1.1rc0) | — | Camera-AR detector | Apache-2.0 | Free | Trained on COCO (annotations CC BY 4.0; images under Flickr terms), L-41 |
 | SSD-MobileNetV1-12 weights (ONNX Model Zoo), spike only | — | Fallback detector candidate | Apache-2.0 | Free | — |
+| OpenAI CLIP ViT-B/32 (Qdrant ONNX exports: vision + text) | — | What's this? (FR-AR-04, ADR-017) | MIT (weights and code) | Free | 607 MB in the user cache; text model used only to build concept embeddings; trained on undisclosed web data (L-41) |
 | Ollama | — | Local LLM runtime | MIT | Free | — |
 | Qwen2.5-1.5B-Instruct | — | Dialogue model | Apache-2.0 | Free | — (the 3B variant used only in the 6 Nov comparison has the Qwen Research licence) |
 | Piper TTS (optional, off by default) | — | Server speech | Open source (MIT for the original release; check the version installed) | Free | Japanese voice dataset licence to verify before any use beyond the spike |

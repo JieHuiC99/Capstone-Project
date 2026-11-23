@@ -11,12 +11,25 @@ import { deviceInfo, type WordFeedback } from "./voice";
 
 const FRAME_TIMEOUT_MS = 8_000;
 const SAY_TIMEOUT_MS = 60_000;
+const IDENTIFY_TIMEOUT_MS = 30_000; // the first What's this? loads CLIP on the laptop
 
 export type ArStatus = "new" | "learning" | "known";
-export type ArItem = { id: number; expression: string; reading: string; meaning: string };
+export type ArItem = {
+  id: number;
+  expression: string;
+  reading: string;
+  meaning: string;
+  english: string; // the object's English name, e.g. "tablet"
+  concept: string;
+  language: string; // e.g. "Japanese"
+  level: string; // e.g. "N5"
+  source: "course" | "around_me"; // exam-list word, or an "Around me" extra (ADR-017)
+};
 
 export type ArTag = {
   class_id: number;
+  concept: string;
+  english: string;
   score: number;
   box: Box;
   item: ArItem;
@@ -32,6 +45,27 @@ export type DetectResult = {
   tags: ArTag[];
   timings: { decode_ms?: number; infer_ms?: number; server_ms: number };
 };
+
+/** One "What's this?" answer (FR-AR-04): the best match first, then "or maybe" alternatives. */
+export type Candidate = {
+  concept: string;
+  english: string;
+  score: number;
+  loose: boolean;
+  item: ArItem;
+  status: ArStatus;
+  card_id: number | null;
+};
+
+export type IdentifyResult = {
+  frame_id: number;
+  model: string;
+  candidates: Candidate[];
+  timings: { decode_ms?: number; infer_ms?: number; server_ms: number };
+};
+
+/** A crop of the snapshot, normalised to 0-1. */
+export type Crop = { x: number; y: number; w: number; h: number };
 
 export type HuntTarget = {
   card_id: number;
@@ -84,7 +118,24 @@ export async function detectFrame(uri: string, previous?: { frameId: number; cli
   }
 }
 
-/** FR-AR-01: add the learner's card for a tapped tag (never a duplicate). */
+/** FR-AR-04: ask what the object in `crop` is (CLIP on the laptop; first call loads it). */
+export async function identifyFrame(uri: string, crop: Crop | null) {
+  const form = new FormData();
+  form.append("frame", new File(uri), "frame.jpg");
+  form.append("device", JSON.stringify(deviceInfo()));
+  if (crop) for (const [k, v] of Object.entries(crop)) form.append(k, v.toFixed(4));
+  try {
+    return await apiFetch<IdentifyResult>("/api/ar/identify/", {
+      method: "POST",
+      body: form,
+      timeoutMs: IDENTIFY_TIMEOUT_MS,
+    });
+  } finally {
+    discardSnapshot(uri);
+  }
+}
+
+/** FR-AR-01: add the learner's card for a word from the word sheet (never a duplicate). */
 export const addArCard = (itemId: number) =>
   apiFetch<{ card_id: number; created: boolean; status: ArStatus }>("/api/ar/cards/", {
     method: "POST",
@@ -114,10 +165,29 @@ export function sayIt(itemId: number, uri: string) {
   });
 }
 
+export const STATUS_TEXT: Record<ArStatus, string> = { new: "New", learning: "Learning", known: "Known" };
+
 /** Screen-reader text for a tag. */
 export function tagLabel(tag: ArTag, hidden: boolean): string {
   if (hidden) return "Hidden word. Double tap, then say it.";
   const status = { new: "New word", learning: "Learning", known: "Known" }[tag.status];
   const reading = tag.item.reading && tag.item.reading !== tag.item.expression ? `, ${tag.item.reading}` : "";
-  return `${tag.item.expression}${reading}, ${tag.item.meaning}. ${status}. Double tap to hear it and save it.`;
+  return `${tag.item.expression}${reading}, ${tag.english}. ${status}. Double tap for details.`;
+}
+
+/** What the word sheet shows (FR-AR-01/04); pure, so it is unit-tested. */
+export function wordSheetModel(item: ArItem, status: ArStatus, saving = false) {
+  const showReading = Boolean(item.reading) && item.reading !== item.expression;
+  return {
+    title: item.expression,
+    reading: showReading ? item.reading : null,
+    // The English course is glossed in Malay; every other course in English.
+    meaningLabel: item.language === "English" ? "Meaning (Malay)" : "Meaning",
+    meaning: item.meaning,
+    english: item.english,
+    language: item.language,
+    badge: item.source === "around_me" ? "Around me · beyond the exam list" : `Exam list · ${item.level}`,
+    canSave: status === "new",
+    saveLabel: saving ? "Saving…" : status === "new" ? "Save to my review deck" : `In your deck · ${STATUS_TEXT[status]}`,
+  };
 }

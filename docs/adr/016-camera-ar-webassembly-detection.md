@@ -144,8 +144,11 @@
   - `sac_check` on 23 Nov: 106 native files, all signed, with both services running.
 - **Ethics and privacy:**
   - Frames are never stored (NFR-PRIV-02).
-  - The COCO **person** class is never mapped, so people are never labelled, quizzed or counted
-    (developer's decision, 23 Nov).
+  - The COCO **person** class was first left unmapped. After the phone test the developer chose
+    to label people **generically** (人 / 사람 / 人 / person): no face recognition, identification
+    or attributes, and frames are still never stored (23 Nov). Supervisor asked in Q16.
+  - The tag threshold dropped from 0.5 to 0.4 after the photo smoke test (recall 4/7 → 5/7 for
+    Nano). Labels and English terms come from the concept table of ADR-017.
   - Camera use goes into the UAT information sheet and consent form.
 - **Usability:**
   - Only the COCO-80 everyday classes can be labelled. Curated coverage: about 29 N5 words, about 13

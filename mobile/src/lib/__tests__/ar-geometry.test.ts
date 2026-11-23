@@ -1,4 +1,11 @@
-import { boxToView, coverTransform, pickPictureSize, tagPosition } from "../ar-geometry";
+import {
+  boxToView,
+  coverTransform,
+  labelPosition,
+  pickPictureSize,
+  tagPosition,
+  viewPointToImageCrop,
+} from "../ar-geometry";
 
 describe("FR-AR-01 tag placement on the camera preview", () => {
   // A 4:3 snapshot (640x480, landscape sensor already rotated upright -> 480x640 portrait).
@@ -69,5 +76,54 @@ describe("FR-AR-01 snapshot size", () => {
   test("test_FR_AR_01_falls_back_to_the_largest_when_all_are_small", () => {
     expect(pickPictureSize(["320x240", "176x144"])).toBe("320x240");
     expect(pickPictureSize([])).toBeUndefined();
+  });
+});
+
+describe("FR-AR-01 labels on the box edge", () => {
+  const view = { width: 390, height: 845 };
+  const label = { width: 170, height: 50 };
+
+  test("test_FR_AR_01_label_sits_just_above_the_box", () => {
+    const pos = labelPosition({ left: 100, top: 300, width: 120, height: 80 }, label, view);
+    expect(pos).toEqual({ left: 100, top: 300 - 50 - 4 });
+  });
+
+  test("test_FR_AR_01_label_moves_inside_when_the_box_touches_the_top", () => {
+    expect(labelPosition({ left: 10, top: 20, width: 100, height: 100 }, label, view).top).toBe(24);
+  });
+
+  test("test_FR_AR_01_label_never_leaves_the_view", () => {
+    const pos = labelPosition({ left: 350, top: 840, width: 30, height: 5 }, label, view);
+    expect(pos.left + label.width).toBeLessThanOrEqual(view.width);
+    expect(pos.top + label.height).toBeLessThanOrEqual(view.height);
+  });
+});
+
+describe("FR-AR-04 What's this? crop", () => {
+  const image = { width: 480, height: 640 };
+
+  test("test_FR_AR_04_centre_of_the_view_is_the_centre_of_the_snapshot", () => {
+    const crop = viewPointToImageCrop({ x: 195, y: 422.5 }, image, { width: 390, height: 845 }, 0.5);
+    expect(crop.w).toBeCloseTo(0.5);
+    expect(crop.h).toBeCloseTo(0.375); // square: half of the 480-px short side, over 640
+    expect(crop.x + crop.w / 2).toBeCloseTo(0.5, 2);
+    expect(crop.y + crop.h / 2).toBeCloseTo(0.5, 2);
+  });
+
+  test("test_FR_AR_04_tap_maps_through_the_cropped_sides", () => {
+    // 845/640 scale crops ~122 px off each side, so view x=0 is snapshot x ~92.
+    const crop = viewPointToImageCrop({ x: 0, y: 422.5 }, image, { width: 390, height: 845 }, 0.2);
+    const centreX = (crop.x + crop.w / 2) * image.width;
+    expect(centreX).toBeCloseTo(121.875 / (845 / 640), 0);
+  });
+
+  test("test_FR_AR_04_crop_stays_inside_the_picture_at_the_edges", () => {
+    for (const point of [{ x: 0, y: 0 }, { x: 390, y: 845 }, { x: -50, y: 2000 }]) {
+      const c = viewPointToImageCrop(point, image, { width: 390, height: 845 });
+      expect(c.x).toBeGreaterThanOrEqual(0);
+      expect(c.y).toBeGreaterThanOrEqual(0);
+      expect(c.x + c.w).toBeLessThanOrEqual(1 + 1e-9);
+      expect(c.y + c.h).toBeLessThanOrEqual(1 + 1e-9);
+    }
   });
 });

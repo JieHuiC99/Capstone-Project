@@ -3,7 +3,17 @@ import { currentTarget, huntReducer, initialHunt, type HuntState } from "../hunt
 
 const target = (id: number): HuntTarget => ({
   card_id: 100 + id,
-  item: { id, expression: `w${id}`, reading: "", meaning: `m${id}` },
+  item: {
+    id,
+    expression: `w${id}`,
+    reading: "",
+    meaning: `m${id}`,
+    english: `e${id}`,
+    concept: `c${id}`,
+    language: "Japanese",
+    level: "N5",
+    source: "course",
+  },
   hint: `m${id}`,
   reason: "due",
   recall: null,

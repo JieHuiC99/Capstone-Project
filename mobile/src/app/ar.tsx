@@ -1,8 +1,9 @@
 /**
- * Camera AR (FR-AR-01..03, ADR-016): Look & label, Lotl's hunt, Say it to catch it.
+ * Camera AR (FR-AR-01..04, ADR-016/017): Look & label, What's this?, Lotl's hunt, Say it.
  *
  * "Camera-based AR": about once a second a small snapshot is sent to the laptop's object detector
- * and the tags are drawn inside each object's box on the live preview (no surface tracking).
+ * and the tags are drawn on each object's box on the live preview (no surface tracking). Tapping
+ * a tag opens the word sheet; tapping anywhere else (or "What's this?") asks CLIP what is there.
  * Snapshots are deleted from the phone after upload and never stored on the server (NFR-PRIV-02).
  * The camera is unmounted whenever the screen is not focused (only one preview may be active).
  */
@@ -14,6 +15,7 @@ import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { ArWordSheet, type SheetChoice } from "@/components/ar-word-sheet";
 import { Lotl, type LotlEmotion } from "@/components/lotl";
 import { RecordButton } from "@/components/record-button";
 import { Backdrop, Body, Button, CenteredLoading, EmptyState, ErrorMessage } from "@/components/ui";
@@ -21,17 +23,19 @@ import { useArLoop } from "@/hooks/use-ar-loop";
 import { useVoiceRecorder, type Take } from "@/hooks/use-voice-recorder";
 import { ApiError, errorMessage } from "@/lib/api";
 import {
-  addArCard,
   getHunt,
+  identifyFrame,
   sayIt,
   sendHuntResult,
+  STATUS_TEXT,
   tagLabel,
   type ArStatus,
   type ArTag,
+  type Crop,
   type DetectResult,
   type SayResult,
 } from "@/lib/ar";
-import { boxToView, pickPictureSize, tagPosition, type Size } from "@/lib/ar-geometry";
+import { boxToView, labelPosition, pickPictureSize, viewPointToImageCrop, type Size } from "@/lib/ar-geometry";
 import { getFeatures, type Features } from "@/lib/features";
 import { currentTarget, huntReducer, initialHunt } from "@/lib/hunt-machine";
 import { LOTL_LINES } from "@/lib/lotl-lines";
@@ -45,8 +49,16 @@ const MODES: { value: Mode; label: string; icon: "pricetag-outline" | "search-ou
   { value: "hunt", label: "Lotl's hunt", icon: "search-outline" },
   { value: "say", label: "Say it", icon: "mic-outline" },
 ];
-const TAG_SIZE: Size = { width: 150, height: 54 }; // used to keep tags inside their box
-const STATUS_TEXT: Record<ArStatus, string> = { new: "New", learning: "Learning", known: "Known" };
+const LABEL_SIZE: Size = { width: 170, height: 50 }; // used to keep labels on screen
+const CENTRE_FRACTION = 0.5; // What's this? without a tap looks at the middle half of the view
+
+/** A square crop around a point of the preview (or its centre), normalised to the snapshot. */
+function cropFor(point: { x: number; y: number } | null, image: Size | null, view: Size): Crop {
+  const at = point ?? { x: view.width / 2, y: view.height / 2 };
+  const fraction = point ? 0.35 : CENTRE_FRACTION;
+  // Before the first frame the snapshot size is unknown; the preview's own aspect is close enough.
+  return viewPointToImageCrop(at, image ?? view, view, fraction);
+}
 
 export default function ArScreen() {
   const [permission, requestPermission] = useCameraPermissions();
@@ -108,6 +120,8 @@ function ArCamera({ sayAvailable }: { sayAvailable: boolean }) {
   const [sayResult, setSayResult] = useState<SayResult | null>(null);
   const [sayBusy, setSayBusy] = useState(false);
   const [sayError, setSayError] = useState<string | null>(null);
+  const [sheet, setSheet] = useState<SheetChoice[] | null>(null);
+  const [identifying, setIdentifying] = useState(false);
 
   const onTake = useCallback(
     async ({ uri }: Take) => {
@@ -127,7 +141,14 @@ function ArCamera({ sayAvailable }: { sayAvailable: boolean }) {
   const recorder = useVoiceRecorder(onTake);
 
   // Capture only when nothing else needs the phone's attention.
-  const busy = recorder.isRecording || recorder.isBusy || sayBusy || speaking || hunt.phase === "submitting";
+  const busy =
+    recorder.isRecording ||
+    recorder.isBusy ||
+    sayBusy ||
+    speaking ||
+    identifying ||
+    sheet !== null || // tags freeze while the word sheet is open
+    hunt.phase === "submitting";
   const active = focused && ready && !busy && !(mode === "say" && sayItem !== null);
 
   const onResult = useCallback(
@@ -171,25 +192,51 @@ function ArCamera({ sayAvailable }: { sayAvailable: boolean }) {
     setReady(true);
   }
 
-  async function onTag(tag: ArTag) {
+  function onTag(tag: ArTag) {
     if (mode === "say") {
       setSayItem(tag);
       setSayResult(null);
       setSayError(null);
       return;
     }
-    setSpeaking(true);
-    const spoke = await speakLearning(tag.item.expression, () => setSpeaking(false));
-    if (!spoke) setSpeaking(false);
-    const status = statuses[tag.item.id] ?? tag.status;
-    if (status !== "new") return;
+    setNotice(null);
+    setSheet([{ item: tag.item, status: statuses[tag.item.id] ?? tag.status, english: tag.english }]);
+  }
+
+  /** What's this? (FR-AR-04): a fresh snapshot of the tapped spot (or the centre) to CLIP. */
+  async function identifyAt(point: { x: number; y: number } | null) {
+    if (identifying || !ready || mode === "say") return;
+    setIdentifying(true);
+    setNotice(LOTL_LINES.thinking);
     try {
-      const added = await addArCard(tag.item.id);
-      setStatuses((s) => ({ ...s, [tag.item.id]: added.status }));
-      setNotice(added.created ? `${tag.item.expression} saved to your cards.` : null);
+      const picture = await camera.current?.takePictureAsync({ quality: 0.5, shutterSound: false });
+      if (!picture) throw new Error("The camera is not ready yet.");
+      const image = frame ? { width: frame.width, height: frame.height } : null;
+      const result = await identifyFrame(picture.uri, cropFor(point, image, view));
+      if (!result.candidates.length) {
+        setNotice(LOTL_LINES.arNotSure);
+        return;
+      }
+      setNotice(null);
+      if (mode === "hunt") dispatch({ type: "detected", itemIds: [result.candidates[0].item.id] });
+      setSheet(
+        result.candidates.map((c) => ({
+          item: c.item,
+          status: statuses[c.item.id] ?? c.status,
+          english: c.english,
+          score: c.score,
+        })),
+      );
     } catch (e) {
       setNotice(errorMessage(e));
+    } finally {
+      setIdentifying(false);
     }
+  }
+
+  function onSaved(itemId: number, status: ArStatus) {
+    setStatuses((s) => ({ ...s, [itemId]: status }));
+    setNotice(LOTL_LINES.arSaved);
   }
 
   function changeMode(next: Mode) {
@@ -210,7 +257,15 @@ function ArCamera({ sayAvailable }: { sayAvailable: boolean }) {
 
   return (
     <SafeAreaView style={styles.root} edges={["bottom"]}>
-      <View style={styles.preview} onLayout={onLayout}>
+      <Pressable
+        style={styles.preview}
+        onLayout={onLayout}
+        onPress={(e) => void identifyAt({ x: e.nativeEvent.locationX, y: e.nativeEvent.locationY })}
+        disabled={mode === "say"}
+        accessibilityRole="button"
+        accessibilityLabel="Camera view. Double tap to ask Lotl what is in the middle."
+        accessibilityHint="Lotl names the object and shows its word."
+      >
         {focused ? (
           <CameraView
             ref={camera}
@@ -222,22 +277,30 @@ function ArCamera({ sayAvailable }: { sayAvailable: boolean }) {
             onMountError={(e) => setNotice(e.message)}
           />
         ) : null}
+        {mode !== "say" ? (
+          <View pointerEvents="none" style={styles.reticleWrap}>
+            <View style={[styles.reticle, identifying && styles.reticleBusy]} />
+          </View>
+        ) : null}
         {image && view.width
           ? tags.map((tag, i) => {
               const rect = boxToView(tag.box, image, view);
               if (!rect) return null;
-              const pos = tagPosition(rect, TAG_SIZE, view);
+              const pos = labelPosition(rect, LABEL_SIZE, view);
               const hidden = mode === "say";
               const status = statuses[tag.item.id] ?? tag.status;
               const isTarget = mode === "hunt" && target?.item.id === tag.item.id;
               return (
                 <View key={`${tag.class_id}-${i}`} pointerEvents="box-none" style={StyleSheet.absoluteFill}>
-                  <View pointerEvents="none" style={[styles.box, rect, isTarget && styles.boxTarget]} />
+                  <View pointerEvents="none" style={[styles.boxHalo, rect]}>
+                    <View style={[styles.box, isTarget && styles.boxTarget]} />
+                  </View>
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={tagLabel({ ...tag, status }, hidden)}
-                    onPress={() => void onTag(tag)}
-                    style={[styles.tag, { left: pos.left, top: pos.top, maxWidth: TAG_SIZE.width }]}
+                    onPress={() => onTag(tag)}
+                    hitSlop={6}
+                    style={[styles.tag, { left: pos.left, top: pos.top, maxWidth: LABEL_SIZE.width }]}
                   >
                     {hidden ? (
                       <View style={styles.tagRow}>
@@ -250,11 +313,11 @@ function ArCamera({ sayAvailable }: { sayAvailable: boolean }) {
                           {tag.item.expression}
                         </Text>
                         <View style={styles.tagRow}>
-                          {tag.item.reading && tag.item.reading !== tag.item.expression ? (
-                            <Text style={styles.tagReading} numberOfLines={1}>
-                              {tag.item.reading}
-                            </Text>
-                          ) : null}
+                          <Text style={styles.tagReading} numberOfLines={1}>
+                            {[tag.item.reading !== tag.item.expression ? tag.item.reading : "", tag.english]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </Text>
                           <Text style={[styles.status, styles[`status_${status}`]]}>{STATUS_TEXT[status]}</Text>
                         </View>
                       </>
@@ -264,7 +327,9 @@ function ArCamera({ sayAvailable }: { sayAvailable: boolean }) {
               );
             })
           : null}
-      </View>
+      </Pressable>
+
+      {sheet ? <ArWordSheet choices={sheet} onClose={() => setSheet(null)} onSaved={onSaved} /> : null}
 
       <View style={styles.panel}>
         <View style={styles.modes} accessibilityRole="tablist">
@@ -290,9 +355,20 @@ function ArCamera({ sayAvailable }: { sayAvailable: boolean }) {
           <Lotl emotion={lotl.emotion} size="sm" say={lotl.line} />
           <View style={styles.promptBody}>
             {mode === "label" ? (
-              <Text style={styles.help}>
-                {tags.length ? "Tap a word to hear it and save it." : "Point the camera at a cup, chair, book…"}
-              </Text>
+              <>
+                <Text style={styles.help}>
+                  {tags.length
+                    ? "Tap a word for details. Tap anything else to ask Lotl."
+                    : "Point at something, then tap it or press What's this?"}
+                </Text>
+                <Button
+                  title={identifying ? "Looking…" : "What's this?"}
+                  icon="scan-outline"
+                  onPress={() => void identifyAt(null)}
+                  loading={identifying}
+                  disabled={!ready}
+                />
+              </>
             ) : null}
 
             {mode === "hunt" && target && (hunt.phase === "prompting" || hunt.phase === "submitting") ? (
@@ -310,6 +386,13 @@ function ArCamera({ sayAvailable }: { sayAvailable: boolean }) {
                   ) : null}
                   <Button title="Give up" variant="secondary" onPress={() => dispatch({ type: "giveUp" })} />
                   <Button title="Can't find one" variant="secondary" onPress={() => dispatch({ type: "skip" })} />
+                  <Button
+                    title={identifying ? "Looking…" : "Is it this?"}
+                    icon="scan-outline"
+                    variant="accent"
+                    onPress={() => void identifyAt(null)}
+                    loading={identifying}
+                  />
                 </View>
               </>
             ) : null}
@@ -380,19 +463,26 @@ function lotlFor(
     return { emotion: "thinking", line: LOTL_LINES.arHunt };
   }
   if (mode === "say" && sayAvailable) return { emotion: "listening", line: LOTL_LINES.arSay };
-  return { emotion: "happy", line: LOTL_LINES.arLook };
+  return { emotion: "happy", line: LOTL_LINES.arTapAnything };
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: palette.wash },
   preview: { flex: 1, backgroundColor: "#000000", overflow: "hidden" },
-  box: {
-    position: "absolute",
+  // A white halo around a rose border, so the box reads on light and dark backgrounds alike.
+  boxHalo: { position: "absolute", borderWidth: 2, borderColor: "#FFFFFF", borderRadius: 12 },
+  box: { flex: 1, borderWidth: 3, borderColor: palette.rose, borderRadius: 10 },
+  boxTarget: { borderColor: palette.lotlTeal, borderWidth: 4 },
+  reticleWrap: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "center" },
+  reticle: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
     borderWidth: 2,
-    borderColor: palette.lotlPink,
-    borderRadius: 10,
+    borderColor: "rgba(255, 255, 255, 0.85)",
+    borderStyle: "dashed",
   },
-  boxTarget: { borderColor: palette.lotlTeal, borderWidth: 3 },
+  reticleBusy: { borderColor: palette.lotlTeal, borderStyle: "solid" },
   tag: {
     position: "absolute",
     backgroundColor: palette.paper,

@@ -29,6 +29,9 @@ export const LOTL_LINES = {
   arSay: "Say what you see!",
   arHuntDone: "Hunt complete. Great looking!",
   arNothingToHunt: "Nothing to hunt right now.",
+  arTapAnything: "Tap anything, I'll name it!",
+  arNotSure: "Hmm, I'm not sure…",
+  arSaved: "Saved to your deck!",
 } as const;
 
 export type LotlLine = keyof typeof LOTL_LINES;

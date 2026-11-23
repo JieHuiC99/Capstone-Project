@@ -1,6 +1,6 @@
 # Requirements Baseline
 
-> **Status: DRAFT v0.13 (23 Nov 2026). Not yet agreed with the supervisor.**
+> **Status: DRAFT v0.14 (23 Nov 2026). Not yet agreed with the supervisor.**
 > This is the list that Verification & Validation is measured against. Once
 > agreed, changes are recorded in the change log at the bottom.
 
@@ -135,8 +135,9 @@ off and explains a denied camera permission.
 
 | ID | Requirement | Priority | Acceptance criterion | Prop. |
 |---|---|---|---|---|
-| FR-AR-01 | **Look & label.** The camera labels detected objects with the word in the learner's current language, marked new / learning / known for this learner; tapping a tag speaks it (phone TTS, existing voice selection) and adds a card if none exists. | Could | Each mapped detection at or above the confidence threshold (0.5) returns the pack's item; unmapped classes and the person class are never labelled; tags are placed inside the object's box on the preview (cover mapping, unit-tested); a tap creates exactly one card (no duplicate); only the caller's card states are used; an item that is not an AR object in the caller's language is 404. | 2.5 (multimodal input); Ibrahim et al. (2018) |
+| FR-AR-01 | **Look & label.** The camera labels detected objects with the word in the learner's current language plus the English term, marked new / learning / known for this learner. Tapping a tag opens a word sheet (word, reading, meaning, English term, language, exam-list or "Around me" badge) with Hear it and Save to my review deck. | Could | Each mapped detection at or above the confidence threshold (0.4) returns the pack's word, preferring the course word and otherwise an "Around me" word (151 concepts, a word in each of the 4 languages); people are labelled only with the generic word for person; boxes have a halo and the label sits on the box edge (cover mapping, unit-tested); Save creates exactly one card (no duplicate); "Around me" words never enter the new-card queue or coverage; only the caller's card states are used; a word that is not an AR word in the caller's language is 404. | 2.5 (multimodal input); Ibrahim et al. (2018) |
 | FR-AR-02 | **Lotl's hunt.** Lotl asks the learner to find objects whose words are due or most at risk; finding one counts as an FSRS review. | Could | Targets come only from the caller's due, then lowest-retrievability, recognition cards that have a mapping (not suspended); found without hint = Good, found after hint = Hard, gave up = Again, skip = no review; "found" is accepted only if the server detected that object for this learner in the last 30 s (else 409); the rating goes through the single-transaction `select_for_update` path and appends exactly one review log with source `ar` (equal to py-fsrs); another user's card is 404; a resent result is applied once. | 2.5.6.2 |
+| FR-AR-04 | **What's this?** *(Added 23 Nov, ADR-017.)* Tapping any spot of the preview, or the button, asks Lotl what the object is, including objects the detector cannot box (tablet, earphones, stage). | Could | A fresh snapshot and a normalised crop go to CLIP on the laptop; the best three mapped concepts come back with the caller's card states and English terms, shown as the word plus "or maybe" alternatives; the best match counts as seen for the hunt; the frame is never stored; 400 for a bad crop, 413 over 500 KB, 429 over the rate, 503 when off. Laptop spike: top-1 8/10 and top-3 10/10 on the developer's photos, p50 ≈ 0.25–0.3 s. | 2.5 (multimodal input) |
 | FR-AR-03 | **Say it to catch it.** A tag's word is hidden; the learner says it; the existing ASR and the pack's FR-VOICE-03 scoring mark it, then the word is revealed. | Could | Offered for Japanese (kana-normalised CER) and Mandarin (toneless-pinyin CER), with the pack's ASR language passed to the service; other languages get 400 and the mic is hidden; stored as a voice attempt of kind `ar` with per-stage latency; removed by "Delete voice data". | 2.5.7 |
 
 ## Non-functional requirements
@@ -207,11 +208,12 @@ off and explains a denied camera permission.
 15. **Past papers (ADR-014).** Do you agree with the bring-your-own approach (links to the
    official papers; only the learner's answers are stored) rather than embedding papers?
 16. **Camera AR scope and ethics (ADR-016).** The proposal does not mention AR or the camera. Do you
-   agree to camera-based AR (FR-AR-01..03, NFR-PRIV-02, NFR-PERF-04) as a Could-level addition,
+   agree to camera-based AR (FR-AR-01..04, NFR-PRIV-02, NFR-PERF-04) as a Could-level addition,
    demonstrated and timed, but outside the evaluated core? On ethics: snapshots may show
-   bystanders, so frames are never stored, people are never labelled (the person class is not
-   mapped), and the consent form gains a camera item. Should UAT sessions use AR only in a
-   controlled room with no bystanders?
+   bystanders, so frames are never stored, and a person is shown only with the generic word for
+   "person" (no face recognition, no identification; developer's decision, 23 Nov), and the
+   consent form gains a camera item. Should UAT sessions use AR only in a controlled room with no
+   bystanders? Is labelling people generically acceptable, or should it stay off for UAT?
 
 ## Change log
 
@@ -219,6 +221,7 @@ off and explains a denied camera permission.
 |---|---|---|
 | 0.1 | 14 Oct 2026 | First draft from the CP1 proposal and the kickoff seed list. |
 | 0.2 | 28 Oct 2026 | FR-AUTH-01 reset uses an emailed code; questions 10 (UAT email) and 11 (ADR-003 stack changes) added. |
+| 0.14 | 23 Nov 2026 | After the first phone test: added FR-AR-04 (What's this?, CLIP, ADR-017); FR-AR-01 now shows the English term, opens a word sheet with an explicit Save, uses "Around me" words beyond the exam list (never in the new-card queue or coverage), labels people generically, and uses a 0.4 threshold; Q16 reworded. |
 | 0.13 | 23 Nov 2026 | Added Could requirements FR-AR-01..03 (camera AR: look & label, Lotl's hunt, say it to catch it), NFR-PRIV-02 (camera frames never stored) and NFR-PERF-04 (AR detection latency), requested by the developer; ADR-016; supervisor question Q16. FR-AR-03 uses each pack's own FR-VOICE-03 scoring, not kana CER for every language; the ASR service now takes a per-request language (ja, zh). |
 | 0.12 | 13 Nov 2026 | Added Could requirements FR-LANG-05 (switch languages on Home), FR-FSRS-07..13 (deck options, interval preview, browser and card info, leeches, custom study, Anki import/export, card types), FR-DASH-04 (heatmap), FR-READ-01 (reading and mining), FR-CERT-03 (bring-your-own past papers), FR-CERT-04 (exam-date planner), FR-TUTOR-01..03 (tutors, no payments) and FR-VOICE-06 (shadowing), requested by the developer; ADR-013..015; supervisor questions Q14–Q15. |
 | 0.11 | 12 Nov 2026 | The app is named Lotl (ADR-012); the whole interface uses the Lotl pink palette with contrast checked by a test; FR-UI-03 mascot is now the Lotl axolotl (image poses) instead of the SVG rice ball. |
