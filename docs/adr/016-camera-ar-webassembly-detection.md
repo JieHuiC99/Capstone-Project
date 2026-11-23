@@ -89,6 +89,10 @@
   - Nano's inference in this run (p50 60 ms) was slower than in the morning run (38 ms), probably
     because of background load.
   - All four configurations stay well inside the 1.0 s budget.
+  - **Developer's decision (23 Nov): keep YOLOX-Nano.** It is faster and uses less RAM on a laptop
+    near its memory limit (L-17), and the photos show no reliable accuracy difference.
+    - YOLOX-Tiny is the first alternative if phone testing shows too many misses
+      (`VISION_MODEL=yolox-tiny`, no code change).
 
 ## Decision
 
