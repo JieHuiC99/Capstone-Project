@@ -163,3 +163,55 @@ Factual record of work, decisions and problems. Recorded 23 Nov 2026.
     140 MB higher than before (2,007 against 1,865 MB).
   - The ADR (proposed number 018, since 017 is taken) and the NFR-RES-01 requirement are not
     written yet; they come at the Phase 2 gate.
+
+### Workstream R, rest of Phase 1 and Phase 2 (23 Nov 2026)
+
+- **ASR (services/asr).** Whisper now loads on the first `/transcribe` in a worker thread and
+  ends after `ASR_IDLE_MIN` idle minutes (default 5).
+  - One recogniser serves ja and zh through sherpa-onnx `setConfig`. A switch takes about 1 ms;
+    a second recogniser had cost 1.5 s and about 120 MB.
+  - Measured (1-minute timeout, battery): start 28 MB, loaded 604–620 MB with ja and zh, idle
+    32 MB.
+  - Cold first turn 8.6 s and reload 5.9 s, against 3.5–4.6 s warm (L-49).
+  - The lazy-loading and worker code moved to `services/shared/` and is used by both services.
+- **Ollama.** Django sends `num_ctx` = `DIALOGUE_NUM_CTX` (2048) on every request.
+  - `demo.ps1` warms up with the same context and a 30 min keep-alive.
+  - When Ollama is not already running, `demo.ps1` starts it with `NUM_PARALLEL=1`,
+    `MAX_LOADED_MODELS=1`, flash attention and q8_0 KV, for that process only.
+  - `eval/ollama_options.py` was run on a separate test server on port 11435, so the normal
+    Ollama was untouched (10 turns each):
+
+    | Config | Runner | Warm p50 | Language filter |
+    |---|---|---|---|
+    | ctx 4096, defaults | 1,225 MB | 598 ms | 10/10 |
+    | ctx 2048 | 1,167 MB | 656 ms | 10/10 |
+    | ctx 2048 + flash attention + q8_0 KV | 1,143 MB | 656 ms | 10/10 |
+
+  - With the demo running, the 2048 context gave p50 633 / p90 855 ms.
+- **`demo.ps1`:**
+  - `-Profile core|ar|live|world`, with `live` falling back to core until Workstream B exists;
+  - `-Only ollama`;
+  - a free-RAM pre-flight with the profile's expected peak and a list of heavy apps still
+    running.
+
+  It was tested with `-Profile core -Prepare` and a full start. `docs/demo/checklist.md` was
+  added.
+- **Phase 2, before and after.** Project private memory in MB, from `ram_profile.csv`. "Before"
+  is the checklist rows; "after" is the new code, run with Chrome and Spotify open and the
+  Ollama tray app, so its settings were not applied:
+
+  | Moment | Before | After |
+  |---|---|---|
+  | Demo started | 2,871 | 2,091 |
+  | After a spoken turn | 2,878 | 2,724 |
+  | After AR detect + What's this? | 4,551 | 4,001 |
+  | 80 s after the last ASR/AR request (1-minute timeouts) | stays at 4,551 | 2,200 |
+
+- **Docs:** ADR-018 (Proposed); requirements v0.15 with NFR-RES-01 (Should); traceability;
+  TC-RES-01; L-17 marked Mitigated; L-49 added (cold start after idle); README. The cost
+  inventory is unchanged: no new package or service.
+- **Problems:**
+  - In the Phase 2 run the chat driver did not send `num_ctx`, so Ollama reloaded and took
+    11 s. That is the reload the fixed context avoids, since Django now always sends 2048.
+  - The 1 GB headroom target for `core` still needs one run with the checklist applied and the
+    phone (TC-RES-01).

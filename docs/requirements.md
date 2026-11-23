@@ -1,6 +1,6 @@
 # Requirements Baseline
 
-> **Status: DRAFT v0.14 (23 Nov 2026). Not yet agreed with the supervisor.**
+> **Status: DRAFT v0.15 (23 Nov 2026). Not yet agreed with the supervisor.**
 > This is the list that Verification & Validation is measured against. Once
 > agreed, changes are recorded in the change log at the bottom.
 
@@ -158,6 +158,7 @@ off and explains a denied camera permission.
 | NFR-PRIV-01 | Voice data kept only as long as needed; deleted on request; consent captured. | Must | Retention period documented and enforced; deletion verified (FR-PRIV-01); consent recorded before any UAT recording. | 3.4, 3.7.4 |
 | NFR-PRIV-02 | Camera frames are never stored. *(Added 23 Nov, ADR-016.)* | Could | A test proves that no table, log, cache entry or file contains a frame's bytes; frames > 500 KB get 413 before parsing; each learner is rate-limited (default 90 frames/min, 429); the phone deletes each snapshot after upload; the consent form and UAT information sheet mention camera use; only timings and the device model are kept per frame (`ar_frames`). | 3.4, 3.7.4 |
 | NFR-USAB-01 | Usability measured with the System Usability Scale. | Must | Mean SUS reported with n, SD and 95% CI and compared with the benchmarks 70.09 (educational technology) and 73.62 (mobile apps) from Vlachogianni & Tselios (2022). | 2.5.6.3, 3.7.4 |
+| NFR-RES-01 | The prototype fits the laptop's 7.7 GB of RAM. *(Added 23 Nov by the developer, Workstream R, ADR-018.)* | Should | Speech and vision models load on first use and unload after an idle timeout (`ASR_IDLE_MIN`, `VISION_IDLE_MIN`, default 5 min), returning their memory (unit tests with a fake clock); each `demo.ps1` profile's per-component private memory is reported with `scripts/ram-report.ps1` in `eval/results/ram_profile.csv`; with the demo checklist applied, at least 1 GB stays free during a voice turn in the `core` profile; each later workstream adds at most 300 MB at rest or replaces a loaded component. | 3.7.3 |
 | NFR-COST-01 | Zero recurring cost. | Must | Every component is free/open-source and runs without a paid plan or usage-capped service (see Q4). | Table 3.2 |
 | NFR-COMPAT-01 | Runs on a mid-range Android phone. | Must | All Must requirements pass on a named Android device (model and OS version recorded in the test log). | 3.7.3 |
 | NFR-COMPAT-02 | iOS build verified. | Could | The Must flows run on an iOS device through Expo Go. | 1.5.4 |
@@ -221,6 +222,7 @@ off and explains a denied camera permission.
 |---|---|---|
 | 0.1 | 14 Oct 2026 | First draft from the CP1 proposal and the kickoff seed list. |
 | 0.2 | 28 Oct 2026 | FR-AUTH-01 reset uses an emailed code; questions 10 (UAT email) and 11 (ADR-003 stack changes) added. |
+| 0.15 | 23 Nov 2026 | Added NFR-RES-01 (RAM budget, Should), added by the developer for Workstream R; ADR-018. Speech and vision models now load lazily and unload when idle; one speech recogniser serves every language; Ollama gets a fixed 2048-token context; `demo.ps1` gains profiles and a free-RAM pre-flight. |
 | 0.14 | 23 Nov 2026 | After the first phone test: added FR-AR-04 (What's this?, CLIP, ADR-017); FR-AR-01 now shows the English term, opens a word sheet with an explicit Save, uses "Around me" words beyond the exam list (never in the new-card queue or coverage), labels people generically, and uses a 0.4 threshold; Q16 reworded. |
 | 0.13 | 23 Nov 2026 | Added Could requirements FR-AR-01..03 (camera AR: look & label, Lotl's hunt, say it to catch it), NFR-PRIV-02 (camera frames never stored) and NFR-PERF-04 (AR detection latency), requested by the developer; ADR-016; supervisor question Q16. FR-AR-03 uses each pack's own FR-VOICE-03 scoring, not kana CER for every language; the ASR service now takes a per-request language (ja, zh). |
 | 0.12 | 13 Nov 2026 | Added Could requirements FR-LANG-05 (switch languages on Home), FR-FSRS-07..13 (deck options, interval preview, browser and card info, leeches, custom study, Anki import/export, card types), FR-DASH-04 (heatmap), FR-READ-01 (reading and mining), FR-CERT-03 (bring-your-own past papers), FR-CERT-04 (exam-date planner), FR-TUTOR-01..03 (tutors, no payments) and FR-VOICE-06 (shadowing), requested by the developer; ADR-013..015; supervisor questions Q14–Q15. |

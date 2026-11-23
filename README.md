@@ -107,7 +107,25 @@ node server.mjs 8002    # then start Django with VOICE_ASR_ENABLED=true
 
 `python manage.py sac_check` also checks the modules the running service has loaded.
 
-The service takes `?language=ja|zh` per request (Japanese is loaded at start, Mandarin on first use).
+The service takes `?language=ja|zh` per request. One Whisper recogniser switches language as
+needed, so Mandarin costs no extra RAM. Whisper loads on the first request in a worker thread and
+is unloaded after `ASR_IDLE_MIN` idle minutes (default 5; `0` keeps it loaded). The first turn
+after a pause is a few seconds slower (L-49).
+
+### Demo profiles and RAM (ADR-018)
+
+The laptop has 7.7 GB of RAM, so start only what a demo needs and follow
+[docs/demo/checklist.md](docs/demo/checklist.md):
+
+```powershell
+.\scripts\demo.ps1 -Profile core    # API, relay, Expo, Ollama, speech
+.\scripts\demo.ps1 -Profile ar      # core + camera AR vision service
+.\scripts\ram-report.ps1 -Scenario demo -Note "what was open"   # read-only RAM snapshot
+```
+
+`demo.ps1` prints free RAM before starting and warns when it is low. If Ollama is not already
+running (quit the tray app), `demo.ps1` starts it with RAM-saving settings for that process only.
+Django sends a fixed 2048-token context (`DIALOGUE_NUM_CTX`).
 
 ### Camera AR: local object-detection service (ADR-016)
 
