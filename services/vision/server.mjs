@@ -5,7 +5,7 @@
 // firewall rule is involved. Frames are processed in memory and are never written to disk or
 // logged (NFR-PRIV-02).
 //
-//   GET  /health   -> {status, model}
+//   GET  /health   -> {status, model, loaded:{detector, clip}}
 //   POST /detect   body: JPEG bytes (<= 500 KB)
 //                  -> {width, height, model, detections:[{class_id, score, box:[x,y,w,h]}],
 //                      timings:{decode_ms, infer_ms}}
@@ -13,16 +13,21 @@
 //                  -> {model, concepts:[{id, score}] (top 5), timings:{decode_ms, infer_ms}}
 //                  CLIP (ADR-017) is loaded on the first /identify only, so it costs no RAM
 //                  until "What's this?" is used.
+// Both models load on first use, each in its own worker thread, and are unloaded after
+// VISION_IDLE_MIN idle minutes (RAM budget, Workstream R); the next request loads them again.
 //
 // Usage: node server.mjs [port]
-//   env VISION_PORT, VISION_MODEL, VISION_INPUT, VISION_THREADS (default 4), VISION_MODEL_DIR
+//   env VISION_PORT, VISION_MODEL, VISION_INPUT, VISION_THREADS (default 4), VISION_MODEL_DIR,
+//       VISION_IDLE_MIN (default 5; 0 keeps models loaded)
 import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { CropError, loadIdentifier } from "./clip.mjs";
-import { loadDetector } from "./detect.mjs";
+import { CropError } from "./clip.mjs";
+import { MODELS } from "./detect.mjs";
 import { decodeJpeg, ImageError } from "./image.mjs";
+import { createLazy } from "./lazy.mjs";
+import { spawnModel } from "./model-worker.mjs";
 
 export const MAX_FRAME_BYTES = 500_000; // same limit as AR_MAX_FRAME_BYTES in Django
 export const MIN_SCORE = 0.3; // Django applies the app's own (higher) threshold
@@ -67,7 +72,9 @@ export function createServer(detector, getIdentifier = null) {
     try {
       const url = new URL(req.url, "http://localhost");
       if (req.method === "GET" && url.pathname === "/health") {
-        return json(res, 200, { status: "ok", model: detector.name });
+        const body = { status: "ok", model: detector.name };
+        if (detector.loaded) body.loaded = detector.loaded(); // which models hold RAM now
+        return json(res, 200, body);
       }
       if (req.method === "POST" && url.pathname === "/identify") {
         if (!getIdentifier) return json(res, 503, { error: "identification not available" });
@@ -111,22 +118,35 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const port = Number(process.argv[2] || process.env.VISION_PORT || 8003);
   const model = process.env.VISION_MODEL || "yolox-nano";
   const size = Number(process.env.VISION_INPUT || 416);
-  const started = performance.now();
   const threads = Number(process.env.VISION_THREADS || 4); // 4 halves latency (spike, ADR-016)
-  const loaded = await loadDetector(model, { threads });
+  const idleMin = Number(process.env.VISION_IDLE_MIN ?? 5); // 0 = keep models loaded
+  if (!MODELS[model]) throw new Error(`unknown model ${model}`);
+  // Each model loads in its own worker on first use and the worker ends after idleMin
+  // minutes without requests, which returns its WebAssembly memory (model-worker.mjs).
+  const log = (what) => (event) => console.log(`${what} ${event}`);
+  const lazyModel = (kind, options) =>
+    createLazy({
+      load: () => spawnModel(kind, options),
+      unload: (worker) => worker.terminate(),
+      idleMs: idleMin * 60_000,
+      onChange: log(kind === "detector" ? `Detector (${model})` : "CLIP"),
+    });
+  const detectorModel = lazyModel("detector", { model, size, threads, minScore: MIN_SCORE });
+  const clipModel = lazyModel("identifier", { threads }); // "What's this?" (ADR-017)
   const detector = {
     name: `onnxruntime-web-wasm:${model}@${size}`,
-    threads,
-    detect: (image) => loaded.detect(image, { size, minScore: MIN_SCORE }),
+    detect: (image) => detectorModel.use((worker) => worker.call({ image })),
+    loaded: () => ({ detector: detectorModel.isLoaded(), clip: clipModel.isLoaded() }),
   };
-  await detector.detect({ width: 64, height: 64, data: new Uint8Array(64 * 64 * 3) }); // warm up
-  let identifier = null; // CLIP, loaded on the first "What's this?" (ADR-017)
-  const getIdentifier = () => (identifier ??= loadIdentifier({ threads }).catch((error) => {
-    identifier = null; // e.g. model not fetched yet: retry on the next call
-    throw error;
-  }));
+  const getIdentifier = () => ({
+    name: "onnxruntime-web-wasm:clip-vit-b32",
+    identify: (image, crop) => clipModel.use((worker) => worker.call({ image, crop })),
+  });
   createServer(detector, getIdentifier).listen(port, "127.0.0.1", () => {
-    const ms = Math.round(performance.now() - started);
-    console.log(`Vision (${detector.name}) on 127.0.0.1:${port} (localhost only), ready in ${ms} ms.`);
+    const unload = idleMin > 0 ? `unloaded after ${idleMin} min idle` : "kept loaded";
+    console.log(
+      `Vision (${detector.name}) on 127.0.0.1:${port} (localhost only). ` +
+        `Models load on first use and are ${unload}.`,
+    );
   });
 }

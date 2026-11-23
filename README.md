@@ -120,9 +120,14 @@ second. YOLOX-Nano runs as **WebAssembly** (onnxruntime-web) in `services/vision
 cd services\vision
 npm ci --ignore-scripts
 npm run fetch-model     # all candidates (63 MB) or `node fetch-model.mjs yolox-nano` (3.7 MB)
-npm test                # 16 tests, no model needed
+npm test                # 38 tests, no model needed
 node server.mjs 8003    # then start Django with VISION_AR_ENABLED=true
 ```
+
+To save RAM, YOLOX and CLIP each load on first use in their own worker thread, and the worker
+ends after `VISION_IDLE_MIN` minutes without requests (default 5; `0` keeps them loaded). The
+first request after a pause takes about 1 s longer for `/detect` and 2 s for `/identify`.
+`GET /health` shows which models are loaded.
 
 **What's this?** (FR-AR-04, ADR-017) uses CLIP ViT-B/32 (MIT, 607 MB) for objects the detector
 cannot box. `node fetch-model.mjs clip` downloads it and `npm run build-concepts` encodes the

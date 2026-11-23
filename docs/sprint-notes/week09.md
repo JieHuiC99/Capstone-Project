@@ -126,3 +126,40 @@ Factual record of work, decisions and problems. Recorded 23 Nov 2026.
   - Memory reached 7.71 of 7.71 GB with everything running (L-48).
   - The removal of the old `ar_objects.json` files landed in the vision-service commit (dd5c7dd)
     instead of the backend commit.
+
+## RAM diet, Workstream R (23 Nov 2026)
+
+- **Phase 0, measured** with the new read-only `scripts/ram-report.ps1`. It writes per-group
+  aggregates (process count, working set, private bytes, OS free) to
+  `eval/results/ram_profile.csv`.
+  - Before the checklist, free RAM was about the same with the project stopped (805 MB) as with
+    the demo running (844 MB): other apps already filled the 7.9 GB, and Windows compressed
+    idle memory (1.0–1.6 GB). Browser, background apps and the Claude app each reserved
+    2.8–4.0 GB.
+  - With browsers and background apps quit, free RAM was 1,840 MB at idle and 952 MB with the
+    demo running. A spoken turn took 3.8 s (ASR) + 2.9 s (Ollama), against 6.9 s + 4.0 s
+    before.
+  - Private memory per component (demo, checklist): Ollama 1,351 MB, Metro 672 MB, ASR 580 MB,
+    vision 192 MB (2.0 GB once CLIP is loaded), Django 50 MB, relay 26 MB.
+  - CLIP's first load took free RAM down to 18 MB (L-48 corrected).
+  - A real chat prompt is 230 tokens, but Ollama 0.40.17 loads a 4,096-token context.
+- **Probe:**
+  - Releasing an onnxruntime-web CLIP session in the same process went from 1,301 MB to
+    700 MB.
+  - Loading it in a worker thread and terminating the worker went from 1,681 MB to 58 MB.
+- **Built (Phase 1, item 1):**
+  - services/vision loads YOLOX and CLIP on first use, each in its own worker thread
+    (`lazy.mjs`, `model-worker.mjs`), and ends the worker after `VISION_IDLE_MIN` idle minutes
+    (default 5). `/health` reports which models are loaded.
+  - 10 new tests, named NFR_RES_01, use a fake clock and need no model.
+- **Measured** (1-minute timeout, battery):
+  - The service starts at 27 MB.
+  - The first `/detect` takes 0.9 s (237 MB); later ones take 0.1 s.
+  - The first `/identify` takes 2.3 s (2,007 MB).
+  - After 75 s idle the service is back to 63 MB. A reload took 0.9 s for `/detect` and 1.9 s
+    for `/identify`.
+- **Problems:**
+  - Two workers each hold their own WebAssembly heap. With CLIP loaded the peak is about
+    140 MB higher than before (2,007 against 1,865 MB).
+  - The ADR (proposed number 018, since 017 is taken) and the NFR-RES-01 requirement are not
+    written yet; they come at the Phase 2 gate.
