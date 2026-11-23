@@ -150,6 +150,20 @@ if (-not $NoAR) {
 }
 if ($Prepare) { return }
 
+# --- Refuse to start next to an earlier run ------------------------------------------------
+# A second Django can share port 8001 with an old one on Windows, and the old one (started
+# with an earlier Wi-Fi address in ALLOWED_HOSTS) then answers the phone with 400 DisallowedHost
+# (seen 23 Nov). The app shows "could not reach the learning server".
+$busy = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
+  Where-Object { $_.LocalPort -in @($relayPort, $djangoPort, $asrPort, $visionPort) } |
+  ForEach-Object { "port $($_.LocalPort): $((Get-Process -Id $_.OwningProcess).ProcessName) (pid $($_.OwningProcess))" } |
+  Sort-Object -Unique
+if ($busy) {
+  Warn "An earlier demo is still running:"
+  $busy | ForEach-Object { Write-Host "    $_" -ForegroundColor Yellow }
+  throw "Close the old demo windows (or stop those processes), then run this script again."
+}
+
 # --- Start the three parts in their own windows --------------------------------------------
 $self = Join-Path $repo "scripts\demo.ps1"
 $parts = @("api", "relay", "expo")
