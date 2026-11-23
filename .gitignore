@@ -74,3 +74,8 @@ desktop.ini
 eval/data/sus_responses.csv
 eval/data/uat_tasks.csv
 eval/data/cert_similarity_labels.csv
+
+# Fine-tuning (FR-CHAT-08): raw teacher output and model files stay out of the repo
+training/data/raw/
+lotl-jlpt-lora*/
+lotl-jlpt-lora*.zip

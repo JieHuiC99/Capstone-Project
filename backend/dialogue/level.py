@@ -47,6 +47,11 @@ class LevelResult:
         return list(dict.fromkeys(item["surface"] for item in self.out_of_level))
 
 
+def level_tag(level: str) -> str:
+    """The tag the certificate-tuned model was trained with (FR-CHAT-08, training/)."""
+    return f"<level={level}>"
+
+
 def course_level(pack, level: str | None) -> str | None:
     """The level to check against: ``level`` if it belongs to the pack, else its first."""
     levels = list(pack.levels)

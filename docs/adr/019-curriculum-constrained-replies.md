@@ -1,7 +1,7 @@
 # ADR-019: Curriculum-constrained replies
 
-- **Status:** Proposed (Phase 1 of Workstream C built: inventory and runtime checker; the
-  fine-tuned model is Phases 2–3)
+- **Status:** Proposed (Workstream C Phases 1–2 built: inventory, runtime checker, and the
+  fine-tuning pipeline in `training/`, not yet run; model selection is Phase 3)
 - **Date:** 2026-11-23
 - **Deciders:** Developer, at the supervisor's request ("an AI trained on the certificate");
   reviewed with supervisor (no)

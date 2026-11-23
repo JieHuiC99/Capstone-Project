@@ -1,0 +1,36 @@
+# Ollama model for the JLPT-tuned partner (FR-CHAT-08, ADR-019).
+# The GGUF file is made by training/jlpt_lora.ipynb and kept outside the repository
+# (%USERPROFILE%\.cache\lotl\models). From that folder:  ollama create lotl-jlpt -f Modelfile
+# Base: Qwen/Qwen2.5-1.5B-Instruct (Apache-2.0) + LoRA, merged, Q4_K_M.
+# The template is the base model's Ollama chat template (qwen2.5:1.5b), without tool calls.
+# There is no SYSTEM line: Django always sends its own system prompt with the level tag.
+FROM ./lotl-jlpt-q4_k_m.gguf
+
+TEMPLATE """{{- if .Messages }}
+{{- if .System }}<|im_start|>system
+{{ .System }}<|im_end|>
+{{ end }}
+{{- range $i, $_ := .Messages }}
+{{- $last := eq (len (slice $.Messages $i)) 1 -}}
+{{- if eq .Role "user" }}<|im_start|>user
+{{ .Content }}<|im_end|>
+{{ else if eq .Role "assistant" }}<|im_start|>assistant
+{{ .Content }}{{ if not $last }}<|im_end|>
+{{ end }}
+{{- end }}
+{{- if and (ne .Role "assistant") $last }}<|im_start|>assistant
+{{ end }}
+{{- end }}
+{{- else }}
+{{- if .System }}<|im_start|>system
+{{ .System }}<|im_end|>
+{{ end }}{{ if .Prompt }}<|im_start|>user
+{{ .Prompt }}<|im_end|>
+{{ end }}<|im_start|>assistant
+{{ end }}{{ .Response }}{{ if .Response }}<|im_end|>{{ end }}"""
+
+PARAMETER stop "<|im_end|>"
+PARAMETER stop "<|im_start|>"
+
+LICENSE """Apache License 2.0 (Qwen2.5-1.5B-Instruct, https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct).
+LoRA adapter trained for this project on generated, level-filtered dialogue (training/DATA_CARD.md)."""

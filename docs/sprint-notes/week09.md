@@ -262,3 +262,40 @@ Factual record of work, decisions and problems. Recorded 23 Nov 2026.
   are declared per scenario in `scenarios.json`, and a test fails on any undeclared word.
 - No live run with the real model: only 0.80 GB of RAM was free (ADR-018). This moves to
   NFR-EVAL-03.
+
+## Curriculum-constrained replies, Workstream C Phase 2 (23 Nov 2026)
+
+### Built
+- **Pipeline for the JLPT fine-tune (FR-CHAT-08):**
+  - `training/topics.json`: 40 topics split by topic, 28/6/6, with 6 held-out test topics.
+  - `training/lotl_training.py`: teacher prompts and a defensive parser, standard library
+    only.
+  - `training/build_dataset.py`: `words`, `build` and `review`. It filters with the app's own
+    language filter, level checker and grammar-JSON parser, cuts conversations at rejected
+    lines, caps repeated replies, mixes in 15% grammar-check examples, writes
+    `eval/data/level_prompts.jsonl` from the test topics, and draws a 50-row review sample.
+  - `training/jlpt_lora.ipynb`:
+    - Part A: vLLM 0.33.0 serving Qwen2.5-14B-Instruct-AWQ (pinned revision), with prefix
+      caching and a resumable `raw.jsonl`.
+    - Part B: Unsloth 2026.11.3, a 16-bit LoRA (r = 16) on Qwen2.5-1.5B-Instruct (pinned
+      revision), training on responses only, then GGUF Q4_K_M plus `run_info.json` with
+      loss, versions, GPU and SHA-256.
+  - `training/Modelfile`: the base model's Ollama chat template without tool calls, and
+    `<|im_end|>` stops.
+  - `training/DATA_CARD.md`.
+- `dialogue.level.level_tag()`: the `<level=N5>` tag the tuned model is trained with.
+- Cost inventory: a new "One-off training" section (Colab or Kaggle free GPU, usage-capped,
+  one-off; teacher and tools with their licences).
+
+### Measurements
+- 1,668 generation jobs: 1,600 conversations and 68 grammar batches. The longest prompt is
+  5,405 characters.
+- Word lists: N5 709 and N4 661 distinct written forms.
+- Tests: 8 new (`test_FR_CHAT_08_*`).
+
+### Problems and open points
+- The notebook has not been run: it needs the developer's own Colab or Kaggle session and
+  there is no GPU here. Only syntax, lint and the GPU-free parts are verified.
+- The library APIs (vLLM `LLM.chat`, Unsloth `save_pretrained_gguf`, TRL `SFTConfig`)
+  change between versions. The versions are pinned, and the notebook accepts either name of
+  TRL's length setting. Any other error goes back to the developer to fix in this session.
