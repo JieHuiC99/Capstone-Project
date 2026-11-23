@@ -21,14 +21,24 @@
       .\scripts\demo.ps1 -Prepare      only warm up Ollama and prepare the database and speech model
       .\scripts\demo.ps1 -NoVoice      as above, but with speech input off
       .\scripts\demo.ps1 -NoAR         as above, but with camera AR off
-      .\scripts\demo.ps1 -Only api     run one part in the current window: asr, vision, api, relay or expo
+      .\scripts\demo.ps1 -Only api     run one part in the current window: asr, vision, api, relay, expo or ollama
+      .\scripts\demo.ps1 -Profile core start only what a demo needs (RAM budget, ADR-018):
+          core   API, relay, Expo, Ollama, speech       (chat, voice, flashcards, roleplay)
+          ar     core + camera AR vision service
+          live   core (+ realtime service and web build, Workstream B, when built)
+          world  core (the 3D town runs on the phone)
+        Without -Profile everything that is installed starts, as before.
+  Before starting it shows free RAM and warns (never blocks) when it is low; see
+  docs/demo/checklist.md. If Ollama is not already running it is started here with RAM-saving
+  settings for that process only (no system-wide change).
   Close the windows (or press Ctrl-C) to stop.
 #>
 param(
   [switch]$Prepare,
   [switch]$NoVoice,
   [switch]$NoAR,
-  [ValidateSet("", "asr", "vision", "api", "relay", "expo")][string]$Only = ""
+  [ValidateSet("", "core", "ar", "live", "world")][string]$Profile = "",
+  [ValidateSet("", "asr", "vision", "api", "relay", "expo", "ollama")][string]$Only = ""
 )
 $ErrorActionPreference = "Stop"
 $repo = Split-Path -Parent $PSScriptRoot
@@ -42,7 +52,13 @@ $voiceReady = (-not $NoVoice) -and (Test-Path $asrModel) -and (Test-Path (Join-P
 $visionPort = 8003
 $visionDir = Join-Path $repo "services\vision"
 $visionModel = Join-Path $env:USERPROFILE ".cache\capstone\vision\yolox_nano.onnx"
+if ($Profile -in @("core", "live", "world")) { $NoAR = $true }   # only "ar" (or no profile) starts vision
+$numCtx = 2048        # same context as Django's DIALOGUE_NUM_CTX, so Ollama never reloads
+$keepAlive = "30m"    # same as DIALOGUE_KEEP_ALIVE: warm during a session, freed afterwards
 $arReady = (-not $NoAR) -and (Test-Path $visionModel) -and (Test-Path (Join-Path $visionDir "node_modules"))
+
+$ollamaCmd = Get-Command ollama -ErrorAction SilentlyContinue
+$ollamaExe = if ($ollamaCmd) { $ollamaCmd.Source } else { Join-Path $env:LOCALAPPDATA "Programs\Ollama\ollama.exe" }
 
 function Step($text) { Write-Host "`n== $text" -ForegroundColor Cyan }
 function Warn($text) { Write-Host "  ! $text" -ForegroundColor Yellow }
@@ -65,9 +81,22 @@ if ($Only -eq "vision") {
   node server.mjs $visionPort
   return
 }
+if ($Only -eq "ollama") {
+  # RAM-saving settings for this Ollama process only (ADR-018); nothing is set system-wide.
+  $env:OLLAMA_HOST = "127.0.0.1:11434"    # localhost only, as before
+  $env:OLLAMA_NUM_PARALLEL = "1"          # one request at a time (inference is serialised, ADR-005)
+  $env:OLLAMA_MAX_LOADED_MODELS = "1"     # never two models in RAM
+  $env:OLLAMA_FLASH_ATTENTION = "1"
+  $env:OLLAMA_KV_CACHE_TYPE = "q8_0"      # half-size KV cache; reply check 10/10 (eval/results/ollama_options.csv)
+  Write-Host "Ollama on 127.0.0.1:11434 (localhost only) with RAM-saving settings. Ctrl-C to stop." -ForegroundColor Cyan
+  & $ollamaExe serve
+  return
+}
 if ($Only -eq "api") {
   Set-Location (Join-Path $repo "backend")
   $env:DJANGO_ALLOWED_HOSTS = "localhost,127.0.0.1,$ip"
+  $env:DIALOGUE_NUM_CTX = "$numCtx"
+  $env:DIALOGUE_KEEP_ALIVE = $keepAlive
   if ($voiceReady) {
     $env:VOICE_ASR_ENABLED = "true"
     $env:VOICE_ASR_URL = "http://127.0.0.1:$asrPort"
@@ -109,11 +138,36 @@ if ((Get-AuthenticodeSignature $py).Status -ne "Valid") { Warn "python.exe is no
 if (-not (Test-Path (Join-Path $repo "backend\.env"))) { throw "Missing backend\.env (copy backend\.env.example)." }
 Write-Host "  Laptop Wi-Fi address: $ip"
 
-Step "Warming up the conversation model (Ollama, localhost only)"
+Step "Checking free memory (RAM budget, ADR-018; docs/demo/checklist.md)"
+# Expected peak private memory of each profile, measured 23 Nov (eval/results/ram_profile.csv).
+$needMb = @{ "" = 4500; core = 2600; ar = 4500; live = 2600; world = 2600 }[$Profile]
+$os = Get-CimInstance Win32_OperatingSystem
+$freeMb = [int]($os.FreePhysicalMemory / 1024)
+$label = if ($Profile) { "profile '$Profile'" } else { "all parts" }
+Write-Host ("  Free RAM {0:N0} MB of {1:N0} MB; {2} needs about {3:N0} MB at its peak." -f $freeMb, ($os.TotalVisibleMemorySize / 1024), $label, $needMb)
+if ($freeMb -lt $needMb) {
+  Warn "Low memory: replies and speech may be slow. Close other apps first (checklist)."
+}
+$heavy = Get-Process -Name chrome, msedge, firefox, Spotify, ms-teams, ChatGPT, steam, Discord, Code -ErrorAction SilentlyContinue |
+  Group-Object ProcessName | ForEach-Object { $_.Name }
+if ($heavy) { Warn "Still running: $($heavy -join ', ') (each can hold hundreds of MB)." }
+
+Step "Conversation model (Ollama, localhost only)"
+$ollamaUp = Get-NetTCPConnection -State Listen -LocalPort 11434 -ErrorAction SilentlyContinue
+if (-not $ollamaUp -and -not $Prepare) {
+  if (Test-Path $ollamaExe) {
+    Start-Process powershell -ArgumentList @("-NoExit", "-File", (Join-Path $repo "scripts\demo.ps1"), "-Only", "ollama")
+    Start-Sleep -Seconds 4
+    Write-Host "  Started Ollama with RAM-saving settings (flash attention, q8_0 KV cache, 1 model)."
+  } else { Warn "Ollama is not installed or not on PATH." }
+} elseif ($ollamaUp) {
+  Write-Host "  Ollama is already running (the tray app): its RAM-saving settings are not applied."
+  Write-Host "  To apply them, quit Ollama from the tray, then run this script again."
+}
 try {
-  $body = @{ model = "qwen2.5:1.5b"; prompt = ""; keep_alive = "60m" } | ConvertTo-Json
+  $body = @{ model = "qwen2.5:1.5b"; prompt = ""; keep_alive = $keepAlive; options = @{ num_ctx = $numCtx } } | ConvertTo-Json
   Invoke-RestMethod -Uri "http://127.0.0.1:11434/api/generate" -Method Post -Body $body -ContentType "application/json" -TimeoutSec 180 | Out-Null
-  Write-Host "  qwen2.5:1.5b loaded and kept in memory for 60 minutes"
+  Write-Host "  qwen2.5:1.5b loaded (context $numCtx) and kept in memory for $keepAlive after the last turn"
 } catch { Warn "Ollama did not answer: start the Ollama app, then run this script again." }
 
 Step "Preparing the database and content"
@@ -172,6 +226,10 @@ $parts = @("api", "relay", "expo")
 if ($arReady) { $parts = @("vision") + $parts }
 if ($voiceReady) { $parts = @("asr") + $parts }
 $extra = @()
+if ($Profile) { $extra += @("-Profile", $Profile) }
+if ($Profile -eq "live") {
+  Warn "The realtime service and web build (Workstream B) are not built yet: starting 'core'."
+}
 if ($NoVoice) { $extra += "-NoVoice" }
 if ($NoAR) { $extra += "-NoAR" }
 foreach ($part in $parts) {

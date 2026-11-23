@@ -1,0 +1,54 @@
+# Demo checklist (RAM budget, ADR-018)
+
+The laptop has 7.7 GB of RAM and no upgrade path (L-17). On 23 Nov 2026, quitting browsers and
+background apps **doubled free RAM at idle (805 → 1,840 MB)**. A spoken turn also got faster
+with no code change: speech recognition went from 6.9 to 3.8 s and the reply from 4.0 to 2.9 s.
+The figures are in `eval/results/ram_profile.csv` and `docs/sprint-notes/week09.md`.
+
+## 15 minutes before
+
+1. **Plug the laptop in.** On battery, object detection is about 8 times slower (ADR-016).
+2. **Quit these apps from the system tray as well, not only their windows:**
+   - Chrome and Edge, including "continue running background apps";
+   - Spotify, Teams, ChatGPT, Steam, Discord, OneDrive sync;
+   - VS Code and the Claude app.
+
+   Each can hold hundreds of MB, and the Claude app alone held about 2.9 GB.
+3. **Quit Ollama from the tray.** `demo.ps1` then starts it with RAM-saving settings, for that
+   process only:
+   - one model at a time;
+   - one request at a time;
+   - flash attention;
+   - an 8-bit KV cache.
+
+   If the tray app is left running, everything still works, but these savings are not applied.
+4. **Pick the profile for the demo:**
+
+   | Demo | Command | Starts | Peak private memory |
+   |---|---|---|---|
+   | Chat, voice, flashcards, roleplay, certification, dashboard | `.\scripts\demo.ps1 -Profile core` | API, relay, Expo, Ollama, speech | about 2.6 GB |
+   | Camera AR (Look & label, hunt, What's this?) | `.\scripts\demo.ps1 -Profile ar` | core + vision | about 4.5 GB while CLIP is loaded |
+   | 3D world (Workstream D) | `.\scripts\demo.ps1 -Profile world` | core; the 3D runs on the phone | about 2.6 GB + Workstream D's measured cost |
+   | Live room (Workstream B) | `.\scripts\demo.ps1 -Profile live` | core, plus the realtime service once built | to be measured |
+
+5. **Read the pre-flight line.** It prints free RAM and the profile's expected peak, and lists
+   heavy apps that are still running. It warns but never blocks.
+
+## During the demo
+
+- **First use after a pause is slower.** The first voice turn after 5 idle minutes reloads
+  Whisper, which takes about 1 s plus a slower first decode. The first "What's this?" loads
+  CLIP, which takes about 2 s.
+- **Warm up just before the examiners watch.** Do one spoken turn and one What's this?.
+- **For latency measurements (NFR-PERF-01, NFR-PERF-04),** set `$env:ASR_IDLE_MIN = "0"` and
+  `$env:VISION_IDLE_MIN = "0"` before starting, so models stay loaded and cold loads do not mix
+  into the results. Otherwise, report cold turns separately.
+- **Use the static web export for any laptop browser use** (`npx expo export --platform web`,
+  served from 127.0.0.1) rather than the Metro web dev server. Metro already holds about
+  670 MB for the phone.
+
+## After
+
+- Close the demo windows. Ollama frees the model 30 minutes after the last turn. The speech and
+  vision models free themselves after 5 idle minutes.
+- To check RAM at any point: `.\scripts\ram-report.ps1 -Scenario <name> -Note "<what was open>"`.
