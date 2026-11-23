@@ -1,0 +1,20 @@
+{
+  "name": "lotl-vision",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local object detection for camera AR: ONNX models in WebAssembly (ADR-016).",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs",
+    "fetch-model": "node fetch-model.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "jpeg-js": "0.4.4",
+    "onnxruntime-web": "1.31.1"
+  }
+}

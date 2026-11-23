@@ -153,6 +153,9 @@ VOICE_DECODER = env("VOICE_DECODER", default="voice.engines.ServiceDecoder")
 VOICE_ASR = env("VOICE_ASR", default="voice.engines.ServiceASR")
 VOICE_ASR_URL = env("VOICE_ASR_URL", default="http://127.0.0.1:8002")
 VOICE_TTS = env("VOICE_TTS", default="voice.engines.PiperTTS")
+# Camera AR (ADR-016): the local object-detection service (services/vision, WebAssembly,
+# localhost only). The AR endpoints themselves arrive with the `ar` app.
+VISION_URL = env("VISION_URL", default="http://127.0.0.1:8003")
 WHISPER_MODEL = env("WHISPER_MODEL", default="openai/whisper-base")
 PIPER_REPO = "rhasspy/piper-voices"
 PIPER_VOICE = env("PIPER_VOICE", default="ja/ja_JP/hi_fi_captain/medium/ja_JP-hi_fi_captain-medium")

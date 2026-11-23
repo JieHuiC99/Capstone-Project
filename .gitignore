@@ -40,6 +40,8 @@ docs/reference/
 # Raw outputs and audio stay local; only aggregate CSVs in eval/results/ are committed.
 eval/results/raw/
 eval/audio/
+# Camera AR spike photos and their labels (ADR-016): local only, never committed.
+eval/raw/
 
 # ---------- Audio (voice data never enters the repo) ----------
 *.wav
