@@ -1,0 +1,89 @@
+timestamp_utc,scenario,group,samples,process_count,working_set_mb,working_set_peak_mb,private_mb,os_total_mb,os_free_mb,os_free_min_mb,note
+2026-11-23T09:27:02Z,demo,django,3,2,2,2,60,7896,844,820,demo idle >1h (pages compressed); Claude app + Chrome + Spotify/Teams/ChatGPT/Steam open
+2026-11-23T09:27:02Z,demo,relay,3,1,2,2,27,7896,844,820,demo idle >1h (pages compressed); Claude app + Chrome + Spotify/Teams/ChatGPT/Steam open
+2026-11-23T09:27:02Z,demo,asr,3,1,2,2,588,7896,844,820,demo idle >1h (pages compressed); Claude app + Chrome + Spotify/Teams/ChatGPT/Steam open
+2026-11-23T09:27:02Z,demo,vision,3,1,7,7,1088,7896,844,820,demo idle >1h (pages compressed); Claude app + Chrome + Spotify/Teams/ChatGPT/Steam open
+2026-11-23T09:27:02Z,demo,ollama,3,3,5,11,1348,7896,844,820,demo idle >1h (pages compressed); Claude app + Chrome + Spotify/Teams/ChatGPT/Steam open
+2026-11-23T09:27:02Z,demo,metro_node,3,2,17,17,735,7896,844,820,demo idle >1h (pages compressed); Claude app + Chrome + Spotify/Teams/ChatGPT/Steam open
+2026-11-23T09:27:02Z,demo,browser,3,24,262,264,2545,7896,844,820,demo idle >1h (pages compressed); Claude app + Chrome + Spotify/Teams/ChatGPT/Steam open
+2026-11-23T09:27:02Z,demo,ide,3,17,843,850,4063,7896,844,820,demo idle >1h (pages compressed); Claude app + Chrome + Spotify/Teams/ChatGPT/Steam open
+2026-11-23T09:27:02Z,demo,background_apps,3,26,453,485,2770,7896,844,820,demo idle >1h (pages compressed); Claude app + Chrome + Spotify/Teams/ChatGPT/Steam open
+2026-11-23T09:27:02Z,demo,mem_compression,3,1,1179,1180,14,7896,844,820,demo idle >1h (pages compressed); Claude app + Chrome + Spotify/Teams/ChatGPT/Steam open
+2026-11-23T09:27:02Z,demo,other,3,320,1629,1647,10378,7896,844,820,demo idle >1h (pages compressed); Claude app + Chrome + Spotify/Teams/ChatGPT/Steam open
+2026-11-23T09:27:50Z,demo_chat_turn,django,3,2,1,1,60,7896,568,484,after one ASR+Ollama turn driven on localhost (10 history msgs)
+2026-11-23T09:27:50Z,demo_chat_turn,relay,3,1,1,1,27,7896,568,484,after one ASR+Ollama turn driven on localhost (10 history msgs)
+2026-11-23T09:27:50Z,demo_chat_turn,asr,3,1,23,30,584,7896,568,484,after one ASR+Ollama turn driven on localhost (10 history msgs)
+2026-11-23T09:27:50Z,demo_chat_turn,vision,3,1,3,3,1088,7896,568,484,after one ASR+Ollama turn driven on localhost (10 history msgs)
+2026-11-23T09:27:50Z,demo_chat_turn,ollama,3,3,751,959,1353,7896,568,484,after one ASR+Ollama turn driven on localhost (10 history msgs)
+2026-11-23T09:27:50Z,demo_chat_turn,metro_node,3,2,6,8,735,7896,568,484,after one ASR+Ollama turn driven on localhost (10 history msgs)
+2026-11-23T09:27:50Z,demo_chat_turn,browser,3,24,114,117,2541,7896,568,484,after one ASR+Ollama turn driven on localhost (10 history msgs)
+2026-11-23T09:27:50Z,demo_chat_turn,ide,3,17,292,319,4067,7896,568,484,after one ASR+Ollama turn driven on localhost (10 history msgs)
+2026-11-23T09:27:50Z,demo_chat_turn,background_apps,3,26,482,511,2834,7896,568,484,after one ASR+Ollama turn driven on localhost (10 history msgs)
+2026-11-23T09:27:50Z,demo_chat_turn,mem_compression,3,1,1459,1488,14,7896,568,484,after one ASR+Ollama turn driven on localhost (10 history msgs)
+2026-11-23T09:27:50Z,demo_chat_turn,other,3,323,1040,1087,10393,7896,568,484,after one ASR+Ollama turn driven on localhost (10 history msgs)
+2026-11-23T09:29:40Z,demo_ar_detect,django,20,2,1,1,60,7896,711,597,sampled during /detect + /identify (YOLOX + CLIP) on localhost
+2026-11-23T09:29:40Z,demo_ar_detect,relay,20,1,1,1,27,7896,711,597,sampled during /detect + /identify (YOLOX + CLIP) on localhost
+2026-11-23T09:29:40Z,demo_ar_detect,asr,20,1,6,6,584,7896,711,597,sampled during /detect + /identify (YOLOX + CLIP) on localhost
+2026-11-23T09:29:40Z,demo_ar_detect,vision,20,1,415,415,1097,7896,711,597,sampled during /detect + /identify (YOLOX + CLIP) on localhost
+2026-11-23T09:29:40Z,demo_ar_detect,ollama,20,3,9,10,1353,7896,711,597,sampled during /detect + /identify (YOLOX + CLIP) on localhost
+2026-11-23T09:29:40Z,demo_ar_detect,metro_node,20,2,12,18,742,7896,711,597,sampled during /detect + /identify (YOLOX + CLIP) on localhost
+2026-11-23T09:29:40Z,demo_ar_detect,browser,20,27,625,693,2818,7896,711,597,sampled during /detect + /identify (YOLOX + CLIP) on localhost
+2026-11-23T09:29:40Z,demo_ar_detect,ide,20,17,641,680,4037,7896,711,597,sampled during /detect + /identify (YOLOX + CLIP) on localhost
+2026-11-23T09:29:40Z,demo_ar_detect,background_apps,20,26,393,403,2816,7896,711,597,sampled during /detect + /identify (YOLOX + CLIP) on localhost
+2026-11-23T09:29:40Z,demo_ar_detect,mem_compression,20,1,750,1588,15,7896,711,597,sampled during /detect + /identify (YOLOX + CLIP) on localhost
+2026-11-23T09:29:40Z,demo_ar_detect,other,20,324,1407,1443,10468,7896,711,597,sampled during /detect + /identify (YOLOX + CLIP) on localhost
+2026-11-23T09:44:12Z,idle,django,5,0,0,0,0,7896,805,732,"no project processes; Ollama serving, no model loaded; Claude app + Chrome + background apps open"
+2026-11-23T09:44:12Z,idle,relay,5,0,0,0,0,7896,805,732,"no project processes; Ollama serving, no model loaded; Claude app + Chrome + background apps open"
+2026-11-23T09:44:12Z,idle,asr,5,0,0,0,0,7896,805,732,"no project processes; Ollama serving, no model loaded; Claude app + Chrome + background apps open"
+2026-11-23T09:44:12Z,idle,vision,5,0,0,0,0,7896,805,732,"no project processes; Ollama serving, no model loaded; Claude app + Chrome + background apps open"
+2026-11-23T09:44:12Z,idle,ollama,5,2,10,10,123,7896,805,732,"no project processes; Ollama serving, no model loaded; Claude app + Chrome + background apps open"
+2026-11-23T09:44:12Z,idle,metro_node,5,0,0,0,0,7896,805,732,"no project processes; Ollama serving, no model loaded; Claude app + Chrome + background apps open"
+2026-11-23T09:44:12Z,idle,browser,5,27,901,942,2870,7896,805,732,"no project processes; Ollama serving, no model loaded; Claude app + Chrome + background apps open"
+2026-11-23T09:44:12Z,idle,ide,5,14,584,689,2845,7896,805,732,"no project processes; Ollama serving, no model loaded; Claude app + Chrome + background apps open"
+2026-11-23T09:44:12Z,idle,background_apps,5,26,376,639,2793,7896,805,732,"no project processes; Ollama serving, no model loaded; Claude app + Chrome + background apps open"
+2026-11-23T09:44:12Z,idle,mem_compression,5,1,822,894,14,7896,805,732,"no project processes; Ollama serving, no model loaded; Claude app + Chrome + background apps open"
+2026-11-23T09:44:12Z,idle,other,5,299,1724,1951,10012,7896,805,732,"no project processes; Ollama serving, no model loaded; Claude app + Chrome + background apps open"
+"2026-11-23T09:51:28Z","idle_checklist","django","5","0","0","0","0","7896","1840","1807","checklist: browsers + background apps quit; Claude app open; Ollama empty"
+"2026-11-23T09:51:28Z","idle_checklist","relay","5","0","0","0","0","7896","1840","1807","checklist: browsers + background apps quit; Claude app open; Ollama empty"
+"2026-11-23T09:51:28Z","idle_checklist","asr","5","0","0","0","0","7896","1840","1807","checklist: browsers + background apps quit; Claude app open; Ollama empty"
+"2026-11-23T09:51:28Z","idle_checklist","vision","5","0","0","0","0","7896","1840","1807","checklist: browsers + background apps quit; Claude app open; Ollama empty"
+"2026-11-23T09:51:28Z","idle_checklist","ollama","5","2","12","12","123","7896","1840","1807","checklist: browsers + background apps quit; Claude app open; Ollama empty"
+"2026-11-23T09:51:28Z","idle_checklist","metro_node","5","0","0","0","0","7896","1840","1807","checklist: browsers + background apps quit; Claude app open; Ollama empty"
+"2026-11-23T09:51:28Z","idle_checklist","browser","5","0","0","0","0","7896","1840","1807","checklist: browsers + background apps quit; Claude app open; Ollama empty"
+"2026-11-23T09:51:28Z","idle_checklist","ide","5","14","1088","1125","2929","7896","1840","1807","checklist: browsers + background apps quit; Claude app open; Ollama empty"
+"2026-11-23T09:51:28Z","idle_checklist","background_apps","5","0","0","0","0","7896","1840","1807","checklist: browsers + background apps quit; Claude app open; Ollama empty"
+"2026-11-23T09:51:28Z","idle_checklist","mem_compression","5","1","902","911","12","7896","1840","1807","checklist: browsers + background apps quit; Claude app open; Ollama empty"
+"2026-11-23T09:51:28Z","idle_checklist","other","5","272","1760","1871","7777","7896","1840","1807","checklist: browsers + background apps quit; Claude app open; Ollama empty"
+"2026-11-23T09:53:15Z","demo_checklist","django","5","2","17","17","50","7896","952","943","checklist applied; fresh demo start; on battery"
+"2026-11-23T09:53:15Z","demo_checklist","relay","5","1","30","30","26","7896","952","943","checklist applied; fresh demo start; on battery"
+"2026-11-23T09:53:15Z","demo_checklist","asr","5","1","20","20","580","7896","952","943","checklist applied; fresh demo start; on battery"
+"2026-11-23T09:53:15Z","demo_checklist","vision","5","1","43","43","192","7896","952","943","checklist applied; fresh demo start; on battery"
+"2026-11-23T09:53:15Z","demo_checklist","ollama","5","3","11","11","1351","7896","952","943","checklist applied; fresh demo start; on battery"
+"2026-11-23T09:53:15Z","demo_checklist","metro_node","5","2","479","510","672","7896","952","943","checklist applied; fresh demo start; on battery"
+"2026-11-23T09:53:15Z","demo_checklist","browser","5","0","0","0","0","7896","952","943","checklist applied; fresh demo start; on battery"
+"2026-11-23T09:53:15Z","demo_checklist","ide","5","14","977","983","2872","7896","952","943","checklist applied; fresh demo start; on battery"
+"2026-11-23T09:53:15Z","demo_checklist","background_apps","5","0","0","0","0","7896","952","943","checklist applied; fresh demo start; on battery"
+"2026-11-23T09:53:15Z","demo_checklist","mem_compression","5","1","1416","1425","12","7896","952","943","checklist applied; fresh demo start; on battery"
+"2026-11-23T09:53:15Z","demo_checklist","other","5","287","1633","1665","8293","7896","952","943","checklist applied; fresh demo start; on battery"
+"2026-11-23T09:53:37Z","demo_chat_turn_checklist","django","15","2","17","17","50","7896","925","668","checklist; sampled during ASR+Ollama turn; on battery"
+"2026-11-23T09:53:37Z","demo_chat_turn_checklist","relay","15","1","30","30","26","7896","925","668","checklist; sampled during ASR+Ollama turn; on battery"
+"2026-11-23T09:53:37Z","demo_chat_turn_checklist","asr","15","1","266","266","583","7896","925","668","checklist; sampled during ASR+Ollama turn; on battery"
+"2026-11-23T09:53:37Z","demo_chat_turn_checklist","vision","15","1","41","43","192","7896","925","668","checklist; sampled during ASR+Ollama turn; on battery"
+"2026-11-23T09:53:37Z","demo_chat_turn_checklist","ollama","15","3","1019","1019","1355","7896","925","668","checklist; sampled during ASR+Ollama turn; on battery"
+"2026-11-23T09:53:37Z","demo_chat_turn_checklist","metro_node","15","2","209","472","672","7896","925","668","checklist; sampled during ASR+Ollama turn; on battery"
+"2026-11-23T09:53:37Z","demo_chat_turn_checklist","browser","15","0","0","0","0","7896","925","668","checklist; sampled during ASR+Ollama turn; on battery"
+"2026-11-23T09:53:37Z","demo_chat_turn_checklist","ide","15","14","615","987","2850","7896","925","668","checklist; sampled during ASR+Ollama turn; on battery"
+"2026-11-23T09:53:37Z","demo_chat_turn_checklist","background_apps","15","0","0","0","0","7896","925","668","checklist; sampled during ASR+Ollama turn; on battery"
+"2026-11-23T09:53:37Z","demo_chat_turn_checklist","mem_compression","15","1","862","1410","12","7896","925","668","checklist; sampled during ASR+Ollama turn; on battery"
+"2026-11-23T09:53:37Z","demo_chat_turn_checklist","other","15","289","1790","1849","8373","7896","925","668","checklist; sampled during ASR+Ollama turn; on battery"
+"2026-11-23T09:53:59Z","demo_ar_detect_checklist","django","15","2","1","17","50","7896","657","18","checklist; sampled during /detect + /identify; on battery"
+"2026-11-23T09:53:59Z","demo_ar_detect_checklist","relay","15","1","1","30","26","7896","657","18","checklist; sampled during /detect + /identify; on battery"
+"2026-11-23T09:53:59Z","demo_ar_detect_checklist","asr","15","1","7","266","583","7896","657","18","checklist; sampled during /detect + /identify; on battery"
+"2026-11-23T09:53:59Z","demo_ar_detect_checklist","vision","15","1","41","1630","1865","7896","657","18","checklist; sampled during /detect + /identify; on battery"
+"2026-11-23T09:53:59Z","demo_ar_detect_checklist","ollama","15","3","10","1019","1355","7896","657","18","checklist; sampled during /detect + /identify; on battery"
+"2026-11-23T09:53:59Z","demo_ar_detect_checklist","metro_node","15","2","8","170","672","7896","657","18","checklist; sampled during /detect + /identify; on battery"
+"2026-11-23T09:53:59Z","demo_ar_detect_checklist","browser","15","0","0","0","0","7896","657","18","checklist; sampled during /detect + /identify; on battery"
+"2026-11-23T09:53:59Z","demo_ar_detect_checklist","ide","15","14","236","631","2863","7896","657","18","checklist; sampled during /detect + /identify; on battery"
+"2026-11-23T09:53:59Z","demo_ar_detect_checklist","background_apps","15","0","0","0","0","7896","657","18","checklist; sampled during /detect + /identify; on battery"
+"2026-11-23T09:53:59Z","demo_ar_detect_checklist","mem_compression","15","1","3519","3598","13","7896","657","18","checklist; sampled during /detect + /identify; on battery"
+"2026-11-23T09:53:59Z","demo_ar_detect_checklist","other","15","289","631","1843","8371","7896","657","18","checklist; sampled during /detect + /identify; on battery"
