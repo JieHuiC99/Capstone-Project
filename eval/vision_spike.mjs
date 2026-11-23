@@ -1,0 +1,182 @@
+// Camera-AR detector spike (ADR-016, NFR-PERF-04 groundwork).
+//
+// For each candidate model x input size x WebAssembly thread count, in a fresh Node process:
+//   load time, decode time of a 640x480 JPEG, p50/p90 inference over N runs, process RSS.
+// System memory in use is sampled while the ASR service and Ollama (qwen2.5:1.5b) are loaded
+// (L-17). Optional accuracy smoke test on the developer's own photos in eval/raw/ (git-ignored):
+//   eval/raw/ar_photos/*.jpg  and  eval/raw/ar_labels.csv  with columns  file,classes
+//   (classes = COCO names separated by ';', e.g. "cup;book").
+// Only the aggregate CSV eval/results/ar_detector_spike.csv is written (no per-photo rows).
+//
+// Usage (from the repo root):  node eval/vision_spike.mjs [--runs 50]
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const VISION = path.join(HERE, "..", "services", "vision");
+const { COCO80, loadDetector, MODELS } = await import(pathToFileURL(path.join(VISION, "detect.mjs")).href);
+const { decodeJpeg } = await import(pathToFileURL(path.join(VISION, "image.mjs")).href);
+const jpeg = (await import(pathToFileURL(path.join(VISION, "node_modules", "jpeg-js", "index.js")).href)).default;
+
+const LICENCES = {
+  "yolox-nano": "Apache-2.0 (code+weights, Megvii)",
+  "yolox-tiny": "Apache-2.0 (code+weights, Megvii)",
+  "ssd-mobilenet-v1": "Apache-2.0 (ONNX Model Zoo / TF OD API)",
+  "ssd-mobilenet-v1-int8": "Apache-2.0 (ONNX Model Zoo / TF OD API)",
+};
+const PHOTOS = path.join(HERE, "raw", "ar_photos");
+const LABELS = path.join(HERE, "raw", "ar_labels.csv");
+const OUT = path.join(HERE, "results", "ar_detector_spike.csv");
+
+const pct = (values, p) => {
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.min(sorted.length - 1, Math.ceil((p / 100) * sorted.length) - 1)];
+};
+
+/** A 640x480 noisy test frame, similar in size to a quality-0.5 phone snapshot. */
+function testFrame() {
+  const width = 640;
+  const height = 480;
+  const data = Buffer.alloc(width * height * 4);
+  let seed = 42;
+  for (let i = 0; i < width * height; i++) {
+    seed = (seed * 1103515245 + 12345) >>> 0;
+    const v = 60 + ((seed >>> 16) % 140);
+    data.set([v, (v + 40) % 256, (v + 90) % 256, 255], i * 4);
+  }
+  return new Uint8Array(jpeg.encode({ width, height, data }, 50).data);
+}
+
+function readLabels() {
+  if (!fs.existsSync(LABELS) || !fs.existsSync(PHOTOS)) return [];
+  const rows = fs.readFileSync(LABELS, "utf8").split(/\r?\n/).slice(1).filter(Boolean);
+  return rows.map((row) => {
+    const [file, classes = ""] = row.split(",");
+    const ids = classes.split(";").map((c) => c.trim()).filter(Boolean).map((c) => {
+      const id = COCO80.indexOf(c);
+      if (id < 0) throw new Error(`${LABELS}: unknown COCO class "${c}"`);
+      return id;
+    });
+    return { file: path.join(PHOTOS, file.trim()), ids };
+  });
+}
+
+/** Child mode: measure one configuration and print JSON. */
+async function measureOne(model, size, threads, runs) {
+  const started = performance.now();
+  const detector = await loadDetector(model, { threads });
+  const loadMs = performance.now() - started;
+
+  const frame = testFrame();
+  const decodeTimes = [];
+  let image;
+  for (let i = 0; i < 10; i++) {
+    const t = performance.now();
+    image = decodeJpeg(frame);
+    decodeTimes.push(performance.now() - t);
+  }
+  for (let i = 0; i < 3; i++) await detector.detect(image, { size }); // warm-up
+  const infer = [];
+  for (let i = 0; i < runs; i++) {
+    const t = performance.now();
+    await detector.detect(image, { size });
+    infer.push(performance.now() - t);
+  }
+  const rss = process.memoryUsage().rss;
+  const systemUsed = os.totalmem() - os.freemem();
+
+  const accuracy = {};
+  const labels = readLabels();
+  if (labels.length) {
+    for (const threshold of [0.4, 0.5]) accuracy[threshold] = { hits: 0, wanted: 0, extra: 0 };
+    for (const { file, ids } of labels) {
+      const { detections } = await detector.detect(decodeJpeg(new Uint8Array(fs.readFileSync(file))), {
+        size,
+        minScore: 0.3,
+      });
+      for (const threshold of [0.4, 0.5]) {
+        const found = new Set(detections.filter((d) => d.score >= threshold).map((d) => d.class_id));
+        const a = accuracy[threshold];
+        a.wanted += ids.length;
+        a.hits += ids.filter((id) => found.has(id)).length;
+        a.extra += [...found].filter((id) => !ids.includes(id)).length;
+      }
+    }
+  }
+  console.log(
+    JSON.stringify({
+      loadMs,
+      decodeP50: pct(decodeTimes, 50),
+      p50: pct(infer, 50),
+      p90: pct(infer, 90),
+      rss,
+      systemUsed,
+      photos: labels.length,
+      accuracy,
+    }),
+  );
+}
+
+async function asrLoaded() {
+  try {
+    return (await fetch("http://127.0.0.1:8002/health")).ok;
+  } catch {
+    return false;
+  }
+}
+
+async function llmLoaded() {
+  try {
+    const body = await (await fetch("http://127.0.0.1:11434/api/ps")).json();
+    return (body.models || []).some((m) => m.name.startsWith("qwen2.5:1.5b"));
+  } catch {
+    return false;
+  }
+}
+
+const args = process.argv.slice(2);
+if (args[0] === "--one") {
+  await measureOne(args[1], Number(args[2]), Number(args[3]), Number(args[4]));
+} else {
+  const runs = Number(args[args.indexOf("--runs") + 1]) || 50;
+  const asr = await asrLoaded();
+  const llm = await llmLoaded();
+  console.log(`ASR service loaded: ${asr}; qwen2.5:1.5b loaded: ${llm}; runs per config: ${runs}`);
+  const header = [
+    "model", "input", "threads", "runtime", "load_ms", "decode_640x480_ms", "infer_p50_ms",
+    "infer_p90_ms", "runs", "process_rss_mb", "system_used_gb", "system_total_gb", "asr_loaded",
+    "llm_loaded", "photos", "labels", "recall_at_0.4", "recall_at_0.5", "extra_classes_at_0.5",
+    "licence",
+  ]; // fmt: skip
+  const rows = [header.join(",")];
+  for (const [model, spec] of Object.entries(MODELS)) {
+    for (const size of spec.sizes) {
+      for (const threads of [1, 4]) {
+        const out = execFileSync(
+          process.execPath,
+          [fileURLToPath(import.meta.url), "--one", model, String(size), String(threads), String(runs)],
+          { encoding: "utf8", maxBuffer: 1 << 20 },
+        );
+        const r = JSON.parse(out.trim().split("\n").at(-1));
+        const a4 = r.accuracy["0.4"];
+        const a5 = r.accuracy["0.5"];
+        const row = [
+          model, size, threads, `onnxruntime-web 1.31.1 wasm`, Math.round(r.loadMs),
+          r.decodeP50.toFixed(1), Math.round(r.p50), Math.round(r.p90), runs,
+          Math.round(r.rss / 2 ** 20), (r.systemUsed / 2 ** 30).toFixed(2),
+          (os.totalmem() / 2 ** 30).toFixed(2), asr, llm, r.photos, a5 ? a5.wanted : 0,
+          a4 ? (a4.hits / a4.wanted).toFixed(3) : "", a5 ? (a5.hits / a5.wanted).toFixed(3) : "",
+          a5 ? a5.extra : "", `"${LICENCES[model]}"`,
+        ]; // fmt: skip
+        rows.push(row.join(","));
+        console.log(row.join(","));
+      }
+    }
+  }
+  fs.mkdirSync(path.dirname(OUT), { recursive: true });
+  fs.writeFileSync(OUT, `${rows.join("\n")}\n`);
+  console.log(`Wrote ${path.relative(process.cwd(), OUT)}`);
+}
