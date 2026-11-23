@@ -59,7 +59,7 @@ are in [test-cases.md](test-cases.md).
 | FR-LANG-03 | Language packs | `test_FR_LANG_03_*` (31 incl. parametrised); TC-LANG-03 | In progress | Automated tests pass (12 Nov); seeded; phone test pending |
 | FR-LANG-04 | Language packs | `test_FR_LANG_04_*` (32 incl. parametrised); TC-LANG-04 | In progress | Automated tests pass (12 Nov); seeded; phone test pending |
 | NFR-EVAL-02 | FSRS / evaluation | `test_NFR_EVAL_02_*` (11); `eval/fsrs_vs_leitner.py` | Not started (switched off) | Implementation and statistics tested (Newcombe interval matches the published example); awaits supervisor and ethics approval |
-| NFR-EVAL-03 | Chatbot / evaluation | `eval/level_ablation.py` (planned) | Not started | Phase 4 of Workstream C |
+| NFR-EVAL-03 | Chatbot / evaluation | `test_NFR_EVAL_03_*` (8); `eval/level_ablation.py` (run, audit, ab) | In progress | 23 Nov: script and statistics tested (Wilson CI, exact McNemar, precision/recall, kappa, sign test); no results yet: the held-out prompts and `lotl-jlpt` need the notebook run, and a pilot on the base model was skipped (0.85 GB RAM free) |
 | FR-LANG-05 | Cross-cutting | `test_FR_LANG_05_*` (2) | In progress | Automated tests pass (13 Nov); phone and browser checks pending |
 | FR-FSRS-07 | FSRS flashcards | `test_FR_FSRS_07_*` (5) | In progress | Automated tests pass (13 Nov); phone and browser checks pending |
 | FR-FSRS-08 | FSRS flashcards | `test_FR_FSRS_08_*` (2 backend, 7 app) | In progress | Automated tests pass (13 Nov); phone and browser checks pending |

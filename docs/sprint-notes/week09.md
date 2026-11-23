@@ -324,3 +324,31 @@ Factual record of work, decisions and problems. Recorded 23 Nov 2026.
   RAM and latency are not measured. They wait for the notebook run.
 - `ruff format --check ../eval` reports 6 older eval scripts that this change did not touch.
   CI formats only `backend/`.
+
+## Curriculum-constrained replies, Workstream C Phase 4 (23 Nov 2026)
+
+### Built
+- **`eval/level_ablation.py` (NFR-EVAL-03):**
+  - `run` covers the four conditions (base_prompt, base_checker, tuned, tuned_checker), one
+    condition at a time so each model loads once. Raw replies go to `eval/results/raw/`, and
+    `level_ablation.csv` and `level_ablation_pairs.csv` are written.
+  - `audit` and `audit-score` build a blind checker audit: 100 replies from the no-checker
+    conditions, half flagged by the checker, with the verdict in a separate key file. They
+    give precision, recall and Cohen's kappa at reply level, plus word-level precision and
+    recall.
+  - `ab` and `ab-score` build a blind A/B: 30 pairs, randomised sides, preference share with
+    a Wilson CI and an exact sign test.
+- `eval/data/level_prompts_pilot.jsonl`: 20 pilot prompts (the existing Ollama test turns,
+  at N5 and N4). These are for trial runs only, not the held-out set.
+- Docs: eval README, traceability, ADR-019 (verification), L-55 (rater bias and the audit
+  sampling).
+
+### Measurements
+- Tests: 8 new; full suite 699 passed, 4 skipped.
+
+### Problems and open points
+- **No results yet.**
+  - The held-out prompts (`eval/data/level_prompts.jsonl`) and `lotl-jlpt` come from the
+    notebook run.
+  - A pilot on the base model was skipped because only 0.85 GB of RAM was free (ADR-018).
+- Who rates the audit and the A/B is still open: a Japanese speaker, or the developer (L-55).

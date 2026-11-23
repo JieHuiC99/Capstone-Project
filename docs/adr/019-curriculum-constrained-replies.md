@@ -1,7 +1,8 @@
 # ADR-019: Curriculum-constrained replies
 
-- **Status:** Proposed (Workstream C Phases 1–3 built: inventory, runtime checker, the
-  fine-tuning pipeline in `training/` (not yet run) and per-language model selection)
+- **Status:** Proposed (Workstream C Phases 1–4 built: inventory, runtime checker, the
+  fine-tuning pipeline in `training/` (not yet run), per-language model selection and the
+  ablation script `eval/level_ablation.py` (no results yet))
 - **Date:** 2026-11-23
 - **Deciders:** Developer, at the supervisor's request ("an AI trained on the certificate");
   reviewed with supervisor (no)
@@ -125,6 +126,12 @@ the 2.0 to the 3.0 syllabus with the exam on 13 Dec 2026. IELTS has no A1–A2 b
   - every authored roleplay and fallback line is in level;
   - the level result is stored per message through the chat API.
 - Full suite: 673 passed, 4 skipped (23 Nov).
+- **Evaluation tooling (Phase 4):** `eval/level_ablation.py` runs the four conditions on
+  the held-out prompts. It reports out-of-level, not-Japanese, retry and fallback rates with
+  Wilson 95% CIs, latency p50/p90, and exact McNemar tests on paired prompts. It also
+  builds a blind checker audit (100 replies, half flagged, giving precision, recall and
+  Cohen's kappa) and a blind A/B (30 pairs, randomised sides, sign test). 8 tests cover
+  the statistics.
 - **Not yet verified:** behaviour with the real model. A live run was skipped on 23 Nov
   because only 0.80 GB of RAM was free (ADR-018). It belongs to NFR-EVAL-03
   (`eval/level_ablation.py`, Phase 4), together with a human audit of the checker's own
