@@ -24,6 +24,7 @@ from django.utils import timezone
 
 from accounts.models import Profile
 from ar import engines, mapping, services
+from ar.models import ArFrame
 from core.languages import content
 from learning.models import Card, Item, ReviewLog
 from voice.models import VoiceAttempt
@@ -164,10 +165,23 @@ def test_FR_AR_01_status_uses_only_the_callers_cards(ja_items, client_for):
     assert tags[CUP]["status"] == "known"
 
 
-def test_FR_AR_01_upload_time_from_the_phone_is_returned(ja_items, client_for):
+def test_NFR_PERF_04_frame_timings_are_stored_with_the_phones_round_trip(ja_items, client_for):
+    me, other = learner(), learner()
+    client = client_for(me.user_id)
     detections((CAT, 0.9))
-    response = post_frame(client_for(learner().user_id), upload_ms=321)
-    assert response.data["timings"]["upload_ms"] == 321
+    first = post_frame(client, device=json.dumps({"model": "Pixel 7"})).data
+    post_frame(client, previous_frame_id=first["frame_id"], previous_client_ms=640)
+
+    frame = ArFrame.objects.get(pk=first["frame_id"])
+    assert frame.user == me and frame.client_total_ms == 640
+    assert frame.infer_ms == 2 and frame.decode_ms == 1 and frame.server_ms is not None
+    assert frame.tag_count == 1 and frame.model == "fake-detector"
+    assert frame.device == {"model": "Pixel 7"}
+    assert ArFrame.objects.filter(user=me).count() == 2
+
+    theirs = post_frame(client_for(other.user_id)).data["frame_id"]
+    post_frame(client, previous_frame_id=theirs, previous_client_ms=5)  # not my frame
+    assert ArFrame.objects.get(pk=theirs).client_total_ms is None
 
 
 def test_FR_AR_01_only_the_learners_language_is_labelled(ja_items, client_for):

@@ -24,6 +24,7 @@ from voice.models import VoiceAttempt
 from voice.services import _models_used, _recognise
 
 from . import engines, mapping
+from .models import ArFrame
 
 KNOWN_STABILITY_DAYS = 21  # Anki's "mature" interval: a card this stable counts as known
 HUNT_SIZE = 5
@@ -91,8 +92,19 @@ def recognition_cards(profile: Profile, items) -> dict[int, Card]:
     return {card.item_id: card for card in cards}
 
 
-def detect(profile: Profile, frame: bytes, upload_ms: int | None = None) -> dict:
-    """Detect objects in one frame and return tags for the mapped ones (FR-AR-01)."""
+def report_previous(profile: Profile, frame_id: int | None, client_ms: int | None) -> None:
+    """Store the phone's round trip for its previous frame (only the caller's own row)."""
+    if frame_id and client_ms is not None:
+        ArFrame.objects.filter(pk=frame_id, user=profile, client_total_ms__isnull=True).update(
+            client_total_ms=client_ms
+        )
+
+
+def detect(profile: Profile, frame: bytes, device: dict | None = None) -> dict:
+    """Detect objects in one frame and return tags for the mapped ones (FR-AR-01).
+
+    Only the timings are stored (ArFrame, NFR-PERF-04); the frame itself is not (NFR-PRIV-02).
+    """
     started = time.perf_counter()
     result = engines.detector().detect(frame)  # the frame is not kept after this (NFR-PRIV-02)
     by_class = mapping.items_by_class(profile.target_language)
@@ -117,11 +129,19 @@ def detect(profile: Profile, frame: bytes, upload_ms: int | None = None) -> dict
                 "card_id": card.pk if card else None,
             }
         )
-    timings = dict(result.get("timings", {}))
+    timings = {k: int(v) for k, v in result.get("timings", {}).items() if k.endswith("_ms")}
     timings["server_ms"] = round((time.perf_counter() - started) * 1000)
-    if upload_ms is not None:
-        timings["upload_ms"] = upload_ms
+    record = ArFrame.objects.create(
+        user=profile,
+        decode_ms=timings.get("decode_ms"),
+        infer_ms=timings.get("infer_ms"),
+        server_ms=timings["server_ms"],
+        tag_count=len(tags),
+        model=str(result.get("model", ""))[:80],
+        device=device or {},
+    )
     return {
+        "frame_id": record.pk,
         "width": result.get("width"),
         "height": result.get("height"),
         "model": result.get("model", ""),

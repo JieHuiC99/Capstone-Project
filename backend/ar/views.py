@@ -93,10 +93,14 @@ class DetectView(APIView):
         upload = data.validated_data["frame"]
         if upload.size > settings.AR_MAX_FRAME_BYTES:
             return Response(FRAME_TOO_LARGE, status=413)
+        profile = profile_of(request)
+        services.report_previous(
+            profile,
+            data.validated_data.get("previous_frame_id"),
+            data.validated_data.get("previous_client_ms"),
+        )
         try:
-            result = services.detect(
-                profile_of(request), upload.read(), data.validated_data.get("upload_ms")
-            )
+            result = services.detect(profile, upload.read(), data.validated_data["device"])
         except FrameError:
             return Response(FRAME_INVALID, status=400)
         except DetectorUnavailable:
