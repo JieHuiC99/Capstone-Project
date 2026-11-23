@@ -1,9 +1,9 @@
-"""Camera AR: Look & label, Lotl's hunt and Say it to catch it (FR-AR-01..03, ADR-016).
+"""Camera AR: Look & label, What's this?, Lotl's hunt, Say it (FR-AR-01..04; ADR-016, ADR-017).
 
 Everything is computed from the caller's own rows. A camera frame is passed to the detector
 and then dropped: it is never written to disk, the database, the cache or a log (NFR-PRIV-02).
-The only thing remembered is which detector classes were seen, and when (for 30 s), so a hunt
-"found" can be checked against what the camera actually saw.
+The only thing remembered is which concepts were seen, and when (for 30 s), so a hunt "found"
+can be checked against what the camera actually saw.
 """
 
 import time
@@ -28,6 +28,7 @@ from .models import ArFrame
 
 KNOWN_STABILITY_DAYS = 21  # Anki's "mature" interval: a card this stable counts as known
 HUNT_SIZE = 5
+CANDIDATES = 3  # "What's this?" shows the best match plus two "or maybe" alternatives
 
 # Hunt outcome -> FSRS rating (developer's mapping, 23 Nov). Skip records no review: the
 # detector may simply have missed an object that was there (bad light, odd angle).
@@ -56,12 +57,22 @@ def status_of(card: Card | None) -> str:
     return "learning"
 
 
-def item_json(item: Item) -> dict:
+def item_json(item: Item, concept: str | None = None) -> dict:
+    """The word as the app shows it: word, reading, meaning, the English term for the object,
+    the language, and whether it is an exam-course word or an "Around me" extra (FR-AR-01)."""
+    code = languages.language_of_level(item.level)
+    if concept is None:
+        concept = item.content.get("concept") or min(mapping.concepts_of(code, item), default=None)
     return {
         "id": item.pk,
         "expression": item.content.get("expression", ""),
         "reading": item.content.get("reading", ""),
         "meaning": item.content.get("meaning", ""),
+        "english": mapping.english(concept) if concept else "",
+        "concept": concept or "",
+        "language": languages.get(code).name,
+        "level": item.level,
+        "source": "around_me" if item.kind == Item.Kind.OBJECT else "course",
     }
 
 
@@ -69,19 +80,19 @@ def _seen_key(user_id) -> str:
     return f"ar:seen:{user_id}"
 
 
-def remember_seen(user_id, class_ids: set[int], now: float | None = None) -> None:
-    """Remember for AR_SEEN_SECONDS which classes this learner's camera just saw."""
+def remember_seen(user_id, concepts: set[str], now: float | None = None) -> None:
+    """Remember for AR_SEEN_SECONDS which concepts this learner's camera just saw."""
     now = now if now is not None else time.time()
     window = settings.AR_SEEN_SECONDS
     seen = {c: t for c, t in (cache.get(_seen_key(user_id)) or {}).items() if now - t <= window}
-    seen.update(dict.fromkeys(class_ids, now))
+    seen.update(dict.fromkeys(concepts, now))
     cache.set(_seen_key(user_id), seen, timeout=window)
 
 
-def seen_recently(user_id, class_ids: set[int], now: float | None = None) -> bool:
+def seen_recently(user_id, concepts: set[str], now: float | None = None) -> bool:
     now = now if now is not None else time.time()
     seen = cache.get(_seen_key(user_id)) or {}
-    return any(now - seen.get(c, -1e12) <= settings.AR_SEEN_SECONDS for c in class_ids)
+    return any(now - seen.get(c, -1e12) <= settings.AR_SEEN_SECONDS for c in concepts)
 
 
 def recognition_cards(profile: Profile, items) -> dict[int, Card]:
@@ -100,46 +111,58 @@ def report_previous(profile: Profile, frame_id: int | None, client_ms: int | Non
         )
 
 
-def detect(profile: Profile, frame: bytes, device: dict | None = None) -> dict:
-    """Detect objects in one frame and return tags for the mapped ones (FR-AR-01).
+def _timings(result: dict, started: float) -> dict:
+    timings = {k: int(v) for k, v in result.get("timings", {}).items() if k.endswith("_ms")}
+    timings["server_ms"] = round((time.perf_counter() - started) * 1000)
+    return timings
 
-    Only the timings are stored (ArFrame, NFR-PERF-04); the frame itself is not (NFR-PRIV-02).
-    """
+
+def _record(profile, kind: str, result: dict, timings: dict, count: int, device) -> ArFrame:
+    """Timings only (NFR-PERF-04); nothing derived from the picture is stored (NFR-PRIV-02)."""
+    return ArFrame.objects.create(
+        user=profile,
+        kind=kind,
+        decode_ms=timings.get("decode_ms"),
+        infer_ms=timings.get("infer_ms"),
+        server_ms=timings["server_ms"],
+        tag_count=count,
+        model=str(result.get("model", ""))[:80],
+        device=device or {},
+    )
+
+
+def detect(profile: Profile, frame: bytes, device: dict | None = None) -> dict:
+    """Detect objects in one frame and return tags for the mapped ones (FR-AR-01)."""
     started = time.perf_counter()
     result = engines.detector().detect(frame)  # the frame is not kept after this (NFR-PRIV-02)
     by_class = mapping.items_by_class(profile.target_language)
+    concept_of = mapping.coco_concepts()
     hits = [
         d
         for d in result.get("detections", [])
         if d.get("score", 0) >= settings.AR_MIN_SCORE and d.get("class_id") in by_class
     ]
     cards = recognition_cards(profile, {by_class[d["class_id"]] for d in hits})
-    remember_seen(profile.user_id, {d["class_id"] for d in hits})
+    remember_seen(profile.user_id, {concept_of[d["class_id"]] for d in hits})
     tags = []
     for d in hits:
         item = by_class[d["class_id"]]
+        concept = concept_of[d["class_id"]]
         card = cards.get(item.pk)
         tags.append(
             {
                 "class_id": d["class_id"],
+                "concept": concept,
+                "english": mapping.english(concept),
                 "score": round(float(d["score"]), 3),
                 "box": [int(v) for v in d["box"]],
-                "item": item_json(item),
+                "item": item_json(item, concept),
                 "status": status_of(card),
                 "card_id": card.pk if card else None,
             }
         )
-    timings = {k: int(v) for k, v in result.get("timings", {}).items() if k.endswith("_ms")}
-    timings["server_ms"] = round((time.perf_counter() - started) * 1000)
-    record = ArFrame.objects.create(
-        user=profile,
-        decode_ms=timings.get("decode_ms"),
-        infer_ms=timings.get("infer_ms"),
-        server_ms=timings["server_ms"],
-        tag_count=len(tags),
-        model=str(result.get("model", ""))[:80],
-        device=device or {},
-    )
+    timings = _timings(result, started)
+    record = _record(profile, ArFrame.Kind.DETECT, result, timings, len(tags), device)
     return {
         "frame_id": record.pk,
         "width": result.get("width"),
@@ -150,9 +173,48 @@ def detect(profile: Profile, frame: bytes, device: dict | None = None) -> dict:
     }
 
 
+def identify(profile: Profile, frame: bytes, crop: dict | None, device: dict | None = None) -> dict:
+    """What's this? (FR-AR-04): the best matching words for the chosen spot.
+
+    The vision service ranks every concept with CLIP; concepts with no word in the learner's
+    language are dropped and the top CANDIDATES come back with the caller's own card states.
+    The frame is not kept (NFR-PRIV-02); only the timings are stored (ArFrame kind identify).
+    """
+    started = time.perf_counter()
+    result = engines.detector().identify(frame, crop)
+    by_concept = mapping.items_by_concept(profile.target_language)
+    ranked = [c for c in result.get("concepts", []) if c.get("id") in by_concept][:CANDIDATES]
+    cards = recognition_cards(profile, {by_concept[c["id"]] for c in ranked})
+    if ranked:
+        remember_seen(profile.user_id, {ranked[0]["id"]})  # the best match counts for the hunt
+    candidates = []
+    for c in ranked:
+        item = by_concept[c["id"]]
+        card = cards.get(item.pk)
+        candidates.append(
+            {
+                "concept": c["id"],
+                "english": mapping.english(c["id"]),
+                "score": round(float(c["score"]), 3),
+                "loose": mapping.is_loose(profile.target_language, c["id"]),
+                "item": item_json(item, c["id"]),
+                "status": status_of(card),
+                "card_id": card.pk if card else None,
+            }
+        )
+    timings = _timings(result, started)
+    record = _record(profile, ArFrame.Kind.IDENTIFY, result, timings, len(candidates), device)
+    return {
+        "frame_id": record.pk,
+        "model": result.get("model", ""),
+        "candidates": candidates,
+        "timings": timings,
+    }
+
+
 def mapped_item(profile: Profile, item_id: int) -> Item:
-    """The item if it is one of this language's AR objects; else Item.DoesNotExist (404)."""
-    for item in mapping.items_by_class(profile.target_language).values():
+    """The item if it is one of this language's AR words; else Item.DoesNotExist (404)."""
+    for item in mapping.items_by_concept(profile.target_language).values():
         if item.pk == item_id:
             return item
     raise Item.DoesNotExist
@@ -166,9 +228,9 @@ class Target:
 
 
 def hunt_targets(profile: Profile, now: datetime | None = None, size: int = HUNT_SIZE):
-    """Objects for Lotl's hunt: the caller's due, then least-remembered, mapped words (FR-AR-02)."""
+    """Objects for Lotl's hunt: the caller's due, then least-remembered, AR words (FR-AR-02)."""
     now = now or timezone.now()
-    items = {item.pk: item for item in mapping.items_by_class(profile.target_language).values()}
+    items = {item.pk: item for item in mapping.items_by_concept(profile.target_language).values()}
     cards = [
         card
         for card in recognition_cards(profile, items.values()).values()
@@ -195,8 +257,9 @@ def hunt_result(
     """Apply a hunt outcome as one FSRS review with source "ar" (FR-AR-02).
 
     Raises Card.DoesNotExist (404) for another learner's card or a card that is not an AR
-    object in this language, and NotSeen (409) when "found" was reported but the camera has
-    not seen the object in the last AR_SEEN_SECONDS. "skip" changes nothing.
+    word in this language, and NotSeen (409) when "found" was reported but the camera (live
+    tags or What's this?) has not seen the object in the last AR_SEEN_SECONDS. "skip" changes
+    nothing.
     """
     card = Card.objects.select_related("item").get(
         pk=card_id, user=profile, template=Card.Template.RECOGNITION
@@ -213,8 +276,8 @@ def hunt_result(
         if done:
             return done
     if outcome != "gave_up":
-        classes = mapping.classes_of(profile.target_language, card.item)
-        if not seen_recently(profile.user_id, classes):
+        concepts = mapping.concepts_of(profile.target_language, card.item)
+        if not seen_recently(profile.user_id, concepts):
             raise NotSeen
     _, log = apply_rating(
         user_id=profile.user_id,

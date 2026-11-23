@@ -16,7 +16,7 @@ from django.utils import timezone
 
 from accounts.models import Profile
 
-from .models import Card, Item, ReviewLog
+from .models import Card, Item, ReviewLog, not_course_kinds
 
 SCHEDULER_VERSION = f"py-fsrs {version('fsrs')}"
 
@@ -124,7 +124,7 @@ def introduce_new_cards(
         if len(items) >= allowance:
             break
         items += list(
-            source.exclude(kind=Item.Kind.KANA)
+            source.exclude(kind__in=not_course_kinds())  # kana via lessons; AR words on demand
             .exclude(cards__user=profile)
             .order_by(*order)[: allowance - len(items)]
         )

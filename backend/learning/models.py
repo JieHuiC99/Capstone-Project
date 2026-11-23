@@ -5,6 +5,13 @@ from django.db import models
 from accounts.models import Profile
 
 
+def not_course_kinds() -> list[str]:
+    """Item kinds that are not exam-course content: kana are taught by lessons (FR-CONT-03) and
+    camera-AR objects are extra words (ADR-017). Neither enters the daily new-card queue or the
+    coverage figures."""
+    return [Item.Kind.KANA, Item.Kind.OBJECT]
+
+
 class Item(models.Model):
     """One unit of certification-aligned content, e.g. an N5 vocabulary word."""
 
@@ -13,6 +20,8 @@ class Item(models.Model):
         KANJI = "kanji", "Kanji"
         GRAMMAR = "grammar", "Grammar point"
         KANA = "kana", "Kana (hiragana/katakana)"  # FR-CONT-02, beginners
+        # Camera AR "Around me" word, beyond the exam list (FR-AR-01/04, ADR-017).
+        OBJECT = "object", "Everyday object (camera AR)"
 
     kind = models.CharField(max_length=16, choices=Kind.choices, default=Kind.VOCAB)
     level = models.CharField(max_length=2, choices=Profile.Level.choices)

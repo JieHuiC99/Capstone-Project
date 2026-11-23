@@ -162,7 +162,7 @@ VISION_AR_ENABLED = env.bool("VISION_AR_ENABLED", default=False)
 VISION_URL = env("VISION_URL", default="http://127.0.0.1:8003")
 VISION_DETECTOR = env("VISION_DETECTOR", default="ar.engines.ServiceDetector")
 AR_MAX_FRAME_BYTES = env.int("AR_MAX_FRAME_BYTES", default=500_000)
-AR_MIN_SCORE = env.float("AR_MIN_SCORE", default=0.5)  # confidence threshold for a tag
+AR_MIN_SCORE = env.float("AR_MIN_SCORE", default=0.4)  # tag threshold (photo spike, ADR-016)
 AR_RATE = env("AR_RATE", default="90/min")  # per-user frame limit (~1 fps plus slack)
 AR_SEEN_SECONDS = 30  # a hunt "found" counts only if the object was detected this recently
 AR_SAY_LANGUAGES = ["ja", "zh"]  # Say it to catch it (FR-AR-03): packs with speech input

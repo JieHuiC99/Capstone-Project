@@ -11,9 +11,14 @@ class ArFrame(models.Model):
     with its next frame; upload and network time is client_total_ms - server_ms.
     """
 
+    class Kind(models.TextChoices):
+        DETECT = "detect", "Live tags (detector)"
+        IDENTIFY = "identify", "What's this? (CLIP)"  # FR-AR-04, ADR-017
+
     user = models.ForeignKey(
         Profile, on_delete=models.CASCADE, db_column="user_id", related_name="ar_frames"
     )
+    kind = models.CharField(max_length=8, choices=Kind.choices, default=Kind.DETECT)
     created_at = models.DateTimeField(auto_now_add=True)
     decode_ms = models.PositiveIntegerField(null=True, blank=True)
     infer_ms = models.PositiveIntegerField(null=True, blank=True)

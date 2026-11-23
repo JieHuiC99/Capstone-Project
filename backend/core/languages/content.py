@@ -54,10 +54,57 @@ def alphabet(code: str) -> dict | None:
     return _json(code, "alphabet.json")
 
 
-def ar_objects(code: str) -> dict:
-    """Camera-AR mapping {class_id: {key, loose?}} for a language (FR-AR-01); {} if none."""
-    data = _json(code, "ar_objects.json") or {}
-    return {int(k): v for k, v in data.get("map", {}).items()}
+@cache
+def concepts() -> dict[str, dict]:
+    """Camera-AR concepts {id: {id, en, names?, coco?}} (``content/concepts.json``, ADR-017)."""
+    data = json.loads((ROOT / "concepts.json").read_text(encoding="utf-8"))
+    return {c["id"]: c for c in data["concepts"]}
+
+
+@cache
+def ar_words() -> dict[str, dict[str, dict]]:
+    """Camera-AR words per language: {code: {concept: {expression, reading, meaning, loose}}}.
+
+    Read from ``content/ar_words.txt`` (one authored word per concept and language).
+    """
+    out: dict[str, dict[str, dict]] = {}
+    code = None
+    for raw in (ROOT / "ar_words.txt").read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("[") and line.endswith("]"):
+            code = line[1:-1]
+            out[code] = {}
+            continue
+        parts = [p.strip() for p in line.split("|")]
+        parts += [""] * (5 - len(parts))
+        concept, expression, reading, meaning, flags = parts[:5]
+        out[code][concept] = {
+            "expression": expression,
+            "reading": reading,
+            "meaning": meaning,
+            "loose": "loose" in flags.split(),
+        }
+    return out
+
+
+@cache
+def course_words(code: str) -> dict[str, dict]:
+    """The course vocabulary of a language by expression: {expression: row} (first row wins).
+
+    Japanese reads its N5 list from ``learning/data`` (ADR-011); other languages their pack.
+    """
+    if code == "ja":
+        path = Path(settings.BASE_DIR) / "learning" / "data" / "n5_vocab.csv"
+        with path.open(encoding="utf-8") as f:
+            rows = list(csv.DictReader(f))
+    else:
+        rows = vocabulary(code)
+    words: dict[str, dict] = {}
+    for row in rows:
+        words.setdefault(row["expression"], row)
+    return words
 
 
 def sentences(code: str) -> dict | None:

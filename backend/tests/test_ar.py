@@ -103,24 +103,53 @@ def _pack_keys(code):
         return {f"{row['expression']}|{row['reading']}" for row in csv.DictReader(f)}
 
 
+def test_FR_AR_01_concepts_cover_every_detector_class_once():
+    concepts = content.concepts()
+    data = json.loads((Path(settings.BASE_DIR) / "content" / "concepts.json").read_text("utf-8"))
+    assert data["source"] and data["licence"]
+    coco = sorted(c["coco"] for c in concepts.values() if "coco" in c)
+    assert coco == list(range(80))  # each COCO-80 class is exactly one concept
+    assert len(concepts) >= 150
+
+
 @pytest.mark.parametrize("code", ["ja", "ko", "zh", "en"])
-def test_FR_AR_01_every_ar_object_maps_to_a_word_of_its_pack(code):
-    data = json.loads((content.folder(code) / "ar_objects.json").read_text(encoding="utf-8"))
-    assert data["source"] and data["licence"] and data["detector"] == "coco80"
-    objects = content.ar_objects(code)
-    assert objects, f"{code} has no AR objects"
-    missing = {c: o["key"] for c, o in objects.items() if o["key"] not in _pack_keys(code)}
-    assert not missing
-    assert all(0 < c < 80 for c in objects)  # COCO-80 indices; never 0 (person)
+def test_FR_AR_01_every_concept_has_a_word_in_every_language(code):
+    words = content.ar_words()[code]
+    assert set(words) == set(content.concepts())
+    for concept, word in words.items():
+        assert word["expression"] and word["meaning"], (code, concept)
+        if code != "en":
+            assert word["reading"], (code, concept)  # kana, romanisation or pinyin
 
 
-def test_FR_AR_01_person_is_never_labelled(ja_items, client_for):
-    bank("N5", "人|ひと")
+@pytest.mark.parametrize("code", ["ja", "ko", "zh", "en"])
+def test_FR_AR_01_course_words_win_over_around_me_words(code):
+    course = _pack_keys(code)
+    for concept, word in content.ar_words()[code].items():
+        key, in_course = mapping.word_key(code, word)
+        if word["expression"] in content.course_words(code):
+            assert in_course and key in course, (code, concept)
+        else:
+            assert not in_course and key == f"{word['expression']}|{word['reading']}"
+
+
+def test_FR_AR_01_people_are_labelled_only_generically(ja_items, client_for):
+    person = bank("N5", "人|ひと")
     me = learner()
     detections((PERSON, 0.99), (CAT, 0.9))
     tags = post_frame(client_for(me.user_id)).data["tags"]
-    assert [t["class_id"] for t in tags] == [CAT]
-    assert PERSON not in mapping.items_by_class("ja")
+    assert [t["class_id"] for t in tags] == [PERSON, CAT]
+    assert tags[0]["item"]["id"] == person.pk and tags[0]["english"] == "person"
+    assert set(tags[0]) == {
+        "class_id",
+        "concept",
+        "english",
+        "score",
+        "box",
+        "item",
+        "status",
+        "card_id",
+    }  # fmt: skip  (a generic word only: no identity, face or attribute fields)
 
 
 # --- FR-AR-01: Look & label -----------------------------------------------------------------
@@ -128,7 +157,7 @@ def test_FR_AR_01_person_is_never_labelled(ja_items, client_for):
 
 def test_FR_AR_01_mapped_detections_above_threshold_return_the_pack_item(ja_items, client_for):
     me = learner()
-    detections((CAT, 0.91), (CUP, 0.42), (GIRAFFE, 0.95))  # cup below 0.5; giraffe not mapped
+    detections((CAT, 0.91), (CUP, 0.35), (GIRAFFE, 0.95))  # cup below 0.4; giraffe not seeded
     response = post_frame(client_for(me.user_id))
 
     assert response.status_code == 200
@@ -137,7 +166,10 @@ def test_FR_AR_01_mapped_detections_above_threshold_return_the_pack_item(ja_item
     tag = tags[0]
     assert tag["item"] == {
         "id": ja_items["cat"].pk, "expression": "猫", "reading": "ねこ", "meaning": "meaning of 猫",
+        "english": "cat", "concept": "cat", "language": "Japanese", "level": "N5",
+        "source": "course",
     }  # fmt: skip
+    assert tag["english"] == "cat" and tag["concept"] == "cat"
     assert tag["status"] == "new" and tag["card_id"] is None
     assert tag["box"] == [10, 20, 100, 80]  # image pixels, placed on the preview by the app
     assert response.data["width"] == 640 and response.data["height"] == 480
@@ -322,8 +354,8 @@ def test_FR_AR_02_found_without_a_recent_detection_is_409(ja_items, client_for):
     post_frame(client)
     assert client.post(result_url(card.pk), {"outcome": "found"}, format="json").status_code == 409
 
-    services.remember_seen(me.user_id, {CAT}, now=0)  # seen, but long ago
-    assert not services.seen_recently(me.user_id, {CAT})
+    services.remember_seen(me.user_id, {"cat"}, now=0)  # seen, but long ago
+    assert not services.seen_recently(me.user_id, {"cat"})
     assert not ReviewLog.objects.exists()
 
 

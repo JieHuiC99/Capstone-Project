@@ -51,8 +51,11 @@ def languages_view(request):
     from core import languages
     from learning.models import Item
 
-    seeded = set(
-        Item.objects.filter(added_by__isnull=True).values_list("level", flat=True).distinct()
+    seeded = set(  # camera-AR words alone do not make a language available
+        Item.objects.filter(added_by__isnull=True)
+        .exclude(kind=Item.Kind.OBJECT)
+        .values_list("level", flat=True)
+        .distinct()
     )
     return Response(
         {

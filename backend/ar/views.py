@@ -21,7 +21,12 @@ from voice.serializers import AttemptSerializer, UploadSerializer
 
 from . import services
 from .engines import DetectorUnavailable, FrameError
-from .serializers import CardRequestSerializer, FrameSerializer, HuntResultSerializer
+from .serializers import (
+    CardRequestSerializer,
+    FrameSerializer,
+    HuntResultSerializer,
+    IdentifySerializer,
+)
 
 AR_UNAVAILABLE = {"detail": "Camera AR is not available on the server.", "code": "ar_unavailable"}
 DETECTOR_UNAVAILABLE = {
@@ -101,6 +106,39 @@ class DetectView(APIView):
         )
         try:
             result = services.detect(profile, upload.read(), data.validated_data["device"])
+        except FrameError:
+            return Response(FRAME_INVALID, status=400)
+        except DetectorUnavailable:
+            return Response(DETECTOR_UNAVAILABLE, status=503)
+        return Response(result)
+
+
+class IdentifyView(APIView):
+    """POST a frame and an optional crop; returns the best matching words (FR-AR-04, ADR-017).
+
+    Same limits as DetectView (500 KB, per-learner rate, off when AR is off); the frame is
+    processed in memory and never stored (NFR-PRIV-02).
+    """
+
+    throttle_classes = [FrameRateThrottle]
+
+    def post(self, request):
+        if off := ar_off():
+            return off
+        if rejected := frame_too_large(request):
+            return rejected
+        data = IdentifySerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        upload = data.validated_data["frame"]
+        if upload.size > settings.AR_MAX_FRAME_BYTES:
+            return Response(FRAME_TOO_LARGE, status=413)
+        try:
+            result = services.identify(
+                profile_of(request),
+                upload.read(),
+                data.validated_data["crop"],
+                data.validated_data["device"],
+            )
         except FrameError:
             return Response(FRAME_INVALID, status=400)
         except DetectorUnavailable:

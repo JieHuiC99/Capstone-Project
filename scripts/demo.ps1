@@ -124,6 +124,7 @@ $env:DJANGO_ALLOWED_HOSTS = "localhost,127.0.0.1,$ip"
 & $py manage.py seed_kana
 & $py manage.py seed_scenarios
 & $py manage.py seed_practice_sentences
+& $py manage.py seed_ar_words   # camera AR "Around me" words (ADR-017); idempotent
 & $py manage.py sac_check | Select-Object -Last 1
 Pop-Location
 
@@ -140,7 +141,8 @@ if (-not $NoAR) {
   Step "Preparing camera AR object detection (WebAssembly, no native code)"
   Push-Location $visionDir
   if (-not (Test-Path "node_modules")) { npm ci --ignore-scripts --no-audit --no-fund }
-  node fetch-model.mjs yolox-nano   # 3.7 MB once, to your user cache; checksum verified
+  node fetch-model.mjs yolox-nano clip   # 3.7 MB + CLIP 607 MB once, to your user cache; checksums verified
+  node build-concepts.mjs                # What's this? word embeddings (ADR-017); quick when unchanged
   Pop-Location
   $arReady = (Test-Path $visionModel) -and (Test-Path (Join-Path $visionDir "node_modules"))
   if (-not $arReady) { Warn "Detector model not available: camera AR stays off." }

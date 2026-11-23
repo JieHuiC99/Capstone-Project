@@ -40,7 +40,7 @@ from accounts.models import Profile
 from cert.models import CertAttempt
 from core import languages
 from dialogue.models import Conversation
-from learning.models import Card, Item, ReviewLog
+from learning.models import Card, Item, ReviewLog, not_course_kinds
 from voice.models import VoiceAttempt
 
 from .badges import badges
@@ -176,8 +176,11 @@ def card_counts(user_id, now: datetime, levels=None) -> dict:
 
 
 def coverage(user_id, level: str) -> dict:
-    # Level vocabulary only: kana (FR-CONT-02) are a prerequisite, not JLPT coverage.
-    bank = Item.objects.filter(level=level, added_by__isnull=True).exclude(kind=Item.Kind.KANA)
+    # Level vocabulary only: kana (FR-CONT-02) are a prerequisite and camera-AR words
+    # (ADR-017) are extras, so neither counts as JLPT coverage.
+    bank = Item.objects.filter(level=level, added_by__isnull=True).exclude(
+        kind__in=not_course_kinds()
+    )
     total = bank.count()
     mastered = Card.objects.filter(user_id=user_id, item__in=bank, state=REVIEW).count()
     return {"level": level, "items": total, "in_review": mastered,

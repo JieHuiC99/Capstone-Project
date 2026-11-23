@@ -1,0 +1,620 @@
+# Camera AR words (ADR-017, FR-AR-01/04): one word per concept in content/concepts.json, per language.
+# Authored for this project on 23 Nov 2026; no third-party list copied. Not checked by a native
+# speaker (limitation L-28). Format per line:  concept | expression | reading | meaning | flags
+#   reading: kana (ja), Revised Romanization (ko), pinyin with tones (zh), empty (en)
+#   meaning: English gloss (ja, ko, zh) or Malay gloss (en), as in each course
+#   flags:   "loose" = a related word, not the object's exact name
+# tools/build_ar_words.py turns this into content/<code>/ar_vocab.csv (words not in the course) and
+# content/<code>/ar_objects.json (concept -> item key). A word already in the course is used as is.
+
+[ja]
+person | 人 | ひと | person
+bicycle | 自転車 | じてんしゃ | bicycle
+car | 車 | くるま | car
+motorcycle | オートバイ | オートバイ | motorcycle
+airplane | 飛行機 | ひこうき | aeroplane
+bus | バス | バス | bus
+train | 電車 | でんしゃ | train
+truck | トラック | トラック | truck, lorry
+boat | 船 | ふね | boat, ship
+traffic_light | 信号 | しんごう | traffic light
+fire_hydrant | 消火栓 | しょうかせん | fire hydrant
+stop_sign | 止まれの標識 | とまれのひょうしき | stop sign
+parking_meter | パーキングメーター | パーキングメーター | parking meter
+bench | ベンチ | ベンチ | bench
+bird | 鳥 | とり | bird
+cat | 猫 | ねこ | cat
+dog | 犬 | いぬ | dog
+horse | 馬 | うま | horse
+sheep | 羊 | ひつじ | sheep
+cow | 牛 | うし | cow
+elephant | 象 | ぞう | elephant
+bear | 熊 | くま | bear
+zebra | シマウマ | シマウマ | zebra
+giraffe | キリン | キリン | giraffe
+backpack | リュック | リュック | backpack, rucksack
+umbrella | 傘 | かさ | umbrella
+handbag | かばん | かばん | bag
+tie | ネクタイ | ネクタイ | necktie
+suitcase | スーツケース | スーツケース | suitcase
+frisbee | フリスビー | フリスビー | frisbee
+skis | スキー | スキー | skis; skiing
+snowboard | スノーボード | スノーボード | snowboard
+sports_ball | ボール | ボール | ball
+kite | 凧 | たこ | kite
+baseball_bat | バット | バット | (baseball) bat
+baseball_glove | グローブ | グローブ | baseball glove
+skateboard | スケートボード | スケートボード | skateboard
+surfboard | サーフボード | サーフボード | surfboard
+tennis_racket | ラケット | ラケット | racket
+bottle | ボトル | ボトル | bottle
+wine_glass | コップ | コップ | a glass, a tumbler | loose
+cup | カップ | カップ | cup
+fork | フォーク | フォーク | fork
+knife | ナイフ | ナイフ | knife
+spoon | スプーン | スプーン | spoon
+bowl | 茶碗 | ちゃわん | rice bowl | loose
+banana | バナナ | バナナ | banana
+apple | りんご | りんご | apple
+sandwich | サンドイッチ | サンドイッチ | sandwich
+orange | オレンジ | オレンジ | orange
+broccoli | ブロッコリー | ブロッコリー | broccoli
+carrot | 人参 | にんじん | carrot
+hot_dog | ホットドッグ | ホットドッグ | hot dog
+pizza | ピザ | ピザ | pizza
+donut | ドーナツ | ドーナツ | doughnut
+cake | ケーキ | ケーキ | cake
+chair | 椅子 | いす | chair
+couch | ソファー | ソファー | sofa
+potted_plant | 植物 | しょくぶつ | plant | loose
+bed | ベッド | ベッド | bed
+dining_table | テーブル | テーブル | table
+toilet | トイレ | トイレ | toilet
+tv | テレビ | テレビ | television
+laptop | ノートパソコン | ノートパソコン | laptop
+mouse | マウス | マウス | (computer) mouse
+remote | リモコン | リモコン | remote control
+keyboard | キーボード | キーボード | keyboard
+cell_phone | スマホ | スマホ | smartphone
+microwave | 電子レンジ | でんしレンジ | microwave oven
+oven | オーブン | オーブン | oven
+toaster | トースター | トースター | toaster
+sink | 流し | ながし | (kitchen) sink
+refrigerator | 冷蔵庫 | れいぞうこ | refrigerator
+book | 本 | ほん | book
+clock | 時計 | とけい | clock, watch
+vase | 花瓶 | かびん | (flower) vase
+scissors | はさみ | はさみ | scissors
+teddy_bear | くまのぬいぐるみ | くまのぬいぐるみ | teddy bear
+hair_drier | ドライヤー | ドライヤー | hair dryer
+toothbrush | 歯ブラシ | はブラシ | toothbrush
+tablet | タブレット | タブレット | tablet (computer)
+earphones | イヤホン | イヤホン | earphones, earbuds
+headphones | ヘッドホン | ヘッドホン | headphones
+monitor | モニター | モニター | (computer) monitor
+desk | 机 | つくえ | desk
+stage | 舞台 | ぶたい | stage
+poster | ポスター | ポスター | poster
+bookshelf | 本棚 | ほんだな | bookshelf
+flower | 花 | はな | flower
+pen | ペン | ペン | pen
+pencil | 鉛筆 | えんぴつ | pencil
+notebook | ノート | ノート | notebook
+paper | 紙 | かみ | paper
+glasses | 眼鏡 | めがね | glasses, spectacles
+watch | 時計 | とけい | clock, watch
+wallet | 財布 | さいふ | wallet
+key | 鍵 | かぎ | key
+door | ドア | ドア | door
+window | 窓 | まど | window
+curtain | カーテン | カーテン | curtain
+lamp | 電気 | でんき | (electric) light | loose
+fan | 扇風機 | せんぷうき | electric fan
+air_conditioner | エアコン | エアコン | air conditioner
+pillow | 枕 | まくら | pillow
+blanket | 毛布 | もうふ | blanket
+carpet | じゅうたん | じゅうたん | carpet, rug
+mirror | 鏡 | かがみ | mirror
+shoes | 靴 | くつ | shoes
+hat | 帽子 | ぼうし | hat, cap
+shirt | シャツ | シャツ | shirt
+jacket | 上着 | うわぎ | jacket, coat
+trousers | ズボン | ズボン | trousers
+camera | カメラ | カメラ | camera
+speaker | スピーカー | スピーカー | loudspeaker
+microphone | マイク | マイク | microphone
+charger | 充電器 | じゅうでんき | charger
+game_controller | コントローラー | コントローラー | game controller
+guitar | ギター | ギター | guitar
+piano | ピアノ | ピアノ | piano
+towel | タオル | タオル | towel
+soap | 石鹸 | せっけん | soap
+toothpaste | 歯磨き粉 | はみがきこ | toothpaste
+tissue | ティッシュ | ティッシュ | tissue
+trash_can | ごみ箱 | ごみばこ | rubbish bin
+box | 箱 | はこ | box
+basket | かご | かご | basket
+plate | お皿 | おさら | plate, dish
+chopsticks | 箸 | はし | chopsticks
+kettle | やかん | やかん | kettle
+pot | 鍋 | なべ | (cooking) pot
+egg | 卵 | たまご | egg
+milk | 牛乳 | ぎゅうにゅう | milk
+coffee | コーヒー | コーヒー | coffee
+tea | お茶 | おちゃ | (green) tea
+noodles | 麺 | めん | noodles
+rice | 御飯 | ごはん | cooked rice; meal
+bread | パン | パン | bread
+tomato | トマト | トマト | tomato
+cookie | クッキー | クッキー | biscuit, cookie
+ice_cream | アイスクリーム | アイスクリーム | ice cream
+chocolate | チョコレート | チョコレート | chocolate
+newspaper | 新聞 | しんぶん | newspaper
+calendar | カレンダー | カレンダー | calendar
+whiteboard | ホワイトボード | ホワイトボード | whiteboard
+eraser | 消しゴム | けしゴム | eraser
+ruler | 定規 | じょうぎ | ruler
+calculator | 電卓 | でんたく | calculator
+printer | プリンター | プリンター | printer
+house | 家 | いえ | house, home
+tree | 木 | き | tree
+stairs | 階段 | かいだん | stairs
+
+[ko]
+person | 사람 | saram | person
+bicycle | 자전거 | jajeongeo | bicycle
+car | 차 | cha | car
+motorcycle | 오토바이 | otobai | motorcycle
+airplane | 비행기 | bihaenggi | aeroplane
+bus | 버스 | beoseu | bus
+train | 기차 | gicha | train
+truck | 트럭 | teureok | truck, lorry
+boat | 배 | bae | boat, ship
+traffic_light | 신호등 | sinhodeung | traffic light
+fire_hydrant | 소화전 | sohwajeon | fire hydrant
+stop_sign | 정지 표지판 | jeongji pyojipan | stop sign
+parking_meter | 주차 요금기 | juchayogeumgi | parking meter
+bench | 벤치 | benchi | bench
+bird | 새 | sae | bird
+cat | 고양이 | goyangi | cat
+dog | 개 | gae | dog
+horse | 말 | mal | horse
+sheep | 양 | yang | sheep
+cow | 소 | so | cow
+elephant | 코끼리 | kokkiri | elephant
+bear | 곰 | gom | bear
+zebra | 얼룩말 | eollungmal | zebra
+giraffe | 기린 | girin | giraffe
+backpack | 배낭 | baenang | backpack
+umbrella | 우산 | usan | umbrella
+handbag | 가방 | gabang | bag
+tie | 넥타이 | nektai | necktie
+suitcase | 여행 가방 | yeohaeng gabang | suitcase
+frisbee | 프리스비 | peuriseubi | frisbee
+skis | 스키 | seuki | skis; skiing
+snowboard | 스노보드 | seunobodeu | snowboard
+sports_ball | 공 | gong | ball
+kite | 연 | yeon | kite
+baseball_bat | 야구 방망이 | yagu bangmangi | baseball bat
+baseball_glove | 야구 글러브 | yagu geulleobeu | baseball glove
+skateboard | 스케이트보드 | seukeiteubodeu | skateboard
+surfboard | 서핑보드 | seopingbodeu | surfboard
+tennis_racket | 테니스 라켓 | teniseu raket | tennis racket
+bottle | 병 | byeong | bottle
+wine_glass | 유리잔 | yurijan | (drinking) glass
+cup | 컵 | keop | cup
+fork | 포크 | pokeu | fork
+knife | 칼 | kal | knife
+spoon | 숟가락 | sutgarak | spoon
+bowl | 그릇 | geureut | bowl
+banana | 바나나 | banana | banana
+apple | 사과 | sagwa | apple
+sandwich | 샌드위치 | saendeuwichi | sandwich
+orange | 오렌지 | orenji | orange
+broccoli | 브로콜리 | beurokolli | broccoli
+carrot | 당근 | danggeun | carrot
+hot_dog | 핫도그 | hatdogeu | hot dog
+pizza | 피자 | pija | pizza
+donut | 도넛 | doneot | doughnut
+cake | 케이크 | keikeu | cake
+chair | 의자 | uija | chair
+couch | 소파 | sopa | sofa
+potted_plant | 화분 | hwabun | potted plant
+bed | 침대 | chimdae | bed
+dining_table | 식탁 | siktak | (dining) table
+toilet | 화장실 | hwajangsil | toilet, restroom | loose
+tv | 텔레비전 | tellebijeon | television
+laptop | 노트북 | noteubuk | laptop
+mouse | 마우스 | mauseu | (computer) mouse
+remote | 리모컨 | rimokeon | remote control
+keyboard | 키보드 | kibodeu | keyboard
+cell_phone | 휴대폰 | hyudaepon | mobile phone
+microwave | 전자레인지 | jeonjareinji | microwave oven
+oven | 오븐 | obeun | oven
+toaster | 토스터 | toseuteo | toaster
+sink | 싱크대 | singkeudae | (kitchen) sink
+refrigerator | 냉장고 | naengjanggo | refrigerator
+book | 책 | chaek | book
+clock | 시계 | sigye | clock, watch
+vase | 꽃병 | kkotbyeong | vase
+scissors | 가위 | gawi | scissors
+teddy_bear | 곰 인형 | gom inhyeong | teddy bear
+hair_drier | 드라이기 | deuraigi | hair dryer
+toothbrush | 칫솔 | chitsol | toothbrush
+tablet | 태블릿 | taebeullit | tablet (computer)
+earphones | 이어폰 | ieopon | earphones, earbuds
+headphones | 헤드폰 | hedeupon | headphones
+monitor | 모니터 | moniteo | (computer) monitor
+desk | 책상 | chaeksang | desk
+stage | 무대 | mudae | stage
+poster | 포스터 | poseuteo | poster
+bookshelf | 책장 | chaekjang | bookshelf
+flower | 꽃 | kkot | flower
+pen | 펜 | pen | pen
+pencil | 연필 | yeonpil | pencil
+notebook | 공책 | gongchaek | notebook
+paper | 종이 | jongi | paper
+glasses | 안경 | angyeong | glasses
+watch | 시계 | sigye | clock, watch
+wallet | 지갑 | jigap | wallet
+key | 열쇠 | yeolsoe | key
+door | 문 | mun | door
+window | 창문 | changmun | window
+curtain | 커튼 | keoteun | curtain
+lamp | 전등 | jeondeung | lamp, light
+fan | 선풍기 | seonpunggi | electric fan
+air_conditioner | 에어컨 | eeokeon | air conditioner
+pillow | 베개 | begae | pillow
+blanket | 이불 | ibul | blanket, duvet
+carpet | 카펫 | kapet | carpet
+mirror | 거울 | geoul | mirror
+shoes | 신발 | sinbal | shoes
+hat | 모자 | moja | hat, cap
+shirt | 셔츠 | syeocheu | shirt
+jacket | 재킷 | jaekit | jacket
+trousers | 바지 | baji | trousers
+camera | 카메라 | kamera | camera
+speaker | 스피커 | seupikeo | loudspeaker
+microphone | 마이크 | maikeu | microphone
+charger | 충전기 | chungjeongi | charger
+game_controller | 게임 컨트롤러 | geim keonteurolleo | game controller
+guitar | 기타 | gita | guitar
+piano | 피아노 | piano | piano
+towel | 수건 | sugeon | towel
+soap | 비누 | binu | soap
+toothpaste | 치약 | chiyak | toothpaste
+tissue | 휴지 | hyuji | tissue
+trash_can | 쓰레기통 | sseuregitong | rubbish bin
+box | 상자 | sangja | box
+basket | 바구니 | baguni | basket
+plate | 접시 | jeopsi | plate
+chopsticks | 젓가락 | jeotgarak | chopsticks
+kettle | 주전자 | jujeonja | kettle
+pot | 냄비 | naembi | (cooking) pot
+egg | 달걀 | dalgyal | egg
+milk | 우유 | uyu | milk
+coffee | 커피 | keopi | coffee
+tea | 차 | cha | tea
+noodles | 국수 | guksu | noodles
+rice | 밥 | bap | rice, meal
+bread | 빵 | ppang | bread
+tomato | 토마토 | tomato | tomato
+cookie | 쿠키 | kuki | biscuit, cookie
+ice_cream | 아이스크림 | aiseukeurim | ice cream
+chocolate | 초콜릿 | chokollit | chocolate
+newspaper | 신문 | sinmun | newspaper
+calendar | 달력 | dallyeok | calendar
+whiteboard | 화이트보드 | hwaiteubodeu | whiteboard
+eraser | 지우개 | jiugae | eraser
+ruler | 자 | ja | ruler
+calculator | 계산기 | gyesangi | calculator
+printer | 프린터 | peurinteo | printer
+house | 집 | jip | house, home
+tree | 나무 | namu | tree
+stairs | 계단 | gyedan | stairs
+
+[zh]
+person | 人 | rén | person
+bicycle | 自行车 | zìxíngchē | bicycle
+car | 汽车 | qìchē | car
+motorcycle | 摩托车 | mótuōchē | motorcycle
+airplane | 飞机 | fēijī | aeroplane
+bus | 公共汽车 | gōnggòng qìchē | bus
+train | 火车 | huǒchē | train
+truck | 卡车 | kǎchē | truck, lorry
+boat | 船 | chuán | boat, ship
+traffic_light | 红绿灯 | hónglǜdēng | traffic light
+fire_hydrant | 消防栓 | xiāofángshuān | fire hydrant
+stop_sign | 停车标志 | tíngchē biāozhì | stop sign
+parking_meter | 停车计时器 | tíngchē jìshíqì | parking meter
+bench | 长椅 | chángyǐ | bench
+bird | 鸟 | niǎo | bird
+cat | 猫 | māo | cat
+dog | 狗 | gǒu | dog
+horse | 马 | mǎ | horse
+sheep | 羊 | yáng | sheep
+cow | 牛 | niú | cow
+elephant | 大象 | dàxiàng | elephant
+bear | 熊 | xióng | bear
+zebra | 斑马 | bānmǎ | zebra
+giraffe | 长颈鹿 | chángjǐnglù | giraffe
+backpack | 背包 | bēibāo | backpack
+umbrella | 雨伞 | yǔsǎn | umbrella
+handbag | 包 | bāo | bag
+tie | 领带 | lǐngdài | necktie
+suitcase | 行李箱 | xínglixiāng | suitcase
+frisbee | 飞盘 | fēipán | frisbee
+skis | 滑雪板 | huáxuěbǎn | skis
+snowboard | 单板滑雪板 | dānbǎn huáxuěbǎn | snowboard
+sports_ball | 球 | qiú | ball
+kite | 风筝 | fēngzheng | kite
+baseball_bat | 球棒 | qiúbàng | baseball bat
+baseball_glove | 棒球手套 | bàngqiú shǒutào | baseball glove
+skateboard | 滑板 | huábǎn | skateboard
+surfboard | 冲浪板 | chōnglàngbǎn | surfboard
+tennis_racket | 网球拍 | wǎngqiúpāi | tennis racket
+bottle | 瓶子 | píngzi | bottle
+wine_glass | 杯子 | bēizi | cup, glass | loose
+cup | 杯子 | bēizi | cup, glass
+fork | 叉子 | chāzi | fork
+knife | 刀 | dāo | knife
+spoon | 勺子 | sháozi | spoon
+bowl | 碗 | wǎn | bowl
+banana | 香蕉 | xiāngjiāo | banana
+apple | 苹果 | píngguǒ | apple
+sandwich | 三明治 | sānmíngzhì | sandwich
+orange | 橙子 | chéngzi | orange
+broccoli | 西兰花 | xīlánhuā | broccoli
+carrot | 胡萝卜 | húluóbo | carrot
+hot_dog | 热狗 | règǒu | hot dog
+pizza | 比萨饼 | bǐsàbǐng | pizza
+donut | 甜甜圈 | tiántiánquān | doughnut
+cake | 蛋糕 | dàngāo | cake
+chair | 椅子 | yǐzi | chair
+couch | 沙发 | shāfā | sofa
+potted_plant | 盆栽 | pénzāi | potted plant
+bed | 床 | chuáng | bed
+dining_table | 桌子 | zhuōzi | table, desk
+toilet | 厕所 | cèsuǒ | toilet
+tv | 电视 | diànshì | television
+laptop | 电脑 | diànnǎo | computer | loose
+mouse | 鼠标 | shǔbiāo | (computer) mouse
+remote | 遥控器 | yáokòngqì | remote control
+keyboard | 键盘 | jiànpán | keyboard
+cell_phone | 手机 | shǒujī | mobile phone
+microwave | 微波炉 | wēibōlú | microwave oven
+oven | 烤箱 | kǎoxiāng | oven
+toaster | 烤面包机 | kǎo miànbāo jī | toaster
+sink | 水槽 | shuǐcáo | sink
+refrigerator | 冰箱 | bīngxiāng | refrigerator
+book | 书 | shū | book
+clock | 钟 | zhōng | clock
+vase | 花瓶 | huāpíng | vase
+scissors | 剪刀 | jiǎndāo | scissors
+teddy_bear | 泰迪熊 | tàidíxióng | teddy bear
+hair_drier | 吹风机 | chuīfēngjī | hair dryer
+toothbrush | 牙刷 | yáshuā | toothbrush
+tablet | 平板电脑 | píngbǎn diànnǎo | tablet (computer)
+earphones | 耳机 | ěrjī | earphones, headphones
+headphones | 头戴式耳机 | tóudàishì ěrjī | (over-ear) headphones
+monitor | 显示器 | xiǎnshìqì | (computer) monitor
+desk | 书桌 | shūzhuō | desk
+stage | 舞台 | wǔtái | stage
+poster | 海报 | hǎibào | poster
+bookshelf | 书架 | shūjià | bookshelf
+flower | 花 | huā | flower
+pen | 笔 | bǐ | pen
+pencil | 铅笔 | qiānbǐ | pencil
+notebook | 本子 | běnzi | notebook
+paper | 纸 | zhǐ | paper
+glasses | 眼镜 | yǎnjìng | glasses
+watch | 手表 | shǒubiǎo | wristwatch
+wallet | 钱包 | qiánbāo | wallet
+key | 钥匙 | yàoshi | key
+door | 门 | mén | door
+window | 窗户 | chuānghu | window
+curtain | 窗帘 | chuānglián | curtain
+lamp | 台灯 | táidēng | desk lamp
+fan | 电风扇 | diànfēngshàn | electric fan
+air_conditioner | 空调 | kōngtiáo | air conditioner
+pillow | 枕头 | zhěntou | pillow
+blanket | 毯子 | tǎnzi | blanket
+carpet | 地毯 | dìtǎn | carpet
+mirror | 镜子 | jìngzi | mirror
+shoes | 鞋 | xié | shoes
+hat | 帽子 | màozi | hat
+shirt | 衬衫 | chènshān | shirt
+jacket | 外套 | wàitào | jacket, coat
+trousers | 裤子 | kùzi | trousers
+camera | 相机 | xiàngjī | camera
+speaker | 音箱 | yīnxiāng | loudspeaker
+microphone | 麦克风 | màikèfēng | microphone
+charger | 充电器 | chōngdiànqì | charger
+game_controller | 游戏手柄 | yóuxì shǒubǐng | game controller
+guitar | 吉他 | jítā | guitar
+piano | 钢琴 | gāngqín | piano
+towel | 毛巾 | máojīn | towel
+soap | 肥皂 | féizào | soap
+toothpaste | 牙膏 | yágāo | toothpaste
+tissue | 纸巾 | zhǐjīn | tissue
+trash_can | 垃圾桶 | lājītǒng | rubbish bin
+box | 盒子 | hézi | box
+basket | 篮子 | lánzi | basket
+plate | 盘子 | pánzi | plate
+chopsticks | 筷子 | kuàizi | chopsticks
+kettle | 水壶 | shuǐhú | kettle
+pot | 锅 | guō | (cooking) pot
+egg | 鸡蛋 | jīdàn | egg
+milk | 牛奶 | niúnǎi | milk
+coffee | 咖啡 | kāfēi | coffee
+tea | 茶 | chá | tea
+noodles | 面条 | miàntiáo | noodles
+rice | 米饭 | mǐfàn | cooked rice
+bread | 面包 | miànbāo | bread
+tomato | 西红柿 | xīhóngshì | tomato
+cookie | 饼干 | bǐnggān | biscuit
+ice_cream | 冰淇淋 | bīngqílín | ice cream
+chocolate | 巧克力 | qiǎokèlì | chocolate
+newspaper | 报纸 | bàozhǐ | newspaper
+calendar | 日历 | rìlì | calendar
+whiteboard | 白板 | báibǎn | whiteboard
+eraser | 橡皮 | xiàngpí | eraser
+ruler | 尺子 | chǐzi | ruler
+calculator | 计算器 | jìsuànqì | calculator
+printer | 打印机 | dǎyìnjī | printer
+house | 房子 | fángzi | house
+tree | 树 | shù | tree
+stairs | 楼梯 | lóutī | stairs
+
+[en]
+person | person |  | orang
+bicycle | bicycle |  | basikal
+car | car |  | kereta
+motorcycle | motorcycle |  | motosikal
+airplane | aeroplane |  | kapal terbang
+bus | bus |  | bas
+train | train |  | kereta api
+truck | lorry |  | lori
+boat | boat |  | bot
+traffic_light | traffic light |  | lampu isyarat
+fire_hydrant | fire hydrant |  | pili bomba
+stop_sign | stop sign |  | papan tanda berhenti
+parking_meter | parking meter |  | meter letak kereta
+bench | bench |  | bangku
+bird | bird |  | burung
+cat | cat |  | kucing
+dog | dog |  | anjing
+horse | horse |  | kuda
+sheep | sheep |  | biri-biri
+cow | cow |  | lembu
+elephant | elephant |  | gajah
+bear | bear |  | beruang
+zebra | zebra |  | kuda belang
+giraffe | giraffe |  | zirafah
+backpack | backpack |  | beg galas
+umbrella | umbrella |  | payung
+handbag | bag |  | beg
+tie | necktie |  | tali leher
+suitcase | suitcase |  | beg pakaian
+frisbee | frisbee |  | piring terbang
+skis | skis |  | papan ski
+snowboard | snowboard |  | papan luncur salji
+sports_ball | ball |  | bola
+kite | kite |  | layang-layang
+baseball_bat | baseball bat |  | pemukul besbol
+baseball_glove | baseball glove |  | sarung tangan besbol
+skateboard | skateboard |  | papan selaju
+surfboard | surfboard |  | papan luncur air
+tennis_racket | tennis racket |  | raket tenis
+bottle | bottle |  | botol
+wine_glass | glass |  | gelas
+cup | cup |  | cawan
+fork | fork |  | garpu
+knife | knife |  | pisau
+spoon | spoon |  | sudu
+bowl | bowl |  | mangkuk
+banana | banana |  | pisang
+apple | apple |  | epal
+sandwich | sandwich |  | sandwic
+orange | orange |  | oren
+broccoli | broccoli |  | brokoli
+carrot | carrot |  | lobak merah
+hot_dog | hot dog |  | hot dog
+pizza | pizza |  | piza
+donut | doughnut |  | donat
+cake | cake |  | kek
+chair | chair |  | kerusi
+couch | sofa |  | sofa
+potted_plant | pot plant |  | tumbuhan pasu
+bed | bed |  | katil
+dining_table | table |  | meja
+toilet | toilet |  | tandas
+tv | television |  | televisyen
+laptop | laptop |  | komputer riba
+mouse | computer mouse |  | tetikus
+remote | remote control |  | alat kawalan jauh
+keyboard | keyboard |  | papan kekunci
+cell_phone | phone |  | telefon
+microwave | microwave |  | ketuhar gelombang mikro
+oven | oven |  | ketuhar
+toaster | toaster |  | pembakar roti
+sink | sink |  | sinki
+refrigerator | fridge |  | peti sejuk
+book | book |  | buku
+clock | clock |  | jam
+vase | vase |  | pasu bunga
+scissors | scissors |  | gunting
+teddy_bear | teddy bear |  | anak patung beruang
+hair_drier | hair dryer |  | pengering rambut
+toothbrush | toothbrush |  | berus gigi
+tablet | tablet |  | tablet
+earphones | earphones |  | fon telinga
+headphones | headphones |  | fon kepala
+monitor | computer monitor |  | skrin komputer
+desk | desk |  | meja tulis
+stage | stage |  | pentas
+poster | poster |  | poster
+bookshelf | bookshelf |  | rak buku
+flower | flower |  | bunga
+pen | pen |  | pen
+pencil | pencil |  | pensel
+notebook | notebook |  | buku nota
+paper | paper |  | kertas
+glasses | glasses |  | cermin mata
+watch | wristwatch |  | jam tangan
+wallet | wallet |  | dompet
+key | key |  | kunci
+door | door |  | pintu
+window | window |  | tingkap
+curtain | curtain |  | langsir
+lamp | lamp |  | lampu
+fan | fan |  | kipas
+air_conditioner | air conditioner |  | penghawa dingin
+pillow | pillow |  | bantal
+blanket | blanket |  | selimut
+carpet | carpet |  | permaidani
+mirror | mirror |  | cermin
+shoes | shoes |  | kasut
+hat | hat |  | topi
+shirt | shirt |  | kemeja
+jacket | jacket |  | jaket
+trousers | trousers |  | seluar
+camera | camera |  | kamera
+speaker | speaker |  | pembesar suara
+microphone | microphone |  | mikrofon
+charger | charger |  | pengecas
+game_controller | game controller |  | alat kawalan permainan
+guitar | guitar |  | gitar
+piano | piano |  | piano
+towel | towel |  | tuala
+soap | soap |  | sabun
+toothpaste | toothpaste |  | ubat gigi
+tissue | tissue |  | tisu
+trash_can | rubbish bin |  | tong sampah
+box | box |  | kotak
+basket | basket |  | bakul
+plate | plate |  | pinggan
+chopsticks | chopsticks |  | penyepit
+kettle | kettle |  | cerek
+pot | pot |  | periuk
+egg | egg |  | telur
+milk | milk |  | susu
+coffee | coffee |  | kopi
+tea | tea |  | teh
+noodles | noodles |  | mi
+rice | rice |  | nasi, beras
+bread | bread |  | roti
+tomato | tomato |  | tomato
+cookie | biscuit |  | biskut
+ice_cream | ice cream |  | aiskrim
+chocolate | chocolate |  | coklat
+newspaper | newspaper |  | surat khabar
+calendar | calendar |  | kalendar
+whiteboard | whiteboard |  | papan putih
+eraser | eraser |  | pemadam
+ruler | ruler |  | pembaris
+calculator | calculator |  | kalkulator
+printer | printer |  | pencetak
+house | house |  | rumah
+tree | tree |  | pokok
+stairs | stairs |  | tangga
