@@ -5,7 +5,9 @@
 // System memory in use is sampled while the ASR service and Ollama (qwen2.5:1.5b) are loaded
 // (L-17). Optional accuracy smoke test on the developer's own photos in eval/raw/ (git-ignored):
 //   eval/raw/ar_photos/*.jpg  and  eval/raw/ar_labels.csv  with columns  file,classes
-//   (classes = COCO names separated by ';', e.g. "cup;book").
+//   (classes = COCO names separated by ';', e.g. "cup;book"; "potted plant|vase" means either
+//   name counts; leave classes empty for a photo with no COCO object, which tests false alarms).
+//   Person detections never count as extras: the app never labels people.
 // Only the aggregate CSV eval/results/ar_detector_spike.csv is written (no per-photo rows).
 //
 // Usage (from the repo root):  node eval/vision_spike.mjs [--runs 50]
@@ -55,12 +57,14 @@ function readLabels() {
   const rows = fs.readFileSync(LABELS, "utf8").split(/\r?\n/).slice(1).filter(Boolean);
   return rows.map((row) => {
     const [file, classes = ""] = row.split(",");
-    const ids = classes.split(";").map((c) => c.trim()).filter(Boolean).map((c) => {
-      const id = COCO80.indexOf(c);
-      if (id < 0) throw new Error(`${LABELS}: unknown COCO class "${c}"`);
-      return id;
-    });
-    return { file: path.join(PHOTOS, file.trim()), ids };
+    const groups = classes.split(";").map((c) => c.trim()).filter(Boolean).map((group) =>
+      group.split("|").map((c) => {
+        const id = COCO80.indexOf(c.trim());
+        if (id < 0) throw new Error(`${LABELS}: unknown COCO class "${c.trim()}"`);
+        return id;
+      }),
+    );
+    return { file: path.join(PHOTOS, file.trim()), groups };
   });
 }
 
@@ -92,7 +96,7 @@ async function measureOne(model, size, threads, runs) {
   const labels = readLabels();
   if (labels.length) {
     for (const threshold of [0.4, 0.5]) accuracy[threshold] = { hits: 0, wanted: 0, extra: 0 };
-    for (const { file, ids } of labels) {
+    for (const { file, groups } of labels) {
       const { detections } = await detector.detect(decodeJpeg(new Uint8Array(fs.readFileSync(file))), {
         size,
         minScore: 0.3,
@@ -100,9 +104,10 @@ async function measureOne(model, size, threads, runs) {
       for (const threshold of [0.4, 0.5]) {
         const found = new Set(detections.filter((d) => d.score >= threshold).map((d) => d.class_id));
         const a = accuracy[threshold];
-        a.wanted += ids.length;
-        a.hits += ids.filter((id) => found.has(id)).length;
-        a.extra += [...found].filter((id) => !ids.includes(id)).length;
+        const allowed = new Set(groups.flat());
+        a.wanted += groups.length;
+        a.hits += groups.filter((g) => g.some((id) => found.has(id))).length;
+        a.extra += [...found].filter((id) => id !== 0 && !allowed.has(id)).length;
       }
     }
   }

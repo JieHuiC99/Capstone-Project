@@ -70,9 +70,25 @@
   - Ultralytics YOLOv5/v8/11: AGPL-3.0.
   - RT-DETR-R18: Apache-2.0, but about 80 MB with no ready ONNX export; it would need torch or Paddle
     to export.
-- **Accuracy smoke test:** to run on the developer's photos of everyday objects (kept in git-ignored
-  `eval/raw/`). It reports recall of the labelled classes at score 0.4 and 0.5, and the count of extra
-  classes. The columns exist in the CSV.
+- **Accuracy smoke test (23 Nov, second run):**
+  - **Set-up:** 10 of the developer's phone photos (12 MP), kept in git-ignored `eval/raw/`. 7 of them
+    hold a COCO object (bottle, mouse, keyboard, monitor = tv, books, flower = potted plant or vase,
+    bag = backpack or handbag); 3 hold none (headphones, a poster, earbuds).
+  - **Labels:** written by the developer without seeing the detector's output.
+  - **Conditions:** mains power, ASR and Qwen loaded.
+
+  | Model, 4 threads | Recall at 0.5 | Recall at 0.4 | Extra classes at 0.5 (person excluded) | Inference p50 / p90 ms |
+  |---|---|---|---|---|
+  | YOLOX-Nano 416 | 4/7 (0.57) | 5/7 (0.71) | 4 | 60 / 90 |
+  | YOLOX-Tiny 416 | 5/7 (0.71) | 5/7 (0.71) | 3 | 145 / 224 |
+  | SSD-MobileNetV1 416 | 4/7 (0.57) | 4/7 (0.57) | 2 | 84 / 161 |
+  | SSD-MobileNetV1-int8 416 | 4/7 (0.57) | 5/7 (0.71) | 2 | 79 / 81 |
+
+  - **n = 7 objects is a smoke test, not an evaluation.** The models differ by one object, so no model
+    is shown to be better.
+  - Nano's inference in this run (p50 60 ms) was slower than in the morning run (38 ms), probably
+    because of background load.
+  - All four configurations stay well inside the 1.0 s budget.
 
 ## Decision
 
