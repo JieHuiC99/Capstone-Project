@@ -6,7 +6,7 @@ Usage: python manage.py dialogue_check ["learner message"]
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
-from dialogue.llm import DialogueUnavailable
+from dialogue.llm import DialogueUnavailable, model_for
 from dialogue.prompts import chat_system_prompt
 from dialogue.replies import generate_reply
 
@@ -19,7 +19,7 @@ class Command(BaseCommand):
         parser.add_argument("--level", default="N5", help="JLPT level to check against")
 
     def handle(self, *args, message, level, **options):
-        self.stdout.write(f"Client: {settings.DIALOGUE_CLIENT}  model: {settings.DIALOGUE_MODEL}")
+        self.stdout.write(f"Client: {settings.DIALOGUE_CLIENT}  model: {model_for('ja')}")
         try:
             reply = generate_reply(
                 chat_system_prompt(level), [{"role": "user", "content": message}], level=level

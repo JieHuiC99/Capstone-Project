@@ -19,7 +19,8 @@ Data sets (eval/data/):
 
 Usage (backend venv, Ollama running for the llm/hybrid methods):
   python eval/grammar_eval.py [--no-llm]          model from DIALOGUE_MODEL (default 1.5B)
-  set DIALOGUE_MODEL=qwen2.5:3b to compare another model
+  set DIALOGUE_MODEL=qwen2.5:3b to compare another model; with lotl-jlpt installed it is used
+  (set DIALOGUE_MODELS= to force the base model)
 Outputs (<tag> = model name, e.g. qwen2.5-1.5b, or "rules"):
   eval/results/grammar_detection_<tag>.csv        aggregate per data set and method
   eval/results/grammar_detection_items_<tag>.csv  per-sentence results (developer-authored text)
@@ -44,9 +45,8 @@ import django  # noqa: E402
 
 django.setup()
 
-from django.conf import settings  # noqa: E402
-
 from dialogue import grammar  # noqa: E402
+from dialogue.llm import model_for  # noqa: E402
 
 SETS = {"dev": DATA / "grammar_dev.csv", "heldout": DATA / "grammar_heldout.csv"}
 
@@ -85,7 +85,8 @@ def main():
     args = parser.parse_args()
     use_llm = not args.no_llm
     methods = ["rules"] + (["llm", "hybrid"] if use_llm else [])
-    model = settings.DIALOGUE_MODEL if use_llm else "-"
+    # The model that answers Japanese (FR-CHAT-08): lotl-jlpt once installed, else the base.
+    model = model_for("ja") if use_llm else "-"
     meta = {
         "model": model,
         "cpu": platform.processor() or platform.machine(),

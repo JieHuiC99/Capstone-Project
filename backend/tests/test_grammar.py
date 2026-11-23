@@ -123,6 +123,6 @@ def test_FR_CHAT_02_rules_still_work_when_model_is_down(monkeypatch):
         def chat(self, *args, **kwargs):
             raise DialogueUnavailable("down")
 
-    monkeypatch.setattr(grammar, "get_client", lambda: Down())
+    monkeypatch.setattr(grammar.llm, "get_client", lambda: Down())
     feedback = grammar.check("私は学生だです。")
     assert [f["rule"] for f in feedback.findings] == ["COPULA_DOUBLE"]

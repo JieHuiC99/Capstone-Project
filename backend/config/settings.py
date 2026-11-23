@@ -130,6 +130,18 @@ EVAL_SCHEDULER_SPLIT = env.float("EVAL_SCHEDULER_SPLIT", default=0.0)
 DIALOGUE_CLIENT = env("DIALOGUE_CLIENT", default="dialogue.llm.OllamaClient")
 OLLAMA_URL = env("OLLAMA_URL", default="http://127.0.0.1:11434")
 DIALOGUE_MODEL = env("DIALOGUE_MODEL", default="qwen2.5:1.5b")
+# Certificate-tuned model per language (FR-CHAT-08, ADR-019), used only once `ollama create`
+# has installed it; otherwise DIALOGUE_MODEL answers. "ja=lotl-jlpt,zh=lotl-hsk"; empty = none.
+DIALOGUE_MODELS = {
+    code.strip(): name.strip()
+    for code, name in (
+        pair.split("=", 1)
+        for pair in env("DIALOGUE_MODELS", default="ja=lotl-jlpt").split(",")
+        if "=" in pair
+    )
+    if code.strip() and name.strip()
+}
+DIALOGUE_MODELS_TTL_S = env.int("DIALOGUE_MODELS_TTL_S", default=60)  # re-check Ollama's list
 DIALOGUE_MAX_TOKENS = env.int("DIALOGUE_MAX_TOKENS", default=64)
 DIALOGUE_TIMEOUT_S = env.int("DIALOGUE_TIMEOUT_S", default=60)
 DIALOGUE_KEEP_ALIVE = env("DIALOGUE_KEEP_ALIVE", default="30m")

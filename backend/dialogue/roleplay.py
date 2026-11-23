@@ -25,7 +25,10 @@ from django.conf import settings
 from django.utils import timezone
 from transitions import Machine, MachineError
 
-from .llm import DialogueUnavailable, get_client
+from core import languages
+
+from . import llm
+from .llm import DialogueUnavailable
 
 MATCH_PATTERN = "pattern"
 MATCH_LLM = "llm"
@@ -157,7 +160,7 @@ def match_pattern(state: dict, text: str, level: str = "N5") -> str | None:
     return None
 
 
-def classify_with_model(state: dict, text: str) -> tuple[str | None, int]:
+def classify_with_model(state: dict, text: str, code: str = "ja") -> tuple[str | None, int]:
     """Ask the model to pick one of the state's intents; anything else counts as none."""
     options = {
         i["name"]: i.get("description", "") + " e.g. " + " / ".join(i.get("examples", [])[:2])
@@ -175,7 +178,8 @@ def classify_with_model(state: dict, text: str) -> tuple[str | None, int]:
     )
     started = time.perf_counter()
     try:
-        completion = get_client().chat(
+        completion = llm.chat(
+            code,
             [{"role": "user", "content": prompt}],
             temperature=0.0,
             json_output=True,
@@ -211,7 +215,7 @@ def advance(script: dict, state_name: str, text: str, *, use_model: bool | None 
         )  # fmt: skip
     # Text with no Japanese at all is never sent to the model (it guesses wildly).
     if intent is None and use_model and JAPANESE.search(text):
-        intent, classify_ms = classify_with_model(state, text)
+        intent, classify_ms = classify_with_model(state, text, languages.language_of_level(level))
         matched_by = MATCH_LLM
     if intent is None:
         return Step(

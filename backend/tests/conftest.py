@@ -109,12 +109,14 @@ def client_for(make_token):
 @pytest.fixture(autouse=True)
 def fake_llm():
     """A fresh FakeClient per test (the test settings select it; see dialogue/llm.py)."""
-    from dialogue.llm import get_client
+    from dialogue.llm import forget_installed, get_client
 
     get_client.cache_clear()
+    forget_installed()  # the list of installed models is cached per process (FR-CHAT-08)
     client = get_client()
     yield client
     get_client.cache_clear()
+    forget_installed()
 
 
 @pytest.fixture(autouse=True)

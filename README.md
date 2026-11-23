@@ -52,7 +52,9 @@ docs/      Requirements, traceability, test cases, data model, ADRs, sprint note
 - **Expo Go** on an Android phone, on the same Wi-Fi network as the laptop
 - A Supabase project (URL and keys go in `.env` files, never in git)
 - **[Ollama](https://ollama.com/)** for the conversation partner (runs locally on
-  the CPU; see ADR-003), with the model pulled once: `ollama pull qwen2.5:1.5b`
+  the CPU; see ADR-003), with the model pulled once: `ollama pull qwen2.5:1.5b`. Optionally, the JLPT-tuned
+  `lotl-jlpt` (made once with `training/jlpt_lora.ipynb`, ADR-019) replaces it for Japanese
+  as soon as `ollama create lotl-jlpt -f Modelfile` has installed it
 
 > The Python virtual environment lives **outside** the repository, at
 > `%USERPROFILE%\.venvs\capstone-project`, so that environment files are never

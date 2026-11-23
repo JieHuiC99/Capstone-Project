@@ -165,9 +165,14 @@ if (-not $ollamaUp -and -not $Prepare) {
   Write-Host "  To apply them, quit Ollama from the tray, then run this script again."
 }
 try {
-  $body = @{ model = "qwen2.5:1.5b"; prompt = ""; keep_alive = $keepAlive; options = @{ num_ctx = $numCtx } } | ConvertTo-Json
+  # Warm the model Django will use for Japanese (FR-CHAT-08): the JLPT-tuned lotl-jlpt once
+  # `ollama create` has installed it, otherwise the base model. Only one is ever loaded.
+  $model = "qwen2.5:1.5b"
+  $tags = Invoke-RestMethod -Uri "http://127.0.0.1:11434/api/tags" -TimeoutSec 10
+  if ($tags.models | Where-Object { $_.name -in @("lotl-jlpt", "lotl-jlpt:latest") }) { $model = "lotl-jlpt" }
+  $body = @{ model = $model; prompt = ""; keep_alive = $keepAlive; options = @{ num_ctx = $numCtx } } | ConvertTo-Json
   Invoke-RestMethod -Uri "http://127.0.0.1:11434/api/generate" -Method Post -Body $body -ContentType "application/json" -TimeoutSec 180 | Out-Null
-  Write-Host "  qwen2.5:1.5b loaded (context $numCtx) and kept in memory for $keepAlive after the last turn"
+  Write-Host "  $model loaded (context $numCtx) and kept in memory for $keepAlive after the last turn"
 } catch { Warn "Ollama did not answer: start the Ollama app, then run this script again." }
 
 Step "Preparing the database and content"

@@ -1,7 +1,7 @@
 # ADR-019: Curriculum-constrained replies
 
-- **Status:** Proposed (Workstream C Phases 1–2 built: inventory, runtime checker, and the
-  fine-tuning pipeline in `training/`, not yet run; model selection is Phase 3)
+- **Status:** Proposed (Workstream C Phases 1–3 built: inventory, runtime checker, the
+  fine-tuning pipeline in `training/` (not yet run) and per-language model selection)
 - **Date:** 2026-11-23
 - **Deciders:** Developer, at the supervisor's request ("an AI trained on the certificate");
   reviewed with supervisor (no)
@@ -72,6 +72,22 @@ the 2.0 to the 3.0 syllabus with the exam on 13 Dec 2026. IELTS has no A1–A2 b
      is never loaded beside it (`OLLAMA_MAX_LOADED_MODELS=1`).
    - The base model is the fallback when the tuned one is missing.
    - JLPT only in this workstream.
+
+### Model selection (Phase 3)
+- `DIALOGUE_MODELS` maps a language to its tuned model (default `ja=lotl-jlpt`).
+- `dialogue.llm.model_for(code)` returns the tuned model only if Ollama lists it
+  (`/api/tags`, cached for `DIALOGUE_MODELS_TTL_S` = 60 s, so a fresh `ollama create` is
+  picked up within a minute). Otherwise it returns `DIALOGUE_MODEL`.
+- `llm.chat(code, …)` is the single call path for chat, the grammar check and the
+  roleplay classifier. One language therefore always uses one model, and Ollama
+  (`OLLAMA_MAX_LOADED_MODELS=1` in `demo.ps1`) never holds both.
+- The tuned model gets the `<level=N5>` tag it was trained with; the base model gets the
+  prompt unchanged.
+- A tuned model deleted after the check gets a 404, which falls back to the base model
+  within the same request.
+- Every message records the model that answered (`ollama:lotl-jlpt` or
+  `ollama:qwen2.5:1.5b`).
+- `demo.ps1` warms whichever model Django will use.
 
 ## Consequences
 

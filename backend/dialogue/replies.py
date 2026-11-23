@@ -20,7 +20,7 @@ from django.conf import settings
 from core import languages
 
 from . import level as levels
-from .llm import get_client
+from . import llm
 
 # How the language filter treated a reply; stored with each message as evidence for L-14.
 FILTER_OK = "ok"
@@ -69,15 +69,23 @@ def generate_reply(
     checked = levels.enabled(pack)
     level = levels.course_level(pack, level) if checked else None
     max_retries = settings.LEVEL_MAX_RETRIES if checked else 1
-    client = get_client()
     messages = [{"role": "system", "content": system_prompt}, *history]
+    # The certificate-tuned model was trained with a level tag in its system prompt
+    # (FR-CHAT-08); the base model gets the prompt unchanged.
+    tag = levels.level_tag(level or levels.course_level(pack, None) or "")
+    tuned = [{"role": "system", "content": f"{system_prompt}\n{tag}"}, *history]
     note: list[dict] = []
     rejected: list[str] = []
     latency, level_retries, language_failures = 0, 0, 0
     last_level: levels.LevelResult | None = None
     last_failed_text, completion = "", None
     for attempt in range(max_retries + 1):
-        completion = client.chat([*messages, *note], temperature=0.7 if attempt == 0 else 0.3)
+        completion = llm.chat(
+            pack.code,
+            [*messages, *note],
+            tuned_messages=[*tuned, *note],
+            temperature=0.7 if attempt == 0 else 0.3,
+        )
         latency += completion.latency_ms
         problem = pack.reply_problem(completion.text)
         if problem is not None:

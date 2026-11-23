@@ -23,7 +23,8 @@ from dataclasses import dataclass, field
 
 from core import japanese
 
-from .llm import DialogueUnavailable, get_client
+from . import llm
+from .llm import DialogueUnavailable
 from .prompts import GRAMMAR_SYSTEM_PROMPT
 
 logger = logging.getLogger(__name__)
@@ -415,11 +416,17 @@ def parse_llm_findings(text: str, raw: str) -> list[dict]:
     return out
 
 
-def llm_findings(text: str, prompt: str = GRAMMAR_SYSTEM_PROMPT) -> tuple[list[dict], int]:
-    """The model's suggested corrections and the time taken (ms)."""
+def llm_findings(
+    text: str, prompt: str = GRAMMAR_SYSTEM_PROMPT, code: str = "ja"
+) -> tuple[list[dict], int]:
+    """The model's suggested corrections and the time taken (ms).
+
+    Uses the language's model (FR-CHAT-08): the tuned model when installed, so the base
+    model is never loaded beside it."""
     started = time.perf_counter()
     try:
-        completion = get_client().chat(
+        completion = llm.chat(
+            code,
             [
                 {"role": "system", "content": prompt},
                 {"role": "user", "content": text},
@@ -460,5 +467,5 @@ def check(text: str, *, use_llm: bool = True, pack=None) -> Feedback:
     rules = pack.grammar(text)
     if not use_llm:
         return Feedback(rules, 0)
-    llm, llm_ms = llm_findings(text, pack.grammar_llm_prompt())
-    return Feedback(merge(rules, llm), llm_ms)
+    suggestions, llm_ms = llm_findings(text, pack.grammar_llm_prompt(), pack.code)
+    return Feedback(merge(rules, suggestions), llm_ms)

@@ -299,3 +299,28 @@ Factual record of work, decisions and problems. Recorded 23 Nov 2026.
 - The library APIs (vLLM `LLM.chat`, Unsloth `save_pretrained_gguf`, TRL `SFTConfig`)
   change between versions. The versions are pinned, and the notebook accepts either name of
   TRL's length setting. Any other error goes back to the developer to fix in this session.
+
+## Curriculum-constrained replies, Workstream C Phase 3 (23 Nov 2026)
+
+### Built
+- **Model choice per language (FR-CHAT-08):**
+  - `DIALOGUE_MODELS` (default `ja=lotl-jlpt`) and `dialogue.llm.model_for()` pick the tuned
+    model only when Ollama lists it. The list comes from `/api/tags` and is cached for 60 s.
+  - `dialogue.llm.chat()` is now the one call path for chat, the grammar check and the
+    roleplay classifier, so a language never loads two models.
+  - The tuned model gets the `<level=…>` tag in its system prompt.
+  - A 404 for a missing tuned model falls back to the base model within the same request.
+- `OllamaClient.installed()`, `ModelNotFound`; the fake client records the model asked for.
+- `demo.ps1` warms `lotl-jlpt` when it is installed, otherwise `qwen2.5:1.5b`. The script
+  already kept only one model loaded (Workstream R).
+- `eval/grammar_eval.py` and `dialogue_check` report the model that will answer.
+- Docs: ADR-019 (model selection), traceability, TC-CHAT-07, L-54, README.
+
+### Measurements
+- Tests: 10 new (`tests/test_model_selection.py`); full suite 691 passed, 4 skipped.
+
+### Problems and open points
+- The tuned model does not exist yet, so the grammar check with `lotl-jlpt` (L-54) and its
+  RAM and latency are not measured. They wait for the notebook run.
+- `ruff format --check ../eval` reports 6 older eval scripts that this change did not touch.
+  CI formats only `backend/`.
