@@ -9,6 +9,10 @@
 //   POST /detect   body: JPEG bytes (<= 500 KB)
 //                  -> {width, height, model, detections:[{class_id, score, box:[x,y,w,h]}],
 //                      timings:{decode_ms, infer_ms}}
+//   POST /identify?x=&y=&w=&h=   body: JPEG (<= 500 KB); optional crop, normalised 0-1
+//                  -> {model, concepts:[{id, score}] (top 5), timings:{decode_ms, infer_ms}}
+//                  CLIP (ADR-017) is loaded on the first /identify only, so it costs no RAM
+//                  until "What's this?" is used.
 //
 // Usage: node server.mjs [port]
 //   env VISION_PORT, VISION_MODEL, VISION_INPUT, VISION_THREADS (default 4), VISION_MODEL_DIR
@@ -16,6 +20,7 @@ import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { CropError, loadIdentifier } from "./clip.mjs";
 import { loadDetector } from "./detect.mjs";
 import { decodeJpeg, ImageError } from "./image.mjs";
 
@@ -44,17 +49,41 @@ function json(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
+/** "x=..&y=..&w=..&h=.." -> {x, y, w, h}, or null when no crop is given. */
+export function parseCrop(params) {
+  const keys = ["x", "y", "w", "h"];
+  if (!keys.some((k) => params.has(k))) return null;
+  if (!keys.every((k) => params.has(k))) throw new CropError("crop needs x, y, w and h");
+  return Object.fromEntries(keys.map((k) => [k, Number(params.get(k))]));
+}
+
 /**
- * The HTTP handler. `detector` is {name, detect(image) -> {detections, infer_ms}} and is
- * injectable, so tests need no model.
+ * The HTTP handler. `detector` is {name, detect(image) -> {detections, infer_ms}};
+ * `getIdentifier` returns (a promise of) {name, identify(image, crop) -> {concepts, infer_ms}}.
+ * Both are injectable, so tests need no model.
  */
-export function createServer(detector) {
+export function createServer(detector, getIdentifier = null) {
   return http.createServer(async (req, res) => {
     try {
-      if (req.method === "GET" && req.url === "/health") {
+      const url = new URL(req.url, "http://localhost");
+      if (req.method === "GET" && url.pathname === "/health") {
         return json(res, 200, { status: "ok", model: detector.name });
       }
-      if (req.method === "POST" && req.url === "/detect") {
+      if (req.method === "POST" && url.pathname === "/identify") {
+        if (!getIdentifier) return json(res, 503, { error: "identification not available" });
+        const crop = parseCrop(url.searchParams);
+        const started = performance.now();
+        const image = decodeJpeg(new Uint8Array(await readBody(req, MAX_FRAME_BYTES)));
+        const decodeMs = Math.round(performance.now() - started);
+        const identifier = await getIdentifier();
+        const { concepts, infer_ms } = await identifier.identify(image, crop);
+        return json(res, 200, {
+          model: identifier.name,
+          concepts,
+          timings: { decode_ms: decodeMs, infer_ms },
+        });
+      }
+      if (req.method === "POST" && url.pathname === "/detect") {
         const started = performance.now();
         const image = decodeJpeg(new Uint8Array(await readBody(req, MAX_FRAME_BYTES)));
         const decodeMs = Math.round(performance.now() - started);
@@ -70,6 +99,7 @@ export function createServer(detector) {
       return json(res, 404, { error: "not found" });
     } catch (error) {
       if (error instanceof ImageError) return json(res, 422, { error: "expected a JPEG image" });
+      if (error instanceof CropError) return json(res, 400, { error: "bad crop" });
       if (error.status === 413) return json(res, 413, { error: "too large" });
       console.error("vision error:", error.name); // never the frame or its contents
       return json(res, 500, { error: "internal error" });
@@ -90,7 +120,12 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     detect: (image) => loaded.detect(image, { size, minScore: MIN_SCORE }),
   };
   await detector.detect({ width: 64, height: 64, data: new Uint8Array(64 * 64 * 3) }); // warm up
-  createServer(detector).listen(port, "127.0.0.1", () => {
+  let identifier = null; // CLIP, loaded on the first "What's this?" (ADR-017)
+  const getIdentifier = () => (identifier ??= loadIdentifier({ threads }).catch((error) => {
+    identifier = null; // e.g. model not fetched yet: retry on the next call
+    throw error;
+  }));
+  createServer(detector, getIdentifier).listen(port, "127.0.0.1", () => {
     const ms = Math.round(performance.now() - started);
     console.log(`Vision (${detector.name}) on 127.0.0.1:${port} (localhost only), ready in ${ms} ms.`);
   });

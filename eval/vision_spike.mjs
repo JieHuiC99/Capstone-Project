@@ -158,9 +158,84 @@ async function llmLoaded() {
   }
 }
 
+/**
+ * "What's this?" spike (ADR-017): CLIP load, p50/p90 per identify, RSS, and top-1/top-3 on the
+ * developer's photos labelled with concept ids in eval/raw/ar_concepts.csv (file,concepts; "a|b"
+ * means either counts). Writes eval/results/ar_clip_spike.csv (aggregate only).
+ */
+async function measureClip(runs, threads) {
+  const { loadIdentifier } = await import(pathToFileURL(path.join(VISION, "clip.mjs")).href);
+  const started = performance.now();
+  const clip = await loadIdentifier({ threads });
+  const loadMs = performance.now() - started;
+  const image = decodeJpeg(testFrame());
+  for (let i = 0; i < 2; i++) await clip.identify(image);
+  const times = [];
+  for (let i = 0; i < runs; i++) {
+    const t = performance.now();
+    await clip.identify(image, { x: 0.3, y: 0.3, w: 0.4, h: 0.4 });
+    times.push(performance.now() - t);
+  }
+  const rss = process.memoryUsage().rss;
+  const systemUsed = os.totalmem() - os.freemem();
+  const labelsFile = path.join(HERE, "raw", "ar_concepts.csv");
+  let n = 0;
+  let top1 = 0;
+  let top3 = 0;
+  if (fs.existsSync(labelsFile)) {
+    for (const row of fs.readFileSync(labelsFile, "utf8").split(/\r?\n/).slice(1).filter(Boolean)) {
+      const [file, wanted = ""] = row.split(",");
+      const ok = new Set(wanted.split("|").map((s) => s.trim()).filter(Boolean));
+      const unknown = [...ok].filter((id) => !clip.table.ids.includes(id));
+      if (unknown.length) throw new Error(`${labelsFile}: unknown concept ${unknown.join(", ")}`);
+      const photo = decodeJpeg(new Uint8Array(fs.readFileSync(path.join(PHOTOS, file.trim()))));
+      const { concepts } = await clip.identify(photo, null, 3);
+      n += 1;
+      if (ok.has(concepts[0].id)) top1 += 1;
+      if (concepts.some((c) => ok.has(c.id))) top3 += 1;
+    }
+  }
+  return { loadMs, p50: pct(times, 50), p90: pct(times, 90), rss, systemUsed, n, top1, top3, concepts: clip.table.ids.length };
+}
+
 const args = process.argv.slice(2);
 if (args[0] === "--one") {
   await measureOne(args[1], Number(args[2]), Number(args[3]), Number(args[4]));
+} else if (args[0] === "--clip-one") {
+  console.log(JSON.stringify(await measureClip(Number(args[1]), Number(args[2]))));
+  process.exit(0);
+} else if (args[0] === "--clip") {
+  const runs = Number(args[args.indexOf("--runs") + 1]) || 30;
+  const asr = await asrLoaded();
+  const llm = await llmLoaded();
+  const power = powerSource();
+  console.log(`ASR loaded: ${asr}; qwen2.5:1.5b loaded: ${llm}; power: ${power}; runs: ${runs}`);
+  const header = [
+    "model", "threads", "runtime", "concepts", "load_ms", "identify_p50_ms", "identify_p90_ms",
+    "runs", "process_rss_mb", "system_used_gb", "system_total_gb", "asr_loaded", "llm_loaded",
+    "power", "photos", "top1", "top3", "licence",
+  ]; // fmt: skip
+  const rows = [header.join(",")];
+  for (const threads of [1, 4]) {
+    const out = execFileSync(
+      process.execPath,
+      [fileURLToPath(import.meta.url), "--clip-one", String(runs), String(threads)],
+      { encoding: "utf8", maxBuffer: 1 << 20 },
+    );
+    const r = JSON.parse(out.trim().split("\n").at(-1));
+    const row = [
+      "clip-vit-b32 (Qdrant ONNX export)", threads, "onnxruntime-web 1.31.1 wasm", r.concepts,
+      Math.round(r.loadMs), Math.round(r.p50), Math.round(r.p90), runs, Math.round(r.rss / 2 ** 20),
+      (r.systemUsed / 2 ** 30).toFixed(2), (os.totalmem() / 2 ** 30).toFixed(2), asr, llm, power,
+      r.n, r.n ? (r.top1 / r.n).toFixed(3) : "", r.n ? (r.top3 / r.n).toFixed(3) : "",
+      '"MIT (OpenAI CLIP)"',
+    ]; // fmt: skip
+    rows.push(row.join(","));
+    console.log(row.join(","), `(top-1 ${r.top1}/${r.n}, top-3 ${r.top3}/${r.n})`);
+  }
+  const out = path.join(HERE, "results", "ar_clip_spike.csv");
+  fs.writeFileSync(out, `${rows.join("\n")}\n`);
+  console.log(`Wrote ${path.relative(process.cwd(), out)}`);
 } else {
   const runs = Number(args[args.indexOf("--runs") + 1]) || 50;
   const asr = await asrLoaded();

@@ -8,7 +8,8 @@
   "scripts": {
     "start": "node server.mjs",
     "fetch-model": "node fetch-model.mjs",
-    "test": "node --test"
+    "test": "node --test",
+    "build-concepts": "node build-concepts.mjs"
   },
   "engines": {
     "node": ">=22"

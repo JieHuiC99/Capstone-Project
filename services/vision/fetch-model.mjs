@@ -3,7 +3,10 @@
 //   - SSD-MobileNetV1: hashes are the Git LFS sha256 published by the ONNX Model Zoo.
 //   - YOLOX: the GitHub release publishes no digest, so the hash was fixed at the first download
 //     on 23 Nov 2026 (size matches the release asset) and is used for every later download.
-// Usage: node fetch-model.mjs [model ...]   (default: all candidates)
+//   - CLIP ViT-B/32 (ADR-017, "What's this?"): the ONNX hashes are the Git LFS sha256 of the
+//     Qdrant exports (MIT); vocab.json and merges.txt were hashed at the first download (23 Nov).
+//     The text model is used only by build-concepts.mjs; the running service loads the image model.
+// Usage: node fetch-model.mjs [model ...]   (default: all detectors and clip)
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -37,17 +40,45 @@ export const FILES = {
   },
 };
 
+const QDRANT = "https://huggingface.co/Qdrant";
+const CLIP_FILES = {
+  "clip-vit-b32/vision_model.onnx": {
+    url: `${QDRANT}/clip-ViT-B-32-vision/resolve/main/model.onnx`,
+    size: 351686194,
+    sha256: "c68d3d9a200ddd2a8c8a5510b576d4c94d1ae383bf8b36dd8c084f94e1fb4d63",
+  },
+  "clip-vit-b32/text_model.onnx": {
+    url: `${QDRANT}/clip-ViT-B-32-text/resolve/main/model.onnx`,
+    size: 254102519,
+    sha256: "4dbe762b11e36488304471e439cde89da053ad7acaddbf9e096745d142ec8d8b",
+  },
+  "clip-vit-b32/vocab.json": {
+    url: `${QDRANT}/clip-ViT-B-32-text/resolve/main/vocab.json`,
+    size: 862328,
+    sha256: "5047b556ce86ccaf6aa22b3ffccfc52d391ea4accdab9c2f2407da5b742d4363",
+  },
+  "clip-vit-b32/merges.txt": {
+    url: `${QDRANT}/clip-ViT-B-32-text/resolve/main/merges.txt`,
+    size: 524619,
+    sha256: "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a",
+  },
+};
+
+/** Files per model name: each detector is one file; "clip" is the four CLIP files. */
+export function filesFor(model) {
+  if (model === "clip") return Object.entries(CLIP_FILES);
+  if (!MODELS[model]) throw new Error(`unknown model ${model}`);
+  return [[MODELS[model].file, FILES[MODELS[model].file]]];
+}
+
 const sha256 = (file) => crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
 
 const wanted = process.argv.slice(2);
-const names = wanted.length ? wanted : Object.keys(MODELS);
+const names = wanted.length ? wanted : [...Object.keys(MODELS), "clip"];
 const dir = defaultModelDir();
-fs.mkdirSync(dir, { recursive: true });
-for (const model of names) {
-  if (!MODELS[model]) throw new Error(`unknown model ${model}`);
-  const name = MODELS[model].file;
-  const { url, size, sha256: expected } = FILES[name];
+for (const [name, { url, size, sha256: expected }] of names.flatMap(filesFor)) {
   const file = path.join(dir, name);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
   if (fs.existsSync(file) && sha256(file) === expected) {
     console.log(`${name}: already present`);
     continue;
