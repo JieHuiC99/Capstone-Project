@@ -4,7 +4,9 @@ import jpeg from "jpeg-js";
 
 export class ImageError extends Error {}
 
-const MAX_MEGAPIXELS = 12; // a phone snapshot is far smaller; this caps decoder memory
+// A phone snapshot is far smaller; this caps decoder memory. 16, not 12: jpeg-js pads to whole
+// 8x8 blocks, so a normal 12 MP phone photo (3000x4000) just exceeded a 12 MP limit (23 Nov).
+const MAX_MEGAPIXELS = 16;
 const MAX_DECODE_MB = 256;
 
 /** True if the bytes start with a JPEG SOI marker. */
