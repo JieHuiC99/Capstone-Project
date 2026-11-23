@@ -20,6 +20,15 @@ export const LOTL_LINES = {
   notFound: "Hmm, this page isn't here.",
   firstPaper: "Try your first real paper!",
   listenFirst: "Listen first…",
+  arLook: "Point me at things around you!",
+  arHunt: "Can you find this one?",
+  arFound: "You found it!",
+  arHint: "Here's a clue.",
+  arGaveUp: "No worries, we'll meet again.",
+  arNotSeen: "I haven't spotted it yet.",
+  arSay: "Say what you see!",
+  arHuntDone: "Hunt complete. Great looking!",
+  arNothingToHunt: "Nothing to hunt right now.",
 } as const;
 
 export type LotlLine = keyof typeof LOTL_LINES;

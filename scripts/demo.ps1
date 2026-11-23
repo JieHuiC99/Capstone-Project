@@ -10,20 +10,25 @@
   - Expo (also Node) serves the app to Expo Go and shows the QR code.
   - The speech-recognition service (services\asr, Whisper base in WebAssembly, ADR-008) listens
     on 127.0.0.1 only; speech input is switched on when its model is present.
+  - The object-detection service (services\vision, YOLOX-Nano in WebAssembly, ADR-016) listens on
+    127.0.0.1 only; camera AR is switched on when its model is present. Run it on mains power:
+    on battery the laptop detects about 8x more slowly.
   Uses only signed programs (python.org Python, Node, Ollama), so Windows Smart App
   Control cannot block it (ADR-006, ADR-008). The phone speaks replies.
 
   Run from the repository root (your RemoteSigned policy already allows local scripts):
-      .\scripts\demo.ps1               prepare, then open four windows (speech, API, relay, Expo + QR code)
+      .\scripts\demo.ps1               prepare, then open the windows (speech, vision, API, relay, Expo + QR code)
       .\scripts\demo.ps1 -Prepare      only warm up Ollama and prepare the database and speech model
       .\scripts\demo.ps1 -NoVoice      as above, but with speech input off
-      .\scripts\demo.ps1 -Only api     run one part in the current window: asr, api, relay or expo
+      .\scripts\demo.ps1 -NoAR         as above, but with camera AR off
+      .\scripts\demo.ps1 -Only api     run one part in the current window: asr, vision, api, relay or expo
   Close the windows (or press Ctrl-C) to stop.
 #>
 param(
   [switch]$Prepare,
   [switch]$NoVoice,
-  [ValidateSet("", "asr", "api", "relay", "expo")][string]$Only = ""
+  [switch]$NoAR,
+  [ValidateSet("", "asr", "vision", "api", "relay", "expo")][string]$Only = ""
 )
 $ErrorActionPreference = "Stop"
 $repo = Split-Path -Parent $PSScriptRoot
@@ -34,6 +39,10 @@ $asrPort = 8002
 $asrDir = Join-Path $repo "services\asr"
 $asrModel = Join-Path $env:USERPROFILE ".cache\capstone\sherpa-onnx-whisper-base\base-decoder.int8.onnx"
 $voiceReady = (-not $NoVoice) -and (Test-Path $asrModel) -and (Test-Path (Join-Path $asrDir "node_modules"))
+$visionPort = 8003
+$visionDir = Join-Path $repo "services\vision"
+$visionModel = Join-Path $env:USERPROFILE ".cache\capstone\vision\yolox_nano.onnx"
+$arReady = (-not $NoAR) -and (Test-Path $visionModel) -and (Test-Path (Join-Path $visionDir "node_modules"))
 
 function Step($text) { Write-Host "`n== $text" -ForegroundColor Cyan }
 function Warn($text) { Write-Host "  ! $text" -ForegroundColor Yellow }
@@ -50,6 +59,12 @@ if ($Only -eq "asr") {
   node server.mjs $asrPort
   return
 }
+if ($Only -eq "vision") {
+  Set-Location $visionDir
+  Write-Host "Object detection on 127.0.0.1:$visionPort (localhost only). Ctrl-C to stop." -ForegroundColor Cyan
+  node server.mjs $visionPort
+  return
+}
 if ($Only -eq "api") {
   Set-Location (Join-Path $repo "backend")
   $env:DJANGO_ALLOWED_HOSTS = "localhost,127.0.0.1,$ip"
@@ -60,6 +75,14 @@ if ($Only -eq "api") {
   } else {
     $env:VOICE_ASR_ENABLED = "false"
     Write-Host "Speech input off." -ForegroundColor Yellow
+  }
+  if ($arReady) {
+    $env:VISION_AR_ENABLED = "true"
+    $env:VISION_URL = "http://127.0.0.1:$visionPort"
+    Write-Host "Camera AR on (vision service on 127.0.0.1:$visionPort)." -ForegroundColor Cyan
+  } else {
+    $env:VISION_AR_ENABLED = "false"
+    Write-Host "Camera AR off." -ForegroundColor Yellow
   }
   Write-Host "API on 127.0.0.1:$djangoPort (localhost only). Ctrl-C to stop." -ForegroundColor Cyan
   & $py manage.py runserver "127.0.0.1:$djangoPort" --noreload
@@ -113,17 +136,32 @@ if (-not $NoVoice) {
   $voiceReady = (Test-Path $asrModel) -and (Test-Path (Join-Path $asrDir "node_modules"))
   if (-not $voiceReady) { Warn "Speech model not available: speech input stays off." }
 }
+if (-not $NoAR) {
+  Step "Preparing camera AR object detection (WebAssembly, no native code)"
+  Push-Location $visionDir
+  if (-not (Test-Path "node_modules")) { npm ci --ignore-scripts --no-audit --no-fund }
+  node fetch-model.mjs yolox-nano   # 3.7 MB once, to your user cache; checksum verified
+  Pop-Location
+  $arReady = (Test-Path $visionModel) -and (Test-Path (Join-Path $visionDir "node_modules"))
+  if (-not $arReady) { Warn "Detector model not available: camera AR stays off." }
+  if ((Get-CimInstance Win32_Battery -ErrorAction SilentlyContinue).BatteryStatus -eq 1) {
+    Warn "The laptop is on battery: object detection will be much slower. Plug in for the demo."
+  }
+}
 if ($Prepare) { return }
 
 # --- Start the three parts in their own windows --------------------------------------------
 $self = Join-Path $repo "scripts\demo.ps1"
 $parts = @("api", "relay", "expo")
+if ($arReady) { $parts = @("vision") + $parts }
 if ($voiceReady) { $parts = @("asr") + $parts }
-$extra = if ($NoVoice) { @("-NoVoice") } else { @() }
+$extra = @()
+if ($NoVoice) { $extra += "-NoVoice" }
+if ($NoAR) { $extra += "-NoAR" }
 foreach ($part in $parts) {
   Step "Starting '$part' in a new window"
   Start-Process powershell -ArgumentList (@("-NoExit", "-File", $self, "-Only", $part) + $extra)
-  if ($part -eq "asr") { Start-Sleep -Seconds 3 }   # let the model load before Django checks it
+  if ($part -in @("asr", "vision")) { Start-Sleep -Seconds 3 }   # let the model load first
 }
 
 Start-Sleep -Seconds 12
@@ -134,7 +172,7 @@ try {
 
 # Read-only check: only Node should be reachable from the network.
 $exposed = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
-  Where-Object { $_.LocalAddress -notin @("127.0.0.1", "::1") -and $_.LocalPort -in @($relayPort, $djangoPort, $asrPort, 8081, 11434) } |
+  Where-Object { $_.LocalAddress -notin @("127.0.0.1", "::1") -and $_.LocalPort -in @($relayPort, $djangoPort, $asrPort, $visionPort, 8081, 11434) } |
   ForEach-Object { (Get-Process -Id $_.OwningProcess).ProcessName } | Sort-Object -Unique
 if ($exposed | Where-Object { $_ -ne "node" }) { Warn "Non-Node programs listening on the network: $($exposed -join ', ')" }
 Write-Host "Demo account history (once, after signing up on the phone):  & '$py' backend\manage.py seed_demo --latest"

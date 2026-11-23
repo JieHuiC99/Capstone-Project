@@ -47,6 +47,14 @@
           "recordAudioAndroid": true
         }
       ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow Lotl to use the camera to label objects with words. Photos are never saved.",
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": false
+        }
+      ],
       "expo-notifications",
       "expo-asset"
     ],

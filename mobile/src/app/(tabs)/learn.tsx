@@ -5,6 +5,7 @@ import type { ComponentProps } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { FadeUp } from "@/components/motion";
+import { useFeatures } from "@/lib/features";
 import { useProfile } from "@/providers/profile-provider";
 import { Body, Eyebrow, PressCard, Screen } from "@/components/ui";
 import { fonts, palette, type } from "@/theme";
@@ -16,9 +17,20 @@ type Activity = {
   icon: ComponentProps<typeof Ionicons>["name"];
   colors: readonly [string, string];
   tag?: string;
+  /** Shown only when the server offers it (GET /api/features/). */
+  feature?: "ar";
 };
 
 const ACTIVITIES: Activity[] = [
+  {
+    href: "/ar" as Href,
+    title: "Look & label",
+    description: "Point your camera at things: Lotl names them, hunts due words and hears you say them.",
+    icon: "camera-outline",
+    colors: [palette.rose, palette.turquoise],
+    tag: "Camera",
+    feature: "ar",
+  },
   {
     href: "/exam" as Href,
     title: "Exam centre",
@@ -102,9 +114,11 @@ const ALPHABETS: Record<string, Pick<Activity, "title" | "description">> = {
 /** All practice activities in one place (Learn tab). */
 export default function LearnScreen() {
   const language = useProfile().profile?.target_language ?? "ja";
+  const features = useFeatures();
   // The alphabet entry follows the language: kana for Japanese, Hangul for Korean, none for
   // languages written in the Latin alphabet.
   const activities = ACTIVITIES.flatMap((a) => {
+    if (a.feature && !features[a.feature]) return []; // camera AR is off on this server
     if (a.title !== "Hiragana & katakana" || language === "ja") return [a];
     const alphabet = ALPHABETS[language];
     return alphabet ? [{ ...a, ...alphabet }] : [];

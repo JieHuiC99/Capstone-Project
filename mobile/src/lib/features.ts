@@ -8,6 +8,8 @@ export type Features = {
   server_speech: boolean; // Piper audio from the server (otherwise the phone speaks)
   dialogue_model: string;
   free_text_scoring: string;
+  ar: boolean; // camera AR (ADR-016): the server runs the object detector
+  ar_say_languages: string[]; // languages whose "Say it" mode can score speech
 };
 
 const OFF: Features = {
@@ -15,6 +17,8 @@ const OFF: Features = {
   server_speech: false,
   dialogue_model: "",
   free_text_scoring: "",
+  ar: false,
+  ar_say_languages: [],
 };
 
 let cached: Promise<Features> | null = null;
