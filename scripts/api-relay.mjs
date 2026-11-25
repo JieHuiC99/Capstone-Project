@@ -3,49 +3,107 @@
 // Django listens on 127.0.0.1 only (loopback is never filtered by Windows Firewall and
 // triggers no "Allow access?" prompt). This relay runs on Node.js, which already has
 // its own inbound rule from installation, and forwards requests to Django unchanged.
-// Uses only Node's built-in http module (no packages). Logs no headers or tokens.
+// Uses only Node's built-in http and net modules (no packages). Logs no headers or tokens.
 //
-// Usage: node scripts/api-relay.mjs [listenPort=8000] [djangoPort=8001]
+// WebSocket upgrades (live rooms, FR-LIVE-02) on /live/ws are forwarded byte for byte to
+// the realtime service on 127.0.0.1:<realtimePort> when one is given; otherwise refused.
+//
+// Usage: node scripts/api-relay.mjs [listenPort=8000] [djangoPort=8001] [realtimePort]
 import http from "node:http";
+import net from "node:net";
+import { pathToFileURL } from "node:url";
 
-const LISTEN_PORT = Number(process.argv[2] ?? 8000);
-const DJANGO_PORT = Number(process.argv[3] ?? 8001);
-const DJANGO_HOST = "127.0.0.1";
+const UPSTREAM_HOST = "127.0.0.1";
+export const WS_PATH = "/live/ws";
 
-const server = http.createServer((req, res) => {
-  // One line per request (method, path without query, status, time). No headers, tokens or bodies.
-  const started = Date.now();
-  const path = (req.url ?? "").split("?")[0];
-  const log = (status) => {
-    const time = new Date().toTimeString().slice(0, 8);
-    console.log(`${time} ${req.method} ${path} ${status} ${Date.now() - started} ms`);
-  };
-  res.on("finish", () => log(res.statusCode));
-  res.on("close", () => {
-    if (!res.writableFinished) log("aborted (connection closed early)");
+function logLine(method, path, status, started) {
+  const time = new Date().toTimeString().slice(0, 8);
+  console.log(`${time} ${method} ${path} ${status} ${Date.now() - started} ms`);
+}
+
+function refuse(socket, status, reason) {
+  socket.end(`HTTP/1.1 ${status} ${reason}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`);
+}
+
+export function createRelay({ djangoPort, realtimePort = null, quiet = false }) {
+  const log = quiet ? () => {} : logLine;
+
+  const server = http.createServer((req, res) => {
+    // One line per request (method, path without query, status, time). No headers, tokens or bodies.
+    const started = Date.now();
+    const path = (req.url ?? "").split("?")[0];
+    res.on("finish", () => log(req.method, path, res.statusCode, started));
+    res.on("close", () => {
+      if (!res.writableFinished) log(req.method, path, "aborted (connection closed early)", started);
+    });
+    const upstream = http.request(
+      {
+        host: UPSTREAM_HOST,
+        port: djangoPort,
+        method: req.method,
+        path: req.url,
+        headers: req.headers, // includes Host, so Django's ALLOWED_HOSTS still applies
+      },
+      (reply) => {
+        res.writeHead(reply.statusCode ?? 502, reply.headers);
+        reply.pipe(res);
+      },
+    );
+    upstream.on("error", () => {
+      if (!res.headersSent) {
+        res.writeHead(502, { "Content-Type": "application/json" });
+      }
+      res.end(JSON.stringify({ detail: "The API on the laptop is not running.", code: "api_down" }));
+    });
+    req.pipe(upstream); // streams bodies, including voice uploads
   });
-  const upstream = http.request(
-    {
-      host: DJANGO_HOST,
-      port: DJANGO_PORT,
-      method: req.method,
-      path: req.url,
-      headers: req.headers, // includes Host, so Django's ALLOWED_HOSTS still applies
-    },
-    (reply) => {
-      res.writeHead(reply.statusCode ?? 502, reply.headers);
-      reply.pipe(res);
-    },
-  );
-  upstream.on("error", () => {
-    if (!res.headersSent) {
-      res.writeHead(502, { "Content-Type": "application/json" });
+
+  // WebSocket: replay the handshake to the realtime service, then pipe both ways. The
+  // service checks the token itself (it arrives in the first message, never in the URL).
+  server.on("upgrade", (req, socket, head) => {
+    const started = Date.now();
+    const path = (req.url ?? "").split("?")[0];
+    socket.on("error", () => {});
+    if (!realtimePort || path !== WS_PATH) {
+      log("WS", path, 404, started);
+      refuse(socket, 404, "Not Found");
+      return;
     }
-    res.end(JSON.stringify({ detail: "The API on the laptop is not running.", code: "api_down" }));
+    const upstream = net.connect(realtimePort, UPSTREAM_HOST, () => {
+      const lines = [`${req.method} ${req.url} HTTP/${req.httpVersion}`];
+      for (let i = 0; i < req.rawHeaders.length; i += 2) {
+        lines.push(`${req.rawHeaders[i]}: ${req.rawHeaders[i + 1]}`);
+      }
+      upstream.write(`${lines.join("\r\n")}\r\n\r\n`);
+      if (head?.length) upstream.write(head);
+      upstream.pipe(socket);
+      socket.pipe(upstream);
+      log("WS", path, "open", started);
+    });
+    upstream.setNoDelay(true);
+    socket.setNoDelay(true);
+    upstream.on("error", () => {
+      if (!socket.destroyed && socket.bytesWritten === 0) refuse(socket, 502, "Bad Gateway");
+      else socket.destroy();
+    });
+    upstream.on("close", () => socket.destroy());
+    socket.on("close", () => {
+      upstream.destroy();
+      log("WS", path, "closed", started);
+    });
   });
-  req.pipe(upstream); // streams bodies, including voice uploads
-});
 
-server.listen(LISTEN_PORT, "0.0.0.0", () => {
-  console.log(`API relay: phone -> http://0.0.0.0:${LISTEN_PORT} -> Django ${DJANGO_HOST}:${DJANGO_PORT}`);
-});
+  return server;
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  const listenPort = Number(process.argv[2] ?? 8000);
+  const djangoPort = Number(process.argv[3] ?? 8001);
+  const realtimePort = process.argv[4] ? Number(process.argv[4]) : null;
+  createRelay({ djangoPort, realtimePort }).listen(listenPort, "0.0.0.0", () => {
+    const ws = realtimePort ? `; ${WS_PATH} -> ${UPSTREAM_HOST}:${realtimePort}` : "";
+    console.log(
+      `API relay: phone -> http://0.0.0.0:${listenPort} -> Django ${UPSTREAM_HOST}:${djangoPort}${ws}`,
+    );
+  });
+}

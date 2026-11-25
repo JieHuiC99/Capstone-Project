@@ -131,6 +131,19 @@ jobs:
       - name: Tests (node --test)
         run: npm test
 
+  relay:
+    name: relay (Node tests, built-ins only)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+
+      - name: Tests (node --test)
+        run: node --test scripts/test/api-relay.test.mjs
+
   commit-message-hygiene:
     name: commit-message hygiene
     runs-on: ubuntu-latest
