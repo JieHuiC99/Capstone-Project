@@ -13,6 +13,8 @@
   - The object-detection service (services\vision, YOLOX-Nano in WebAssembly, ADR-016) listens on
     127.0.0.1 only; camera AR is switched on when its model is present. Run it on mains power:
     on battery the laptop detects about 8x more slowly.
+  - The live-room realtime service (services\realtime, ADR-020) listens on 127.0.0.1 only; the
+    relay forwards /live/ws to it. Live rooms are switched on when it is installed.
   Uses only signed programs (python.org Python, Node, Ollama), so Windows Smart App
   Control cannot block it (ADR-006, ADR-008). The phone speaks replies.
 
@@ -21,11 +23,11 @@
       .\scripts\demo.ps1 -Prepare      only warm up Ollama and prepare the database and speech model
       .\scripts\demo.ps1 -NoVoice      as above, but with speech input off
       .\scripts\demo.ps1 -NoAR         as above, but with camera AR off
-      .\scripts\demo.ps1 -Only api     run one part in the current window: asr, vision, api, relay, expo or ollama
+      .\scripts\demo.ps1 -Only api     run one part in the current window: asr, vision, api, realtime, relay, expo or ollama
       .\scripts\demo.ps1 -Profile core start only what a demo needs (RAM budget, ADR-018):
           core   API, relay, Expo, Ollama, speech       (chat, voice, flashcards, roleplay)
           ar     core + camera AR vision service
-          live   core (+ realtime service and web build, Workstream B, when built)
+          live   core + live-room realtime service (the laptop's web build follows in Phase 3)
           world  core (the 3D town runs on the phone)
         Without -Profile everything that is installed starts, as before.
   Before starting it shows free RAM and warns (never blocks) when it is low; see
@@ -38,7 +40,7 @@ param(
   [switch]$NoVoice,
   [switch]$NoAR,
   [ValidateSet("", "core", "ar", "live", "world")][string]$Profile = "",
-  [ValidateSet("", "asr", "vision", "api", "relay", "expo", "ollama")][string]$Only = ""
+  [ValidateSet("", "asr", "vision", "api", "realtime", "relay", "expo", "ollama")][string]$Only = ""
 )
 $ErrorActionPreference = "Stop"
 $repo = Split-Path -Parent $PSScriptRoot
@@ -56,6 +58,10 @@ if ($Profile -in @("core", "live", "world")) { $NoAR = $true }   # only "ar" (or
 $numCtx = 2048        # same context as Django's DIALOGUE_NUM_CTX, so Ollama never reloads
 $keepAlive = "30m"    # same as DIALOGUE_KEEP_ALIVE: warm during a session, freed afterwards
 $arReady = (-not $NoAR) -and (Test-Path $visionModel) -and (Test-Path (Join-Path $visionDir "node_modules"))
+$realtimePort = 8004
+$realtimeDir = Join-Path $repo "services\realtime"
+# Live rooms (ADR-020): only "live" (or no profile) starts the realtime service.
+$liveReady = ($Profile -in @("", "live")) -and (Test-Path (Join-Path $realtimeDir "node_modules"))
 
 $ollamaCmd = Get-Command ollama -ErrorAction SilentlyContinue
 $ollamaExe = if ($ollamaCmd) { $ollamaCmd.Source } else { Join-Path $env:LOCALAPPDATA "Programs\Ollama\ollama.exe" }
@@ -113,14 +119,31 @@ if ($Only -eq "api") {
     $env:VISION_AR_ENABLED = "false"
     Write-Host "Camera AR off." -ForegroundColor Yellow
   }
+  if ($liveReady) {
+    $env:LIVE_ROOMS_ENABLED = "true"
+    Write-Host "Live rooms on (realtime service on 127.0.0.1:$realtimePort)." -ForegroundColor Cyan
+  } else {
+    $env:LIVE_ROOMS_ENABLED = "false"
+  }
   Write-Host "API on 127.0.0.1:$djangoPort (localhost only). Ctrl-C to stop." -ForegroundColor Cyan
   & $py manage.py runserver "127.0.0.1:$djangoPort" --noreload
   return
 }
+if ($Only -eq "realtime") {
+  Set-Location $realtimeDir
+  Write-Host "Live rooms realtime on 127.0.0.1:$realtimePort (localhost only). Ctrl-C to stop." -ForegroundColor Cyan
+  node main.mjs $realtimePort $djangoPort
+  return
+}
 if ($Only -eq "relay") {
   Set-Location $repo
-  Write-Host "Relay: phone -> ${ip}:$relayPort -> 127.0.0.1:$djangoPort. Ctrl-C to stop." -ForegroundColor Cyan
-  node scripts\api-relay.mjs $relayPort $djangoPort
+  if ($liveReady) {
+    Write-Host "Relay: phone -> ${ip}:$relayPort -> 127.0.0.1:$djangoPort; /live/ws -> 127.0.0.1:$realtimePort. Ctrl-C to stop." -ForegroundColor Cyan
+    node scripts\api-relay.mjs $relayPort $djangoPort $realtimePort
+  } else {
+    Write-Host "Relay: phone -> ${ip}:$relayPort -> 127.0.0.1:$djangoPort. Ctrl-C to stop." -ForegroundColor Cyan
+    node scripts\api-relay.mjs $relayPort $djangoPort
+  }
   return
 }
 if ($Only -eq "expo") {
@@ -209,6 +232,9 @@ if (-not $NoAR) {
     Warn "The laptop is on battery: object detection will be much slower. Plug in for the demo."
   }
 }
+if ($Profile -eq "live" -and -not $liveReady) {
+  Warn "Live rooms are not installed: run 'npm ci --ignore-scripts' in services\realtime. Starting without them."
+}
 if ($Prepare) { return }
 
 # --- Refuse to start next to an earlier run ------------------------------------------------
@@ -216,7 +242,7 @@ if ($Prepare) { return }
 # with an earlier Wi-Fi address in ALLOWED_HOSTS) then answers the phone with 400 DisallowedHost
 # (seen 23 Nov). The app shows "could not reach the learning server".
 $busy = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
-  Where-Object { $_.LocalPort -in @($relayPort, $djangoPort, $asrPort, $visionPort) } |
+  Where-Object { $_.LocalPort -in @($relayPort, $djangoPort, $asrPort, $visionPort, $realtimePort) } |
   ForEach-Object { "port $($_.LocalPort): $((Get-Process -Id $_.OwningProcess).ProcessName) (pid $($_.OwningProcess))" } |
   Sort-Object -Unique
 if ($busy) {
@@ -228,12 +254,13 @@ if ($busy) {
 # --- Start the three parts in their own windows --------------------------------------------
 $self = Join-Path $repo "scripts\demo.ps1"
 $parts = @("api", "relay", "expo")
+if ($liveReady) { $parts = @("api", "realtime", "relay", "expo") }
 if ($arReady) { $parts = @("vision") + $parts }
 if ($voiceReady) { $parts = @("asr") + $parts }
 $extra = @()
 if ($Profile) { $extra += @("-Profile", $Profile) }
 if ($Profile -eq "live") {
-  Warn "The realtime service and web build (Workstream B) are not built yet: starting 'core'."
+  Warn "The laptop's web build for live rooms comes in Phase 3; the phone side works now."
 }
 if ($NoVoice) { $extra += "-NoVoice" }
 if ($NoAR) { $extra += "-NoAR" }
@@ -251,7 +278,7 @@ try {
 
 # Read-only check: only Node should be reachable from the network.
 $exposed = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
-  Where-Object { $_.LocalAddress -notin @("127.0.0.1", "::1") -and $_.LocalPort -in @($relayPort, $djangoPort, $asrPort, $visionPort, 8081, 11434) } |
+  Where-Object { $_.LocalAddress -notin @("127.0.0.1", "::1") -and $_.LocalPort -in @($relayPort, $djangoPort, $asrPort, $visionPort, $realtimePort, 8081, 11434) } |
   ForEach-Object { (Get-Process -Id $_.OwningProcess).ProcessName } | Sort-Object -Unique
 if ($exposed | Where-Object { $_ -ne "node" }) { Warn "Non-Node programs listening on the network: $($exposed -join ', ')" }
 Write-Host "Demo account history (once, after signing up on the phone):  & '$py' backend\manage.py seed_demo --latest"

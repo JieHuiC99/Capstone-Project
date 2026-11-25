@@ -144,6 +144,30 @@ jobs:
       - name: Tests (node --test)
         run: node --test scripts/test/api-relay.test.mjs
 
+  realtime-service:
+    name: Realtime service (Node tests, pure JS)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/realtime
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: services/realtime/package-lock.json
+
+      - name: Install dependencies (pure JS, no install scripts)
+        run: npm ci --ignore-scripts
+
+      - name: No native modules installed (ADR-006, ADR-020)
+        run: test -z "$(find node_modules -name '*.node')"
+
+      - name: Tests (node --test, shared JWT vectors with Django)
+        run: npm test
+
   commit-message-hygiene:
     name: commit-message hygiene
     runs-on: ubuntu-latest
