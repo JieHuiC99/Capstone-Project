@@ -197,3 +197,18 @@ tables, so the RLS hardening (NFR-SEC-03) still covers every app table.
 
 New tables are in the public schema, so `core/security.py` enables RLS on them after `migrate`
 (NFR-SEC-03); every view filters by the caller and has isolation tests.
+
+## Additions on 25 Nov 2026 (ADR-020, live rooms)
+
+| Table | Column / change | Purpose |
+|---|---|---|
+| `live_rooms` (new) | code (6 chars, unique among rooms not ended), host (SET NULL), language, level, mode peer / tutor, tutor link, topic or scenario, status waiting / active / ended, expires_at, started_at, ended_at, last_seq | FR-LIVE-01, FR-LIVE-04 |
+| `live_members` (new) | room, user, role host / guest, joined_at, consented_at; unique (room, user); at most 2, checked under a row lock | FR-LIVE-01, NFR-PRIV-03 |
+| `live_messages` (new) | room, seq (unique per room), author (CASCADE), text, via text / voice, client_msg_id (unique per room and author), feedback (author only), deleted | FR-LIVE-02, FR-LIVE-03 |
+| `live_summaries` (new) | room, user, payload (words used, findings, suggested words), accepted_at; unique (room, user) | FR-LIVE-03 |
+| `voice_attempts` | kind `live` | FR-LIVE-02, NFR-PERF-05 |
+| `review_logs` | source `live` (reserved; live rooms rate no cards yet) and `world` (Workstream D) | FR-LIVE-03 |
+
+The host is SET NULL rather than CASCADE, so deleting the host's account keeps the partner's own
+messages; the host's messages, membership and summary go with their profile (NFR-PRIV-03). Rooms
+older than `LIVE_RETENTION_DAYS` (30) are deleted by `manage.py purge_live`.

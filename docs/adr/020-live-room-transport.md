@@ -1,6 +1,6 @@
 # ADR-020: Live-room transport
 
-- **Status:** Proposed
+- **Status:** Accepted (developer, 25 Nov 2026, with the Phase 2 plan; supervisor review pending, Q17)
 - **Date:** 2026-11-25
 - **Deciders:** Developer; reviewed with supervisor (no)
 - **Related requirements:** FR-LIVE-01..04, NFR-PERF-05, NFR-PRIV-03 (drafts, requested by the
@@ -108,9 +108,20 @@ stays the system of record.
      to the database.
 5. **Reconnect.** A client rejoins with `after=<last seq>`, and the service replays the gap from
    Django. Clients drop anything with `seq <= last seq`, so a replay cannot duplicate a message.
-6. **Feature flag.** `LIVE_ROOMS_ENABLED`, off by default, is reported by `/api/features/`.
+   A first join (no `after`) starts at the room's current sequence number, with no history replay.
+6. **Delivery to the partner (added in Phase 2).**
+   - Messages differ per viewer: grammar feedback and the client id go to the author only.
+   - Django's answer to a send therefore carries two views: the author's own, and `partner`,
+     which Django prepares for the other member. The service forwards `partner` to the other
+     member's socket without a second request, but only when its sequence number is the next
+     one that socket expects.
+   - After a gap, or for the same person on a second device, the service pulls from Django with
+     that member's own token.
+   - Push-to-talk audio goes over HTTP (`POST .../voice/`). The client then sends `nudge`, and
+     the service pulls for every socket in the room.
+7. **Feature flag.** `LIVE_ROOMS_ENABLED`, off by default, is reported by `/api/features/`.
    `demo.ps1 -Profile live` starts the service and passes its port to the relay.
-7. **Fallback.** If the service cannot run, option (c) is the documented fallback. It needs no new
+8. **Fallback.** If the service cannot run, option (c) is the documented fallback. It needs no new
    process, and its measured latency also meets NFR-PERF-05.
 
 ## Consequences
@@ -145,12 +156,25 @@ stays the system of record.
   - Django down gives a 502;
   - a WebSocket on `/live/ws` works both ways;
   - other paths, a missing realtime port and a stopped service are refused.
-- **Service** (Phase 2, `node --test`, no network):
-  - token checks against the shared vectors (wrong algorithm, wrong `aud`/`iss`, expired, missing
-    `sub`);
-  - join and send through a fake Django;
-  - a non-member is refused;
-  - the gap is replayed after a reconnect, with no duplicates.
+- **Service** (`services/realtime`, `node --test`, 30 tests, all passing on 25 Nov):
+  - 18 shared token vectors in `backend/tests/data/jwt_vectors.json`, which pytest also checks
+    against Django's verifier: wrong key, unknown `kid`, tampered payload, `none` and RS256,
+    HS256 with and without the server secret, expired, not yet valid, wrong `aud`/`iss`,
+    missing `sub`/`exp`, a non-UUID `sub`;
+  - through a fake Django: auth first or the socket closes; a non-member is refused; the
+    partner receives the partner view; typing is never stored; no history replay on a first
+    join; a reconnect gets exactly the gap; a gap is pulled with the member's own token; the
+    socket closes at token expiry; frames over 64 KB are refused.
+- **Backend:** `tests/test_live.py` (29 tests; the concurrent-send test runs on PostgreSQL in CI).
+- **End to end on the laptop (25 Nov):** real Django (local SQLite, test-only HS256 secret),
+  real service and real relay, with two WebSocket clients:
+  - 50/50 messages delivered, 0 duplicates, one-way p50 38.7 ms, p90 42.9 ms;
+  - after a drop, the reconnect replayed exactly seq 51–55;
+  - feedback reached the author only, and a push-to-talk turn reached the partner after `nudge`.
+
+  This checks the path only. Against Supabase every message pays the database round trips:
+  7 queries for a send (down from 11 before tuning), and no extra request for the partner (L-56).
+  Private memory: service 33 MB, relay 28 MB.
 - **Measurement:** NFR-PERF-05 in Phase 4: message p50/p90 over ≥ 50 messages and voice p50/p90
   over ≥ 20 turns, phone in Expo Go ↔ laptop web export, written to `eval/results/`.
 

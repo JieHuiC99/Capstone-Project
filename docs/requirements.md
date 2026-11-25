@@ -1,6 +1,6 @@
 # Requirements Baseline
 
-> **Status: DRAFT v0.16 (23 Nov 2026). Not yet agreed with the supervisor.**
+> **Status: DRAFT v0.17 (25 Nov 2026). Not yet agreed with the supervisor.**
 > This is the list that Verification & Validation is measured against. Once
 > agreed, changes are recorded in the change log at the bottom.
 
@@ -143,6 +143,20 @@ off and explains a denied camera permission.
 | FR-AR-04 | **What's this?** *(Added 23 Nov, ADR-017.)* Tapping any spot of the preview, or the button, asks Lotl what the object is, including objects the detector cannot box (tablet, earphones, stage). | Could | A fresh snapshot and a normalised crop go to CLIP on the laptop; the best three mapped concepts come back with the caller's card states and English terms, shown as the word plus "or maybe" alternatives; the best match counts as seen for the hunt; the frame is never stored; 400 for a bad crop, 413 over 500 KB, 429 over the rate, 503 when off. Laptop spike: top-1 8/10 and top-3 10/10 on the developer's photos, p50 ≈ 0.25–0.3 s. | 2.5 (multimodal input) |
 | FR-AR-03 | **Say it to catch it.** A tag's word is hidden; the learner says it; the existing ASR and the pack's FR-VOICE-03 scoring mark it, then the word is revealed. | Could | Offered for Japanese (kana-normalised CER) and Mandarin (toneless-pinyin CER), with the pack's ASR language passed to the service; other languages get 400 and the mic is hidden; stored as a voice attempt of kind `ar` with per-stage latency; removed by "Delete voice data". | 2.5.7 |
 
+### Live rooms *(added 25 Nov, requested by the supervisor; ADR-020, Q17)*
+
+Two signed-in learners talk live in the language they are learning, one on the laptop (the web
+build in a browser) and one on the phone (Expo Go). Lotl facilitates and is not a third speaker:
+its hints, grammar feedback and summaries are private to one person and never enter the
+transcript. Off by default (`LIVE_ROOMS_ENABLED`); every live endpoint is 404 while it is off.
+
+| ID | Requirement | Priority | Acceptance criterion | Prop. |
+|---|---|---|---|---|
+| FR-LIVE-01 | **Rooms.** A learner opens a room and the partner joins with its code. | Should | The code has 6 characters (no 0/O or 1/I) and is also shown as a QR code; it works for 15 minutes while the room waits. At most 2 members: a third person gets 409 `room_full`; a wrong or expired code gets 404; a non-member gets 404 for every room endpoint. | 1.4 |
+| FR-LIVE-02 | **Live text and push-to-talk voice.** | Should | Typed messages and push-to-talk turns (recognised by the existing ASR in the room's language and shown as text; the receiver can play them with the device's TTS) reach the partner; typing indicator; every message has a per-room sequence number, so a reconnect resumes with no loss or duplicates and a resend with the same client id is stored once. Each voice turn is a voice attempt of kind `live` with per-stage latency. | 1.4, 2.5.6.1 |
+| FR-LIVE-03 | **Lotl as facilitator.** | Should | The room starts with a level topic card or a roleplay card; after `LIVE_HINT_SECONDS` (20 s) of silence the app can show the next authored hint; grammar feedback (ADR-004 rules; the model only if `LIVE_GRAMMAR_LLM` is on) goes to the author only; tapping a word adds a card; at the end each person gets a private summary, and cards are created only for the words they accept. | 2.5.7, 3.4 |
+| FR-LIVE-04 | **Tutor mode.** | Should | A tutor room is only for the two people of an active tutor link (FR-TUTOR-01); in it the tutor sees a panel with only the scopes the learner shares; a revoked link, the learner, or anyone else gets 404 for the panel. | 1.6 |
+
 ## Non-functional requirements
 
 | ID | Requirement | Priority | Acceptance criterion | Prop. |
@@ -150,6 +164,7 @@ off and explains a denied camera permission.
 | NFR-PERF-01 | Voice round-trip ≤ 5 s (target 3–5 s), end of utterance to feedback. | Must | Over ≥ 30 utterances on a named mid-range Android phone, p50 and p90 are reported per stage (upload, ASR, dialogue, TTS) and in total; p50 ≤ 5 s. | 3.7.3 |
 | NFR-PERF-02 | TTS synthesis latency reported separately. | Should | TTS p50/p90 per utterance reported (Objective 3 names "TTS latency"). | 1.4, 2.5.6.1 |
 | NFR-PERF-04 | Camera-AR detection latency. *(Added 23 Nov, ADR-016.)* | Could | Over ≥ 30 frames on a named Android phone, with the laptop on mains power, p50 and p90 of upload, decode, detect and total (snapshot taken -> tags shown) are reported (`eval/ar_latency.py`); target p50 total ≤ 1.0 s. Laptop spike (23 Nov, mains): YOLOX-Nano p50 38 ms inference + ~40 ms decode. | 3.7.3 |
+| NFR-PERF-05 | Live-room delivery latency. *(Added 25 Nov, requested by the supervisor; ADR-020.)* | Should | Phone (Expo Go) ↔ laptop (web build) over the LAN: message delivery p50 ≤ 1 s and p90 reported over ≥ 50 messages; voice turn (end of recording to text shown to the partner) p50/p90 over ≥ 20 turns; results in `eval/results/`. | 3.7.3 |
 | NFR-PERF-03 | Responsive non-voice API. | Should | p95 < 500 ms for profile, queue and rating endpoints under normal single-user LAN load. | 3.7.3 |
 | NFR-ACC-01 | ASR accuracy on learner speech measured. | Must | Kana-normalised CER reported overall and by proficiency, with n; discussed against published Whisper Japanese results (Radford et al., 2023). | 2.5.6.1, 3.6.2 |
 | NFR-ACC-02 | TTS naturalness rated by users. | Should | Mean opinion score (1–5) from UAT participants reported with n and SD (requires adding a MOS item to the questionnaire; see Q7). | 2.5.6.1, 3.6.4 |
@@ -161,6 +176,7 @@ off and explains a denied camera permission.
 | NFR-SEC-03 | App tables cannot be reached through the Supabase Data API with the publishable key. | Must | RLS is enabled on every app table and anon/authenticated grants are revoked; a direct Data API request with the publishable key returns no rows (TC-SEC-03). | 3.4 (corrected; ADR-001) |
 | NFR-PRIV-01 | Voice data kept only as long as needed; deleted on request; consent captured. | Must | Retention period documented and enforced; deletion verified (FR-PRIV-01); consent recorded before any UAT recording. | 3.4, 3.7.4 |
 | NFR-PRIV-02 | Camera frames are never stored. *(Added 23 Nov, ADR-016.)* | Could | A test proves that no table, log, cache entry or file contains a frame's bytes; frames > 500 KB get 413 before parsing; each learner is rate-limited (default 90 frames/min, 429); the phone deletes each snapshot after upload; the consent form and UAT information sheet mention camera use; only timings and the device model are kept per frame (`ar_frames`). | 3.4, 3.7.4 |
+| NFR-PRIV-03 | Live rooms: consent, members only, deletion, retention. *(Added 25 Nov, requested by the supervisor; ADR-020.)* | Should | A room starts only after both members consent (no message is accepted before); transcripts are readable by the two members only (404 otherwise); "Delete voice data" blanks the caller's push-to-talk messages and deletes their live voice attempts; deleting an account removes the caller's messages, memberships and summaries but not the partner's; recordings are never stored; rooms are deleted after `LIVE_RETENTION_DAYS` (30) by `purge_live`. | 3.7.4 |
 | NFR-USAB-01 | Usability measured with the System Usability Scale. | Must | Mean SUS reported with n, SD and 95% CI and compared with the benchmarks 70.09 (educational technology) and 73.62 (mobile apps) from Vlachogianni & Tselios (2022). | 2.5.6.3, 3.7.4 |
 | NFR-RES-01 | The prototype fits the laptop's 7.7 GB of RAM. *(Added 23 Nov by the developer, Workstream R, ADR-018.)* | Should | Speech and vision models load on first use and unload after an idle timeout (`ASR_IDLE_MIN`, `VISION_IDLE_MIN`, default 5 min), returning their memory (unit tests with a fake clock); each `demo.ps1` profile's per-component private memory is reported with `scripts/ram-report.ps1` in `eval/results/ram_profile.csv`; with the demo checklist applied, at least 1 GB stays free during a voice turn in the `core` profile; each later workstream adds at most 300 MB at rest or replaces a loaded component. | 3.7.3 |
 | NFR-COST-01 | Zero recurring cost. | Must | Every component is free/open-source and runs without a paid plan or usage-capped service (see Q4). | Table 3.2 |
@@ -220,12 +236,19 @@ off and explains a denied camera permission.
    consent form gains a camera item. Should UAT sessions use AR only in a controlled room with no
    bystanders? Is labelling people generically acceptable, or should it stay off for UAT?
 
+17. **Live rooms (ADR-020).** You asked for two learners to talk live with Lotl as facilitator.
+   They are Should-level (FR-LIVE-01..04, NFR-PERF-05, NFR-PRIV-03). Should a live session be
+   part of the UAT tasks, or demonstrated only? Both people see each other's messages for the
+   room's lifetime (30 days); is that acceptable for UAT pairs, and should the consent form gain
+   a live-room item?
+
 ## Change log
 
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 14 Oct 2026 | First draft from the CP1 proposal and the kickoff seed list. |
 | 0.2 | 28 Oct 2026 | FR-AUTH-01 reset uses an emailed code; questions 10 (UAT email) and 11 (ADR-003 stack changes) added. |
+| 0.17 | 25 Nov 2026 | Added Should requirements FR-LIVE-01..04 (live rooms: codes and QR, live text and push-to-talk voice, Lotl as facilitator, tutor mode), NFR-PERF-05 (live delivery latency) and NFR-PRIV-03 (live-room consent, deletion and retention), requested by the supervisor; ADR-020; question Q17. Backend and realtime service built (Phase 2); app screens follow. |
 | 0.16 | 23 Nov 2026 | Added Should requirements FR-CHAT-06 (curriculum inventory), FR-CHAT-07 (level-constrained replies on every AI surface), FR-CHAT-08 (certificate-tuned model with fallback) and NFR-EVAL-03 (ablation of level control), requested by the supervisor ("an AI trained on the certificate"); ADR-019. HSK lists use HSK 3.0 (2026 syllabus); English targets Cambridge A2 Key, not IELTS. |
 | 0.15 | 23 Nov 2026 | Added NFR-RES-01 (RAM budget, Should), added by the developer for Workstream R; ADR-018. Speech and vision models now load lazily and unload when idle; one speech recogniser serves every language; Ollama gets a fixed 2048-token context; `demo.ps1` gains profiles and a free-RAM pre-flight. |
 | 0.14 | 23 Nov 2026 | After the first phone test: added FR-AR-04 (What's this?, CLIP, ADR-017); FR-AR-01 now shows the English term, opens a word sheet with an explicit Save, uses "Around me" words beyond the exam list (never in the new-card queue or coverage), labels people generically, and uses a 0.4 threshold; Q16 reworded. |

@@ -392,3 +392,61 @@ Factual record of work, decisions and problems. Recorded 23 Nov 2026.
 - The phone could not open the page on the first two tries: the test servers had stopped, and the
   laptop had moved to another Wi-Fi network with a new address. The QR code worked once both were
   fixed. No firewall setting was changed.
+
+## Live rooms, Workstream B Phase 2: backend and realtime service (25 Nov 2026)
+
+### Decisions recorded
+- Phase 2 plan approved with four defaults:
+  1. a third person gets 409 `room_full`, and a wrong or expired code gets 404;
+  2. model grammar suggestions are off in rooms (`LIVE_GRAMMAR_LLM`), rules only;
+  3. live rooms rate no cards (the `live` review source is reserved);
+  4. hints are authored, with no model call.
+- ADR-020 moved to Accepted (developer); supervisor question Q17 added. Requirements v0.17:
+  FR-LIVE-01..04, NFR-PERF-05 and NFR-PRIV-03 (Should, requested by the supervisor).
+- Messages differ per viewer (feedback is for the author only), so Django's answer to a send
+  carries a `partner` view that the realtime service forwards. Gaps are pulled with the member's
+  own token (ADR-020 decision 6).
+
+### Built
+- Django app `live`:
+  - tables `live_rooms`, `live_members`, `live_messages`, `live_summaries`;
+  - endpoints under `/api/live/` for topics, create, join, consent, state, messages, voice, hint,
+    end, summary, accept and tutor panel;
+  - `purge_live` command; flag `LIVE_ROOMS_ENABLED`, reported by `/api/features/`.
+- Migrations: `voice_attempts.kind` gains `live`; `review_logs.source` gains `live` and `world`
+  (Workstream D needs `world`).
+- Authored topic cards: `content/ja/live_topics.json` and `content/zh/live_topics.json`, 6 topics
+  per level with 3 hints each.
+- "Delete voice data" also blanks push-to-talk messages in rooms. The tutor summary was moved into
+  `tutoring.views.shared_summary`, so the live tutor panel uses the same scope checks.
+- `services/realtime`, using `ws` 8.22.2 (pure JS, installed with `--ignore-scripts`):
+  - token check in JavaScript with Node's built-in crypto;
+  - shared token vectors `backend/tests/data/jwt_vectors.json`, checked by both pytest and
+    `node --test`;
+  - CI job `realtime-service`.
+- `demo.ps1`: new part `-Only realtime` (port 8004). The `live` profile, and a run with no
+  profile, start it when it is installed, pass its port to the relay and switch live rooms on.
+
+### Measurements
+- Tests: backend 745 passed, 5 skipped (Postgres-only tests run in CI); `tests/test_live.py`
+  29; `tests/test_jwt_vectors.py` 18; `services/realtime` 30/30; ruff clean.
+- Laptop end-to-end check, with real Django (local SQLite, test-only HS256 secret), the realtime
+  service and the relay:
+  - 50/50 messages delivered, 0 duplicates, one-way p50 38.7 ms, p90 42.9 ms;
+  - the reconnect replayed exactly seq 51–55;
+  - feedback reached the author only, and a push-to-talk turn reached the partner.
+  - This is not the NFR-PERF-05 measurement, which needs Supabase, the phone and the web build.
+- Database queries on the delivery path:
+  - before tuning: a send 11 and the partner's fetch 5;
+  - after tuning: a send 7, with no partner fetch.
+- Private memory during the run: realtime service 33 MB, relay 28 MB.
+
+### Problems and open points
+- The first end-to-end run lost 3 of 50 messages to "database is locked". This was SQLite's
+  read-to-write lock upgrade in the throwaway database, not a Postgres issue. The throwaway
+  settings were switched to `IMMEDIATE` transactions, and the client resends with the same id
+  (idempotent).
+- The concurrent-send test needs PostgreSQL row locks, so it runs only in CI (L-60).
+- Latency against Supabase is still unmeasured (L-56).
+- App screens, QR scanning, push-to-talk UI, typing display, device TTS and the web build are
+  Phase 3.
