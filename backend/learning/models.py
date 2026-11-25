@@ -142,6 +142,8 @@ class ReviewLog(models.Model):
     class Source(models.TextChoices):
         REVIEW = "review", "Review session"
         AR = "ar", "Camera AR hunt"  # FR-AR-02, ADR-016
+        LIVE = "live", "Live room"  # FR-LIVE-03 (reserved; Phase 2 rates no cards)
+        WORLD = "world", "Lotl's world"  # Workstream D
 
     user = models.ForeignKey(
         Profile, on_delete=models.CASCADE, db_column="user_id", related_name="review_logs"

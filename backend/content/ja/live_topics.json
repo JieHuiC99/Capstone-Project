@@ -1,0 +1,81 @@
+{
+  "source": "Authored for Lotl by the developer, 25 Nov 2026 (FR-LIVE-03). Wording kept to the N5/N4 vocabulary lists.",
+  "levels": {
+    "N5": [
+      {"slug": "ja-n5-introductions", "title": "じこしょうかい", "title_en": "Introduce yourselves",
+       "opener": "おなまえは なんですか。", "opener_en": "What is your name?",
+       "hints": [
+         {"text": "どこから きましたか。", "en": "Ask where they are from."},
+         {"text": "しごとは なんですか。", "en": "Ask what they do."},
+         {"text": "わたしは がくせいです。", "en": "Say you are a student."}]},
+      {"slug": "ja-n5-weekend", "title": "しゅうまつ", "title_en": "The weekend",
+       "opener": "しゅうまつは なにを しましたか。", "opener_en": "What did you do at the weekend?",
+       "hints": [
+         {"text": "どこへ いきましたか。", "en": "Ask where they went."},
+         {"text": "だれと いきましたか。", "en": "Ask who they went with."},
+         {"text": "たのしかったですか。", "en": "Ask if it was fun."}]},
+      {"slug": "ja-n5-food", "title": "たべもの", "title_en": "Food",
+       "opener": "どんな たべものが すきですか。", "opener_en": "What food do you like?",
+       "hints": [
+         {"text": "あさごはんは なにを たべましたか。", "en": "Ask what they had for breakfast."},
+         {"text": "わたしは すしが すきです。", "en": "Say a food you like."},
+         {"text": "いっしょに たべに いきませんか。", "en": "Invite them to eat together."}]},
+      {"slug": "ja-n5-family", "title": "かぞく", "title_en": "Family",
+       "opener": "なんにん かぞくですか。", "opener_en": "How many people are in your family?",
+       "hints": [
+         {"text": "きょうだいが いますか。", "en": "Ask if they have brothers or sisters."},
+         {"text": "おかあさんは どんな ひとですか。", "en": "Ask what their mother is like."},
+         {"text": "わたしは あにが ひとり います。", "en": "Say who is in your family."}]},
+      {"slug": "ja-n5-hobbies", "title": "しゅみ", "title_en": "Hobbies",
+       "opener": "しゅみは なんですか。", "opener_en": "What are your hobbies?",
+       "hints": [
+         {"text": "よく えいがを みますか。", "en": "Ask if they often watch films."},
+         {"text": "どんな おんがくを ききますか。", "en": "Ask what music they listen to."},
+         {"text": "わたしは まいにち はしります。", "en": "Say something you do every day."}]},
+      {"slug": "ja-n5-weather", "title": "てんき", "title_en": "The weather",
+       "opener": "きょうは いい てんきですね。", "opener_en": "Nice weather today.",
+       "hints": [
+         {"text": "そちらは さむいですか。", "en": "Ask if it is cold where they are."},
+         {"text": "あしたは あめですか。", "en": "Ask if it will rain tomorrow."},
+         {"text": "なつが すきです。", "en": "Say which season you like."}]}
+    ],
+    "N4": [
+      {"slug": "ja-n4-travel", "title": "旅行", "title_en": "Travel",
+       "opener": "今までに行った所で、どこが一番よかったですか。", "opener_en": "Of the places you have been, where was best?",
+       "hints": [
+         {"text": "そこで何をしましたか。", "en": "Ask what they did there."},
+         {"text": "次はどこへ行ってみたいですか。", "en": "Ask where they want to go next."},
+         {"text": "日本へ行ったことがありますか。", "en": "Ask if they have been to Japan."}]},
+      {"slug": "ja-n4-school-work", "title": "学校と仕事", "title_en": "School and work",
+       "opener": "毎日、どのくらい勉強していますか。", "opener_en": "How long do you study each day?",
+       "hints": [
+         {"text": "どうして日本語を勉強しているんですか。", "en": "Ask why they study Japanese."},
+         {"text": "アルバイトをしたことがありますか。", "en": "Ask if they have had a part-time job."},
+         {"text": "宿題が多くて大変です。", "en": "Say you have a lot of homework."}]},
+      {"slug": "ja-n4-childhood", "title": "子どものころ", "title_en": "Childhood",
+       "opener": "子どものころ、何をするのが好きでしたか。", "opener_en": "What did you like doing as a child?",
+       "hints": [
+         {"text": "どんな子どもでしたか。", "en": "Ask what kind of child they were."},
+         {"text": "よく何をして遊びましたか。", "en": "Ask what they used to play."},
+         {"text": "小さいとき、ピアノを習っていました。", "en": "Say something you learnt as a child."}]},
+      {"slug": "ja-n4-health", "title": "けんこう", "title_en": "Health",
+       "opener": "けんこうのために、何かしていますか。", "opener_en": "Do you do anything for your health?",
+       "hints": [
+         {"text": "毎日どのくらい寝ますか。", "en": "Ask how long they sleep."},
+         {"text": "運動するようにしています。", "en": "Say you try to exercise."},
+         {"text": "かぜをひいたとき、どうしますか。", "en": "Ask what they do when they catch a cold."}]},
+      {"slug": "ja-n4-shopping", "title": "買い物", "title_en": "Shopping",
+       "opener": "最近、何を買いましたか。", "opener_en": "What have you bought recently?",
+       "hints": [
+         {"text": "どこで買いましたか。", "en": "Ask where they bought it."},
+         {"text": "高かったですか、安かったですか。", "en": "Ask if it was expensive or cheap."},
+         {"text": "ネットで買い物をすることが多いです。", "en": "Say you often shop online."}]},
+      {"slug": "ja-n4-future", "title": "しょうらいのゆめ", "title_en": "Future plans",
+       "opener": "しょうらい、何をしたいと思っていますか。", "opener_en": "What would you like to do in the future?",
+       "hints": [
+         {"text": "どうしてそう思いますか。", "en": "Ask why."},
+         {"text": "そのために何をしていますか。", "en": "Ask what they are doing towards it."},
+         {"text": "いつか外国で働きたいです。", "en": "Say a wish for the future."}]}
+    ]
+  }
+}

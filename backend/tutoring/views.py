@@ -229,55 +229,59 @@ class LearnerSummaryView(APIView):
     """GET what the learner shares with this tutor: only the scopes they switched on."""
 
     def get(self, request, pk: int):
-        from zoneinfo import ZoneInfo
+        return Response(shared_summary(_active_link(request, pk)))
 
-        link = _active_link(request, pk)
-        learner_id = link.learner_id
-        out = {"link": _link_payload(link, "tutor")}
-        if link.allows("progress"):
-            from dashboard.learner_model import learner_model
-            from dashboard.stats import learner_stats
 
-            stats = learner_stats(learner_id, days=30, tz=ZoneInfo("UTC"))
-            out["progress"] = {
-                "streak": stats["streak"],
-                "retention": stats["retention"],
-                "cards": stats["cards"],
-                "reviews_per_day": stats["reviews_per_day"],
-                "learner_model": learner_model(learner_id, tz=ZoneInfo("UTC")),
-            }
-        if link.allows("weak_points"):
-            from learning.weak_points import weak_points
+def shared_summary(link: TutorLink) -> dict:
+    """Only the scopes the learner switched on (FR-TUTOR-02; reused by live rooms, FR-LIVE-04)."""
+    from zoneinfo import ZoneInfo
 
-            out["weak_points"] = weak_points(learner_id)
-        if link.allows("exam_results"):
-            from cert.models import CertAttempt, PaperAttempt
+    learner_id = link.learner_id
+    out = {"link": _link_payload(link, "tutor")}
+    if link.allows("progress"):
+        from dashboard.learner_model import learner_model
+        from dashboard.stats import learner_stats
 
-            mocks = CertAttempt.objects.filter(user_id=learner_id, submitted_at__isnull=False)
-            papers = PaperAttempt.objects.filter(user_id=learner_id, marked_at__isnull=False)
-            out["exam_results"] = {
-                "mock_tests": [
-                    {
-                        "date": a.submitted_at,
-                        "level": a.level,
-                        "score": float(a.score),
-                        "max": float(a.max_score),
-                    }
-                    for a in mocks.order_by("-submitted_at")[:10]
-                ],
-                "past_papers": [
-                    {
-                        "label": p.label,
-                        "exam": p.exam,
-                        "date": p.marked_at,
-                        "total": p.result["total"],
-                        "total_max": p.result["total_max"],
-                        "passed": p.result.get("passed"),
-                    }
-                    for p in papers.order_by("-marked_at")[:10]
-                ],
-            }
-        return Response(out)
+        stats = learner_stats(learner_id, days=30, tz=ZoneInfo("UTC"))
+        out["progress"] = {
+            "streak": stats["streak"],
+            "retention": stats["retention"],
+            "cards": stats["cards"],
+            "reviews_per_day": stats["reviews_per_day"],
+            "learner_model": learner_model(learner_id, tz=ZoneInfo("UTC")),
+        }
+    if link.allows("weak_points"):
+        from learning.weak_points import weak_points
+
+        out["weak_points"] = weak_points(learner_id)
+    if link.allows("exam_results"):
+        from cert.models import CertAttempt, PaperAttempt
+
+        mocks = CertAttempt.objects.filter(user_id=learner_id, submitted_at__isnull=False)
+        papers = PaperAttempt.objects.filter(user_id=learner_id, marked_at__isnull=False)
+        out["exam_results"] = {
+            "mock_tests": [
+                {
+                    "date": a.submitted_at,
+                    "level": a.level,
+                    "score": float(a.score),
+                    "max": float(a.max_score),
+                }
+                for a in mocks.order_by("-submitted_at")[:10]
+            ],
+            "past_papers": [
+                {
+                    "label": p.label,
+                    "exam": p.exam,
+                    "date": p.marked_at,
+                    "total": p.result["total"],
+                    "total_max": p.result["total_max"],
+                    "passed": p.result.get("passed"),
+                }
+                for p in papers.order_by("-marked_at")[:10]
+            ],
+        }
+    return out
 
 
 class WordInput(serializers.Serializer):

@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     "dashboard",
     "tutoring",
     "ar",
+    "live",
 ]
 
 MIDDLEWARE = [
@@ -185,6 +186,14 @@ AR_MIN_SCORE = env.float("AR_MIN_SCORE", default=0.4)  # tag threshold (photo sp
 AR_RATE = env("AR_RATE", default="90/min")  # per-user frame limit (~1 fps plus slack)
 AR_SEEN_SECONDS = 30  # a hunt "found" counts only if the object was detected this recently
 AR_SAY_LANGUAGES = ["ja", "zh"]  # Say it to catch it (FR-AR-03): packs with speech input
+# Live rooms (FR-LIVE-01..04, ADR-020): off by default. Django stores everything; the
+# localhost realtime service (services/realtime) only fans messages out.
+LIVE_ROOMS_ENABLED = env.bool("LIVE_ROOMS_ENABLED", default=False)
+LIVE_CODE_MINUTES = env.int("LIVE_CODE_MINUTES", default=15)  # a waiting room's code expires
+LIVE_HINT_SECONDS = env.int("LIVE_HINT_SECONDS", default=20)  # silence before Lotl's hint
+# Model grammar suggestions in rooms (ADR-004). Off: rules only, so delivery never waits.
+LIVE_GRAMMAR_LLM = env.bool("LIVE_GRAMMAR_LLM", default=False)
+LIVE_RETENTION_DAYS = env.int("LIVE_RETENTION_DAYS", default=30)  # purge_live (NFR-PRIV-03)
 WHISPER_MODEL = env("WHISPER_MODEL", default="openai/whisper-base")
 PIPER_REPO = "rhasspy/piper-voices"
 PIPER_VOICE = env("PIPER_VOICE", default="ja/ja_JP/hi_fi_captain/medium/ja_JP-hi_fi_captain-medium")

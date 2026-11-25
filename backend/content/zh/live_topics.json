@@ -1,0 +1,81 @@
+{
+  "source": "Authored for Lotl by the developer, 25 Nov 2026 (FR-LIVE-03). Wording kept to the HSK 1/2 vocabulary lists.",
+  "levels": {
+    "H1": [
+      {"slug": "zh-h1-introductions", "title": "自我介绍", "title_en": "Introduce yourselves",
+       "opener": "你叫什么名字？", "opener_en": "What is your name?",
+       "hints": [
+         {"text": "你是哪国人？", "en": "Ask where they are from."},
+         {"text": "你做什么工作？", "en": "Ask what they do."},
+         {"text": "我是学生。", "en": "Say you are a student."}]},
+      {"slug": "zh-h1-family", "title": "家人", "title_en": "Family",
+       "opener": "你家有几口人？", "opener_en": "How many people are in your family?",
+       "hints": [
+         {"text": "你有没有哥哥？", "en": "Ask if they have an older brother."},
+         {"text": "你妈妈做什么工作？", "en": "Ask what their mother does."},
+         {"text": "我家有四口人。", "en": "Say how many people are in your family."}]},
+      {"slug": "zh-h1-food", "title": "吃饭", "title_en": "Food",
+       "opener": "你喜欢吃什么？", "opener_en": "What do you like to eat?",
+       "hints": [
+         {"text": "你今天吃米饭了吗？", "en": "Ask if they had rice today."},
+         {"text": "我喜欢喝茶。", "en": "Say what you like to drink."},
+         {"text": "我们去饭店吃饭，好吗？", "en": "Invite them to a restaurant."}]},
+      {"slug": "zh-h1-weekend", "title": "周末", "title_en": "The weekend",
+       "opener": "你星期六做什么？", "opener_en": "What do you do on Saturday?",
+       "hints": [
+         {"text": "你想去哪儿？", "en": "Ask where they want to go."},
+         {"text": "你和谁一起去？", "en": "Ask who they go with."},
+         {"text": "我在家看电视。", "en": "Say you watch TV at home."}]},
+      {"slug": "zh-h1-weather", "title": "天气", "title_en": "The weather",
+       "opener": "今天天气怎么样？", "opener_en": "How is the weather today?",
+       "hints": [
+         {"text": "明天会下雨吗？", "en": "Ask if it will rain tomorrow."},
+         {"text": "今天很热。", "en": "Say it is hot today."},
+         {"text": "你那儿冷不冷？", "en": "Ask if it is cold where they are."}]},
+      {"slug": "zh-h1-shopping", "title": "买东西", "title_en": "Shopping",
+       "opener": "你想买什么？", "opener_en": "What do you want to buy?",
+       "hints": [
+         {"text": "这个多少钱？", "en": "Ask how much it is."},
+         {"text": "太贵了！", "en": "Say it is too expensive."},
+         {"text": "我想买一本书。", "en": "Say what you want to buy."}]}
+    ],
+    "H2": [
+      {"slug": "zh-h2-travel", "title": "旅游", "title_en": "Travel",
+       "opener": "你去过哪些地方旅游？", "opener_en": "Where have you travelled?",
+       "hints": [
+         {"text": "你觉得那儿怎么样？", "en": "Ask what they thought of it."},
+         {"text": "你是坐飞机去的吗？", "en": "Ask if they flew there."},
+         {"text": "我还没去过北京。", "en": "Say somewhere you have not been yet."}]},
+      {"slug": "zh-h2-school", "title": "学校", "title_en": "School",
+       "opener": "你每天几点去学校？", "opener_en": "What time do you go to school each day?",
+       "hints": [
+         {"text": "你为什么学习汉语？", "en": "Ask why they study Chinese."},
+         {"text": "考试难不难？", "en": "Ask if the exam is hard."},
+         {"text": "我们的老师非常好。", "en": "Say something about your teacher."}]},
+      {"slug": "zh-h2-sport", "title": "运动", "title_en": "Sport",
+       "opener": "你喜欢什么运动？", "opener_en": "What sport do you like?",
+       "hints": [
+         {"text": "你每个星期运动几次？", "en": "Ask how often they exercise."},
+         {"text": "我们一起去跑步吧。", "en": "Suggest going running together."},
+         {"text": "我会游泳。", "en": "Say a sport you can do."}]},
+      {"slug": "zh-h2-transport", "title": "交通", "title_en": "Getting around",
+       "opener": "你怎么去公司？", "opener_en": "How do you get to work?",
+       "hints": [
+         {"text": "从你家到那儿要多长时间？", "en": "Ask how long it takes."},
+         {"text": "坐公共汽车比打车便宜。", "en": "Compare the bus and a taxi."},
+         {"text": "路上的人多吗？", "en": "Ask if it is crowded."}]},
+      {"slug": "zh-h2-birthday", "title": "生日", "title_en": "Birthdays",
+       "opener": "你的生日是几月几号？", "opener_en": "When is your birthday?",
+       "hints": [
+         {"text": "你生日那天做什么？", "en": "Ask what they do on their birthday."},
+         {"text": "你想要什么礼物？", "en": "Ask what present they want."},
+         {"text": "祝你生日快乐！", "en": "Wish them a happy birthday."}]},
+      {"slug": "zh-h2-hobbies", "title": "爱好", "title_en": "Hobbies",
+       "opener": "你有什么爱好？", "opener_en": "What are your hobbies?",
+       "hints": [
+         {"text": "你从什么时候开始喜欢的？", "en": "Ask when they started."},
+         {"text": "我觉得唱歌很有意思。", "en": "Say what you find fun."},
+         {"text": "你最近在看什么书？", "en": "Ask what they are reading."}]}
+    ]
+  }
+}

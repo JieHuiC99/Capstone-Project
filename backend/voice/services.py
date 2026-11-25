@@ -200,4 +200,8 @@ def delete_voice_data(user_id) -> dict:
                         changed = True
             if changed:
                 conversation.save(update_fields=["transcript", "updated_at"])
+        # Push-to-talk messages in live rooms (NFR-PRIV-03); typed ones are kept.
+        from live.services import erase_voice_messages
+
+        erased += erase_voice_messages(user_id)
     return {"attempts": count, "audio_files": files, "transcripts": erased}

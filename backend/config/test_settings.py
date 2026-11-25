@@ -48,3 +48,5 @@ VOICE_SERVER_TTS_ENABLED = True
 # Camera AR with a fake detector (ar/engines.py); tests switch it off where needed.
 VISION_AR_ENABLED = True
 VISION_DETECTOR = "ar.engines.FakeDetector"
+# Live rooms on in tests; tests switch the flag off where needed.
+LIVE_ROOMS_ENABLED = True

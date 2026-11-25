@@ -38,6 +38,9 @@ def features(request):
             # Camera AR (ADR-016) and the languages whose Say it mode can score speech.
             "ar": settings.VISION_AR_ENABLED,
             "ar_say_languages": settings.AR_SAY_LANGUAGES if settings.VOICE_ASR_ENABLED else [],
+            # Live rooms (FR-LIVE-01, ADR-020) and Lotl's silence hint delay.
+            "live_rooms": settings.LIVE_ROOMS_ENABLED,
+            "live_hint_seconds": settings.LIVE_HINT_SECONDS,
         }
     )
 

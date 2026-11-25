@@ -8,6 +8,7 @@
 /api/cert/    mock certification tests (cert)
 /api/stats/   progress dashboard figures (dashboard)
 /api/ar/      camera AR: look & label, Lotl's hunt, say it (ar, ADR-016)
+/api/live/    live rooms for two learners (live, ADR-020)
 /admin/       Django admin, developer only
 """
 
@@ -28,5 +29,6 @@ urlpatterns = [
     path("api/", include("dashboard.urls")),
     path("api/", include("tutoring.urls")),
     path("api/", include("ar.urls")),
+    path("api/", include("live.urls")),
     path("admin/", admin.site.urls),
 ]
