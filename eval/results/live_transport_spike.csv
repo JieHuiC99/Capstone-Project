@@ -1,0 +1,13 @@
+path,transport,test,sent,measured,lost,duplicates,rtt_p50_ms,rtt_p90_ms,rtt_max_ms,oneway_p50_ms,oneway_p90_ms,measured_at_utc
+laptop_to_laptop_via_relay_lan_ip,b_node_ws,latency,55,50,0,0,3.5,6.1,10.8,1.8,3.0,2026-11-24T01:36:48+00:00
+laptop_to_laptop_via_relay_lan_ip,c_django_longpoll,latency,55,50,0,0,49.1,111.9,198.3,24.5,56.0,2026-11-24T07:34:05+00:00
+laptop_to_laptop_via_relay_lan_ip,b_node_ws,reconnect,30,0,0,0,,,,,,2026-11-24T07:34:39+00:00
+laptop_to_laptop_via_relay_lan_ip,c_django_longpoll,reconnect,30,0,0,0,,,,,,2026-11-24T07:35:03+00:00
+phone_browser_to_laptop_wifi,b_node_ws,latency,55,50,0,0,15.2,91.8,146.4,7.6,45.9,2026-11-25T03:04:10+00:00
+phone_browser_to_laptop_wifi,c_django_longpoll,latency,55,50,0,0,90.4,118.3,176.7,45.2,59.1,2026-11-25T03:04:33+00:00
+phone_browser_to_laptop_wifi,b_node_ws,reconnect,30,0,0,0,,,,,,2026-11-25T03:04:47+00:00
+phone_browser_to_laptop_wifi,c_django_longpoll,reconnect,30,0,0,0,,,,,,2026-11-25T03:05:01+00:00
+phone_expo_go_to_laptop_wifi,b_node_ws,latency,55,50,0,0,19.6,139.5,158.0,9.8,69.8,2026-11-25T03:23:58+00:00
+phone_expo_go_to_laptop_wifi,c_django_longpoll,latency,55,50,0,0,76.7,144.2,174.8,38.3,72.1,2026-11-25T03:24:20+00:00
+phone_expo_go_to_laptop_wifi,b_node_ws,reconnect,30,0,0,0,,,,,,2026-11-25T03:24:34+00:00
+phone_expo_go_to_laptop_wifi,c_django_longpoll,reconnect,30,0,0,0,,,,,,2026-11-25T03:24:48+00:00

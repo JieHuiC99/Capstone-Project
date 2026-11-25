@@ -352,3 +352,43 @@ Factual record of work, decisions and problems. Recorded 23 Nov 2026.
     notebook run.
   - A pilot on the base model was skipped because only 0.85 GB of RAM was free (ADR-018).
 - Who rates the audit and the A/B is still open: a Japanese speaker, or the developer (L-55).
+
+## Live rooms, Workstream B Phases 0–1 (23–25 Nov 2026)
+
+### Decisions recorded
+- **Phase 0 plan approved (23 Nov):** the developer added a third transport option, long-polling
+  on the existing Django, to the spike.
+- **ADR-020 (Proposed):** live rooms use a localhost Node service with `ws` 8.x. Django stays the
+  authority for membership, sequence numbers and storage. Long-polling is the documented fallback.
+  Option (a), Django Channels, was not spiked.
+
+### Built
+- `scripts/api-relay.mjs` forwards WebSocket upgrades on `/live/ws` to an optional realtime port
+  (Node built-ins only). Other paths, and a relay with no realtime port, are refused. Plain HTTP is
+  unchanged.
+- `scripts/test/api-relay.test.mjs`: 6 tests, plus a CI job `relay`.
+
+### Measurements
+- `eval/results/live_transport_spike.csv`: 50 round trips per run, plus a reconnect test.
+  - Phone (web browser) ↔ laptop over the home Wi-Fi, one-way p50/p90:
+    - Node `ws`: 7.6 / 45.9 ms;
+    - long-poll: 45.2 / 59.1 ms.
+  - Expo Go (temporary, uncommitted test screen) ↔ laptop, one-way p50/p90:
+    - Node `ws`: 9.8 / 69.8 ms;
+    - long-poll: 38.3 / 72.1 ms.
+  - Reconnect after a 1.5 s drop: 30/30 delivered, no duplicates, for both transports on every path.
+  - Private memory: spike `ws` service 27.4 MB; relay 47.2 MB during the runs.
+
+### Problems and open points
+- Phase 1 ran in the phone's web browser first, then in Expo Go through a temporary test screen that
+  was removed afterwards. The NFR-PERF-05 study (Phase 4) uses the real live-room screens.
+- In Expo Go, Metro ran out of memory (2 GB heap) the first time, because the browser pane had
+  opened Metro's web page and kept rebuilding the web version. Restarted with a 3 GB limit and no
+  web page open.
+- The test screen joined with `after=0` and replayed the room's whole history. The real client joins
+  from the current sequence number (ADR-020).
+- The spike did not save messages to the database. Saving to Supabase adds one round trip, which
+  is measured in Phase 2.
+- The phone could not open the page on the first two tries: the test servers had stopped, and the
+  laptop had moved to another Wi-Fi network with a new address. The QR code worked once both were
+  fixed. No firewall setting was changed.
