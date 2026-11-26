@@ -10,6 +10,8 @@ export type Features = {
   free_text_scoring: string;
   ar: boolean; // camera AR (ADR-016): the server runs the object detector
   ar_say_languages: string[]; // languages whose "Say it" mode can score speech
+  live_rooms: boolean; // live rooms for two people (ADR-020)
+  live_hint_seconds: number;
 };
 
 const OFF: Features = {
@@ -19,6 +21,8 @@ const OFF: Features = {
   free_text_scoring: "",
   ar: false,
   ar_say_languages: [],
+  live_rooms: false,
+  live_hint_seconds: 20,
 };
 
 let cached: Promise<Features> | null = null;

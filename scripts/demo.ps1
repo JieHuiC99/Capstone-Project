@@ -27,7 +27,7 @@
       .\scripts\demo.ps1 -Profile core start only what a demo needs (RAM budget, ADR-018):
           core   API, relay, Expo, Ollama, speech       (chat, voice, flashcards, roleplay)
           ar     core + camera AR vision service
-          live   core + live-room realtime service (the laptop's web build follows in Phase 3)
+          live   core + live-room realtime service + the laptop's web page (127.0.0.1:8085)
           world  core (the 3D town runs on the phone)
         Without -Profile everything that is installed starts, as before.
   Before starting it shows free RAM and warns (never blocks) when it is low; see
@@ -40,7 +40,7 @@ param(
   [switch]$NoVoice,
   [switch]$NoAR,
   [ValidateSet("", "core", "ar", "live", "world")][string]$Profile = "",
-  [ValidateSet("", "asr", "vision", "api", "realtime", "relay", "expo", "ollama")][string]$Only = ""
+  [ValidateSet("", "asr", "vision", "api", "realtime", "relay", "web", "expo", "ollama")][string]$Only = ""
 )
 $ErrorActionPreference = "Stop"
 $repo = Split-Path -Parent $PSScriptRoot
@@ -62,6 +62,10 @@ $realtimePort = 8004
 $realtimeDir = Join-Path $repo "services\realtime"
 # Live rooms (ADR-020): only "live" (or no profile) starts the realtime service.
 $liveReady = ($Profile -in @("", "live")) -and (Test-Path (Join-Path $realtimeDir "node_modules"))
+# The laptop side of a live room: the app's static web export, served on 127.0.0.1 only.
+$webPort = 8085
+$webDist = Join-Path $repo "mobile\dist"
+$webOn = ($Profile -eq "live") -and $liveReady
 
 $ollamaCmd = Get-Command ollama -ErrorAction SilentlyContinue
 $ollamaExe = if ($ollamaCmd) { $ollamaCmd.Source } else { Join-Path $env:LOCALAPPDATA "Programs\Ollama\ollama.exe" }
@@ -121,6 +125,8 @@ if ($Only -eq "api") {
   }
   if ($liveReady) {
     $env:LIVE_ROOMS_ENABLED = "true"
+    # The laptop's web page calls the API from another origin (CORS, development only).
+    $env:CORS_ALLOWED_ORIGINS = "http://localhost:8081,http://127.0.0.1:$webPort"
     Write-Host "Live rooms on (realtime service on 127.0.0.1:$realtimePort)." -ForegroundColor Cyan
   } else {
     $env:LIVE_ROOMS_ENABLED = "false"
@@ -133,6 +139,12 @@ if ($Only -eq "realtime") {
   Set-Location $realtimeDir
   Write-Host "Live rooms realtime on 127.0.0.1:$realtimePort (localhost only). Ctrl-C to stop." -ForegroundColor Cyan
   node main.mjs $realtimePort $djangoPort
+  return
+}
+if ($Only -eq "web") {
+  Set-Location $repo
+  Write-Host "Lotl web for the laptop on http://127.0.0.1:$webPort (localhost only). Ctrl-C to stop." -ForegroundColor Cyan
+  node scripts\serve-web.mjs $webPort $webDist
   return
 }
 if ($Only -eq "relay") {
@@ -235,6 +247,27 @@ if (-not $NoAR) {
 if ($Profile -eq "live" -and -not $liveReady) {
   Warn "Live rooms are not installed: run 'npm ci --ignore-scripts' in services\realtime. Starting without them."
 }
+if ($webOn) {
+  # Rebuild the web export when the app changed or it was built for another API address.
+  $webApi = "http://127.0.0.1:$relayPort"
+  $marker = Join-Path $webDist ".lotl-api"
+  $newest = (Get-ChildItem (Join-Path $repo "mobile\src") -Recurse -File | Measure-Object LastWriteTime -Maximum).Maximum
+  $stale = -not (Test-Path $marker) -or ((Get-Content $marker -Raw).Trim() -ne $webApi) -or
+    ((Get-Item $marker).LastWriteTime -lt $newest)
+  if ($stale) {
+    Step "Building the web app for the laptop (a few minutes the first time)"
+    Push-Location (Join-Path $repo "mobile")
+    $env:EXPO_PUBLIC_API_BASE_URL = $webApi
+    $env:NODE_OPTIONS = "--max-old-space-size=3072"
+    npx expo export --platform web
+    $built = $LASTEXITCODE -eq 0
+    Remove-Item Env:EXPO_PUBLIC_API_BASE_URL, Env:NODE_OPTIONS -ErrorAction SilentlyContinue
+    Pop-Location
+    if ($built) { Set-Content -Encoding ascii $marker $webApi } else { Warn "The web build failed; the laptop page may be out of date." }
+  } else {
+    Write-Host "  Web app is up to date ($webDist)."
+  }
+}
 if ($Prepare) { return }
 
 # --- Refuse to start next to an earlier run ------------------------------------------------
@@ -242,7 +275,7 @@ if ($Prepare) { return }
 # with an earlier Wi-Fi address in ALLOWED_HOSTS) then answers the phone with 400 DisallowedHost
 # (seen 23 Nov). The app shows "could not reach the learning server".
 $busy = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
-  Where-Object { $_.LocalPort -in @($relayPort, $djangoPort, $asrPort, $visionPort, $realtimePort) } |
+  Where-Object { $_.LocalPort -in @($relayPort, $djangoPort, $asrPort, $visionPort, $realtimePort, $webPort) } |
   ForEach-Object { "port $($_.LocalPort): $((Get-Process -Id $_.OwningProcess).ProcessName) (pid $($_.OwningProcess))" } |
   Sort-Object -Unique
 if ($busy) {
@@ -255,13 +288,11 @@ if ($busy) {
 $self = Join-Path $repo "scripts\demo.ps1"
 $parts = @("api", "relay", "expo")
 if ($liveReady) { $parts = @("api", "realtime", "relay", "expo") }
+if ($webOn) { $parts += "web" }
 if ($arReady) { $parts = @("vision") + $parts }
 if ($voiceReady) { $parts = @("asr") + $parts }
 $extra = @()
 if ($Profile) { $extra += @("-Profile", $Profile) }
-if ($Profile -eq "live") {
-  Warn "The laptop's web build for live rooms comes in Phase 3; the phone side works now."
-}
 if ($NoVoice) { $extra += "-NoVoice" }
 if ($NoAR) { $extra += "-NoAR" }
 foreach ($part in $parts) {
@@ -275,6 +306,11 @@ try {
   $health = Invoke-RestMethod -Uri "http://${ip}:$relayPort/api/health/" -TimeoutSec 10
   Write-Host "`nAPI via relay: $($health.status). On the phone's browser, http://${ip}:$relayPort/api/health/ should say ok." -ForegroundColor Green
 } catch { Warn "API not answering yet; check the API and relay windows." }
+if ($webOn) {
+  # One browser window for the laptop side of the live room.
+  Start-Process "http://127.0.0.1:$webPort/live"
+  Write-Host "Laptop: sign in with the second account in the browser window, then Talk live." -ForegroundColor Green
+}
 
 # Read-only check: only Node should be reachable from the network.
 $exposed = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |

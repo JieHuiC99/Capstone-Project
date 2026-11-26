@@ -48,7 +48,7 @@ export function deviceInfo(): Record<string, string | number> {
   };
 }
 
-function recordingForm(uri: string, extra: Record<string, string> = {}): FormData {
+export function recordingForm(uri: string, extra: Record<string, string> = {}): FormData {
   const form = new FormData();
   // Expo's fetch (the global fetch since SDK 54) rejects React Native's { uri, name, type }
   // descriptor ("Unsupported FormDataPart implementation"); expo-file-system's File is a Blob.

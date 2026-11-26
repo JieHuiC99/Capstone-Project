@@ -18,10 +18,19 @@ type Activity = {
   colors: readonly [string, string];
   tag?: string;
   /** Shown only when the server offers it (GET /api/features/). */
-  feature?: "ar";
+  feature?: "ar" | "live_rooms";
 };
 
 const ACTIVITIES: Activity[] = [
+  {
+    href: "/live" as Href,
+    title: "Talk live",
+    description: "Talk with a partner by text or voice; Lotl gives the topic, hints and private tips.",
+    icon: "radio-outline",
+    colors: [palette.turquoiseDeep, palette.rose],
+    tag: "Live",
+    feature: "live_rooms",
+  },
   {
     href: "/ar" as Href,
     title: "Look & label",
@@ -118,7 +127,7 @@ export default function LearnScreen() {
   // The alphabet entry follows the language: kana for Japanese, Hangul for Korean, none for
   // languages written in the Latin alphabet.
   const activities = ACTIVITIES.flatMap((a) => {
-    if (a.feature && !features[a.feature]) return []; // camera AR is off on this server
+    if (a.feature && !features[a.feature]) return []; // camera AR or live rooms off on this server
     if (a.title !== "Hiragana & katakana" || language === "ja") return [a];
     const alphabet = ALPHABETS[language];
     return alphabet ? [{ ...a, ...alphabet }] : [];

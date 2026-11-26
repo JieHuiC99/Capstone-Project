@@ -1,10 +1,11 @@
-import { useFocusEffect } from "expo-router";
+import { router, useFocusEffect, type Href } from "expo-router";
 import { useCallback, useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 
 import { FadeUp } from "@/components/motion";
 import { Body, Button, Card, Chip, ErrorMessage, Eyebrow, Field, Screen } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
+import { useFeatures } from "@/lib/features";
 import {
   assignWords,
   joinWithCode,
@@ -25,6 +26,7 @@ const pct = (v: number | null | undefined) => (v == null ? "–" : `${Math.round
 
 /** FR-TUTOR-02/03: a tutor's view: linked learners (only what they share), requests, profile. */
 export default function TutorDashboard() {
+  const features = useFeatures();
   const [learners, setLearners] = useState<TutorLink[]>([]);
   const [incoming, setIncoming] = useState<Booking[]>([]);
   const [code, setCode] = useState("");
@@ -80,6 +82,16 @@ export default function TutorDashboard() {
             <Chip label={open === l.id ? "Hide" : "Open"} onPress={() => setOpen(open === l.id ? null : l.id)} />
           </View>
           {open === l.id ? <LearnerDetail id={l.id} /> : null}
+          {features.live_rooms ? (
+            <Chip
+              icon="radio-outline"
+              tone="turquoise"
+              label="Live session"
+              onPress={() =>
+                router.push({ pathname: "/live", params: { tutor_link: String(l.id), learner: l.learner ?? "" } } as unknown as Href)
+              }
+            />
+          ) : null}
         </Card>
       ))}
 

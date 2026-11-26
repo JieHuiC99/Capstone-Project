@@ -114,6 +114,9 @@ function RootNavigator() {
         <Stack.Screen name="shadowing" options={{ title: "Shadowing" }} />
         <Stack.Screen name="ar" options={{ title: "Look & label" }} />
         <Stack.Screen name="tutor-dashboard" options={{ title: "Tutor dashboard" }} />
+        <Stack.Screen name="live/index" options={{ title: "Talk live" }} />
+        <Stack.Screen name="live/[id]" options={{ title: "Live room" }} />
+        <Stack.Screen name="live/summary/[id]" options={{ title: "Summary", headerBackVisible: false }} />
         <Stack.Screen name="kana" options={{ title: "Hiragana & katakana" }} />
         <Stack.Screen name="kana-lesson/[id]" options={{ title: "Kana lesson" }} />
         <Stack.Screen name="cert/index" options={{ title: "Mock test" }} />
