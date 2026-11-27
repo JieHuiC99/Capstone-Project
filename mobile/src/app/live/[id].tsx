@@ -29,6 +29,7 @@ import {
   getHint,
   getRoom,
   liveSocketUrl,
+  postLatency,
   sendVoice,
   tutorPanel,
   type Hint,
@@ -48,7 +49,19 @@ import {
   type Outgoing,
   type RoomLog,
 } from "@/lib/live-room";
+import {
+  echoText,
+  INTERVAL_MS,
+  MEASURED,
+  parseEcho,
+  parsePing,
+  pingText,
+  SETTLE_MS,
+  summarize,
+  WARM_UP,
+} from "@/lib/live-measure";
 import { LiveSocket } from "@/lib/live-socket";
+import { deviceInfo, reportTiming } from "@/lib/voice";
 import { readTokens, type ReadToken } from "@/lib/reading";
 import { LOCALES, speakIn } from "@/lib/speech";
 import { fonts, gradients, palette, type } from "@/theme";
@@ -163,9 +176,10 @@ function Waiting({ room, onChange }: { room: RoomState; onChange: (r: RoomState)
   );
 }
 
-function TopicCard({ room }: { room: RoomState }) {
+function TopicCard({ room, onLongPress }: { room: RoomState; onLongPress?: () => void }) {
   const t = room.topic;
   return (
+    <Pressable onLongPress={onLongPress} delayLongPress={800} disabled={!onLongPress}>
     <Card tint={palette.turquoiseSoft} style={{ gap: 4 }}>
       <Text style={styles.topicKind}>{t.kind === "roleplay" ? "Roleplay" : "Topic"} · {room.level}</Text>
       <Text style={type.h2}>
@@ -175,6 +189,7 @@ function TopicCard({ room }: { room: RoomState }) {
       {t.opener ? <Text style={styles.opener}>{t.opener}</Text> : null}
       {t.opener_en ? <Text style={type.micro}>{t.opener_en}</Text> : null}
     </Card>
+    </Pressable>
   );
 }
 
@@ -199,6 +214,16 @@ function Conversation({ room, onEnded }: { room: RoomState; onEnded: () => void 
   const lastTypingSent = useRef(0);
   const list = useRef<FlatList<LiveMessage | Outgoing>>(null);
   const partner = room.members.find((m) => !m.you);
+  // Measure mode (NFR-PERF-05): ?measure=1, or a long press on the topic card.
+  const [measure, setMeasure] = useState(useLocalSearchParams<{ measure?: string }>().measure === "1");
+  const measureRef = useRef(measure);
+  const [measuring, setMeasuring] = useState<string | null>(null);
+  const run = useRef<{ id: string; sentAt: Map<number, number>; echoAt: Map<number, number> } | null>(null);
+  const echoed = useRef(new Set<number>());
+
+  useEffect(() => {
+    measureRef.current = measure;
+  }, [measure]);
 
   const update = useCallback((next: (l: RoomLog) => RoomLog) => {
     logRef.current = next(logRef.current);
@@ -232,11 +257,29 @@ function Conversation({ room, onEnded }: { room: RoomState; onEnded: () => void 
             flushOutbox();
             if (e.status === "ended") onEnded();
             return;
-          case "message":
+          case "message": {
+            const arrived = Date.now();
             update((l) => receive(l, [e.message]));
-            lastActivity.current = Date.now();
-            if (e.message.author === "partner") setPartnerTyping(false);
+            lastActivity.current = arrived;
+            if (e.message.author !== "partner") return;
+            setPartnerTyping(false);
+            if (!measureRef.current) return;
+            // Only live messages: pings in a replayed history are never answered.
+            const echo = parseEcho(e.message.text);
+            if (echo && run.current?.id === echo.run && !run.current.echoAt.has(echo.n)) {
+              run.current.echoAt.set(echo.n, arrived);
+              return;
+            }
+            const ping = parsePing(e.message.text);
+            if (ping && !echoed.current.has(e.message.seq)) {
+              echoed.current.add(e.message.seq);
+              const clientMsgId = newClientId();
+              const text = echoText(ping.n, ping.run);
+              update((l) => queue(l, text, clientMsgId));
+              socket.current?.send(text, clientMsgId);
+            }
             return;
+          }
           case "typing":
             setPartnerTyping(true);
             if (typingTimer.current) clearTimeout(typingTimer.current);
@@ -318,12 +361,44 @@ function Conversation({ room, onEnded }: { room: RoomState; onEnded: () => void 
       const result = await sendVoice(room.id, take.uri, newClientId());
       update((l) => receive(l, [result.message]));
       socket.current?.nudge(); // the partner gets it through the realtime service
+      // NFR-PERF-05: end of recording -> recognised text back on this device.
+      if (result.attempt) void reportTiming(result.attempt.id, Date.now() - take.stoppedAt).catch(() => undefined);
     } catch (e) {
       setError(errorMessage(e));
     } finally {
       setVoiceBusy(false);
     }
   });
+
+  /** Send 5 warm-up + 50 pings, time the partner's automatic echoes, store the run. */
+  async function measureDelay() {
+    const current = { id: newClientId().slice(0, 8), sentAt: new Map<number, number>(), echoAt: new Map<number, number>() };
+    run.current = current;
+    const total = WARM_UP + MEASURED;
+    for (let n = 0; n < total; n++) {
+      setMeasuring(`Sending ${n + 1} of ${total}…`);
+      const clientMsgId = newClientId();
+      const text = pingText(n, current.id);
+      update((l) => queue(l, text, clientMsgId));
+      current.sentAt.set(n, Date.now());
+      socket.current?.send(text, clientMsgId);
+      await new Promise((r) => setTimeout(r, INTERVAL_MS));
+    }
+    setMeasuring("Waiting for the last answers…");
+    await new Promise((r) => setTimeout(r, SETTLE_MS));
+    const s = summarize(current.sentAt, current.echoAt);
+    const path = `${Platform.OS === "web" ? "laptop web" : `${Platform.OS} app`} <-> partner`;
+    try {
+      if (s.samples.length) {
+        await postLatency(room.id, { samples_ms: s.samples, sent: s.sent, lost: s.lost, path, device: deviceInfo() });
+      }
+      setMeasuring(
+        `Round trip p50 ${s.p50 ?? "–"} ms, p90 ${s.p90 ?? "–"} ms (one-way about half) · ${s.samples.length}/${s.sent} answered, ${s.lost} lost · saved`,
+      );
+    } catch (e) {
+      setMeasuring(`Measured, but not saved: ${errorMessage(e)}`);
+    }
+  }
 
   async function end() {
     try {
@@ -348,7 +423,24 @@ function Conversation({ room, onEnded }: { room: RoomState; onEnded: () => void 
           onContentSizeChange={() => list.current?.scrollToEnd({ animated: true })}
           ListHeaderComponent={
             <View style={{ gap: 10 }}>
-              <TopicCard room={room} />
+              <TopicCard room={room} onLongPress={() => setMeasure((m) => !m)} />
+              {measure ? (
+                <Card style={{ gap: 8 }}>
+                  <Text style={type.h3}>Measure mode (delay study)</Text>
+                  <Text style={type.micro}>
+                    This device answers the partner's test pings automatically. One side taps Measure; keep both screens open
+                    for about 1.5 minutes.
+                  </Text>
+                  {measuring ? <Text style={type.bodyStrong}>{measuring}</Text> : null}
+                  <Button
+                    title="Measure delay (55 pings)"
+                    variant="secondary"
+                    icon="speedometer-outline"
+                    disabled={connection !== "open" || (measuring !== null && !measuring.includes("saved") && !measuring.includes("not saved"))}
+                    onPress={() => void measureDelay()}
+                  />
+                </Card>
+              ) : null}
               {panel ? <TutorPanel panel={panel} /> : null}
             </View>
           }

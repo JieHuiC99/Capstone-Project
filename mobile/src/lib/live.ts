@@ -94,7 +94,13 @@ export const acceptWords = (id: number, words: string[]) =>
     body: JSON.stringify({ words }),
   });
 
-export const tutorPanel = (id: number) => apiFetch<Record<string, unknown>>(`/api/live/rooms/${id}/tutor-panel/`);
+/** NFR-PERF-05: store a measure-mode run (round-trip timings only). */
+export const postLatency = (
+  id: number,
+  run: { samples_ms: number[]; sent: number; lost: number; path: string; device: Record<string, string | number> },
+) => apiFetch<{ id: number; n: number }>(`/api/live/rooms/${id}/latency/`, { method: "POST", body: JSON.stringify(run) });
+
+export const tutorPanel =(id: number) => apiFetch<Record<string, unknown>>(`/api/live/rooms/${id}/tutor-panel/`);
 
 /** Push-to-talk: the server recognises the recording in the room's language (FR-LIVE-02). */
 export async function sendVoice(id: number, uri: string, clientMsgId: string) {

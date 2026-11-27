@@ -267,3 +267,39 @@ class TutorPanelView(LiveView):
         ):
             raise Http404
         return Response(shared_summary(link))
+
+
+class LatencyInput(serializers.Serializer):
+    kind = serializers.ChoiceField(choices=["message"], default="message")
+    samples_ms = serializers.ListField(
+        child=serializers.FloatField(min_value=0, max_value=60_000), min_length=1, max_length=500
+    )
+    sent = serializers.IntegerField(min_value=1, max_value=1000)
+    lost = serializers.IntegerField(min_value=0, max_value=1000, default=0)
+    path = serializers.CharField(max_length=80, required=False, allow_blank=True, default="")
+    device = DeviceField(required=False, default=dict)
+
+    def validate(self, data):
+        if len(data["samples_ms"]) + data["lost"] > data["sent"]:
+            raise serializers.ValidationError("More samples and losses than messages sent.")
+        return data
+
+
+class LatencyView(LiveView):
+    """POST a measure-mode run (NFR-PERF-05): round-trip timings only, members only."""
+
+    def post(self, request, pk: int):
+        from .models import LiveLatencyRun
+
+        room = self.room(request, pk)
+        data = LatencyInput(data=request.data)
+        data.is_valid(raise_exception=True)
+        run = LiveLatencyRun.objects.create(
+            room=room,
+            user_id=request.user.id,
+            **{
+                **data.validated_data,
+                "samples_ms": [round(s, 1) for s in data.validated_data["samples_ms"]],
+            },
+        )
+        return Response({"id": run.pk, "n": len(run.samples_ms)}, status=status.HTTP_201_CREATED)

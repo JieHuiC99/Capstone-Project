@@ -18,6 +18,7 @@ urlpatterns = [
         views.AcceptView.as_view(),
         name="live-summary-accept",
     ),
+    path("live/rooms/<int:pk>/latency/", views.LatencyView.as_view(), name="live-latency"),
     path(
         "live/rooms/<int:pk>/tutor-panel/",
         views.TutorPanelView.as_view(),

@@ -421,3 +421,27 @@ def test_NFR_PRIV_03_purge_removes_rooms_past_retention(client_for, settings):
     call_command("purge_live")
     assert not LiveRoom.objects.filter(pk=room_id).exists()
     assert not LiveMessage.objects.filter(room_id=room_id).exists()
+
+
+# --- NFR-PERF-05 measure-mode runs --------------------------------------------------------------
+def test_NFR_PERF_05_latency_run_is_stored_for_members_only(client_for):
+    from live.models import LiveLatencyRun
+
+    host, _, room_id, host_id, _ = started_room(client_for)
+    body = {"samples_ms": [40.2, 55.0, 61.75], "sent": 5, "lost": 1, "path": "laptop web <-> phone"}
+    created = host.post(f"/api/live/rooms/{room_id}/latency/", body, format="json")
+    assert created.status_code == 201 and created.data["n"] == 3
+    run = LiveLatencyRun.objects.get(pk=created.data["id"])
+    assert run.user_id == host_id and run.samples_ms == [40.2, 55.0, 61.8] and run.lost == 1
+    stranger, _ = person(client_for)
+    assert (
+        stranger.post(f"/api/live/rooms/{room_id}/latency/", body, format="json").status_code == 404
+    )
+
+
+def test_NFR_PERF_05_latency_run_is_validated(client_for):
+    host, _, room_id, _, _ = started_room(client_for)
+    url = f"/api/live/rooms/{room_id}/latency/"
+    assert host.post(url, {"samples_ms": [1, 2, 3], "sent": 2}, format="json").status_code == 400
+    assert host.post(url, {"samples_ms": [-5], "sent": 1}, format="json").status_code == 400
+    assert host.post(url, {"samples_ms": [], "sent": 1}, format="json").status_code == 400

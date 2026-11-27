@@ -151,3 +151,29 @@ class LiveSummary(models.Model):
 
     def __str__(self) -> str:
         return f"LiveSummary {self.room_id}/{self.user_id}"
+
+
+class LiveLatencyRun(models.Model):
+    """One delay measurement from the live room's measure mode (NFR-PERF-05).
+
+    Timings only: no message text. ``samples_ms`` are round trips measured on one device's own
+    clock (ping to the partner's automatic echo), so one-way delay is half of each.
+    """
+
+    room = models.ForeignKey(LiveRoom, on_delete=models.CASCADE, related_name="latency_runs")
+    user = models.ForeignKey(
+        Profile, on_delete=models.CASCADE, related_name="live_latency_runs", db_column="user_id"
+    )
+    kind = models.CharField(max_length=10, default="message")
+    samples_ms = models.JSONField(default=list)
+    sent = models.PositiveIntegerField()
+    lost = models.PositiveIntegerField(default=0)
+    path = models.CharField(max_length=80, blank=True)  # e.g. "laptop web <-> Android Expo Go"
+    device = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "live_latency_runs"
+
+    def __str__(self) -> str:
+        return f"LiveLatencyRun {self.pk} ({self.kind}, n={len(self.samples_ms)})"
