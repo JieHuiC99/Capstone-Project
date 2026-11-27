@@ -6,7 +6,10 @@ import { useReducedMotion } from "react-native-reanimated";
 
 import { colors } from "@/components/ui";
 import { fonts } from "@/theme";
+import { currentDevice, glRenderer } from "@/world/device-info";
 import { StationPlaza, type SceneStats, type WorldObject } from "@/world/station-plaza";
+
+const DEVICE = currentDevice();
 
 /**
  * Workstream D, Phase 1 spike (not linked from the app's menus): one Japanese place rendered
@@ -20,7 +23,9 @@ export default function WorldSpikeScreen() {
   const [loadMs, setLoadMs] = useState<number | null>(null);
   const [stats, setStats] = useState<SceneStats | null>(null);
   const [tapped, setTapped] = useState<WorldObject | null>(null);
+  const [renderer, setRenderer] = useState("…");
   const mountedAt = useRef(performance.now());
+  const device = { ...DEVICE, renderer };
 
   const onFirstFrame = useCallback(() => {
     const ms = Math.round(performance.now() - mountedAt.current);
@@ -28,12 +33,15 @@ export default function WorldSpikeScreen() {
     console.log(`[world-spike] first frame after ${ms} ms (lowDetail=${lowDetail})`);
   }, [lowDetail]);
 
-  const onStats = useCallback((next: SceneStats) => {
-    setStats(next);
-    if (next.frames > 0 && Math.round(next.seconds) % 10 === 0) {
-      console.log("[world-spike]", JSON.stringify(next));
-    }
-  }, []);
+  const onStats = useCallback(
+    (next: SceneStats) => {
+      setStats(next);
+      if (next.frames > 0 && Math.round(next.seconds) % 10 === 0) {
+        console.log("[world-spike]", JSON.stringify({ ...next, lowDetail, ...DEVICE, renderer }));
+      }
+    },
+    [lowDetail, renderer],
+  );
 
   const toggleDetail = () => {
     mountedAt.current = performance.now();
@@ -51,6 +59,7 @@ export default function WorldSpikeScreen() {
         gl={{ antialias: !lowDetail }}
         camera={{ fov: 55, near: 0.1, far: 80, position: [0, 7, 14] }}
         onPointerMissed={() => setTapped(null)}
+        onCreated={({ gl }) => setRenderer(glRenderer(gl.getContext()))}
       >
         <StationPlaza
           lowDetail={lowDetail}
@@ -62,6 +71,9 @@ export default function WorldSpikeScreen() {
       </Canvas>
 
       <View style={styles.panel} pointerEvents="box-none">
+        <Text style={styles.device}>
+          {device.label} · {device.os} · GPU {device.renderer}
+        </Text>
         <Text style={styles.stat}>
           Load {loadMs === null ? "…" : `${loadMs} ms`} · {lowDetail ? "Low" : "Full"} detail
           {reduceMotion ? " · reduce motion (static camera)" : ""}
@@ -107,6 +119,7 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   stat: { fontFamily: fonts.bold, fontSize: 13, color: colors.text },
+  device: { fontSize: 12, color: colors.text },
   button: {
     alignSelf: "flex-start",
     backgroundColor: colors.primary,
