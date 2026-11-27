@@ -1,8 +1,8 @@
 # ADR-020: Live-room transport
 
-- **Status:** Accepted (developer, 25 Nov 2026, with the Phase 2 plan; supervisor review pending, Q17)
+- **Status:** Accepted (developer, 25 Nov 2026, with the Phase 2 plan)
 - **Date:** 2026-11-25
-- **Deciders:** Developer; reviewed with supervisor (no)
+- **Deciders:** Developer (no separate supervisor sign-off, requirements v0.18)
 - **Related requirements:** FR-LIVE-01..04, NFR-PERF-05, NFR-PRIV-03 (drafts, requested by the
   supervisor); NFR-SEC-01, NFR-SEC-03, NFR-RES-01, NFR-COST-01; ADR-001, ADR-006, ADR-018
 
@@ -121,7 +121,11 @@ stays the system of record.
      the service pulls for every socket in the room.
 7. **Feature flag.** `LIVE_ROOMS_ENABLED`, off by default, is reported by `/api/features/`.
    `demo.ps1 -Profile live` starts the service and passes its port to the relay.
-8. **Fallback.** If the service cannot run, option (c) is the documented fallback. It needs no new
+8. **Laptop side (Phase 3).** The laptop runs the same app as a static web export
+   (`npx expo export --platform web`), served on 127.0.0.1:8085 by `scripts/serve-web.mjs` (Node
+   built-ins, localhost only), not Metro. It calls the API and `/live/ws` through the relay on
+   127.0.0.1:8000; `demo.ps1 -Profile live` adds the page's origin to CORS for that run only.
+9. **Fallback.** If the service cannot run, option (c) is the documented fallback. It needs no new
    process, and its measured latency also meets NFR-PERF-05.
 
 ## Consequences

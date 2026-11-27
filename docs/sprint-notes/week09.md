@@ -450,3 +450,34 @@ Factual record of work, decisions and problems. Recorded 23 Nov 2026.
 - Latency against Supabase is still unmeasured (L-56).
 - App screens, QR scanning, push-to-talk UI, typing display, device TTS and the web build are
   Phase 3.
+
+## Live rooms, Workstream B Phase 3: app screens and the laptop page (26–27 Nov 2026)
+
+### Decisions recorded
+- Phase 3 plan approved with four defaults:
+  1. QR codes drawn with `qrcode-generator` 2.0.4 (MIT, pure JS) and react-native-svg;
+  2. the laptop page is served by a small Node script on 127.0.0.1:8085;
+  3. push-to-talk on the laptop only if the browser microphone works (L-63);
+  4. messages and typing over the WebSocket, everything else over HTTP.
+- 27 Nov: no separate supervisor sign-off (requirements v0.18 baseline); testing on Android only.
+
+### Built
+- Screens `live/index` (start or join, QR scanner on the phone), `live/[id]` (waiting room with
+  code and QR, consent card, conversation) and `live/summary/[id]`; "Talk live" on Learn when
+  `live_rooms` is on; "Live session" on the tutor dashboard.
+- `lib/live-room.ts` (ordering, duplicates, outbox, codes, hint timing) and `lib/live-socket.ts`
+  (token in the first frame, reconnect with backoff and `after=<last seq>`).
+- `scripts/serve-web.mjs` maps routes to Expo's static export files, including `(tabs)` groups and
+  `[id]` routes; `demo.ps1 -Profile live` rebuilds the export when the app changed, starts the
+  page, adds its origin to CORS for the API window and opens one browser window.
+
+### Measurements
+- jest 188/188 (14 new); `npx tsc --noEmit` clean; `scripts/test/serve-web.test.mjs` 3/3.
+- The web export built (exit 0) with the live routes. In the browser pane the page loaded from
+  127.0.0.1:8085, `/api/health/` answered through the relay, and the realtime service refused a
+  fake token with close code 4001.
+
+### Problems and open points
+- Free RAM was 0.6 GB during the build (other programs); the export still completed.
+- Signing in on the laptop page sends the password to Supabase, so the developer signs in; the
+  hands-on test (TC-LIVE-01..06) with the laptop page and the Android phone is still to run.

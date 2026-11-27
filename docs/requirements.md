@@ -143,7 +143,7 @@ off and explains a denied camera permission.
 | FR-AR-04 | **What's this?** *(Added 23 Nov, ADR-017.)* Tapping any spot of the preview, or the button, asks Lotl what the object is, including objects the detector cannot box (tablet, earphones, stage). | Could | A fresh snapshot and a normalised crop go to CLIP on the laptop; the best three mapped concepts come back with the caller's card states and English terms, shown as the word plus "or maybe" alternatives; the best match counts as seen for the hunt; the frame is never stored; 400 for a bad crop, 413 over 500 KB, 429 over the rate, 503 when off. Laptop spike: top-1 8/10 and top-3 10/10 on the developer's photos, p50 ≈ 0.25–0.3 s. | 2.5 (multimodal input) |
 | FR-AR-03 | **Say it to catch it.** A tag's word is hidden; the learner says it; the existing ASR and the pack's FR-VOICE-03 scoring mark it, then the word is revealed. | Could | Offered for Japanese (kana-normalised CER) and Mandarin (toneless-pinyin CER), with the pack's ASR language passed to the service; other languages get 400 and the mic is hidden; stored as a voice attempt of kind `ar` with per-stage latency; removed by "Delete voice data". | 2.5.7 |
 
-### Live rooms *(added 25 Nov, requested by the supervisor; ADR-020, Q17)*
+### Live rooms *(added 25 Nov, requested by the supervisor; ADR-020)*
 
 Two signed-in learners talk live in the language they are learning, one on the laptop (the web
 build in a browser) and one on the phone (Expo Go). Lotl facilitates and is not a third speaker:
