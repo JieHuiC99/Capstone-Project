@@ -96,5 +96,5 @@ are in [test-cases.md](test-cases.md).
 | NFR-USAB-01 | Whole app | UAT (SUS); `eval/sus_summary.py` | Not started | Scoring script ready (t-interval, benchmarks 70.09 / 73.62); awaits UAT |
 | NFR-COST-01 | Cross-cutting | Component/cost inventory in ADRs | In progress | Inventory of every component, licence and free-tier quota in `docs/cost-inventory.md` (10 Nov): no paid or usage-capped product dependency; Supabase pause after 7 idle days and GitHub Actions minutes noted. Supervisor review pending |
 | NFR-COMPAT-01 | Mobile | TC-M1-01 | In progress | Phone run 10 Nov on Android, Expo Go SDK 58: all main screens reached the API over Wi-Fi (TC-M1-01 pass) |
-| NFR-COMPAT-02 | Mobile | Must flows in Expo Go on iOS | Not started | Needs an iPhone (developer to arrange, M7); otherwise reported as not verified |
+| NFR-COMPAT-02 | Mobile | Must flows in Expo Go on iOS | Descoped | 27 Nov: Won't for this project, as no iOS device is available (requirements v0.18, L-61); reported as not verified |
 | NFR-MAINT-01 | Backend | `test_NFR_MAINT_01_django_system_check_passes`, `test_NFR_MAINT_01_tests_use_isolated_database`; CI workflow | In progress | 2/2 smoke tests pass locally (14 Oct 2026); CI configured on every push |

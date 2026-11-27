@@ -1,8 +1,8 @@
 # Requirements Baseline
 
-> **Status: DRAFT v0.17 (25 Nov 2026). Not yet agreed with the supervisor.**
-> This is the list that Verification & Validation is measured against. Once
-> agreed, changes are recorded in the change log at the bottom.
+> **Status: Baseline v0.18 (27 Nov 2026).** The developer decided that no separate supervisor
+> sign-off of this list is needed. This is the list that Verification & Validation is measured
+> against; changes are recorded in the change log at the bottom.
 
 **Priorities (MoSCoW):** **Must**: required for the prototype to meet
 Objectives 2–3. **Should**: important; built if the schedule holds.
@@ -181,10 +181,16 @@ transcript. Off by default (`LIVE_ROOMS_ENABLED`); every live endpoint is 404 wh
 | NFR-RES-01 | The prototype fits the laptop's 7.7 GB of RAM. *(Added 23 Nov by the developer, Workstream R, ADR-018.)* | Should | Speech and vision models load on first use and unload after an idle timeout (`ASR_IDLE_MIN`, `VISION_IDLE_MIN`, default 5 min), returning their memory (unit tests with a fake clock); each `demo.ps1` profile's per-component private memory is reported with `scripts/ram-report.ps1` in `eval/results/ram_profile.csv`; with the demo checklist applied, at least 1 GB stays free during a voice turn in the `core` profile; each later workstream adds at most 300 MB at rest or replaces a loaded component. | 3.7.3 |
 | NFR-COST-01 | Zero recurring cost. | Must | Every component is free/open-source and runs without a paid plan or usage-capped service (see Q4). | Table 3.2 |
 | NFR-COMPAT-01 | Runs on a mid-range Android phone. | Must | All Must requirements pass on a named Android device (model and OS version recorded in the test log). | 3.7.3 |
-| NFR-COMPAT-02 | iOS build verified. | Could | The Must flows run on an iOS device through Expo Go. | 1.5.4 |
+| NFR-COMPAT-02 | iOS build verified. *(Won't, 27 Nov: no iOS device is available.)* | Won't (this project) | The Must flows run on an iOS device through Expo Go. Not tested: the app is built with Expo/React Native, which targets iOS from the same code, but no iPhone or Mac is available, so iOS support is not claimed (L-61); future work. | 1.5.4 |
 | NFR-MAINT-01 | Automated quality checks. | Must | CI runs lint and tests on every push and `main` stays green; tests are named after requirement IDs. | 3.3.3 |
 
 ## Open questions for the supervisor
+
+> **Closed 27 Nov 2026.** The developer decided that these questions do not need supervisor
+> sign-off; each is settled by the decision recorded in the ADRs and the change log
+> (Q8: NFR-COMPAT-02 is Won't, as there is no iOS device). Whether the UAT needs
+> institutional ethics clearance (Q2) is a university procedure, not a requirements question,
+> and is still to be confirmed before the UAT.
 
 1. **Must list.** Do you agree with this baseline? In particular, **FR-RP-01 (roleplay) is
    proposed as Must** because the UAT tasks (3.7.4) and the main mitigation for
@@ -248,6 +254,7 @@ transcript. Off by default (`LIVE_ROOMS_ENABLED`); every live endpoint is 404 wh
 |---|---|---|
 | 0.1 | 14 Oct 2026 | First draft from the CP1 proposal and the kickoff seed list. |
 | 0.2 | 28 Oct 2026 | FR-AUTH-01 reset uses an emailed code; questions 10 (UAT email) and 11 (ADR-003 stack changes) added. |
+| 0.18 | 27 Nov 2026 | No separate supervisor sign-off needed (developer decision); the list is now the baseline and the open questions are closed (ethics clearance for the UAT still to be confirmed). NFR-COMPAT-02 (iOS) set to Won't: no iOS device is available (L-61). |
 | 0.17 | 25 Nov 2026 | Added Should requirements FR-LIVE-01..04 (live rooms: codes and QR, live text and push-to-talk voice, Lotl as facilitator, tutor mode), NFR-PERF-05 (live delivery latency) and NFR-PRIV-03 (live-room consent, deletion and retention), requested by the supervisor; ADR-020; question Q17. Backend and realtime service built (Phase 2); app screens follow. |
 | 0.16 | 23 Nov 2026 | Added Should requirements FR-CHAT-06 (curriculum inventory), FR-CHAT-07 (level-constrained replies on every AI surface), FR-CHAT-08 (certificate-tuned model with fallback) and NFR-EVAL-03 (ablation of level control), requested by the supervisor ("an AI trained on the certificate"); ADR-019. HSK lists use HSK 3.0 (2026 syllabus); English targets Cambridge A2 Key, not IELTS. |
 | 0.15 | 23 Nov 2026 | Added NFR-RES-01 (RAM budget, Should), added by the developer for Workstream R; ADR-018. Speech and vision models now load lazily and unload when idle; one speech recogniser serves every language; Ollama gets a fixed 2048-token context; `demo.ps1` gains profiles and a free-RAM pre-flight. |
