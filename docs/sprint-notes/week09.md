@@ -481,3 +481,28 @@ Factual record of work, decisions and problems. Recorded 23 Nov 2026.
 - Free RAM was 0.6 GB during the build (other programs); the export still completed.
 - Signing in on the laptop page sends the password to Supabase, so the developer signs in; the
   hands-on test (TC-LIVE-01..06) with the laptop page and the Android phone is still to run.
+
+## Live rooms, Workstream B Phase 4: latency study tooling (27 Nov 2026)
+
+### Decisions recorded
+- Phase 4 plan approved: round trips timed on one device (the clocks are not shared), as in the
+  Phase 1 spike; voice to the partner = end of recording to text back + the message one-way p50
+  of the same session, reported as an estimate.
+
+### Built
+- Measure mode in the live room (`?measure=1` or a long press on the topic card): the device that
+  taps Measure sends 5 warm-up and 50 numbered pings, 1.5 s apart; the partner, also in measure
+  mode, answers each live ping automatically (never pings replayed from history).
+- Table `live_latency_runs` (timings, counts, path label and device only) and
+  `POST /api/live/rooms/<id>/latency/` (members only).
+- Push-to-talk turns report `client_total_ms` with the existing voice-attempt endpoint.
+- `eval/live_latency.py` writes `eval/results/live_latency.csv` (n, p50, p90, max, losses, the
+  database used).
+
+### Measurements
+- pytest 747 passed, 5 skipped; jest 195/195; tsc clean. The script runs and finds no data yet.
+
+### Problems and open points
+- The run needs the developer signed in on the laptop page and on the Android phone (TC-LIVE-07).
+- `backend/.env` points at the local SQLite demo database, so a run now measures SQLite, not
+  Supabase (L-56); the CSV records which.

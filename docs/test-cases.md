@@ -85,6 +85,7 @@ behaviour) are marked *not observed*; re-run them while watching the screen.
 | TC-LIVE-04 | Live rooms | FR-LIVE-03 | Room on the topic たべもの | 1. Stay silent for 20 s 2. Send わたしは がくせいだです。 3. Tap a word 4. End the room, accept one suggested word | 1: a hint for that person only; 2: feedback on the author's screen only; 3: card added; 4: a summary per person; only the accepted word becomes a card | | | |
 | TC-LIVE-05 | Live rooms | FR-LIVE-04 | A tutor linked with progress shared and weak points off | 1. Tutor: open a tutor room for the learner 2. Learner joins 3. Tutor opens the panel 4. Learner revokes the link | 3: progress shown, weak points not; 4: the panel is gone (404) | | | |
 | TC-LIVE-06 | Live rooms | NFR-PRIV-03 | After TC-LIVE-02 | 1. In a new room, join but do not consent; try to send 2. Phone: Profile, Delete voice data 3. Laptop: reopen the transcript | 1: sending is refused until both agree; 3: the phone's spoken messages are blank, typed ones stay | | | |
+| TC-LIVE-07 | Live rooms | NFR-PERF-05 | Room from TC-LIVE-01 on the home Wi-Fi; laptop on mains power; both screens on | 1. Long-press the topic card on both devices (Measure mode) 2. Laptop: Measure delay; keep both screens open for 1.5 minutes 3. Phone: 20 push-to-talk turns 4. `python eval/live_latency.py` | 2: "Round trip p50 … saved", at least 50 answered; 4: `eval/results/live_latency.csv` with message and voice rows and the database used | | | |
 
 
 **Observed but not yet covered by a rule (FR-CHAT-02, L-16):** in the 10 Nov chat, こんばんわ
