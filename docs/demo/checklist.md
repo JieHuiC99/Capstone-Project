@@ -54,9 +54,10 @@ The figures are in `eval/results/ram_profile.csv` and `docs/sprint-notes/week09.
   their demo account.
 - **Keep the laptop plugged in, awake and online** for the whole session. Set Windows sleep to "Never" on mains
   power. The link stops when the demo stops and is new on every start.
-- **What evaluators can use:** the web app and live rooms (WebSocket), from any network. Voice recording and
-  camera AR uploads in the browser are not fixed yet (Phase 2, L-63). Processing stays on this laptop.
-  Cloudflare only relays the encrypted traffic.
+- **What evaluators can use:** the web app and live rooms from any network. Voice (the browser records WAV)
+  and camera AR (webcam) are built for the browser but not yet confirmed with a real microphone and
+  webcam: try one of each yourself before a session. The browser asks for microphone and camera
+  permission. Reminders are phone-only. Processing stays on this laptop. Cloudflare only relays the encrypted traffic.
 - **Check before sending:** open `<link>/api/health/` on your phone with Wi-Fi off. It should say `ok`.
 
 ## After

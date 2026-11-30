@@ -14,7 +14,10 @@ describe("NFR_ACCESS_01 API base URL", () => {
 
   it("refuses same-origin on the phone, which has no page origin", () => {
     expect(() => resolveApiBaseUrl(SAME_ORIGIN, "android", undefined)).toThrow(/web build/);
-    expect(() => resolveApiBaseUrl(SAME_ORIGIN, "web", undefined)).toThrow(/web build/);
+  });
+
+  it("gives an empty base while the static export pre-renders pages (no page yet)", () => {
+    expect(resolveApiBaseUrl(SAME_ORIGIN, "web", undefined)).toBe("");
   });
 
   it("keeps an explicit URL as before, without a trailing slash", () => {

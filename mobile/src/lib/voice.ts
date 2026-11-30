@@ -1,9 +1,9 @@
-import { File } from "expo-file-system";
 import { Platform } from "react-native";
 
 import { accessToken, apiFetch } from "./api";
 import type { TurnResult } from "./chat";
 import { config } from "./config";
+import { audioFileName, filePart } from "./upload";
 
 /** Spoken turns wait on ASR, the dialogue model and TTS; a cold start can be slow. */
 const VOICE_TIMEOUT_MS = 90_000;
@@ -48,11 +48,14 @@ export function deviceInfo(): Record<string, string | number> {
   };
 }
 
-export function recordingForm(uri: string, extra: Record<string, string> = {}): FormData {
+/** A recording as multipart form data: m4a from the phone, WAV from the web recorder (ADR-022). */
+export async function recordingForm(
+  uri: string,
+  extra: Record<string, string> = {},
+): Promise<FormData> {
   const form = new FormData();
-  // Expo's fetch (the global fetch since SDK 54) rejects React Native's { uri, name, type }
-  // descriptor ("Unsupported FormDataPart implementation"); expo-file-system's File is a Blob.
-  form.append("audio", new File(uri), "recording.m4a");
+  const audio = await filePart(uri);
+  form.append("audio", audio, audioFileName(audio.type));
   form.append("device", JSON.stringify(deviceInfo()));
   for (const [key, value] of Object.entries(extra)) form.append(key, value);
   return form;
@@ -62,10 +65,14 @@ export function recordingForm(uri: string, extra: Record<string, string> = {}): 
 export const listSentences = () => apiFetch<PracticeSentence[]>("/api/voice/sentences/");
 
 /** FR-VOICE-01/03: score a recording of a practice sentence. */
-export const practise = (sentenceId: number, uri: string, mode: "practice" | "shadowing" = "practice") =>
+export const practise = async (
+  sentenceId: number,
+  uri: string,
+  mode: "practice" | "shadowing" = "practice",
+) =>
   apiFetch<PracticeResult>("/api/voice/practice/", {
     method: "POST",
-    body: recordingForm(uri, { sentence_id: String(sentenceId), mode }),
+    body: await recordingForm(uri, { sentence_id: String(sentenceId), mode }),
     timeoutMs: VOICE_TIMEOUT_MS,
   });
 
@@ -79,10 +86,10 @@ export const listen = (sentenceId: number, answer: string) =>
   });
 
 /** FR-VOICE-01/02: send a spoken message to a chat or roleplay. */
-export const speakTurn = (conversationId: number, uri: string) =>
+export const speakTurn = async (conversationId: number, uri: string) =>
   apiFetch<VoiceTurnResult>(`/api/conversations/${conversationId}/voice/`, {
     method: "POST",
-    body: recordingForm(uri),
+    body: await recordingForm(uri),
     timeoutMs: VOICE_TIMEOUT_MS,
   });
 
@@ -93,9 +100,20 @@ export const reportTiming = (attemptId: number, clientTotalMs: number) =>
     body: JSON.stringify({ client_total_ms: Math.round(clientTotalMs), device: deviceInfo() }),
   });
 
-/** An authenticated audio source for expo-audio (it supports request headers). */
+/**
+ * An authenticated audio source. expo-audio on the phone sends request headers; a browser's
+ * audio element cannot, so the web build fetches the audio with the token and plays it from an
+ * object URL (released by useApiAudio).
+ */
 export async function authedAudio(path: string) {
   const token = await accessToken();
+  if (Platform.OS === "web") {
+    const response = await fetch(`${config.apiBaseUrl}${path}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    });
+    if (!response.ok) throw new Error(`Audio could not be loaded (${response.status}).`);
+    return { uri: URL.createObjectURL(await response.blob()) };
+  }
   return {
     uri: `${config.apiBaseUrl}${path}`,
     headers: token ? { Authorization: `Bearer ${token}` } : undefined,

@@ -9,16 +9,22 @@ import { Platform } from "react-native";
  */
 const CHANNEL_ID = "review-reminders";
 
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowBanner: true,
-    shouldShowList: true,
-    shouldPlaySound: false,
-    shouldSetBadge: false,
-  }),
-});
+/** Browsers have no scheduled local notifications in Expo; the web build skips reminders. */
+const SUPPORTED = Platform.OS !== "web";
+
+if (SUPPORTED) {
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowBanner: true,
+      shouldShowList: true,
+      shouldPlaySound: false,
+      shouldSetBadge: false,
+    }),
+  });
+}
 
 async function ensurePermission(): Promise<boolean> {
+  if (!SUPPORTED) return false;
   if (Platform.OS === "android") {
     // Android 13+ shows the permission prompt only once a channel exists.
     await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
@@ -51,6 +57,7 @@ export async function scheduleReviewReminder(options: {
   dueCount: number;
   nextDue: string | null;
 }): Promise<Date | null> {
+  if (!SUPPORTED) return null;
   await Notifications.cancelAllScheduledNotificationsAsync();
   if (!options.enabled || !options.time) return null;
   const now = new Date();

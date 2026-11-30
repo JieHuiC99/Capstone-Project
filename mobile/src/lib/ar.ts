@@ -4,9 +4,11 @@
  */
 import * as Crypto from "expo-crypto";
 import { File } from "expo-file-system";
+import { Platform } from "react-native";
 
 import { apiFetch } from "./api";
 import type { Box } from "./ar-geometry";
+import { audioFileName, filePart, releaseUri } from "./upload";
 import { deviceInfo, type WordFeedback } from "./voice";
 
 const FRAME_TIMEOUT_MS = 8_000;
@@ -87,6 +89,7 @@ export type SayResult = {
 
 /** Delete the snapshot from the phone's cache; it is never kept (NFR-PRIV-02). */
 export function discardSnapshot(uri: string) {
+  if (Platform.OS === "web") return releaseUri(uri); // browser snapshots live in memory only
   try {
     const file = new File(uri);
     if (file.exists) file.delete();
@@ -101,7 +104,7 @@ export function discardSnapshot(uri: string) {
  */
 export async function detectFrame(uri: string, previous?: { frameId: number; clientMs: number }) {
   const form = new FormData();
-  form.append("frame", new File(uri), "frame.jpg");
+  form.append("frame", await filePart(uri), "frame.jpg");
   form.append("device", JSON.stringify(deviceInfo()));
   if (previous) {
     form.append("previous_frame_id", String(previous.frameId));
@@ -121,7 +124,7 @@ export async function detectFrame(uri: string, previous?: { frameId: number; cli
 /** FR-AR-04: ask what the object in `crop` is (CLIP on the laptop; first call loads it). */
 export async function identifyFrame(uri: string, crop: Crop | null) {
   const form = new FormData();
-  form.append("frame", new File(uri), "frame.jpg");
+  form.append("frame", await filePart(uri), "frame.jpg");
   form.append("device", JSON.stringify(deviceInfo()));
   if (crop) for (const [k, v] of Object.entries(crop)) form.append(k, v.toFixed(4));
   try {
@@ -154,9 +157,10 @@ export const sendHuntResult = (cardId: number, outcome: HuntOutcome) =>
   });
 
 /** FR-AR-03: score the learner saying a hidden word. */
-export function sayIt(itemId: number, uri: string) {
+export async function sayIt(itemId: number, uri: string) {
   const form = new FormData();
-  form.append("audio", new File(uri), "recording.m4a");
+  const audio = await filePart(uri);
+  form.append("audio", audio, audioFileName(audio.type));
   form.append("device", JSON.stringify(deviceInfo()));
   return apiFetch<SayResult>(`/api/ar/say/${itemId}/`, {
     method: "POST",

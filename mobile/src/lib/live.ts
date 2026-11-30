@@ -1,10 +1,8 @@
 /** Live rooms (FR-LIVE-01..04, ADR-020): REST calls to Django. Messages go over live-socket.ts. */
-import { Platform } from "react-native";
-
 import { apiFetch } from "./api";
 import type { Finding } from "./chat";
 import { config } from "./config";
-import { deviceInfo, recordingForm } from "./voice";
+import { recordingForm } from "./voice";
 
 export type TopicCard = {
   kind: "topic" | "roleplay";
@@ -104,25 +102,12 @@ export const tutorPanel =(id: number) => apiFetch<Record<string, unknown>>(`/api
 
 /** Push-to-talk: the server recognises the recording in the room's language (FR-LIVE-02). */
 export async function sendVoice(id: number, uri: string, clientMsgId: string) {
-  const body =
-    Platform.OS === "web"
-      ? await webRecordingForm(uri, clientMsgId)
-      : recordingForm(uri, { client_msg_id: clientMsgId });
+  const body = await recordingForm(uri, { client_msg_id: clientMsgId }); // WAV on web (ADR-022)
   return apiFetch<{ message: LiveMessage; attempt: { id: number } | null }>(`/api/live/rooms/${id}/voice/`, {
     method: "POST",
     body,
     timeoutMs: VOICE_TIMEOUT_MS,
   });
-}
-
-/** In a browser the recorder gives a blob: URL; upload its bytes. */
-async function webRecordingForm(uri: string, clientMsgId: string): Promise<FormData> {
-  const blob = await (await fetch(uri)).blob();
-  const form = new FormData();
-  form.append("audio", blob, blob.type.includes("webm") ? "recording.webm" : "recording.m4a");
-  form.append("device", JSON.stringify(deviceInfo()));
-  form.append("client_msg_id", clientMsgId);
-  return form;
 }
 
 /** The realtime endpoint behind the relay: same host as the API (ADR-020). */

@@ -12,11 +12,14 @@ export function resolveApiBaseUrl(
   origin: string | undefined,
 ): string {
   if (value === SAME_ORIGIN) {
-    if (platform !== "web" || !origin) {
+    if (platform !== "web") {
       throw new Error(
         "EXPO_PUBLIC_API_BASE_URL=same-origin works only in the web build; set a URL for the phone app.",
       );
     }
+    // The static export pre-renders pages in Node, where there is no page yet. Pre-rendered HTML
+    // makes no API calls; in the browser this module runs again and finds the real origin.
+    if (!origin) return "";
     return origin.replace(/\/+$/, "");
   }
   return value.replace(/\/+$/, "");

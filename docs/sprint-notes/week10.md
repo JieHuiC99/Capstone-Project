@@ -34,3 +34,29 @@
   - TC-ACCESS-01 from the phone on mobile data, with a fresh same-origin web build;
   - web parity for voice, AR uploads and audio playback (Phase 2);
   - the APK (Phase 4).
+
+## Web parity for voice and AR (Phase 2), 30 Nov 2026
+
+- **Problem:** in the browser, uploads used expo-file-system's `File`, which does not exist on web, and the
+  browser recorded WebM/Opus, which the speech service cannot decode (L-63).
+- **Built:**
+  - `hooks/use-voice-recorder.web.ts`: same interface as the phone hook. It records through an AudioWorklet,
+    resamples to 16 kHz and encodes 16-bit PCM WAV (`lib/wav.ts`). Metro picks it up automatically for web, so
+    practice, shadowing, voice chat, live rooms and AR "say it" need no screen changes.
+  - `lib/upload.ts`: one upload helper (a `File` on the phone, `fetch(blob:/data:)` in the browser), used by
+    voice, live rooms and AR frames.
+  - Authenticated reply audio on web: fetched with the token, played from an object URL, released when the
+    next clip replaces it.
+  - Reminders are skipped on web, where there are no local notifications.
+  - Static pre-render: the `same-origin` API base is empty while Expo pre-renders pages in Node.
+- **Measured and checked:**
+  - A WAV built by the compiled `wav.ts` from synthetic clip s1 (22.05 kHz → 48 kHz → 16 kHz) gave the same
+    transcript as the original through `/decode` and `/transcribe` (私は毎日学校に行きます。).
+  - The same-origin web export built with no errors and loaded on the sign-in page with no console errors,
+    centred at 1440 px wide.
+  - jest 214/214, `tsc` clean.
+- **Not yet tested (needs the developer's sign-in):**
+  - a browser voice turn with a real microphone;
+  - AR on a webcam;
+  - reply audio playback;
+  - the signed-in layout on a wide screen.
