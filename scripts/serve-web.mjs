@@ -86,9 +86,10 @@ function match(dir, segments) {
   return null;
 }
 
-export function createWebServer({ root, port = 8085, host = "127.0.0.1" }) {
+/** A request handler that serves the export in `root` (used here and by api-relay.mjs). */
+export function webHandler(root) {
   const base = resolve(root);
-  const server = createServer((req, res) => {
+  return (req, res) => {
     if (req.method !== "GET" && req.method !== "HEAD") {
       res.writeHead(405).end();
       return;
@@ -105,7 +106,11 @@ export function createWebServer({ root, port = 8085, host = "127.0.0.1" }) {
       "Cache-Control": target.includes(`${sep}_expo${sep}`) ? "public, max-age=31536000, immutable" : "no-cache",
     });
     res.end(req.method === "HEAD" ? undefined : readFileSync(target));
-  });
+  };
+}
+
+export function createWebServer({ root, port = 8085, host = "127.0.0.1" }) {
+  const server = createServer(webHandler(root));
   return new Promise((ok) => server.listen(port, host, () => ok(server)));
 }
 

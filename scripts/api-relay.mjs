@@ -8,10 +8,18 @@
 // WebSocket upgrades (live rooms, FR-LIVE-02) on /live/ws are forwarded byte for byte to
 // the realtime service on 127.0.0.1:<realtimePort> when one is given; otherwise refused.
 //
+// One-origin mode (hosted evaluator demo, ADR-022): with a web root, the relay is the only
+// public port. /api/ and /admin/ go to Django, /static/ is served from Django's collected
+// static files, /live/ws goes to realtime, and every other GET is the app's static web export.
+// Without a web root, every request goes to Django exactly as before.
+//
 // Usage: node scripts/api-relay.mjs [listenPort=8000] [djangoPort=8001] [realtimePort]
+//   env RELAY_HOST (default 0.0.0.0), RELAY_WEB_ROOT (mobile/dist), RELAY_STATIC_ROOT
 import http from "node:http";
 import net from "node:net";
 import { pathToFileURL } from "node:url";
+
+import { webHandler } from "./serve-web.mjs";
 
 const UPSTREAM_HOST = "127.0.0.1";
 export const WS_PATH = "/live/ws";
@@ -25,8 +33,19 @@ function refuse(socket, status, reason) {
   socket.end(`HTTP/1.1 ${status} ${reason}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`);
 }
 
-export function createRelay({ djangoPort, realtimePort = null, quiet = false }) {
+/** Paths that belong to Django when the relay also serves the web app. */
+export const isDjangoPath = (path) => path.startsWith("/api/") || path.startsWith("/admin");
+
+export function createRelay({
+  djangoPort,
+  realtimePort = null,
+  webRoot = null,
+  staticRoot = null,
+  quiet = false,
+}) {
   const log = quiet ? () => {} : logLine;
+  const web = webRoot ? webHandler(webRoot) : null;
+  const djangoStatic = staticRoot ? webHandler(staticRoot) : null;
 
   const server = http.createServer((req, res) => {
     // One line per request (method, path without query, status, time). No headers, tokens or bodies.
@@ -36,6 +55,13 @@ export function createRelay({ djangoPort, realtimePort = null, quiet = false }) 
     res.on("close", () => {
       if (!res.writableFinished) log(req.method, path, "aborted (connection closed early)", started);
     });
+    if (web && !isDjangoPath(path)) {
+      if (djangoStatic && path.startsWith("/static/")) {
+        req.url = req.url.slice("/static".length) || "/";
+        return djangoStatic(req, res);
+      }
+      return web(req, res);
+    }
     const upstream = http.request(
       {
         host: UPSTREAM_HOST,
@@ -100,10 +126,14 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const listenPort = Number(process.argv[2] ?? 8000);
   const djangoPort = Number(process.argv[3] ?? 8001);
   const realtimePort = process.argv[4] ? Number(process.argv[4]) : null;
-  createRelay({ djangoPort, realtimePort }).listen(listenPort, "0.0.0.0", () => {
+  const host = process.env.RELAY_HOST || "0.0.0.0";
+  const webRoot = process.env.RELAY_WEB_ROOT || null;
+  const staticRoot = process.env.RELAY_STATIC_ROOT || null;
+  createRelay({ djangoPort, realtimePort, webRoot, staticRoot }).listen(listenPort, host, () => {
     const ws = realtimePort ? `; ${WS_PATH} -> ${UPSTREAM_HOST}:${realtimePort}` : "";
+    const site = webRoot ? `; web app from ${webRoot}` : "";
     console.log(
-      `API relay: phone -> http://0.0.0.0:${listenPort} -> Django ${UPSTREAM_HOST}:${djangoPort}${ws}`,
+      `API relay: http://${host}:${listenPort} -> Django ${UPSTREAM_HOST}:${djangoPort}${ws}${site}`,
     );
   });
 }

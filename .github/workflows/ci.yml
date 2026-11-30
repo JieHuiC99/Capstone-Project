@@ -142,7 +142,7 @@ jobs:
           node-version: "24"
 
       - name: Tests (node --test)
-        run: node --test scripts/test/api-relay.test.mjs scripts/test/serve-web.test.mjs
+        run: node --test scripts/test/api-relay.test.mjs scripts/test/serve-web.test.mjs scripts/test/relay-one-origin.test.mjs
 
   realtime-service:
     name: Realtime service (Node tests, pure JS)

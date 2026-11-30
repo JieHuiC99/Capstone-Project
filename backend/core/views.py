@@ -14,7 +14,10 @@ logger = logging.getLogger(__name__)
 def health(request):
     """Public liveness check: is the API up, and can it reach its database?"""
     try:
-        connection.ensure_connection()
+        # A real query, not just a connection: the hosted demo's weekly ping (ADR-022) must
+        # count as database activity so the free Supabase project is not paused.
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
     except DatabaseError:
         logger.exception("Health check could not connect to the database.")
         return Response({"status": "degraded", "database": "unavailable"}, status=503)

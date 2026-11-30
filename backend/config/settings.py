@@ -247,6 +247,13 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
 
+# Hosted evaluator demo (ADR-022): the app is served over HTTPS by the host's proxy, which
+# forwards plain HTTP to the container. Off by default, so the laptop setup is unchanged.
+CSRF_TRUSTED_ORIGINS = env.list("DJANGO_CSRF_TRUSTED_ORIGINS", default=[])
+if env.bool("DJANGO_BEHIND_TLS_PROXY", default=False):
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_HSTS_SECONDS = 86400  # this host only; no subdomains, no preload
+
 # ---------------------------------------------------------------------------
 # Internationalisation and time
 # ---------------------------------------------------------------------------
