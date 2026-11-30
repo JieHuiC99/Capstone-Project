@@ -1,0 +1,6 @@
+date_utc,setup,check,result,n,p50_ms,p90_ms,note
+2026-11-30,laptop+cloudflare quick tunnel (cloudflared 2026.11.2),GET /api/health/,200 database ok,10,89,117,round trip laptop -> Cloudflare edge -> laptop; includes one Supabase SELECT 1
+2026-11-30,laptop+cloudflare quick tunnel (cloudflared 2026.11.2),web routes / /review /chat,200,3,,,static web export served by the relay (one origin)
+2026-11-30,laptop+cloudflare quick tunnel (cloudflared 2026.11.2),GET /api/me/ without token,401,1,,,authentication still required
+2026-11-30,laptop+cloudflare quick tunnel (cloudflared 2026.11.2),HTTPS detected by Django,HSTS max-age=86400 returned,1,,,DJANGO_BEHIND_TLS_PROXY with X-Forwarded-Proto
+2026-11-30,laptop+cloudflare quick tunnel (cloudflared 2026.11.2),WebSocket /live/ws,open; fake token refused (auth_failed),1,,,realtime service reached through the tunnel

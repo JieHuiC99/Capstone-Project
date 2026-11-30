@@ -47,6 +47,18 @@ The figures are in `eval/results/ram_profile.csv` and `docs/sprint-notes/week09.
   served from 127.0.0.1) rather than the Metro web dev server. Metro already holds about
   670 MB for the phone.
 
+## Remote evaluators: public link (ADR-022, L-64)
+
+- **Start the demo with a public link:** `.\scripts\demo.ps1 -Profile live -Tunnel` (or `-Tunnel` with no profile to
+  include camera AR, which needs more RAM). The link is printed at the end and is already on the clipboard; send it to the evaluator with
+  their demo account.
+- **Keep the laptop plugged in, awake and online** for the whole session. Set Windows sleep to "Never" on mains
+  power. The link stops when the demo stops and is new on every start.
+- **What evaluators can use:** the web app and live rooms (WebSocket), from any network. Voice recording and
+  camera AR uploads in the browser are not fixed yet (Phase 2, L-63). Processing stays on this laptop.
+  Cloudflare only relays the encrypted traffic.
+- **Check before sending:** open `<link>/api/health/` on your phone with Wi-Fi off. It should say `ok`.
+
 ## After
 
 - Close the demo windows. Ollama frees the model 30 minutes after the last turn. The speech and

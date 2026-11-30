@@ -241,6 +241,37 @@ inbound rule from its installation, as does Expo, which also runs on Node.
 If Windows ever shows an "Allow access?" prompt for this project, choose **Cancel**:
 nothing in the project should listen on the network except Node.
 
+## Share with evaluators: public link (ADR-022)
+
+Lecturers and examiners can use Lotl from anywhere, through a public HTTPS link. It works in any browser, on
+mobile data too. Run:
+
+```powershell
+.\scripts\demo.ps1 -Profile live -Tunnel
+```
+
+What happens:
+- The relay serves the web app, the API and live rooms on one port.
+- `cloudflared` (a Cloudflare quick tunnel) connects **out** to Cloudflare and gets a link like
+  `https://quiet-river-1234.trycloudflare.com`. Nothing on the laptop's firewall or router changes.
+- The script prints the link and copies it to the clipboard.
+
+Limits (L-64):
+- The link works only while this laptop runs the demo.
+- It changes on every start.
+- Quick tunnels have no uptime guarantee.
+
+Evaluators use demo accounts. The UAT stays on the Wi-Fi setup above.
+
+**One-time setup.** Download `cloudflared-windows-amd64.exe` from Cloudflare's official GitHub releases
+(`github.com/cloudflare/cloudflared/releases`) and save it as `%LOCALAPPDATA%\Programs\cloudflared\cloudflared.exe`.
+It is signed by Cloudflare, so Smart App Control allows it. Check it with
+`Get-AuthenticodeSignature`.
+
+The web build calls whatever address it was opened on (`EXPO_PUBLIC_API_BASE_URL=same-origin`), so
+one build works on every link. If a free Linux server becomes available, `deploy/server/` runs
+the same app there with a fixed link.
+
 ## Web (secondary target)
 
 The product is the mobile app; the same code also runs in a browser (react-native-web), which is the

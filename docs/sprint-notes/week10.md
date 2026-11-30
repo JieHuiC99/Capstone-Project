@@ -1,0 +1,36 @@
+# Week 10 (30 Nov – 6 Dec 2026)
+
+## Evaluator access (ADR-022, NFR-ACCESS-01), 30 Nov 2026
+
+- **Goal:** lecturers and examiners can try Lotl through a web link (and later an APK) without the laptop's Wi-Fi
+  or a dev server, with every feature kept and no card or recurring cost.
+- **Hosting attempts:**
+  - Hugging Face Docker Spaces: the new-Space page now says "Gradio and Docker Spaces require a paid plan".
+    Rejected.
+  - Azure for Students: signed in with the Sunway account, the signup answered "You're not eligible for this
+    benefit". Rejected for now (the GitHub Student Developer Pack may reopen it).
+  - Oracle Always Free needs a card; ngrok's free plan has 1 GB and about 20k requests a month and a browser
+    warning page. Neither was used.
+- **Chosen: laptop + Cloudflare quick tunnel.**
+  - `cloudflared` 2026.11.2: the standalone exe from Cloudflare's GitHub release, signature Valid (Cloudflare,
+    Inc.), runs under Smart App Control.
+- **Built:**
+  - `scripts/api-relay.mjs` one-origin mode: `/api` and `/admin` go to Django, `/static/`, `/live/ws` to
+    realtime, everything else to the web export.
+  - Opt-in proxy and HSTS settings; the health check runs `SELECT 1`.
+  - The web build's `same-origin` API address (`mobile/src/lib/api-base-url.ts`).
+  - `demo.ps1 -Tunnel`, which prints and copies the link.
+  - `deploy/server/` (Docker Compose + Caddy) kept ready for a future server.
+- **Measured** through a real tunnel (`eval/results/tunnel_spike.csv`):
+  - health 200, p50 89 / p90 117 ms (n = 10);
+  - web routes 200; `/api/me/` 401 without a token;
+  - HTTPS detected (HSTS returned);
+  - `/live/ws` opened and a fake token was refused.
+- **Tests:**
+  - relay 13/13 (4 new);
+  - backend `test_hosted_demo.py` 3/3;
+  - mobile `api-base-url.test.ts` 3/3.
+- **Still to do:**
+  - TC-ACCESS-01 from the phone on mobile data, with a fresh same-origin web build;
+  - web parity for voice, AR uploads and audio playback (Phase 2);
+  - the APK (Phase 4).
