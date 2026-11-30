@@ -1,0 +1,40 @@
+# Lotl hosted evaluator demo (ADR-022) on one Linux server.
+#   lotl   the whole app (Ollama, Django, speech, vision, live rooms, web export); no published port
+#   caddy  HTTPS with an automatic Let's Encrypt certificate for PUBLIC_HOST, proxying to lotl:8080
+#
+# Run from the project root on the server (deploy/server/push.ps1 does this):
+#   docker compose --env-file /opt/lotl/.env -f deploy/server/compose.yaml up -d --build
+name: lotl
+
+services:
+  lotl:
+    build:
+      context: ../..
+      dockerfile: deploy/server/Dockerfile
+      args:
+        EXPO_PUBLIC_SUPABASE_URL: ${EXPO_PUBLIC_SUPABASE_URL:?set in /opt/lotl/.env}
+        EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY:?set in /opt/lotl/.env}
+        EXPO_PUBLIC_API_BASE_URL: https://${PUBLIC_HOST:?set in /opt/lotl/.env}
+    env_file: /opt/lotl/.env
+    restart: unless-stopped
+    expose:
+      - "8080"
+
+  caddy:
+    image: caddy:2.8.4
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - lotl
+
+volumes:
+  caddy_data:
+  caddy_config:

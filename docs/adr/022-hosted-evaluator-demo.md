@@ -1,6 +1,7 @@
-# ADR-022: Hosted evaluator demo (web URL and APK without the laptop)
+# ADR-022: Evaluator access without a dev setup (web URL and APK)
 
-- **Status:** Proposed (Phase 1: deployment files written; Space not yet built or measured)
+- **Status:** Proposed. Current setup: laptop + Cloudflare quick tunnel. The server deployment files are
+  ready for when a free server is available.
 - **Date:** 2026-11-30
 - **Deciders:** Developer (no separate supervisor sign-off, requirements v0.18)
 - **Related requirements:** NFR-ACCESS-01 (new, Should), NFR-COST-01, NFR-PRIV-01..03,
@@ -8,117 +9,126 @@
 
 ## Context
 
-Every feature currently needs the developer's laptop:
-- Django on 127.0.0.1, Ollama and the WebAssembly speech, vision and live-room services;
+Every feature runs on the developer's laptop:
+- Django on 127.0.0.1;
+- Ollama with Qwen2.5-1.5B;
+- the WebAssembly speech, vision and live-room services;
 - the Node relay on the laptop's Wi-Fi address;
 - Expo Go loading the app through Metro.
 
-So lecturers and examiners can only try Lotl in person, on the same network, while a dev server
-runs. They need two things that work without the laptop:
-- a public **web URL**;
-- an **installable Android app**.
+Lecturers and examiners could therefore only try Lotl in person, on the same network. They need a web
+link and an installable Android app.
 
-Constraints:
-- **Zero recurring cost** (NFR-COST-01), with no card on file.
-- **No native code on the laptop** (Smart App Control, ADR-006).
-- **Every feature kept.**
-- **Privacy:** the UAT consent form, ADR-003 and ADR-005 promise participants that their speech,
-  text and camera snapshots are processed on the researcher's laptop.
+**Constraints:**
+- No card and zero recurring cost (NFR-COST-01).
+- No native code that Smart App Control would block (ADR-006).
+- No firewall or security change on the laptop.
+- Every feature kept.
+- The UAT consent form, ADR-003 and ADR-005 promise participants that their data is processed on
+  the researcher's laptop.
 
-## Options considered
+The dialogue model, speech recognition and CLIP need 2–4 GB of RAM and real CPU. Free web hosts
+(Vercel, Render and similar) offer about 0.5 GB or no long-running server. They can serve the web
+pages but cannot run the models.
 
-| Option | Advantages | Disadvantages |
-|---|---|---|
-| A. Hugging Face Docker Space (CPU basic, free) | 2 vCPU and 16 GB RAM, so the whole backend fits with every model loaded; HTTPS URL; WebSockets; no card | Sleeps after 48 h idle (about 1 min to wake); CPU slower than the laptop; temporary disk |
-| B. Laptop + free tunnel (e.g. Cloudflare) | Fastest; nothing new to host | The laptop must be on and running for every tester |
-| C. Oracle Cloud Always Free VM | 4 ARM cores, 24 GB | Signup needs a credit card; more setup and upkeep |
-| D. Render / Railway / Fly free tiers | Simple | 512 MB RAM or trial credit only: cannot run the dialogue model |
-| E. Vercel for everything | Easy static hosting | Serverless functions cannot run Ollama, the speech services or WebSockets; only the web front end would fit |
+## Options considered (tried in this order, 30 Nov 2026)
 
-For the mobile app:
-
-| Option | Assessment |
+| Option | Result |
 |---|---|
-| Expo Go + Metro | Needs the dev server; OAuth broken (L-24) |
-| EAS Update in Expo Go | Testers still need Expo Go |
-| **APK from EAS Build** | Built in the cloud on a few one-off free builds, because a local Android build needs native tools that Smart App Control may block. A normal app that talks to the Space |
+| A. Hugging Face Docker Space (free CPU, 16 GB) | **Rejected:** Hugging Face now requires a paid PRO plan for Docker and Gradio Spaces (its new-Space page) |
+| B. Azure for Students VM (US$100 credit, no card) | **Rejected:** the signup answered "You're not eligible for this benefit" for the Sunway account. It may reopen through the GitHub Student Developer Pack |
+| C. Oracle Cloud Always Free (4 ARM cores, 24 GB) | Not used: signup needs a credit or debit card |
+| D. GitHub Codespaces (free monthly allowance) | Not chosen: it must be started before each session and stops when idle |
+| E. ngrok free tunnel | Not chosen: 1 GB and about 20k requests a month, plus a warning page for browser visitors |
+| **F. Laptop + Cloudflare quick tunnel** | **Chosen:** free, no account, outgoing connection only |
 
 ## Decision
 
-**A, plus an APK from EAS Build.**
+**F now. The server files stay ready for A or B if a free server becomes available.**
 
-**One Docker Space container.** Its `Dockerfile` and `start.sh` are in `deploy/hf-space/`.
-- **Ollama** and Qwen2.5-1.5B use the ADR-018 settings, kept loaded.
-- **Django** runs under gunicorn: one process with 8 threads, so the in-memory AR state stays
-  consistent.
-- **`services/asr`, `services/vision` and `services/realtime`** are unchanged.
-- **`scripts/api-relay.mjs` is the only public port (7860).** It sends `/api/` and `/admin/` to
-  Django, `/live/ws` to the realtime service, and `/static/` to Django's collected files.
-  Everything else gets the static web export, built from the same Expo code as the phone.
-- Because it is **one origin**, the web app needs no cross-origin setup, and the dev-only CORS of
-  L-62 never applies.
+### The relay serves everything from one origin (done in commit 0ec9b37)
 
-**Deployment:**
-- The manual GitHub workflow `deploy-space.yml` pushes tracked files only.
-- Secrets live only in the Space settings, which the developer types in.
-- `keepalive.yml` pings `/api/health/` weekly. The health check now runs `SELECT 1`, so the free
-  Supabase project is not paused.
+With `RELAY_WEB_ROOT` set, `scripts/api-relay.mjs` sends requests by path:
 
-**Data:**
-- **Evaluators only**, with demo accounts the developer creates.
-- UAT participants keep using the laptop, so the consent form, information sheet and
-  ADR-003/005 statements stay true.
+| Path | Goes to |
+|---|---|
+| `/api/`, `/admin` | Django |
+| `/static/` | Django's collected static files |
+| `/live/ws` | The realtime service |
+| Anything else | The static web export |
 
-**Settings:** the production settings are opt-in through environment variables, so the laptop
-setup is unchanged:
+One link therefore serves the whole app, with no cross-origin setup (L-62).
+
+### Tunnel mode
+
+`demo.ps1 -Tunnel` runs `cloudflared tunnel --url` to the relay.
+- `cloudflared` only makes an outgoing connection, so nothing on the laptop's firewall changes.
+- Each start gives a new `https://*.trycloudflare.com` link.
+- The web build uses its own page origin as the API address, so one export works on every link.
+- The APK keeps a server-address setting that can be pasted or opened from a link.
+- Django accepts `*.trycloudflare.com` hosts only when tunnel mode sets them, along with the HTTPS
+  proxy header.
+
+### Server path (ready, not in use)
+
+`deploy/server/` holds the following, for any Ubuntu server with 4 GB RAM or more:
+- a Dockerfile;
+- `start.sh`;
+- a Docker Compose file with Caddy for automatic HTTPS;
+- `setup-vm.sh`;
+- `push.ps1`, which deploys from the laptop with the built-in `ssh`/`scp` and sends tracked files only.
+
+The production settings are opt-in through environment variables, so the laptop is unaffected:
 - `DJANGO_CSRF_TRUSTED_ORIGINS`;
-- `DJANGO_BEHIND_TLS_PROXY`, which sets `SECURE_PROXY_SSL_HEADER` and a one-day HSTS for this host
-  only.
+- `DJANGO_BEHIND_TLS_PROXY`, which sets the proxy header and a one-day HSTS.
+
+The health check runs `SELECT 1`, so a weekly ping (`keepalive.yml`, active once `PUBLIC_URL` is set)
+keeps the free Supabase project from pausing.
+
+### Data
+
+- Evaluators use demo accounts.
+- With the tunnel, processing stays on the laptop, so the consent statements remain true.
+- Cloudflare relays the encrypted traffic: it terminates TLS at its edge.
 
 ## Consequences
 
-- **Performance:** replies run on 2 vCPUs instead of the laptop's 12 threads, so they will be
-  slower.
-  - Phase 1 measures chat and voice latency and RAM on the Space (`eval/results/hosted_spike.csv`).
-  - If warm chat p50 is over about 8 s, the fallbacks are, in order: grammar feedback as a
-    follow-up request, shorter history, then a smaller model for the hosted demo only.
-  - The laptop stays the reference setup for the measured results (NFR-PERF-01).
-- **Security:**
-  - HTTPS comes from the host.
-  - JWT checks (ADR-001) and per-user scoping are unchanged.
-  - Every internal part listens on 127.0.0.1 inside the container.
-  - No secret is in the repository or in the workflow logs.
-  - The Space repository is public if the Space is public. It holds the same code as GitHub and
-    no secrets.
-- **Ethics and privacy:**
-  - Only demo accounts are used, and no participant data reaches the Space.
-  - Supabase already stored account and learning data before this decision.
-  - The Space adds processing of the demo accounts' speech, text and camera frames on Hugging
-    Face's servers. That is stated in the Space's README.
-- **Usability:** evaluators open one URL or install one APK, with no Wi-Fi, QR or dev server.
-  The first visit after a quiet period waits about a minute.
-- **Cost and maintainability:**
-  - The Hugging Face free tier, EAS free one-off builds and GitHub Actions are all free, with no
-    card.
-  - One new deploy-only dependency: gunicorn (pure Python, Linux container only).
-  - Hugging Face's free-tier terms can change. If they do, option B remains a fallback with no
-    code changes, because only the URL differs.
+**Performance**
+- With the tunnel, speed is the laptop's own plus a little network delay.
+- The laptop must be on, awake and running the demo.
+
+**Security**
+- The JWT checks (ADR-001) and per-user scoping are unchanged, and every endpoint except
+  `/api/health/` needs a token.
+- The link is public but unguessable, and it changes on each start.
+- No inbound port is opened on the laptop.
+
+**Ethics and privacy:** processing stays on the laptop. Cloudflare's role is stated in the demo
+checklist.
+
+**Usability**
+- Evaluators open one link, with no Wi-Fi, QR or dev server needed.
+- The cost is that the developer sends a new link each session, or the APK asks for it.
+
+**Cost and maintainability**
+- Free; `cloudflared` is a signed binary from Cloudflare, installed with winget.
+- Quick tunnels have no uptime guarantee and allow up to 200 requests in flight. That is enough for
+  evaluator sessions.
 
 ## Verification
 
-- **Tests:**
-  - `scripts/test/relay-one-origin.test.mjs` checks that API and admin reach Django, the web app
-    is served from the same origin, and `/static/` is served.
-  - `backend/tests/test_hosted_demo.py` checks that the health check runs a query and that the
-    proxy and HSTS settings are off on the laptop.
-- **On the Space:**
-  - `/api/health/`, the web app and `/live/ws` answer.
-  - A demo account can do a chat turn, a voice turn, AR on the webcam and a review.
-  - Latency and RAM are recorded.
-- **APK:** installed on the Android phone; the same flows work with the laptop off.
+- `scripts/test/relay-one-origin.test.mjs`: API and admin reach Django, the web app is served from the
+  same origin, and `/static/` is served.
+- `backend/tests/test_hosted_demo.py`: the health check runs a query; proxy and HSTS settings are off by
+  default.
+- Tests for the web build's same-origin API address and for the tunnel host settings.
+- Through the tunnel, from the phone on mobile data: web sign-in, chat, voice and a live room. Latency
+  goes in `eval/results/tunnel_spike.csv`.
 
 ## References
 
-- Hugging Face: Docker Spaces, Spaces hardware, Spaces secrets and variables.
-- Expo SDK 58: static web export, EAS Build APK profiles.
-- Django: deployment checklist (`SECURE_PROXY_SSL_HEADER`, `CSRF_TRUSTED_ORIGINS`, HSTS).
+- Cloudflare Tunnel: Quick Tunnels (no account, 200 in-flight requests, no uptime guarantee).
+- ngrok free plan limits.
+- Hugging Face Spaces pricing (new-Space page, 30 Nov 2026).
+- Azure for Students terms.
+- Django deployment checklist.
