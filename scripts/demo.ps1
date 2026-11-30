@@ -30,6 +30,10 @@
           live   core + live-room realtime service + the laptop's web page (127.0.0.1:8085)
           world  core (the 3D town runs on the phone)
         Without -Profile everything that is installed starts, as before.
+      .\scripts\demo.ps1 -Tunnel        also give the demo a public HTTPS link for evaluators
+        (Cloudflare quick tunnel, ADR-022): the relay serves the web app, API and live rooms on one
+        port, and cloudflared connects OUT to Cloudflare, so no firewall or router change. The link
+        is printed (and copied) at the end and changes on every start. Combine with -Profile.
   Before starting it shows free RAM and warns (never blocks) when it is low; see
   docs/demo/checklist.md. If Ollama is not already running it is started here with RAM-saving
   settings for that process only (no system-wide change).
@@ -40,7 +44,8 @@ param(
   [switch]$NoVoice,
   [switch]$NoAR,
   [ValidateSet("", "core", "ar", "live", "world")][string]$Profile = "",
-  [ValidateSet("", "asr", "vision", "api", "realtime", "relay", "web", "expo", "ollama")][string]$Only = ""
+  [switch]$Tunnel,
+  [ValidateSet("", "asr", "vision", "api", "realtime", "relay", "web", "expo", "ollama", "tunnel")][string]$Only = ""
 )
 $ErrorActionPreference = "Stop"
 $repo = Split-Path -Parent $PSScriptRoot
@@ -66,6 +71,11 @@ $liveReady = ($Profile -in @("", "live")) -and (Test-Path (Join-Path $realtimeDi
 $webPort = 8085
 $webDist = Join-Path $repo "mobile\dist"
 $webOn = ($Profile -eq "live") -and $liveReady
+# Tunnel mode (ADR-022): one web export that calls whatever address it was opened on.
+$webApi = if ($Tunnel) { "same-origin" } else { "http://127.0.0.1:$relayPort" }
+$tunnelLog = Join-Path $env:TEMP "lotl-tunnel.log"
+$cloudflaredCmd = Get-Command cloudflared -ErrorAction SilentlyContinue
+$cloudflared = if ($cloudflaredCmd) { $cloudflaredCmd.Source } else { Join-Path $env:LOCALAPPDATA "Programs\cloudflared\cloudflared.exe" }
 
 $ollamaCmd = Get-Command ollama -ErrorAction SilentlyContinue
 $ollamaExe = if ($ollamaCmd) { $ollamaCmd.Source } else { Join-Path $env:LOCALAPPDATA "Programs\Ollama\ollama.exe" }
@@ -123,6 +133,13 @@ if ($Only -eq "api") {
     $env:VISION_AR_ENABLED = "false"
     Write-Host "Camera AR off." -ForegroundColor Yellow
   }
+  if ($Tunnel) {
+    # Requests arrive through Cloudflare as https://<random>.trycloudflare.com (ADR-022).
+    $env:DJANGO_ALLOWED_HOSTS += ",.trycloudflare.com"
+    $env:DJANGO_CSRF_TRUSTED_ORIGINS = "https://*.trycloudflare.com"
+    $env:DJANGO_BEHIND_TLS_PROXY = "true"
+    Write-Host "Tunnel mode: also accepting *.trycloudflare.com over HTTPS." -ForegroundColor Cyan
+  }
   if ($liveReady) {
     $env:LIVE_ROOMS_ENABLED = "true"
     # The laptop's web page calls the API from another origin (CORS, development only).
@@ -149,6 +166,11 @@ if ($Only -eq "web") {
 }
 if ($Only -eq "relay") {
   Set-Location $repo
+  if ($Tunnel) {
+    # One origin for the tunnel: /api -> Django, /live/ws -> realtime, everything else -> web app.
+    $env:RELAY_WEB_ROOT = $webDist
+    Write-Host "Relay also serves the web app ($webDist) for the tunnel." -ForegroundColor Cyan
+  }
   if ($liveReady) {
     Write-Host "Relay: phone -> ${ip}:$relayPort -> 127.0.0.1:$djangoPort; /live/ws -> 127.0.0.1:$realtimePort. Ctrl-C to stop." -ForegroundColor Cyan
     node scripts\api-relay.mjs $relayPort $djangoPort $realtimePort
@@ -156,6 +178,14 @@ if ($Only -eq "relay") {
     Write-Host "Relay: phone -> ${ip}:$relayPort -> 127.0.0.1:$djangoPort. Ctrl-C to stop." -ForegroundColor Cyan
     node scripts\api-relay.mjs $relayPort $djangoPort
   }
+  return
+}
+if ($Only -eq "tunnel") {
+  Set-Location $repo
+  Write-Host "Cloudflare quick tunnel -> http://127.0.0.1:$relayPort (outgoing connection only). Ctrl-C to stop." -ForegroundColor Cyan
+  # The link appears in this output; demo.ps1 reads it from the log and prints it.
+  & $cloudflared tunnel --no-autoupdate --url "http://127.0.0.1:$relayPort" 2>&1 |
+    ForEach-Object { "$_" } | Tee-Object -FilePath $tunnelLog
   return
 }
 if ($Only -eq "expo") {
@@ -247,9 +277,11 @@ if (-not $NoAR) {
 if ($Profile -eq "live" -and -not $liveReady) {
   Warn "Live rooms are not installed: run 'npm ci --ignore-scripts' in services\realtime. Starting without them."
 }
-if ($webOn) {
+if ($Tunnel -and -not (Test-Path $cloudflared)) {
+  throw "cloudflared not found. See docs/demo/checklist.md (download cloudflared.exe from Cloudflare's GitHub releases)."
+}
+if ($webOn -or $Tunnel) {
   # Rebuild the web export when the app changed or it was built for another API address.
-  $webApi = "http://127.0.0.1:$relayPort"
   $marker = Join-Path $webDist ".lotl-api"
   $newest = (Get-ChildItem (Join-Path $repo "mobile\src") -Recurse -File | Measure-Object LastWriteTime -Maximum).Maximum
   $stale = -not (Test-Path $marker) -or ((Get-Content $marker -Raw).Trim() -ne $webApi) -or
@@ -288,13 +320,16 @@ if ($busy) {
 $self = Join-Path $repo "scripts\demo.ps1"
 $parts = @("api", "relay", "expo")
 if ($liveReady) { $parts = @("api", "realtime", "relay", "expo") }
-if ($webOn) { $parts += "web" }
+if ($webOn -and -not $Tunnel) { $parts += "web" }   # with -Tunnel the relay serves the web app
 if ($arReady) { $parts = @("vision") + $parts }
 if ($voiceReady) { $parts = @("asr") + $parts }
+if ($Tunnel) { $parts += "tunnel" }
 $extra = @()
 if ($Profile) { $extra += @("-Profile", $Profile) }
+if ($Tunnel) { $extra += "-Tunnel" }
 if ($NoVoice) { $extra += "-NoVoice" }
 if ($NoAR) { $extra += "-NoAR" }
+if ($Tunnel) { Remove-Item $tunnelLog -ErrorAction SilentlyContinue }
 foreach ($part in $parts) {
   Step "Starting '$part' in a new window"
   Start-Process powershell -ArgumentList (@("-NoExit", "-File", $self, "-Only", $part) + $extra)
@@ -308,8 +343,31 @@ try {
 } catch { Warn "API not answering yet; check the API and relay windows." }
 if ($webOn) {
   # One browser window for the laptop side of the live room.
-  Start-Process "http://127.0.0.1:$webPort/live"
+  $livePage = if ($Tunnel) { "http://127.0.0.1:$relayPort/live" } else { "http://127.0.0.1:$webPort/live" }
+  Start-Process $livePage
   Write-Host "Laptop: sign in with the second account in the browser window, then Talk live." -ForegroundColor Green
+}
+
+if ($Tunnel) {
+  # Wait for cloudflared to print its link, then show it big and copy it for sharing.
+  $link = $null
+  foreach ($i in 1..30) {
+    if (Test-Path $tunnelLog) {
+      $m = Select-String -Path $tunnelLog -Pattern "https://[a-z0-9-]+\.trycloudflare\.com" | Select-Object -First 1
+      if ($m) { $link = $m.Matches[0].Value; break }
+    }
+    Start-Sleep -Seconds 1
+  }
+  if ($link) {
+    Set-Clipboard -Value $link
+    Write-Host ""
+    Write-Host "  Public link for evaluators (copied to the clipboard):" -ForegroundColor Green
+    Write-Host "      $link" -ForegroundColor Green
+    Write-Host "  Web: open it in any browser. Health: $link/api/health/" -ForegroundColor Green
+    Write-Host "  It changes on every start and works only while this laptop runs the demo."
+  } else {
+    Warn "No tunnel link yet: check the 'tunnel' window (internet connection?)."
+  }
 }
 
 # Read-only check: only Node should be reachable from the network.

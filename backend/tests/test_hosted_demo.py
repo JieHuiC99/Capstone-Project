@@ -20,3 +20,16 @@ def test_NFR_ACCESS_01_proxy_and_hsts_are_off_on_the_laptop():
     assert getattr(settings, "SECURE_PROXY_SSL_HEADER", None) is None
     assert getattr(settings, "SECURE_HSTS_SECONDS", 0) == 0
     assert settings.CSRF_TRUSTED_ORIGINS == []
+
+
+@pytest.mark.django_db
+def test_NFR_ACCESS_01_tunnel_hosts_are_accepted_only_in_tunnel_mode(client, settings):
+    """demo.ps1 -Tunnel adds .trycloudflare.com and trusts Cloudflare's HTTPS header (ADR-022)."""
+    host = "quiet-river-1234.trycloudflare.com"
+    assert client.get("/api/health/", HTTP_HOST=host).status_code == 400  # default: refused
+
+    settings.ALLOWED_HOSTS = ["localhost", "127.0.0.1", ".trycloudflare.com"]
+    settings.SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    response = client.get("/api/health/", HTTP_HOST=host, HTTP_X_FORWARDED_PROTO="https")
+    assert response.status_code == 200
+    assert response.wsgi_request.is_secure()

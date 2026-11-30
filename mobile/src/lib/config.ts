@@ -1,3 +1,7 @@
+import { Platform } from "react-native";
+
+import { resolveApiBaseUrl } from "./api-base-url";
+
 /**
  * Public runtime configuration. Only variables prefixed EXPO_PUBLIC_ are
  * bundled into the app, so nothing secret may ever be read here.
@@ -19,8 +23,10 @@ export const config = {
     "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
     process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
   ),
-  apiBaseUrl: required(
-    "EXPO_PUBLIC_API_BASE_URL",
-    process.env.EXPO_PUBLIC_API_BASE_URL,
-  ).replace(/\/+$/, ""),
+  // "same-origin" in the web export: the API is wherever the page came from (ADR-022).
+  apiBaseUrl: resolveApiBaseUrl(
+    required("EXPO_PUBLIC_API_BASE_URL", process.env.EXPO_PUBLIC_API_BASE_URL),
+    Platform.OS,
+    typeof window !== "undefined" ? window.location?.origin : undefined,
+  ),
 };
