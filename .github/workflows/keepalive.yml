@@ -1,0 +1,28 @@
+# Weekly ping of the hosted evaluator demo (ADR-022). /api/health/ runs a real query, so the free
+# Supabase project, which pauses after 7 days without activity, stays available for evaluators.
+# Does nothing until the developer sets the repository variable HF_SPACE_URL
+# (e.g. https://<user>-<space>.hf.space).
+name: Keep hosted demo awake
+
+on:
+  schedule:
+    - cron: "17 3 * * 1" # Mondays 03:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping /api/health/ (the Space may take a minute to wake)
+        env:
+          URL: ${{ vars.HF_SPACE_URL }}
+        run: |
+          if [ -z "$URL" ]; then echo "HF_SPACE_URL not set; nothing to ping."; exit 0; fi
+          for attempt in 1 2 3 4 5 6; do
+            if curl -fsS --max-time 60 "$URL/api/health/"; then echo; exit 0; fi
+            echo "attempt $attempt failed; waiting for the Space to wake"; sleep 30
+          done
+          exit 1

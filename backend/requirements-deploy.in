@@ -1,0 +1,5 @@
+# Hosted evaluator demo only (ADR-022): the production WSGI server inside the Linux container.
+# Not used on the laptop (Windows), where the demo keeps `manage.py runserver --noreload`.
+# Pin with:  uv pip compile requirements-deploy.in -o requirements-deploy.txt --python-version 3.12 --universal
+-c requirements.txt
+gunicorn>=23

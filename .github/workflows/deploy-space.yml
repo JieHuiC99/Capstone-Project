@@ -1,0 +1,49 @@
+# Deploy the hosted evaluator demo to a Hugging Face Docker Space (ADR-022).
+# Manual only (Actions tab -> "Deploy hosted demo" -> Run workflow): nothing deploys on push.
+#
+# Needs, set by the developer in GitHub -> Settings -> Secrets and variables -> Actions:
+#   secret   HF_TOKEN   a Hugging Face write token for the Space
+#   variable HF_SPACE   the Space id, e.g. <hf-user>/lotl
+# Runtime secrets (DJANGO_SECRET_KEY, DATABASE_URL, SUPABASE_*) and the public EXPO_PUBLIC_*
+# build variables live in the Space's own settings, never in this repository.
+name: Deploy hosted demo
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build the Space bundle (tracked files only, no secrets)
+        run: |
+          mkdir bundle
+          git archive HEAD | tar -x -C bundle
+          # The Space reads its Dockerfile and README from the repository root.
+          cp deploy/hf-space/Dockerfile bundle/Dockerfile
+          cp deploy/hf-space/SPACE_README.md bundle/README.md
+          # Not needed to run the app.
+          rm -rf bundle/docs bundle/eval bundle/training bundle/.github
+          du -sh bundle
+
+      - name: Push to the Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE: ${{ vars.HF_SPACE }}
+        run: |
+          test -n "$HF_TOKEN" || { echo "Set the HF_TOKEN secret"; exit 1; }
+          test -n "$HF_SPACE" || { echo "Set the HF_SPACE variable"; exit 1; }
+          cd bundle
+          git init -q -b main
+          git config user.name "JieHuiC99"
+          git config user.email "chenjiehui99@gmail.com"
+          git add -A
+          git commit -q -m "Deploy ${GITHUB_SHA::7}"
+          # The Space repository only ever holds the latest deploy bundle.
+          git push --force -q "https://user:${HF_TOKEN}@huggingface.co/spaces/${HF_SPACE}" main
+          echo "Deployed ${GITHUB_SHA::7} to https://huggingface.co/spaces/${HF_SPACE}"
