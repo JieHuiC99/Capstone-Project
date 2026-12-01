@@ -60,3 +60,17 @@
   - AR on a webcam;
   - reply audio playback;
   - the signed-in layout on a wide screen.
+
+## Tunnel test on another network, 1 Dec 2026
+
+- **Problem 1:** `demo.ps1 -Tunnel` printed "No tunnel link yet". Windows PowerShell 5.1 turned cloudflared's
+  stderr log lines into errors, and the tunnel window stopped on the first one. Fixed in acaf7bf: the window
+  continues on them, and cloudflared writes `--logfile`.
+- **Problem 2:** on a campus Wi-Fi (172.18.x), cloudflared's pre-check failed: outbound port 7844 was blocked over
+  both UDP and TCP (`hard_fail=true`). The 30 Nov run from home Wi-Fi had logged `hard_fail=false` and then
+  `Registered tunnel connection`.
+- **Change:** `demo.ps1` now waits for "registered" (prints and copies the link) or for a failed pre-check (warns
+  to switch the laptop to a phone hotspot or other Wi-Fi). Before, it printed a link Cloudflare had named but could
+  not connect.
+- **Consequence:** only the laptop needs a network that allows port 7844. Evaluators open the link from any
+  network. The demo checklist and L-64 are updated.

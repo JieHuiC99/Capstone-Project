@@ -58,6 +58,9 @@ The figures are in `eval/results/ram_profile.csv` and `docs/sprint-notes/week09.
   and camera AR (webcam) are built for the browser but not yet confirmed with a real microphone and
   webcam: try one of each yourself before a session. The browser asks for microphone and camera
   permission. Reminders are phone-only. Processing stays on this laptop. Cloudflare only relays the encrypted traffic.
+- **Use a network that allows the tunnel.** Campus or other managed Wi-Fi may block its outbound port 7844
+  (seen 1 Dec on a 172.18.x network; `demo.ps1` then warns). Put the laptop on your phone's hotspot or home
+  Wi-Fi before the session, including for the viva.
 - **Check before sending:** open `<link>/api/health/` on your phone with Wi-Fi off. It should say `ok`.
 
 ## After
