@@ -332,7 +332,15 @@ if ($Profile) { $extra += @("-Profile", $Profile) }
 if ($Tunnel) { $extra += "-Tunnel" }
 if ($NoVoice) { $extra += "-NoVoice" }
 if ($NoAR) { $extra += "-NoAR" }
-if ($Tunnel) { Remove-Item $tunnelLog -ErrorAction SilentlyContinue }
+if ($Tunnel) {
+  # A tunnel left over from an earlier run keeps the log locked and would show its old link (seen 1 Dec).
+  Get-CimInstance Win32_Process -Filter "Name='cloudflared.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.CommandLine -like "*lotl-tunnel.log*" } |
+    ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+  Start-Sleep -Milliseconds 500
+  Remove-Item $tunnelLog -ErrorAction SilentlyContinue
+  if (Test-Path $tunnelLog) { Warn "Could not clear the old tunnel log ($tunnelLog); close old tunnel windows." }
+}
 foreach ($part in $parts) {
   Step "Starting '$part' in a new window"
   Start-Process powershell -ArgumentList (@("-NoExit", "-File", $self, "-Only", $part) + $extra)
@@ -363,7 +371,8 @@ if ($Tunnel) {
         if ($m) { $link = $m.Matches[0].Value }
       }
       if (Select-String -Path $tunnelLog -Pattern "Registered tunnel connection" -Quiet) { $state = "up"; break }
-      if (Select-String -Path $tunnelLog -Pattern "hard_fail=true" -Quiet) { $state = "blocked"; break }
+      # The log file is JSON ("hard_fail":true); the console shows hard_fail=true.
+      if (Select-String -Path $tunnelLog -Pattern 'hard_fail"?\s*[:=]\s*true' -Quiet) { $state = "blocked"; break }
     }
     Start-Sleep -Seconds 1
   }
