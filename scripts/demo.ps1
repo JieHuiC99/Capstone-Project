@@ -183,9 +183,12 @@ if ($Only -eq "relay") {
 if ($Only -eq "tunnel") {
   Set-Location $repo
   Write-Host "Cloudflare quick tunnel -> http://127.0.0.1:$relayPort (outgoing connection only). Ctrl-C to stop." -ForegroundColor Cyan
-  # The link appears in this output; demo.ps1 reads it from the log and prints it.
-  & $cloudflared tunnel --no-autoupdate --url "http://127.0.0.1:$relayPort" 2>&1 |
-    ForEach-Object { "$_" } | Tee-Object -FilePath $tunnelLog
+  # cloudflared writes its normal log to stderr; Windows PowerShell 5.1 turns those lines into
+  # errors, which would stop this window under "Stop" (seen 1 Dec). It also writes its own log
+  # file, which demo.ps1 reads to print the link.
+  $ErrorActionPreference = "Continue"
+  & $cloudflared tunnel --no-autoupdate --logfile $tunnelLog --url "http://127.0.0.1:$relayPort" 2>&1 |
+    ForEach-Object { "$_" }
   return
 }
 if ($Only -eq "expo") {
