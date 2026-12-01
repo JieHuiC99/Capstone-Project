@@ -352,24 +352,35 @@ if ($webOn) {
 }
 
 if ($Tunnel) {
-  # Wait for cloudflared to print its link, then show it big and copy it for sharing.
+  # cloudflared names the link before it knows it can connect, so wait until the tunnel is
+  # registered (works) or its pre-check fails (network blocks it), then say which.
   $link = $null
-  foreach ($i in 1..30) {
+  $state = "waiting"
+  foreach ($i in 1..45) {
     if (Test-Path $tunnelLog) {
-      $m = Select-String -Path $tunnelLog -Pattern "https://[a-z0-9-]+\.trycloudflare\.com" | Select-Object -First 1
-      if ($m) { $link = $m.Matches[0].Value; break }
+      if (-not $link) {
+        $m = Select-String -Path $tunnelLog -Pattern "https://[a-z0-9-]+\.trycloudflare\.com" | Select-Object -First 1
+        if ($m) { $link = $m.Matches[0].Value }
+      }
+      if (Select-String -Path $tunnelLog -Pattern "Registered tunnel connection" -Quiet) { $state = "up"; break }
+      if (Select-String -Path $tunnelLog -Pattern "hard_fail=true" -Quiet) { $state = "blocked"; break }
     }
     Start-Sleep -Seconds 1
   }
-  if ($link) {
+  if ($link -and $state -eq "up") {
     Set-Clipboard -Value $link
     Write-Host ""
     Write-Host "  Public link for evaluators (copied to the clipboard):" -ForegroundColor Green
     Write-Host "      $link" -ForegroundColor Green
     Write-Host "  Web: open it in any browser. Health: $link/api/health/" -ForegroundColor Green
     Write-Host "  It changes on every start and works only while this laptop runs the demo."
+  } elseif ($state -eq "blocked") {
+    # Managed networks (e.g. campus Wi-Fi) often block the tunnel's outbound port 7844 (seen 1 Dec).
+    Warn "This network blocks Cloudflare tunnels (outbound port 7844). Switch the laptop to a phone"
+    Warn "hotspot or another Wi-Fi, close the demo windows and run this script again."
   } else {
-    Warn "No tunnel link yet: check the 'tunnel' window (internet connection?)."
+    Warn "The tunnel is not connected yet: check the 'tunnel' window (internet connection?)."
+    if ($link) { Write-Host "  Its link, once connected: $link" }
   }
 }
 
