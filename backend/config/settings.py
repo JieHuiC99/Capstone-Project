@@ -148,6 +148,16 @@ DIALOGUE_TIMEOUT_S = env.int("DIALOGUE_TIMEOUT_S", default=60)
 DIALOGUE_KEEP_ALIVE = env("DIALOGUE_KEEP_ALIVE", default="30m")
 # Context window sent with every request (RAM budget, ADR-018); demo.ps1 warms up with the same.
 DIALOGUE_NUM_CTX = env.int("DIALOGUE_NUM_CTX", default=2048)
+# Hosted evaluator demo (ADR-023): Groq's OpenAI-compatible API, used only when
+# DIALOGUE_CLIENT=dialogue.llm.GroqClient and/or VOICE_ASR=voice.engines.GroqASR. The laptop
+# setup never calls it. The key comes from the environment only; model names are checked
+# against the account's model list when the demo is set up.
+GROQ_API_KEY = env("GROQ_API_KEY", default="")
+GROQ_BASE_URL = env("GROQ_BASE_URL", default="https://api.groq.com/openai/v1")
+GROQ_CHAT_MODEL = env("GROQ_CHAT_MODEL", default="llama-3.3-70b-versatile")
+GROQ_FAST_MODEL = env("GROQ_FAST_MODEL", default="llama-3.1-8b-instant")
+GROQ_ASR_MODEL = env("GROQ_ASR_MODEL", default="whisper-large-v3")
+GROQ_TIMEOUT_S = env.int("GROQ_TIMEOUT_S", default=30)
 # Let the model classify roleplay input that no authored pattern matches (off: see L-15).
 ROLEPLAY_MODEL_FALLBACK = env.bool("ROLEPLAY_MODEL_FALLBACK", default=False)
 # Level checker (FR-CHAT-07, ADR-019): replies must use the learner's level. Retries name the

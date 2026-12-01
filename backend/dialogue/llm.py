@@ -1,5 +1,8 @@
 """Client for the local dialogue model (ADR-003) and the choice of model per language.
 
+The hosted evaluator demo (ADR-023) selects ``GroqClient`` instead, so the same app runs on a
+free server without a local model; the laptop setup is unchanged.
+
 The model runs in Ollama on the same machine and is reached over HTTP on
 localhost, so no machine-learning library is loaded into Django and learner
 text never leaves the machine (NFR-PRIV-01). Which client is used is set by
@@ -14,6 +17,7 @@ never holds the tuned and the base model at once (``OLLAMA_MAX_LOADED_MODELS=1``
 ADR-018). Every completion records the model that actually answered.
 """
 
+import re
 import threading
 import time
 from dataclasses import dataclass
@@ -98,6 +102,66 @@ class OllamaClient:
             return frozenset(_canonical(m["name"]) for m in response.json().get("models", []))
         except (requests.RequestException, KeyError, ValueError, TypeError):
             return frozenset()
+
+
+_THINKING = re.compile(r"<think>.*?</think>", re.DOTALL)
+
+
+class GroqClient:
+    """Chat completions from Groq's OpenAI-compatible API, for the hosted demo only (ADR-023).
+
+    The laptop setup (and everything evaluated) uses ``OllamaClient``; this client lets the
+    same app run on a small free server with no local model. Normal replies use
+    ``GROQ_CHAT_MODEL``; JSON calls (grammar check, roleplay intent) use the smaller
+    ``GROQ_FAST_MODEL``, which spreads Groq's per-model rate limits. Rate-limit and server
+    errors become ``DialogueUnavailable``, which every caller already handles. The API key is
+    read from the environment and never logged or put in an error message.
+    """
+
+    def chat(
+        self,
+        messages: list[dict],
+        *,
+        max_tokens: int | None = None,
+        temperature: float = 0.7,
+        json_output: bool = False,
+        model: str | None = None,  # an Ollama name from the callers; not used here
+    ) -> Completion:
+        if not settings.GROQ_API_KEY:
+            raise DialogueUnavailable("GROQ_API_KEY is not set")
+        name = settings.GROQ_FAST_MODEL if json_output else settings.GROQ_CHAT_MODEL
+        payload = {
+            "model": name,
+            "messages": messages,
+            "max_tokens": max_tokens or settings.DIALOGUE_MAX_TOKENS,
+            "temperature": temperature,
+        }
+        if json_output:
+            payload["response_format"] = {"type": "json_object"}
+        start = time.perf_counter()
+        try:
+            response = requests.post(
+                f"{settings.GROQ_BASE_URL.rstrip('/')}/chat/completions",
+                json=payload,
+                headers={"Authorization": f"Bearer {settings.GROQ_API_KEY}"},
+                timeout=settings.GROQ_TIMEOUT_S,
+            )
+            if response.status_code == 429:
+                raise DialogueUnavailable("the hosted model is busy (rate limit); try again")
+            response.raise_for_status()
+            content = response.json()["choices"][0]["message"]["content"] or ""
+        except requests.HTTPError as exc:
+            status = getattr(exc.response, "status_code", "?")
+            raise DialogueUnavailable(f"hosted model error {status}") from None
+        except (requests.RequestException, KeyError, IndexError, ValueError, TypeError) as exc:
+            raise DialogueUnavailable(f"hosted model unavailable: {type(exc).__name__}") from None
+        text = _THINKING.sub("", content).strip()
+        latency_ms = round((time.perf_counter() - start) * 1000)
+        return Completion(text=text, latency_ms=latency_ms, model=f"groq:{name}")
+
+    def installed(self) -> frozenset[str]:
+        """No certificate-tuned models on the hosted demo: every language uses the base path."""
+        return frozenset()
 
 
 class FakeClient:

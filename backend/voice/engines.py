@@ -134,6 +134,68 @@ class ServiceASR:
 
 
 # ---------------------------------------------------------------------------
+# Hosted evaluator demo (ADR-023): Whisper large-v3 through Groq's API
+# ---------------------------------------------------------------------------
+
+
+def wav16(samples, rate: int = SAMPLE_RATE) -> bytes:
+    """Mono 16-bit PCM WAV from float samples in [-1, 1], with the standard library only."""
+    pcm = array("h", (int(max(-1.0, min(1.0, x)) * 32767) for x in samples))
+    if sys.byteorder != "little":
+        pcm.byteswap()
+    buffer = io.BytesIO()
+    with wave.open(buffer, "wb") as f:
+        f.setnchannels(1)
+        f.setsampwidth(2)
+        f.setframerate(rate)
+        f.writeframes(pcm.tobytes())
+    return buffer.getvalue()
+
+
+class GroqASR:
+    """Speech-to-text by Groq's Whisper, for the hosted demo only (ADR-023).
+
+    The laptop setup (and the CER evaluation) uses ``ServiceASR``. Decoding still uses
+    ``VOICE_DECODER`` (the ASR service's /decode, without loading its model), so this
+    receives the same 16 kHz samples and sends them as WAV with the pack's language. The
+    API key comes from the environment and is never logged.
+    """
+
+    def __init__(self):
+        if not settings.GROQ_API_KEY:
+            raise VoiceUnavailable("Speech recognition is not configured (GROQ_API_KEY).")
+        self.name = f"groq:{settings.GROQ_ASR_MODEL}"
+
+    def transcribe(self, samples, language: str = "ja") -> str:
+        import requests
+
+        try:
+            response = requests.post(
+                f"{settings.GROQ_BASE_URL.rstrip('/')}/audio/transcriptions",
+                headers={"Authorization": f"Bearer {settings.GROQ_API_KEY}"},
+                files={"file": ("speech.wav", wav16(samples), "audio/wav")},
+                data={
+                    "model": settings.GROQ_ASR_MODEL,
+                    "language": language,
+                    "response_format": "json",
+                    "temperature": "0",
+                },
+                timeout=settings.GROQ_TIMEOUT_S,
+            )
+        except requests.RequestException as exc:
+            reason = type(exc).__name__
+            raise VoiceUnavailable(f"Speech recognition unavailable: {reason}") from None
+        if response.status_code == 429:
+            raise VoiceUnavailable("Speech recognition is busy (rate limit); try again.")
+        if response.status_code != 200:
+            raise VoiceUnavailable(f"Speech recognition error {response.status_code}.")
+        try:
+            return str(response.json().get("text", "")).strip()
+        except ValueError:
+            raise VoiceUnavailable("Speech recognition sent an unreadable reply.") from None
+
+
+# ---------------------------------------------------------------------------
 # In-process decoding: phone AAC/m4a -> 16 kHz mono float32 (ADR-005; optional)
 # ---------------------------------------------------------------------------
 
