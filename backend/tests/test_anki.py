@@ -137,8 +137,12 @@ def test_FR_FSRS_08_preview_matches_the_real_rating(settings):
     settings.FSRS_ENABLE_FUZZING = False
     profile = learner()
     card = reviewed_card(profile, items(1)[0])
-    expected = preview(card, scheduler_from(profile, deck_for(profile), fuzzing=False), NOW)[GOOD]
-    rated, _ = apply_rating(user_id=profile.user_id, card_id=card.pk, rating=GOOD, now=NOW)
+    # Same clock as reviewed_card (the real one): with the fixed NOW, the card's last review
+    # (10 days before today) fell after NOW from 1 Dec, and apply_rating rightly moved the
+    # rating time forward while the preview did not.
+    now = datetime.now(UTC)
+    expected = preview(card, scheduler_from(profile, deck_for(profile), fuzzing=False), now)[GOOD]
+    rated, _ = apply_rating(user_id=profile.user_id, card_id=card.pk, rating=GOOD, now=now)
     assert rated.due.isoformat() == expected
 
 
@@ -168,7 +172,7 @@ def test_FR_FSRS_09_card_info_has_history_and_a_falling_forgetting_curve(client_
     client = client_for(user_id)
     profile = Profile.objects.create(user_id=user_id, level="N5")
     card = reviewed_card(profile, items(1)[0])
-    apply_rating(user_id=user_id, card_id=card.pk, rating=GOOD, now=NOW)
+    apply_rating(user_id=user_id, card_id=card.pk, rating=GOOD, now=datetime.now(UTC))
     info = client.get(f"/api/cards/{card.pk}/").data
     assert info["reviews"] == 1 and info["history"][0]["rating"] == GOOD
     recalls = [p["recall"] for p in info["curve"]]
@@ -202,11 +206,12 @@ def test_FR_FSRS_10_a_card_forgotten_at_the_threshold_is_suspended_as_a_leech():
     profile = learner()
     DeckSettings.objects.create(user=profile, language="ja", leech_threshold=2)
     card = reviewed_card(profile, items(1)[0])
-    card, _ = apply_rating(user_id=profile.user_id, card_id=card.pk, rating=AGAIN, now=NOW)
+    now = datetime.now(UTC)  # same clock as reviewed_card
+    card, _ = apply_rating(user_id=profile.user_id, card_id=card.pk, rating=AGAIN, now=now)
     assert card.lapses == 1 and not card.suspended and not card.became_leech
     Card.objects.filter(pk=card.pk).update(state=Card.State.REVIEW)  # relearned meanwhile
     card, _ = apply_rating(
-        user_id=profile.user_id, card_id=card.pk, rating=AGAIN, now=NOW + timedelta(days=3)
+        user_id=profile.user_id, card_id=card.pk, rating=AGAIN, now=now + timedelta(days=3)
     )
     assert card.lapses == 2 and card.suspended and card.became_leech and "leech" in card.tags
 
