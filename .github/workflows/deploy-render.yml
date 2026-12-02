@@ -1,0 +1,60 @@
+# Build the hosted evaluator demo's web app and publish the `render-deploy` branch (ADR-023).
+# Manual only (Actions tab -> "Deploy hosted demo" -> Run workflow). Render watches the branch
+# and rebuilds the slim image from deploy/render/Dockerfile.
+#
+# Needs repository variables (public values, the same ones the phone app carries):
+#   EXPO_PUBLIC_SUPABASE_URL, EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+# The web app calls the server it was opened from (EXPO_PUBLIC_API_BASE_URL=same-origin), so no
+# Render address is baked in.
+name: Deploy hosted demo
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write # push the render-deploy branch
+
+concurrency:
+  group: deploy-render
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Build the web app (static export, same-origin API)
+        working-directory: mobile
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+          EXPO_PUBLIC_API_BASE_URL: same-origin
+          NODE_OPTIONS: --max-old-space-size=4096
+        run: |
+          test -n "$EXPO_PUBLIC_SUPABASE_URL" || { echo "Set the EXPO_PUBLIC_SUPABASE_URL variable"; exit 1; }
+          test -n "$EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY" || { echo "Set EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY"; exit 1; }
+          npm ci --no-audit --no-fund
+          npx expo export --platform web
+          test -f dist/index.html
+
+      - name: Publish the render-deploy branch (only what the server needs)
+        run: |
+          SHA="${GITHUB_SHA::7}"
+          mkdir ../bundle
+          git archive HEAD backend services scripts deploy/render render.yaml | tar -x -C ../bundle
+          mkdir -p ../bundle/mobile && cp -r mobile/dist ../bundle/mobile/dist
+          cd ../bundle
+          git init -q -b render-deploy
+          git config user.name "JieHuiC99"
+          git config user.email "chenjiehui99@gmail.com"
+          git add -A
+          git commit -q -m "Hosted demo build of ${SHA}"
+          git push --force -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" render-deploy
+          echo "Published render-deploy from ${SHA} ($(du -sh . | cut -f1))"
