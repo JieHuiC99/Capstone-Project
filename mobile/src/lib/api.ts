@@ -1,5 +1,9 @@
 import { config } from "./config";
+import { createWaker } from "./server-wake";
 import { supabase } from "./supabase";
+
+/** Waits for a sleeping hosted server before API calls (ADR-023); a no-op on the laptop. */
+export const serverWaker = createWaker({ baseUrl: config.apiBaseUrl });
 
 export type FieldErrors = Record<string, string[]>;
 
@@ -29,6 +33,7 @@ const TIMEOUT_MS = 10_000;
  */
 export async function apiFetch<T>(path: string, options: ApiRequestInit = {}): Promise<T> {
   const { timeoutMs = TIMEOUT_MS, ...init } = options;
+  await serverWaker.ensureAwake();
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
 
@@ -61,6 +66,7 @@ export async function apiFetch<T>(path: string, options: ApiRequestInit = {}): P
     clearTimeout(timer);
   }
 
+  if (response.status < 502 || response.status > 504) serverWaker.markAwake(); // Django answered
   const body: unknown = response.status === 204 ? null : await response.json().catch(() => null);
   if (response.ok) return body as T;
 

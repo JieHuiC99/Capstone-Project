@@ -10,7 +10,9 @@ import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
+import { View } from "react-native";
 
+import { ServerWakeBanner } from "@/components/server-wake-banner";
 import { CenteredLoading, colors } from "@/components/ui";
 import { journeyStage } from "@/lib/journey";
 import { AuthProvider, useAuth } from "@/providers/auth-provider";
@@ -41,7 +43,10 @@ export default function RootLayout() {
       <ProfileProvider>
         <IntroProvider>
           <StatusBar style="dark" />
-          <RootNavigator />
+          <View style={{ flex: 1 }}>
+            <ServerWakeBanner />
+            <RootNavigator />
+          </View>
         </IntroProvider>
       </ProfileProvider>
     </AuthProvider>
