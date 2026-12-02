@@ -29,6 +29,8 @@ export type RoomState = {
   last_seq: number;
   topic: TopicCard;
   hint_after_seconds: number;
+  /** The speech service can recognise this room's language (ja, zh). */
+  voice_available: boolean;
   me: "host" | "guest" | null;
   members: Member[];
   tutor_panel: boolean;
@@ -47,16 +49,17 @@ export type LiveMessage = {
 
 export type Hint = { text: string; en: string; index: number; count: number; after_seconds: number };
 
-export type SuggestedWord = { expression: string; reading: string; meaning: string; from_partner: boolean };
+/** A word from the chat: `mine` if you used it, `in_deck` if you already have a card for it. */
+export type ChatWord = { expression: string; reading: string; meaning: string; mine: boolean; in_deck: boolean };
 
 export type Summary = {
   messages: number;
   voice_messages: number;
   partner_messages: number;
   minutes: number;
-  words_used: { expression: string; reading: string }[];
+  /** Every word from the chat, both sides (FR-LIVE-03). */
+  words: ChatWord[];
   findings: Finding[];
-  suggested: SuggestedWord[];
   accepted_at?: string | null;
 };
 
@@ -100,15 +103,25 @@ export const postLatency = (
 
 export const tutorPanel =(id: number) => apiFetch<Record<string, unknown>>(`/api/live/rooms/${id}/tutor-panel/`);
 
-/** Push-to-talk: the server recognises the recording in the room's language (FR-LIVE-02). */
-export async function sendVoice(id: number, uri: string, clientMsgId: string) {
-  const body = await recordingForm(uri, { client_msg_id: clientMsgId }); // WAV on web (ADR-022)
-  return apiFetch<{ message: LiveMessage; attempt: { id: number } | null }>(`/api/live/rooms/${id}/voice/`, {
+/**
+ * Push-to-talk, step 1 (FR-LIVE-02): the server recognises the recording in the room's language
+ * and returns what it heard. Nothing is sent to the partner yet.
+ */
+export async function recogniseVoice(id: number, uri: string) {
+  const body = await recordingForm(uri); // WAV on web (ADR-022)
+  return apiFetch<{ transcript: string; attempt: { id: number } }>(`/api/live/rooms/${id}/voice/`, {
     method: "POST",
     body,
     timeoutMs: VOICE_TIMEOUT_MS,
   });
 }
+
+/** Push-to-talk, step 2: send what was heard, exactly as recognised. */
+export const sendVoiceTurn = (id: number, attemptId: number, clientMsgId: string) =>
+  apiFetch<LiveMessage>(`/api/live/rooms/${id}/voice/send/`, {
+    method: "POST",
+    body: JSON.stringify({ attempt_id: attemptId, client_msg_id: clientMsgId }),
+  });
 
 /** The realtime endpoint behind the relay: same host as the API (ADR-020). */
 export function liveSocketUrl(apiBaseUrl: string = config.apiBaseUrl): string {

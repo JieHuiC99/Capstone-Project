@@ -116,6 +116,14 @@ class LiveMessage(models.Model):
     client_msg_id = models.CharField(max_length=40)  # makes a resend idempotent
     feedback = models.JSONField(default=list, blank=True)  # author only (ADR-004 findings)
     deleted = models.BooleanField(default=False)  # blanked by "Delete voice data"
+    # The push-to-talk attempt this message was sent from (one message per attempt).
+    voice_attempt = models.OneToOneField(
+        "voice.VoiceAttempt",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="live_message",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

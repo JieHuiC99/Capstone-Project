@@ -5,15 +5,18 @@ import { StyleSheet, Text, View } from "react-native";
 import { FadeUp } from "@/components/motion";
 import { Body, Button, Card, CenteredLoading, Chip, ErrorMessage, Eyebrow, Screen } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
-import { acceptWords, getSummary, type Summary } from "@/lib/live";
+import { acceptWords, getSummary, type ChatWord, type Summary } from "@/lib/live";
 import { type } from "@/theme";
 
-/** FR-LIVE-03: your private summary; cards are made only for the words you accept. */
+/**
+ * FR-LIVE-03: your private summary. Every word from the chat is listed; tick any to save it as a
+ * flashcard (nothing is saved until you tap Add). Words already in your deck are marked.
+ */
 export default function LiveSummaryScreen() {
   const id = Number(useLocalSearchParams<{ id: string }>().id);
   const [summary, setSummary] = useState<Summary | null>(null);
   const [chosen, setChosen] = useState<Set<string>>(new Set());
-  const [added, setAdded] = useState<number | null>(null);
+  const [saved, setSaved] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -32,18 +35,35 @@ export default function LiveSummaryScreen() {
     setChosen(next);
   };
 
-  async function accept() {
+  async function add() {
     setBusy(true);
     setError(null);
     try {
-      const r = await acceptWords(id, [...chosen]);
-      setAdded(r.created);
+      await acceptWords(id, [...chosen]);
+      setSaved(new Set([...saved, ...chosen]));
+      setChosen(new Set());
     } catch (e) {
       setError(errorMessage(e));
     } finally {
       setBusy(false);
     }
   }
+
+  const label = (w: ChatWord) => `${w.expression}${w.meaning ? ` · ${w.meaning}` : ""}`;
+  const mine = summary.words.filter((w) => w.mine);
+  const theirs = summary.words.filter((w) => !w.mine);
+
+  const chips = (words: ChatWord[]) => (
+    <View style={styles.chips}>
+      {words.map((w) =>
+        w.in_deck || saved.has(w.expression) ? (
+          <Chip key={w.expression} tone="turquoise" icon="checkmark-circle" label={`${label(w)} · in your deck`} />
+        ) : (
+          <Chip key={w.expression} label={label(w)} selected={chosen.has(w.expression)} onPress={() => toggle(w.expression)} />
+        ),
+      )}
+    </View>
+  );
 
   return (
     <Screen>
@@ -58,16 +78,32 @@ export default function LiveSummaryScreen() {
       </FadeUp>
       <ErrorMessage message={error} />
 
-      {summary.words_used.length ? (
-        <Card style={{ gap: 8 }}>
-          <Text style={type.h2}>Words you used</Text>
-          <View style={styles.chips}>
-            {summary.words_used.map((w) => (
-              <Chip key={w.expression} tone="turquoise" label={w.expression} />
-            ))}
-          </View>
-        </Card>
-      ) : null}
+      <Card style={{ gap: 10 }}>
+        <Text style={type.h2}>Save words from this chat</Text>
+        <Body>Tap the words you want to remember, then add them as flashcards.</Body>
+        {summary.words.length === 0 ? <Body>No words to save from this room.</Body> : null}
+        {mine.length ? (
+          <>
+            <Text style={type.h3}>Words you used</Text>
+            {chips(mine)}
+          </>
+        ) : null}
+        {theirs.length ? (
+          <>
+            <Text style={type.h3}>Words from your partner</Text>
+            {chips(theirs)}
+          </>
+        ) : null}
+        {saved.size ? <Body>Saved {saved.size} word{saved.size === 1 ? "" : "s"} to your deck.</Body> : null}
+        {summary.words.length ? (
+          <Button
+            title={chosen.size ? `Add ${chosen.size} word${chosen.size === 1 ? "" : "s"} to my cards` : "Tap words to choose them"}
+            onPress={() => void add()}
+            disabled={!chosen.size}
+            loading={busy}
+          />
+        ) : null}
+      </Card>
 
       {summary.findings.length ? (
         <Card style={{ gap: 6 }}>
@@ -79,31 +115,6 @@ export default function LiveSummaryScreen() {
           ))}
         </Card>
       ) : null}
-
-      <Card style={{ gap: 8 }}>
-        <Text style={type.h2}>Add words to your cards</Text>
-        {summary.suggested.length === 0 ? <Body>No new words from this room.</Body> : null}
-        <View style={styles.chips}>
-          {summary.suggested.map((w) => (
-            <Chip
-              key={w.expression}
-              label={`${w.expression}${w.meaning ? ` · ${w.meaning}` : ""}`}
-              selected={chosen.has(w.expression)}
-              onPress={() => toggle(w.expression)}
-            />
-          ))}
-        </View>
-        {added !== null ? (
-          <Body>{added ? `Added ${added} card${added === 1 ? "" : "s"}.` : "Those words were already in your cards."}</Body>
-        ) : summary.suggested.length ? (
-          <Button
-            title={chosen.size ? `Add ${chosen.size} word${chosen.size === 1 ? "" : "s"}` : "Choose words to add"}
-            onPress={() => void accept()}
-            disabled={!chosen.size}
-            loading={busy}
-          />
-        ) : null}
-      </Card>
       <Button title="Back to Learn" variant="secondary" onPress={() => router.replace("/learn")} />
     </Screen>
   );

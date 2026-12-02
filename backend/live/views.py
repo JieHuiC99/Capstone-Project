@@ -76,13 +76,17 @@ class MessageInput(serializers.Serializer):
 
 class VoiceInput(serializers.Serializer):
     audio = serializers.FileField()
-    client_msg_id = serializers.RegexField(r"^[A-Za-z0-9_-]{1,40}$")
     device = DeviceField(required=False, default=dict)
+
+
+class VoiceSendInput(serializers.Serializer):
+    attempt_id = serializers.IntegerField(min_value=1)
+    client_msg_id = serializers.RegexField(r"^[A-Za-z0-9_-]{1,40}$")
 
 
 class AcceptInput(serializers.Serializer):
     words = serializers.ListField(
-        child=serializers.CharField(max_length=60), max_length=services.MAX_SUGGESTED
+        child=serializers.CharField(max_length=60), max_length=services.MAX_ACCEPT
     )
 
 
@@ -180,8 +184,14 @@ class MessagesView(LiveView):
         )
 
 
+VOICE_LANGUAGE = {
+    "detail": "Speaking is not available for this language yet; please type.",
+    "code": "language_unsupported",
+}
+
+
 class VoiceView(LiveView):
-    """POST a push-to-talk recording: recognised in the room's language and sent as text."""
+    """POST a push-to-talk recording: returns what was heard; nothing is sent yet."""
 
     def post(self, request, pk: int):
         if off := voice_views.feature_off(settings.VOICE_ASR_ENABLED):
@@ -192,23 +202,42 @@ class VoiceView(LiveView):
         data = VoiceInput(data=request.data)
         data.is_valid(raise_exception=True)
         try:
-            turn = services.post_voice(
+            attempt = services.recognise_turn(
                 room,
                 request.user.id,
                 data.validated_data["audio"].read(),
-                data.validated_data["client_msg_id"],
                 data.validated_data["device"],
             )
+        except services.LanguageUnsupported:
+            return Response(VOICE_LANGUAGE, status=400)
         except AudioError as exc:
             return voice_views.audio_error(exc)
         except VoiceUnavailable:
             return Response(voice_views.VOICE_UNAVAILABLE, status=503)
         return Response(
+            {"transcript": attempt.transcript, "attempt": AttemptSerializer(attempt).data},
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class VoiceSendView(LiveView):
+    """POST {attempt_id, client_msg_id}: send the recognised text, exactly as it was heard."""
+
+    def post(self, request, pk: int):
+        data = VoiceSendInput(data=request.data)
+        data.is_valid(raise_exception=True)
+        message, created = services.send_voice_turn(
+            pk,
+            request.user.id,
+            data.validated_data["attempt_id"],
+            data.validated_data["client_msg_id"],
+        )
+        return Response(
             {
-                "message": services.message_json(turn.message, request.user.id),
-                "attempt": AttemptSerializer(turn.attempt).data if turn.attempt else None,
+                **services.message_json(message, request.user.id),
+                "partner": services.partner_json(message),
             },
-            status=status.HTTP_201_CREATED if turn.created else status.HTTP_200_OK,
+            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
         )
 
 

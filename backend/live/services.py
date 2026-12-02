@@ -7,7 +7,6 @@ to one member and never become messages in the room's transcript.
 
 import json
 import time
-from dataclasses import dataclass
 from datetime import timedelta
 from functools import cache
 
@@ -20,6 +19,7 @@ from core import languages
 from core.languages import content
 from dialogue import grammar
 from dialogue.models import Scenario
+from learning.models import Card
 from learning.vocab import add_word, find_bank_item
 from tutoring.models import TutorLink
 from voice import engines as voice_engines
@@ -30,7 +30,8 @@ from .models import MAX_MEMBERS, LiveMember, LiveMessage, LiveRoom, LiveSummary
 
 MAX_TEXT = 500
 MAX_PAGE = 200
-MAX_SUGGESTED = 10
+MAX_WORDS = 40  # words offered at the end of a room
+MAX_ACCEPT = 20
 MAX_FINDINGS = 10
 
 # Any language without authored topics still gets a room: free talk with English prompts.
@@ -272,6 +273,7 @@ def state(room: LiveRoom, user_id) -> dict:
         "last_seq": room.last_seq,
         "topic": topic_card(room),
         "hint_after_seconds": settings.LIVE_HINT_SECONDS,
+        "voice_available": voice_available(room),
         "me": next((m.role for m in members if m.user_id == user_id), None),
         "members": [
             {
@@ -366,43 +368,56 @@ def messages_after(room: LiveRoom, after: int) -> list[LiveMessage]:
     return list(room.messages.filter(seq__gt=max(after, 0)).order_by("seq")[:MAX_PAGE])
 
 
-@dataclass
-class VoiceTurn:
-    message: LiveMessage
-    created: bool
-    attempt: VoiceAttempt | None
+class LanguageUnsupported(Exception):
+    """The speech service cannot recognise this room's language (ja and zh only, L-27)."""
 
 
-def post_voice(
-    room: LiveRoom, user_id, audio: bytes, client_msg_id: str, device: dict
-) -> VoiceTurn:
-    """Push-to-talk: recognise in the room's language, then send the text as a message.
+def voice_available(room: LiveRoom) -> bool:
+    return settings.VOICE_ASR_ENABLED and room.language in settings.VOICE_ASR_LANGUAGES
 
-    The recording is decoded in memory and dropped; only the transcript and the stage
-    timings are kept, as a voice attempt of kind "live" (NFR-PRIV-01, NFR-PERF-05).
+
+def recognise_turn(room: LiveRoom, user_id, audio: bytes, device: dict) -> VoiceAttempt:
+    """Push-to-talk, step 1: recognise the recording; nothing is sent yet.
+
+    The speaker sees what was heard and decides: send it, or say it again (speaking practice:
+    if the recogniser heard something else, the pronunciation may need work). The recording is
+    decoded in memory and dropped; only the transcript and the stage timings are kept, as a
+    voice attempt of kind "live" (NFR-PRIV-01, NFR-PERF-05).
     """
-    existing = LiveMessage.objects.filter(
-        room=room, author_id=user_id, client_msg_id=client_msg_id
-    ).first()
-    if existing:
-        return VoiceTurn(existing, False, None)
+    if not voice_available(room):
+        raise LanguageUnsupported
     if room.status != LiveRoom.Status.ACTIVE:
         raise NotActive
     started = time.perf_counter()
     transcript, timings = _recognise(audio, voice_engines.asr_language(room.level))
-    sent = time.perf_counter()
-    message, created = post_message(room.pk, user_id, transcript, client_msg_id, via="voice")
-    attempt = VoiceAttempt.objects.create(
+    return VoiceAttempt.objects.create(
         user_id=user_id,
         kind=VoiceAttempt.Kind.LIVE,
         transcript=transcript,
         server_ms=round((time.perf_counter() - started) * 1000),
-        dialogue_ms=round((time.perf_counter() - sent) * 1000),  # store + feedback
         model_versions=_models_used(),
         device=device,
         **timings,
     )
-    return VoiceTurn(message, created, attempt)
+
+
+def send_voice_turn(room_id: int, user_id, attempt_id: int, client_msg_id: str):
+    """Push-to-talk, step 2: send the recognised text as it was heard (not editable)."""
+    attempt = VoiceAttempt.objects.filter(
+        pk=attempt_id, user_id=user_id, kind=VoiceAttempt.Kind.LIVE
+    ).first()
+    if attempt is None:
+        raise RoomNotFound
+    used = LiveMessage.objects.filter(voice_attempt=attempt).first()
+    if used:
+        return used, False
+    message, created = post_message(
+        room_id, user_id, attempt.transcript, client_msg_id, via=LiveMessage.Via.VOICE
+    )
+    if created:
+        message.voice_attempt = attempt
+        message.save(update_fields=["voice_attempt"])
+    return message, created
 
 
 # ---------------------------------------------------------------------------
@@ -426,29 +441,31 @@ def _words(room: LiveRoom, texts: list[str]) -> list[dict]:
 
 
 def _summary_payload(room: LiveRoom, member: LiveMember, messages: list[LiveMessage]) -> dict:
+    """Every word from the chat, both sides, so the member can save any of them as a card.
+
+    The app cannot know what someone learnt; it offers the words. Meanings come from the word
+    list when the word is in it; words already in the member's deck are marked.
+    """
     mine = [m for m in messages if m.author_id == member.user_id and not m.deleted]
     theirs = [m for m in messages if m.author_id != member.user_id and not m.deleted]
-    used = _words(room, [m.text for m in mine])
-    used_set = {w["expression"] for w in used}
+    used = {w["expression"] for w in _words(room, [m.text for m in mine])}
     levels = languages.levels_of(room.language)
-    suggested = []
-    for word in _words(room, [m.text for m in theirs]) + used:
-        if len(suggested) >= MAX_SUGGESTED:
-            break
-        if any(s["expression"] == word["expression"] for s in suggested):
-            continue
+    words = []
+    for word in _words(room, [m.text for m in messages if not m.deleted])[:MAX_WORDS]:
         item = find_bank_item(word["expression"], word["reading"], levels)
-        if item is None:
-            continue  # only words with a known meaning are offered as cards
-        has_card = item.cards.filter(user_id=member.user_id).exists()
-        if has_card:
-            continue
-        suggested.append(
+        expression = (
+            item.content.get("expression", word["expression"]) if item else word["expression"]
+        )
+        in_deck = Card.objects.filter(
+            user_id=member.user_id, item__content__expression=expression
+        ).exists()
+        words.append(
             {
-                "expression": item.content.get("expression", word["expression"]),
-                "reading": item.content.get("reading", word["reading"]),
-                "meaning": item.content.get("meaning", ""),
-                "from_partner": word["expression"] not in used_set,
+                "expression": expression,
+                "reading": (item.content.get("reading") if item else "") or word["reading"],
+                "meaning": item.content.get("meaning", "") if item else "",
+                "mine": word["expression"] in used,
+                "in_deck": in_deck,
             }
         )
     findings = [f for m in mine for f in (m.feedback or [])][:MAX_FINDINGS]
@@ -458,9 +475,8 @@ def _summary_payload(room: LiveRoom, member: LiveMember, messages: list[LiveMess
         "voice_messages": sum(1 for m in mine if m.via == LiveMessage.Via.VOICE),
         "partner_messages": len(theirs),
         "minutes": round(((room.ended_at or timezone.now()) - started).total_seconds() / 60, 1),
-        "words_used": used[:30],
+        "words": words,
         "findings": findings,
-        "suggested": suggested,
     }
 
 
@@ -492,8 +508,8 @@ def own_summary(room: LiveRoom, user_id) -> LiveSummary:
 
 
 def accept(summary: LiveSummary, profile: Profile, expressions: list[str]) -> list:
-    """Add the chosen suggested words as the member's cards (no card before this)."""
-    offered = {w["expression"]: w for w in summary.payload.get("suggested", [])}
+    """Add the chosen words from this chat as the member's cards (no card before this)."""
+    offered = {w["expression"]: w for w in summary.payload.get("words", [])}
     unknown = [e for e in expressions if e not in offered]
     if unknown:
         raise BadRequest("Only words from this summary can be added.")

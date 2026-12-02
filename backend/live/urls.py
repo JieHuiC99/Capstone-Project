@@ -10,6 +10,7 @@ urlpatterns = [
     path("live/rooms/<int:pk>/consent/", views.ConsentView.as_view(), name="live-consent"),
     path("live/rooms/<int:pk>/messages/", views.MessagesView.as_view(), name="live-messages"),
     path("live/rooms/<int:pk>/voice/", views.VoiceView.as_view(), name="live-voice"),
+    path("live/rooms/<int:pk>/voice/send/", views.VoiceSendView.as_view(), name="live-voice-send"),
     path("live/rooms/<int:pk>/hint/", views.HintView.as_view(), name="live-hint"),
     path("live/rooms/<int:pk>/end/", views.EndView.as_view(), name="live-end"),
     path("live/rooms/<int:pk>/summary/", views.SummaryView.as_view(), name="live-summary"),

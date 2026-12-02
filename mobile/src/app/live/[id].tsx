@@ -30,7 +30,8 @@ import {
   getRoom,
   liveSocketUrl,
   postLatency,
-  sendVoice,
+  recogniseVoice,
+  sendVoiceTurn,
   tutorPanel,
   type Hint,
   type LiveMessage,
@@ -206,6 +207,7 @@ function Conversation({ room, onEnded }: { room: RoomState; onEnded: () => void 
   const [panel, setPanel] = useState<Record<string, unknown> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [voiceBusy, setVoiceBusy] = useState(false);
+  const [heard, setHeard] = useState<{ attemptId: number; text: string } | null>(null);
   const socket = useRef<LiveSocket | null>(null);
   const lastActivity = useRef(Date.now());
   const lastHintAt = useRef(-1);
@@ -358,17 +360,34 @@ function Conversation({ room, onEnded }: { room: RoomState; onEnded: () => void 
     setHint(null);
     lastActivity.current = Date.now();
     try {
-      const result = await sendVoice(room.id, take.uri, newClientId());
-      update((l) => receive(l, [result.message]));
-      socket.current?.nudge(); // the partner gets it through the realtime service
+      // Step 1: what did the recogniser hear? The speaker checks before anything is sent.
+      const result = await recogniseVoice(room.id, take.uri);
+      setHeard({ attemptId: result.attempt.id, text: result.transcript });
       // NFR-PERF-05: end of recording -> recognised text back on this device.
-      if (result.attempt) void reportTiming(result.attempt.id, Date.now() - take.stoppedAt).catch(() => undefined);
+      void reportTiming(result.attempt.id, Date.now() - take.stoppedAt).catch(() => undefined);
     } catch (e) {
       setError(errorMessage(e));
     } finally {
       setVoiceBusy(false);
     }
   });
+
+  /** Step 2: send exactly what was heard; the partner gets it through the realtime service. */
+  async function sendHeard() {
+    if (!heard) return;
+    setVoiceBusy(true);
+    try {
+      const message = await sendVoiceTurn(room.id, heard.attemptId, newClientId());
+      update((l) => receive(l, [message]));
+      socket.current?.nudge();
+      setHeard(null);
+      lastActivity.current = Date.now();
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setVoiceBusy(false);
+    }
+  }
 
   /** Send 5 warm-up + 50 pings, time the partner's automatic echoes, store the run. */
   async function measureDelay() {
@@ -479,8 +498,27 @@ function Conversation({ room, onEnded }: { room: RoomState; onEnded: () => void 
             </Pressable>
           ) : null}
           <ErrorMessage message={error ?? recorder.error} />
+          {heard ? (
+            <View style={styles.heard} accessibilityLiveRegion="polite">
+              <Text style={type.micro}>Lotl heard (only you see this until you send):</Text>
+              <Text style={styles.heardText}>{heard.text}</Text>
+              <Text style={type.micro}>Not what you said? Try again: clearer speech is recognised better.</Text>
+              <View style={styles.heardRow}>
+                <Button title="Send" icon="send-outline" onPress={() => void sendHeard()} loading={voiceBusy} />
+                <Button
+                  title="Try again"
+                  variant="secondary"
+                  icon="refresh-outline"
+                  onPress={() => {
+                    setHeard(null);
+                    void recorder.toggle();
+                  }}
+                />
+              </View>
+            </View>
+          ) : null}
           <View style={styles.inputRow}>
-            {features.speech_input ? (
+            {features.speech_input && room.voice_available && !heard ? (
               <RecordButton
                 compact
                 recording={recorder.isRecording}
@@ -660,6 +698,9 @@ const styles = StyleSheet.create({
   },
   hintText: { fontFamily: fonts.semibold, fontSize: 16, color: palette.ink },
   inputRow: { flexDirection: "row", alignItems: "flex-end", gap: 8 },
+  heard: { gap: 6, backgroundColor: palette.turquoiseSoft, borderRadius: 14, padding: 12 },
+  heardText: { fontFamily: fonts.semibold, fontSize: 18, lineHeight: 25, color: palette.ink },
+  heardRow: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
   input: {
     flex: 1,
     minHeight: 44,

@@ -66,16 +66,26 @@ def send(client, room_id, text, cid=None):
     )
 
 
-def speak(client, room_id, cid=None):
+def hear(client, room_id):
+    """Push-to-talk step 1: recognise only."""
     from django.core.files.uploadedfile import SimpleUploadedFile
 
     return client.post(
         f"/api/live/rooms/{room_id}/voice/",
-        {
-            "audio": SimpleUploadedFile("turn.m4a", AUDIO, content_type="audio/mp4"),
-            "client_msg_id": cid or uuid.uuid4().hex,
-        },
+        {"audio": SimpleUploadedFile("turn.m4a", AUDIO, content_type="audio/mp4")},
         format="multipart",
+    )
+
+
+def speak(client, room_id, cid=None):
+    """Push-to-talk: recognise, then send what was heard (step 2)."""
+    heard = hear(client, room_id)
+    if heard.status_code != 201:
+        return heard
+    return client.post(
+        f"/api/live/rooms/{room_id}/voice/send/",
+        {"attempt_id": heard.data["attempt"]["id"], "client_msg_id": cid or uuid.uuid4().hex},
+        format="json",
     )
 
 
@@ -217,10 +227,19 @@ def test_FR_LIVE_02_push_to_talk_uses_the_rooms_language(client_for, fake_asr):
     call_command("seed_language", "zh")
     fake_asr.text = "我喜欢喝茶。"
     host, guest, room_id, host_id, _ = started_room(client_for, level="H1", language="zh")
-    response = speak(host, room_id)
-    assert response.status_code == 201, response.data
+    heard = hear(host, room_id)
+    assert heard.status_code == 201, heard.data
     assert fake_asr.languages[-1] == "zh"
-    message = response.data["message"]
+    assert heard.data["transcript"] == "我喜欢喝茶。"
+    assert guest.get(f"/api/live/rooms/{room_id}/messages/").data["messages"] == []  # not sent yet
+    response = host.post(
+        f"/api/live/rooms/{room_id}/voice/send/",
+        {"attempt_id": heard.data["attempt"]["id"], "client_msg_id": "v1"},
+        format="json",
+    )
+    assert response.status_code == 201, response.data
+    message = response.data
+    assert response.data["partner"]["feedback"] == []
     assert message["via"] == "voice" and message["text"] == "我喜欢喝茶。" and message["seq"] == 1
     attempt = VoiceAttempt.objects.get(user_id=host_id)
     assert attempt.kind == VoiceAttempt.Kind.LIVE == "live"
@@ -228,6 +247,27 @@ def test_FR_LIVE_02_push_to_talk_uses_the_rooms_language(client_for, fake_asr):
     assert attempt.audio_retained is False
     seen = guest.get(f"/api/live/rooms/{room_id}/messages/").data["messages"]
     assert seen[0]["text"] == "我喜欢喝茶。" and seen[0]["author"] == "partner"
+
+
+def test_FR_LIVE_02_an_attempt_is_sent_once_and_only_by_its_speaker(client_for, fake_asr):
+    host, guest, room_id, _, _ = started_room(client_for)
+    heard = hear(host, room_id).data["attempt"]["id"]
+    url = f"/api/live/rooms/{room_id}/voice/send/"
+    first = host.post(url, {"attempt_id": heard, "client_msg_id": "a"}, format="json")
+    again = host.post(url, {"attempt_id": heard, "client_msg_id": "b"}, format="json")
+    assert first.status_code == 201 and again.status_code == 200
+    assert first.data["seq"] == again.data["seq"]
+    stolen = guest.post(url, {"attempt_id": heard, "client_msg_id": "c"}, format="json")
+    assert stolen.status_code == 404
+    assert LiveMessage.objects.filter(room_id=room_id).count() == 1
+
+
+def test_FR_LIVE_02_no_push_to_talk_for_languages_without_speech(client_for, fake_asr):
+    host, _, room_id, _, _ = started_room(client_for, level="K1", language="ko")
+    assert host.get(f"/api/live/rooms/{room_id}/").data["voice_available"] is False
+    refused = hear(host, room_id)
+    assert refused.status_code == 400 and refused.data["code"] == "language_unsupported"
+    assert fake_asr.languages == []  # never recognised as another language
 
 
 def test_FR_LIVE_02_push_to_talk_off_when_speech_is_off(client_for, settings):
@@ -306,10 +346,14 @@ def test_FR_LIVE_03_summary_is_private_and_cards_come_only_on_accept(client_for)
 
     mine = host.get(f"/api/live/rooms/{room_id}/summary/").data
     assert mine["messages"] == 1 and mine["partner_messages"] == 1
-    assert {w["expression"] for w in mine["suggested"]} == {"すし", "すき"}
+    words = {w["expression"]: w for w in mine["words"]}
+    assert {"わたし", "すし", "すき", "そう"} <= set(words)  # every word, both sides
+    assert words["すし"]["meaning"] == "of すし" and words["すし"]["mine"] is True
+    assert words["そう"]["mine"] is False and words["わたし"]["meaning"] == ""  # not in the list
+    assert not any(w["in_deck"] for w in mine["words"])
     assert not Card.objects.filter(user_id__in=[host_id, guest_id]).exists()
     theirs = guest.get(f"/api/live/rooms/{room_id}/summary/").data
-    assert theirs["messages"] == 1 and all(w["from_partner"] for w in theirs["suggested"])
+    assert theirs["messages"] == 1 and {w["expression"] for w in theirs["words"]} == set(words)
 
     refused = host.post(
         f"/api/live/rooms/{room_id}/summary/accept/", {"words": ["ねこ"]}, format="json"
@@ -445,3 +489,19 @@ def test_NFR_PERF_05_latency_run_is_validated(client_for):
     assert host.post(url, {"samples_ms": [1, 2, 3], "sent": 2}, format="json").status_code == 400
     assert host.post(url, {"samples_ms": [-5], "sent": 1}, format="json").status_code == 400
     assert host.post(url, {"samples_ms": [], "sent": 1}, format="json").status_code == 400
+
+
+def test_FR_LIVE_03_summary_marks_words_already_in_the_deck(client_for):
+    bank("N5", "すし", "すし")
+    host, guest, room_id, _, _ = started_room(client_for)
+    host.post("/api/cards/from-word/", {"expression": "すし", "reading": "すし"}, format="json")
+    send(host, room_id, "すしが すきです。")
+    host.post(f"/api/live/rooms/{room_id}/end/")
+    words = {
+        w["expression"]: w for w in host.get(f"/api/live/rooms/{room_id}/summary/").data["words"]
+    }
+    assert words["すし"]["in_deck"] is True and words["すき"]["in_deck"] is False
+    added = host.post(
+        f"/api/live/rooms/{room_id}/summary/accept/", {"words": ["すき"]}, format="json"
+    )
+    assert added.status_code == 200 and added.data["created"] == 1  # a word outside the list too
