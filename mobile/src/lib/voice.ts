@@ -39,13 +39,40 @@ export type VoiceTurnResult = TurnResult & { attempt: Attempt };
 
 /** Device details stored with each attempt, so latency can be reported per phone (NFR-PERF-01). */
 export function deviceInfo(): Record<string, string | number> {
-  const constants = Platform.constants as Record<string, unknown>;
+  // A web browser has no Platform.constants (undefined), so fall back to the browser's name.
+  const constants = (safely(() => Platform.constants) ?? {}) as Record<string, unknown>;
+  const browser = typeof navigator !== "undefined" ? navigator.userAgent : "";
   return {
     os: Platform.OS,
-    os_version: String(Platform.Version),
-    model: String(constants.Model ?? constants.model ?? "unknown"),
+    os_version: String(safely(() => Platform.Version) ?? ""),
+    model: String(constants.Model ?? constants.model ?? (Platform.OS === "web" ? browserName(browser) : "unknown")),
     brand: String(constants.Brand ?? ""),
   };
+}
+
+function safely<T>(read: () => T): T | undefined {
+  try {
+    return read();
+  } catch {
+    return undefined;
+  }
+}
+
+/** A short browser label for latency reports (NFR-PERF-05), e.g. "Edge 131" or "Chrome 131". */
+export function browserName(userAgent: string): string {
+  // Order matters: Edge and Opera also say "Chrome", and Chrome also says "Safari".
+  const brands: [RegExp, string][] = [
+    [/Edg\/(\d+)/, "Edge"],
+    [/OPR\/(\d+)/, "Opera"],
+    [/Firefox\/(\d+)/, "Firefox"],
+    [/Chrome\/(\d+)/, "Chrome"],
+    [/Version\/(\d+).*Safari/, "Safari"],
+  ];
+  for (const [pattern, name] of brands) {
+    const match = pattern.exec(userAgent);
+    if (match) return `${name} ${match[1]}`;
+  }
+  return "browser";
 }
 
 /** A recording as multipart form data: m4a from the phone, WAV from the web recorder (ADR-022). */
