@@ -506,3 +506,30 @@ Factual record of work, decisions and problems. Recorded 23 Nov 2026.
 - The run needs the developer signed in on the laptop page and on the Android phone (TC-LIVE-07).
 - `backend/.env` points at the local SQLite demo database, so a run now measures SQLite, not
   Supabase (L-56); the CSV records which.
+
+## Live rooms: first hands-on test and changes (3 Dec 2026)
+
+### Hands-on test (developer, laptop page and Android phone in Expo Go)
+- Text chat between the laptop page and the phone worked; push-to-talk worked on the phone.
+- The browser pane inside the development tool blocks the microphone; a normal browser (Chrome or
+  Edge) at the same address can use it.
+- Found and fixed:
+  - the laptop page called the API on its own port after a same-origin tunnel build (ADR-022);
+    served through the relay at 127.0.0.1:8000 instead;
+  - push-to-talk on the web crashed reading the phone model (`Platform.constants` is undefined in
+    a browser); fixed in 59acb19;
+  - the test room was Korean, so speech was recognised with the Japanese model (the ASR service
+    covers ja and zh only, L-27), and the summary offered no words, because Korean words keep
+    their endings and did not match the word list.
+
+### Decisions recorded (developer, 3 Dec)
+- Push-to-talk stays, as speaking practice: the speaker now sees what was recognised and chooses
+  Send or Try again, so misheard text never reaches the partner. No microphone in rooms whose
+  language the ASR cannot recognise.
+- The end summary lists every word from the chat (both sides), marks words already in the deck,
+  and adds any ticked word as a card; it no longer says no new words were learnt.
+
+### Built and measured
+- `POST .../voice/` now only recognises; `POST .../voice/send/` sends that attempt once
+  (`live_messages.voice_attempt`, migration 0003). Commit 4e0c1ab.
+- pytest 769 passed, 5 skipped; jest 224/224; tsc clean.
