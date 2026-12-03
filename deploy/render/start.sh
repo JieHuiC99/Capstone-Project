@@ -30,8 +30,19 @@ export DJANGO_ALLOWED_HOSTS="${RENDER_EXTERNAL_HOSTNAME},127.0.0.1,localhost" \
   VISION_AR_ENABLED="${VISION_AR_ENABLED:-false}" \
   LIVE_ROOMS_ENABLED=true \
   VOICE_MEDIA_ROOT=/tmp/voice-media
+# The hosted demo uses the Supabase Postgres database. The laptop cannot run migrations there
+# (the Postgres driver is native code, ADR-006), so the server does: quick once up to date.
+(cd backend && python manage.py migrate --noinput -v0)
 (cd backend && exec gunicorn config.wsgi:application --bind 127.0.0.1:8001 \
   --workers 1 --threads 4 --timeout 120 --access-logfile -) &
+# Course content, the same sets demo.ps1 loads, only while the database has none; in the
+# background, so the site is up meanwhile. All seed commands are idempotent.
+(cd backend && if ! python manage.py shell -c "from learning.models import Item; import sys; sys.exit(0 if Item.objects.exists() else 1)" 2>/dev/null; then
+  echo "Loading course content into the empty database..."
+  for seed in seed_n5 seed_kana seed_scenarios seed_practice_sentences seed_ar_words; do
+    python manage.py "$seed" || echo "seed $seed failed"
+  done
+fi) &
 
 # The one public port.
 export RELAY_HOST=0.0.0.0 RELAY_WEB_ROOT="${APP}/mobile/dist" \

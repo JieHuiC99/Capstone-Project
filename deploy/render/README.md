@@ -28,11 +28,14 @@ works from any network, with the laptop off.
    Render's GitHub app for it), and pick `render.yaml`.
 5. **Render secrets:** type the secrets into the service's Environment page:
    - `DJANGO_SECRET_KEY` (a new value);
-   - `DATABASE_URL`;
+   - `DATABASE_URL`: the **Supabase session-pooler** connection string (Supabase → Connect →
+     Session pooler), ending `?sslmode=require`. The laptop uses SQLite, so this is a different
+     database. The server creates its tables and loads the course content on its first start;
    - `SUPABASE_URL`;
-   - `SUPABASE_JWT_SECRET` (if the project uses HS256);
    - `SUPABASE_SECRET_KEY`;
    - `GROQ_API_KEY`.
+
+   `SUPABASE_JWT_SECRET` is not needed: the project signs tokens with asymmetric keys (JWKS).
 6. **Supabase:** add the Render URL to Authentication → URL Configuration → Redirect URLs.
 7. **Keep-alive:** set the repository variable `PUBLIC_URL` to the Render URL, so the weekly
    keep-alive ping also reaches the demo.
