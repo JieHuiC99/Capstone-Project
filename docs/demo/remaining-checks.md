@@ -15,7 +15,7 @@ APK once built). Use the laptop setup only where marked.
 
 | Done | Case | What it shows | Notes |
 |---|---|---|---|
-| [ ] | TC-ACCESS-01 | Opens on mobile data with the laptop off | Use the APK or web link (steps still describe the tunnel; update them) |
+| [ ] | TC-ACCESS-01 | Opens on mobile data with the laptop off | Web link and APK (steps updated 3 Dec) |
 | [ ] | TC-AUTH-02, TC-AUTH-04 | Sign out and in; wrong password is refused | |
 | [ ] | TC-PROF-02 | Profile changes survive a restart | |
 | [ ] | TC-FSRS-02, TC-FSRS-03 | Rating cards; "Nothing due" afterwards | FSRS-02 was partial: rate one card Again |
@@ -32,12 +32,12 @@ APK once built). Use the laptop setup only where marked.
 ## B. Rest of the phone checks (about 2 hours)
 
 TC-AUTH-01 (finish), TC-AUTH-03, TC-AUTH-05 (needs Google provider), TC-PROF-01 (finish),
-TC-PRIV-02, TC-PRIV-03, TC-FSRS-04, TC-FSRS-05, TC-UI-01 to TC-UI-05, TC-KANA-01 to TC-KANA-03,
-TC-LISTEN-01, TC-FSRS-06 (both rows), TC-CHAT-04, TC-CHAT-05 (both rows), TC-CHAT-06,
+TC-PRIV-02, TC-FSRS-04, TC-FSRS-05, TC-UI-01 to TC-UI-05, TC-KANA-01 to TC-KANA-03,
+TC-LISTEN-01, TC-FSRS-06, TC-FSRS-07, TC-CHAT-04, TC-CHAT-05, TC-CHAT-06, TC-CHAT-08,
 TC-DASH-03, TC-VOICE-05, TC-LANG-01 to TC-LANG-04, TC-SEC-01 to TC-SEC-03.
 
-**Fix in the table:** TC-FSRS-06 and TC-CHAT-05 are each used for two different cases. Renumber
-one of each, for example TC-FSRS-07 and TC-CHAT-08, and update `traceability.md`.
+Duplicate IDs fixed 3 Dec: the tab-switch rating case is now TC-FSRS-07 and the weak-word chat
+case TC-CHAT-08. TC-PRIV-03 (in-app consent) no longer applies: the screen is off (v0.21).
 
 ## C. Laptop setup only
 

@@ -1,6 +1,6 @@
 # Requirements Baseline
 
-> **Status: Baseline v0.20 (1 Dec 2026).** The developer decided that no separate supervisor
+> **Status: Baseline v0.21 (3 Dec 2026).** The developer decided that no separate supervisor
 > sign-off of this list is needed. This is the list that Verification & Validation is measured
 > against; changes are recorded in the change log at the bottom.
 
@@ -174,7 +174,7 @@ transcript. Off by default (`LIVE_ROOMS_ENABLED`); every live endpoint is 404 wh
 | NFR-SEC-01 | Every request authenticated; users' data isolated. | Must | Automated tests: valid token accepted; expired, forged, wrong-audience and wrong-issuer tokens get 401; user A cannot read or change user B's data (404). | 3.4 |
 | NFR-SEC-02 | No secrets in the client or the repository; TLS outside local development. | Must | Repository history contains no secrets; the app bundle contains only `EXPO_PUBLIC_` values; every non-local endpoint uses HTTPS. | 3.4 |
 | NFR-SEC-03 | App tables cannot be reached through the Supabase Data API with the publishable key. | Must | RLS is enabled on every app table and anon/authenticated grants are revoked; a direct Data API request with the publishable key returns no rows (TC-SEC-03). | 3.4 (corrected; ADR-001) |
-| NFR-PRIV-01 | Voice data kept only as long as needed; deleted on request; consent captured. | Must | Retention period documented and enforced; deletion verified (FR-PRIV-01); consent recorded before any UAT recording. | 3.4, 3.7.4 |
+| NFR-PRIV-01 | Voice data kept only as long as needed; deleted on request; consent captured. | Must | Retention period documented and enforced; deletion verified (FR-PRIV-01); consent recorded before any UAT recording (the signed consent form, checked at the start of each session; the in-app consent screen is off by default since v0.21). | 3.4, 3.7.4 |
 | NFR-PRIV-02 | Camera frames are never stored. *(Added 23 Nov, ADR-016.)* | Could | A test proves that no table, log, cache entry or file contains a frame's bytes; frames > 500 KB get 413 before parsing; each learner is rate-limited (default 90 frames/min, 429); the phone deletes each snapshot after upload; the consent form and UAT information sheet mention camera use; only timings and the device model are kept per frame (`ar_frames`). | 3.4, 3.7.4 |
 | NFR-PRIV-03 | Live rooms: consent, members only, deletion, retention. *(Added 25 Nov, requested by the supervisor; ADR-020.)* | Should | A room starts only after both members consent (no message is accepted before); transcripts are readable by the two members only (404 otherwise); "Delete voice data" blanks the caller's push-to-talk messages and deletes their live voice attempts; deleting an account removes the caller's messages, memberships and summaries but not the partner's; recordings are never stored; rooms are deleted after `LIVE_RETENTION_DAYS` (30) by `purge_live`. | 3.7.4 |
 | NFR-USAB-01 | Usability measured with the System Usability Scale. | Must | Mean SUS reported with n, SD and 95% CI and compared with the benchmarks 70.09 (educational technology) and 73.62 (mobile apps) from Vlachogianni & Tselios (2022). | 2.5.6.3, 3.7.4 |
@@ -255,6 +255,7 @@ transcript. Off by default (`LIVE_ROOMS_ENABLED`); every live endpoint is 404 wh
 |---|---|---|
 | 0.1 | 14 Oct 2026 | First draft from the CP1 proposal and the kickoff seed list. |
 | 0.2 | 28 Oct 2026 | FR-AUTH-01 reset uses an emailed code; questions 10 (UAT email) and 11 (ADR-003 stack changes) added. |
+| 0.21 | 3 Dec 2026 | NFR-PRIV-01: UAT consent is captured on the signed consent form before each session; the in-app consent screen is switched off by default (`STUDY_CONSENT_VERSION=0`), so the app opens straight to the level choice. TC-PRIV-03 no longer applies. Developer decision. |
 | 0.20 | 1 Dec 2026 | NFR-ACCESS-01 now targets a hosted demo with cloud engines (ADR-023): the laptop tunnel was blocked on both available networks (port 7844). The hosted demo is for evaluators only; the evaluated results stay on the laptop setup. |
 | 0.19 | 30 Nov 2026 | Added NFR-ACCESS-01 (Should): evaluator access without a dev setup through a public link (laptop + Cloudflare quick tunnel, ADR-022), after Hugging Face Spaces became paid and Azure for Students refused the account. |
 | 0.18 | 27 Nov 2026 | No separate supervisor sign-off needed (developer decision); the list is now the baseline and the open questions are closed (ethics clearance for the UAT still to be confirmed). NFR-COMPAT-02 (iOS) set to Won't: no iOS device is available (L-61). |

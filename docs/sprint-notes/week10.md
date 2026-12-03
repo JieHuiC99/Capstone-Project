@@ -135,3 +135,17 @@
 - **Check:** after deploying `6862b7e`, `/api/health/?deep=1` returned `{"status":"ok","database":"ok","model":"ok"}`.
 - **CI:** also fixed. `requirements-dev.txt` had not been recompiled after `jieba`/`pypinyin` were added (14 Mandarin
   tests failed on CI only), and the SQLite-only `seed_demo` test now skips on PostgreSQL.
+
+## In-app consent screen switched off, 3 Dec 2026
+
+- **Developer decision:** the app no longer opens with the research consent screen. `STUDY_CONSENT_VERSION` now
+  defaults to 0, so after sign-in the app goes straight to the level choice.
+- **Consent for the study:** UAT consent stays with the signed consent form, already checked at the start of every
+  session (`docs/uat/session-script.md`), so NFR-PRIV-01 still holds.
+- **Turning it back on:** the screen's code and tests are kept. Setting `STUDY_CONSENT_VERSION=1` brings it back.
+- **Docs:**
+  - Requirements v0.21.
+  - TC-PRIV-03 marked N/A.
+  - Duplicate test-case IDs renumbered (TC-FSRS-07, TC-CHAT-08).
+  - TC-ACCESS-01 now uses the hosted web link and the APK.
+- **Tests:** 778 passed, 5 skipped.

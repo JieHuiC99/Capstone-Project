@@ -13,6 +13,20 @@ ME = "/api/me/"
 CONSENT = "/api/me/consent/"
 
 
+@pytest.fixture(autouse=True)
+def consent_screen_on(settings):
+    """The in-app screen is off by default (paper consent for UAT); these tests switch it on."""
+    settings.STUDY_CONSENT_VERSION = 1
+
+
+def test_NFR_PRIV_01_consent_screen_is_off_by_default(client_for, settings):
+    from config import settings as configured
+
+    assert configured.STUDY_CONSENT_VERSION == 0  # the shipped default
+    settings.STUDY_CONSENT_VERSION = configured.STUDY_CONSENT_VERSION
+    assert client_for(uuid.uuid4()).get(ME).data["consent_required"] is False
+
+
 def test_NFR_PRIV_01_consent_is_required_until_given(client_for, settings):
     settings.STUDY_CONSENT_VERSION = 1
     client = client_for(uuid.uuid4())
