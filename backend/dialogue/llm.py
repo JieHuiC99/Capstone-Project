@@ -197,18 +197,37 @@ class GroqClient:
         return f"groq:{settings.GROQ_CHAT_MODEL}"
 
     def ping(self) -> bool:
-        """Can the server reach Groq with its key? One cheap call that uses no chat quota."""
-        if not settings.GROQ_API_KEY:
+        """Can the server reach Groq with its key? One cheap call that uses no chat quota.
+
+        On failure ``ping_error`` says why ("no key", "HTTP 401", "timeout" ...), and the
+        log adds Groq's own message. Neither ever contains the key.
+        """
+        self.ping_error = ""
+        key = settings.GROQ_API_KEY.strip()
+        if not key:
+            self.ping_error = "no key"
             return False
+        if key != settings.GROQ_API_KEY:
+            logger.warning("GROQ_API_KEY has spaces or line breaks around it; check the value.")
         try:
             response = requests.get(
                 f"{settings.GROQ_BASE_URL.rstrip('/')}/models",
                 headers={"Authorization": f"Bearer {settings.GROQ_API_KEY}"},
-                timeout=5,
+                timeout=10,
             )
-        except requests.RequestException:
+        except requests.Timeout:
+            self.ping_error = "timeout"
+        except requests.RequestException as exc:
+            self.ping_error = type(exc).__name__
+        else:
+            if response.status_code == 200:
+                return True
+            self.ping_error = f"HTTP {response.status_code}"
+            detail = (getattr(response, "text", "") or "")[:200].replace(key, "[key]")
+            logger.warning("Groq model check failed: %s %s", self.ping_error, detail)
             return False
-        return response.status_code == 200
+        logger.warning("Groq model check failed: %s", self.ping_error)
+        return False
 
     def _post(self, payload: dict):
         return requests.post(

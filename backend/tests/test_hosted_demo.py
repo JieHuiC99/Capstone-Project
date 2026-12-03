@@ -36,8 +36,9 @@ def test_NFR_ACCESS_01_tunnel_hosts_are_accepted_only_in_tunnel_mode(client, set
 
 
 class _Pinged:
-    def __init__(self, ok):
+    def __init__(self, ok, error=""):
         self.ok = ok
+        self.ping_error = error
 
     def ping(self):
         return self.ok
@@ -55,6 +56,10 @@ def test_NFR_ACCESS_01_deep_health_reports_whether_the_model_answers(client, mon
     assert response.status_code == 503
     assert response.json() == {"status": "degraded", "database": "ok", "model": "unavailable"}
     assert client.get("/api/health/").status_code == 200  # the plain check never asks the model
+
+    monkeypatch.setattr(views, "_model_check", {"at": float("-inf"), "ok": False})
+    monkeypatch.setattr(llm, "get_client", lambda: _Pinged(False, "HTTP 403"))
+    assert client.get("/api/health/?deep=1").json()["model_detail"] == "HTTP 403"
 
     monkeypatch.setattr(views, "_model_check", {"at": float("-inf"), "ok": False})
     monkeypatch.setattr(llm, "get_client", lambda: _Pinged(True))

@@ -33,12 +33,14 @@ def health(request):
         body["model"] = "ok" if model_ok else "unavailable"
         if not model_ok:
             body["status"] = "degraded"
+            if _model_check.get("reason"):
+                body["model_detail"] = _model_check["reason"]  # e.g. "HTTP 401"; never the key
             return Response(body, status=503)
     return Response(body)
 
 
 _MODEL_CHECK_TTL_S = 60
-_model_check: dict = {"at": float("-inf"), "ok": False}
+_model_check: dict = {"at": float("-inf"), "ok": False, "reason": ""}
 
 
 def _model_reachable() -> bool:
@@ -46,8 +48,10 @@ def _model_reachable() -> bool:
 
     now = time.monotonic()
     if now - _model_check["at"] >= _MODEL_CHECK_TTL_S:
-        ping = getattr(get_client(), "ping", None)
+        client = get_client()
+        ping = getattr(client, "ping", None)
         _model_check["ok"] = bool(ping()) if ping else True
+        _model_check["reason"] = "" if _model_check["ok"] else getattr(client, "ping_error", "")
         _model_check["at"] = now
     return _model_check["ok"]
 

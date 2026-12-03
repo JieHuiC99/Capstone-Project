@@ -172,6 +172,24 @@ def test_NFR_ACCESS_01_groq_ping_checks_the_key_without_chatting(groq, monkeypat
     assert llm.GroqClient().label() == "groq:chat-model"
 
 
+def test_NFR_ACCESS_01_groq_ping_says_why_it_failed_without_the_key(groq, monkeypatch, caplog):
+    rejected = FakeResponse(401)
+    rejected.text = f'{{"error": {{"message": "Invalid API Key {KEY}"}}}}'
+    monkeypatch.setattr(llm.requests, "get", lambda url, **kwargs: rejected)
+    client = llm.GroqClient()
+    assert client.ping() is False
+    assert client.ping_error == "HTTP 401"
+    assert "Invalid API Key" in caplog.text
+    assert KEY not in caplog.text
+
+    def timeout(url, **kwargs):
+        raise requests.Timeout()
+
+    monkeypatch.setattr(llm.requests, "get", timeout)
+    assert client.ping() is False
+    assert client.ping_error == "timeout"
+
+
 def test_NFR_ACCESS_01_groq_without_a_key_is_unavailable(settings):
     settings.GROQ_API_KEY = ""
     with pytest.raises(llm.DialogueUnavailable, match="GROQ_API_KEY"):

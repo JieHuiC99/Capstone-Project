@@ -152,7 +152,8 @@ DIALOGUE_NUM_CTX = env.int("DIALOGUE_NUM_CTX", default=2048)
 # DIALOGUE_CLIENT=dialogue.llm.GroqClient and/or VOICE_ASR=voice.engines.GroqASR. The laptop
 # setup never calls it. The key comes from the environment only; model names are checked
 # against the account's model list when the demo is set up.
-GROQ_API_KEY = env("GROQ_API_KEY", default="")
+# Trimmed: a key pasted into a dashboard with a trailing space or newline breaks every call.
+GROQ_API_KEY = env("GROQ_API_KEY", default="").strip()
 GROQ_BASE_URL = env("GROQ_BASE_URL", default="https://api.groq.com/openai/v1")
 # Groq retired the Llama 3.x models by 3 Dec 2026. Replies use Qwen (the same family as the
 # local model); JSON checks use gpt-oss-20b, so each has its own per-model rate limit (L-65).
