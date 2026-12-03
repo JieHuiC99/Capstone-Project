@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1120" width="1600" height="1120" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5B4A52"/>
+    </marker>
+    <style>
+      .box { fill:#FFFFFF; stroke:#D9C4CC; stroke-width:1.5; }
+      .core { fill:#FCE4EC; stroke:#B83A62; stroke-width:2; }
+      .h { font-size:20px; font-weight:700; fill:#3A2A31; }
+      .t { font-size:15px; fill:#3A2A31; }
+      .s { font-size:13px; fill:#6B5A61; }
+      .tag { font-size:12px; font-weight:700; fill:#FFFFFF; }
+      .line { stroke:#5B4A52; stroke-width:1.8; fill:none; marker-end:url(#arrow); }
+      .dash { stroke:#5B4A52; stroke-width:1.5; fill:none; stroke-dasharray:6 5; marker-end:url(#arrow); }
+    </style>
+  </defs>
+
+  <rect width="1600" height="1120" fill="#FFF7F9"/>
+
+  <!-- Title -->
+  <text x="60" y="52" font-size="30" font-weight="800" fill="#B83A62">Lotl: system architecture</text>
+  <text x="60" y="80" class="s" font-size="15">One codebase, two deployments. Engines are chosen by settings, so the same app runs on local models or cloud models.</text>
+
+  <!-- Clients -->
+  <rect x="60" y="105" width="250" height="90" rx="12" class="box"/>
+  <text x="80" y="137" class="h">Android app (APK)</text>
+  <text x="80" y="162" class="t">Expo / React Native, TypeScript</text>
+  <text x="80" y="182" class="s">Install once, open from home screen</text>
+
+  <rect x="330" y="105" width="250" height="90" rx="12" class="box"/>
+  <text x="350" y="137" class="h">Web app</text>
+  <text x="350" y="162" class="t">Same code via react-native-web</text>
+  <text x="350" y="182" class="s">Any browser, no install</text>
+
+  <rect x="600" y="105" width="250" height="90" rx="12" class="box"/>
+  <text x="620" y="137" class="h">Expo Go</text>
+  <text x="620" y="162" class="t">Development and UAT on Wi-Fi</text>
+  <text x="620" y="182" class="s">Talks to the laptop setup</text>
+
+  <rect x="900" y="105" width="340" height="90" rx="12" class="box"/>
+  <text x="920" y="137" class="h">Supabase Auth</text>
+  <text x="920" y="162" class="t">Sign-in only (email, Google)</text>
+  <text x="920" y="182" class="s">Issues the JWT the app sends to Django</text>
+  <path d="M850,150 L897,150" class="dash"/>
+  <text x="873" y="140" text-anchor="middle" class="s">sign in</text>
+
+  <!-- QR placeholder -->
+  <rect x="1290" y="105" width="250" height="190" rx="12" fill="#FFFFFF" stroke="#B83A62" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="1415" y="190" text-anchor="middle" class="h">QR code here</text>
+  <text x="1415" y="215" text-anchor="middle" class="s">Scan to try the live demo</text>
+  <text x="1415" y="235" text-anchor="middle" class="s">lotl-demo.onrender.com</text>
+
+  <!-- arrows clients -> API -->
+  <path d="M185,195 L185,245" class="line"/>
+  <path d="M455,195 L455,245" class="line"/>
+  <path d="M725,195 L725,245" class="line"/>
+  <text x="200" y="228" class="s">HTTPS + JWT</text>
+
+  <!-- Django API -->
+  <rect x="60" y="250" width="1180" height="300" rx="14" fill="#FFFFFF" stroke="#5B4A52" stroke-width="2"/>
+  <text x="80" y="282" class="h">Django 5.2 + DRF API</text>
+  <text x="330" y="282" class="s">Checks every JWT (signature, expiry, audience, issuer); every query filtered by the signed-in user</text>
+
+  <rect x="80" y="300" width="270" height="62" rx="10" class="box"/>
+  <text x="96" y="327" class="t" font-weight="700">1 Auth and profile</text>
+  <text x="96" y="347" class="s">Lazy profile from Supabase id</text>
+
+  <rect x="365" y="300" width="270" height="62" rx="10" class="core"/>
+  <text x="381" y="327" class="t" font-weight="700">2 Chatbot + voice</text>
+  <text x="381" y="347" class="s">Grammar feedback, level check</text>
+  <rect x="580" y="306" width="46" height="20" rx="10" fill="#B83A62"/>
+  <text x="603" y="320" text-anchor="middle" class="tag">CORE</text>
+
+  <rect x="650" y="300" width="270" height="62" rx="10" class="core"/>
+  <text x="666" y="327" class="t" font-weight="700">3 FSRS flashcards</text>
+  <text x="666" y="347" class="s">py-fsrs scheduling, review log</text>
+  <rect x="865" y="306" width="46" height="20" rx="10" fill="#B83A62"/>
+  <text x="888" y="320" text-anchor="middle" class="tag">CORE</text>
+
+  <rect x="935" y="300" width="285" height="62" rx="10" class="box"/>
+  <text x="951" y="327" class="t" font-weight="700">4 Roleplay</text>
+  <text x="951" y="347" class="s">Authored scenarios, state machine</text>
+
+  <rect x="80" y="374" width="270" height="62" rx="10" class="box"/>
+  <text x="96" y="401" class="t" font-weight="700">5 Certification prep</text>
+  <text x="96" y="421" class="s">JLPT-style practice, scoring</text>
+
+  <rect x="365" y="374" width="270" height="62" rx="10" class="box"/>
+  <text x="381" y="401" class="t" font-weight="700">6 Dashboard</text>
+  <text x="381" y="421" class="s">Progress derived from reviews</text>
+
+  <rect x="650" y="374" width="270" height="62" rx="10" class="box"/>
+  <text x="666" y="401" class="t" font-weight="700">Live rooms</text>
+  <text x="666" y="421" class="s">WebSocket, push-to-talk</text>
+
+  <rect x="935" y="374" width="285" height="62" rx="10" class="box"/>
+  <text x="951" y="401" class="t" font-weight="700">Camera AR</text>
+  <text x="951" y="421" class="s">Object labels (laptop setup)</text>
+
+  <rect x="80" y="452" width="1140" height="80" rx="10" fill="#3A2A31"/>
+  <text x="100" y="482" font-size="17" font-weight="700" fill="#FFFFFF">Engine settings (strategy pattern): swap engines with no code change</text>
+  <text x="100" y="510" font-size="15" fill="#F3DDE5">DIALOGUE_CLIENT  ·  VOICE_ASR  ·  VOICE_DECODER  ·  VOICE_TTS  ·  VISION_DETECTOR</text>
+
+  <!-- arrows API -> deployments -->
+  <path d="M350,532 L350,595" class="line"/>
+  <path d="M960,532 L960,595" class="line"/>
+
+  <!-- Local deployment -->
+  <rect x="60" y="600" width="580" height="250" rx="14" fill="#EEF6F0" stroke="#3E8E5A" stroke-width="2"/>
+  <text x="80" y="632" class="h">Laptop setup (evaluated)</text>
+  <rect x="415" y="614" width="205" height="24" rx="12" fill="#3E8E5A"/>
+  <text x="517" y="631" text-anchor="middle" class="tag">ALL RESULTS MEASURED HERE</text>
+  <text x="80" y="668" class="t">• Chat: Qwen2.5-1.5B via Ollama (CPU, no GPU)</text>
+  <text x="80" y="696" class="t">• Speech recognition: Whisper base (ONNX, Node service)</text>
+  <text x="80" y="724" class="t">• Speech output: Piper TTS / device voice</text>
+  <text x="80" y="752" class="t">• Grammar: curated rules + constrained LLM check</text>
+  <text x="80" y="780" class="t">• Camera AR: detection + CLIP in WebAssembly</text>
+  <text x="80" y="818" class="s">Free, open-source, private: no audio or text leaves the laptop</text>
+
+  <!-- Hosted deployment -->
+  <rect x="660" y="600" width="580" height="250" rx="14" fill="#EEF2FA" stroke="#3E63A8" stroke-width="2"/>
+  <text x="680" y="632" class="h">Hosted demo (for examiners)</text>
+  <rect x="1060" y="614" width="160" height="24" rx="12" fill="#3E63A8"/>
+  <text x="1140" y="631" text-anchor="middle" class="tag">NO LAPTOP NEEDED</text>
+  <text x="680" y="668" class="t">• Render free web service (Docker, Singapore)</text>
+  <text x="680" y="696" class="t">• One origin: web app + API + live rooms via a relay</text>
+  <text x="680" y="724" class="t">• Chat: Llama 3.3 70B / 3.1 8B via Groq (free tier)</text>
+  <text x="680" y="752" class="t">• Speech recognition: Whisper large-v3 via Groq</text>
+  <text x="680" y="780" class="t">• Kept awake by an uptime monitor; health check covers AI</text>
+  <text x="680" y="818" class="s">Small free server cannot hold local models, so cloud engines are swapped in</text>
+
+  <!-- Database -->
+  <rect x="1290" y="330" width="250" height="520" rx="14" fill="#FFFFFF" stroke="#5B4A52" stroke-width="2"/>
+  <text x="1310" y="364" class="h">Supabase Postgres</text>
+  <text x="1310" y="394" class="t">profiles · items · cards</text>
+  <text x="1310" y="418" class="t">review_logs (append-only)</text>
+  <text x="1310" y="442" class="t">conversations · messages</text>
+  <text x="1310" y="466" class="t">voice_attempts (latency, CER)</text>
+  <text x="1310" y="490" class="t">cert_attempts · ai_reports</text>
+  <line x1="1310" y1="512" x2="1520" y2="512" stroke="#D9C4CC"/>
+  <text x="1310" y="540" class="t" font-weight="700">Security</text>
+  <text x="1310" y="564" class="s">Data only through Django</text>
+  <text x="1310" y="584" class="s">Row-level security on, public</text>
+  <text x="1310" y="604" class="s">grants revoked (defence in depth)</text>
+  <text x="1310" y="624" class="s">Secrets only in server .env</text>
+  <line x1="1310" y1="646" x2="1520" y2="646" stroke="#D9C4CC"/>
+  <text x="1310" y="674" class="t" font-weight="700">Both deployments</text>
+  <text x="1310" y="698" class="s">use the same schema and</text>
+  <text x="1310" y="718" class="s">migrations</text>
+  <path d="M1240,400 L1287,400" class="line"/>
+
+  <!-- Voice pipeline -->
+  <rect x="60" y="885" width="960" height="190" rx="14" fill="#FFFFFF" stroke="#D9C4CC" stroke-width="1.5"/>
+  <text x="80" y="917" class="h">Voice practice pipeline</text>
+  <text x="300" y="917" class="s">each stage timed and stored in voice_attempts</text>
+  <g class="t">
+    <rect x="80" y="940" width="140" height="60" rx="10" class="core"/>
+    <text x="150" y="966" text-anchor="middle" font-weight="700">Record</text>
+    <text x="150" y="986" text-anchor="middle" class="s">push-to-talk</text>
+    <rect x="265" y="940" width="140" height="60" rx="10" class="core"/>
+    <text x="335" y="966" text-anchor="middle" font-weight="700">Decode</text>
+    <text x="335" y="986" text-anchor="middle" class="s">16 kHz mono</text>
+    <rect x="450" y="940" width="140" height="60" rx="10" class="core"/>
+    <text x="520" y="966" text-anchor="middle" font-weight="700">Recognise</text>
+    <text x="520" y="986" text-anchor="middle" class="s">Whisper</text>
+    <rect x="635" y="940" width="140" height="60" rx="10" class="core"/>
+    <text x="705" y="966" text-anchor="middle" font-weight="700">Feedback</text>
+    <text x="705" y="986" text-anchor="middle" class="s">grammar + reply</text>
+    <rect x="820" y="940" width="180" height="60" rx="10" class="core"/>
+    <text x="910" y="966" text-anchor="middle" font-weight="700">Speak back</text>
+    <text x="910" y="986" text-anchor="middle" class="s">TTS</text>
+  </g>
+  <path d="M220,970 L262,970" class="line"/>
+  <path d="M405,970 L447,970" class="line"/>
+  <path d="M590,970 L632,970" class="line"/>
+  <path d="M775,970 L817,970" class="line"/>
+  <text x="80" y="1040" class="s">Evaluated by character error rate (kana-normalised) and per-stage latency (p50 / p95)</text>
+
+  <!-- FSRS loop -->
+  <rect x="1050" y="885" width="490" height="190" rx="14" fill="#FFFFFF" stroke="#D9C4CC" stroke-width="1.5"/>
+  <text x="1070" y="917" class="h">FSRS revision loop</text>
+  <rect x="1070" y="940" width="130" height="56" rx="10" class="core"/>
+  <text x="1135" y="973" text-anchor="middle" class="t" font-weight="700">Review card</text>
+  <rect x="1230" y="940" width="130" height="56" rx="10" class="core"/>
+  <text x="1295" y="973" text-anchor="middle" class="t" font-weight="700">Rate recall</text>
+  <rect x="1390" y="940" width="130" height="56" rx="10" class="core"/>
+  <text x="1455" y="965" text-anchor="middle" class="t" font-weight="700">py-fsrs</text>
+  <text x="1455" y="984" text-anchor="middle" class="s">next due date</text>
+  <path d="M1200,968 L1227,968" class="line"/>
+  <path d="M1360,968 L1387,968" class="line"/>
+  <path d="M1455,996 C1455,1030 1135,1030 1135,999" class="line"/>
+  <text x="1070" y="1058" class="s">One transaction with row lock; retention measured from the review log</text>
+</svg>
