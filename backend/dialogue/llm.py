@@ -143,12 +143,22 @@ class GroqClient:
         if not settings.GROQ_API_KEY:
             raise DialogueUnavailable("GROQ_API_KEY is not set")
         name = settings.GROQ_FAST_MODEL if json_output else settings.GROQ_CHAT_MODEL
+        if json_output:
+            effort = settings.GROQ_FAST_REASONING_EFFORT
+        else:
+            effort = settings.GROQ_CHAT_REASONING_EFFORT
+        budget = max_tokens or settings.DIALOGUE_MAX_TOKENS
         payload = {
             "model": name,
             "messages": messages,
-            "max_tokens": max_tokens or settings.DIALOGUE_MAX_TOKENS,
+            "max_tokens": budget,
             "temperature": temperature,
         }
+        if effort:
+            payload["reasoning_effort"] = effort
+            if effort != "none":
+                # Thinking tokens count against max_tokens; without room the answer is empty.
+                payload["max_tokens"] = budget + settings.GROQ_REASONING_HEADROOM
         if json_output:
             payload["response_format"] = {"type": "json_object"}
         start = time.perf_counter()

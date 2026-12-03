@@ -96,3 +96,29 @@
 - **Next:** diagnose each AI feature with a Groq key on the laptop and from the Render logs; build the APK and run
   TC-ACCESS-01 on mobile data with the laptop off; create the uptime monitor; measure hosted latency
   (`eval/results/hosted_spike.csv`).
+
+## Hosted AI failure found and fixed, 3 Dec 2026
+
+- **Cause:** Groq's model list for the account (`GET /openai/v1/models`) no longer had `llama-3.3-70b-versatile` or
+  `llama-3.1-8b-instant`, the hosted chat and JSON defaults. Every hosted reply, grammar LLM check and roleplay
+  classification failed, which the app showed as "partner not available". `whisper-large-v3` was still listed.
+- **Candidates tried** (one N5 chat turn, 64-token cap; one JSON grammar check):
+  - `qwen/qwen3.8-27b`: about 2 s, simple kana replies, valid JSON.
+  - `openai/gpt-oss-120b`: empty reply at the 64-token cap unless reasoning was set to low; replies used more
+    kanji.
+  - `openai/gpt-oss-20b` (reasoning low): about 2–3 s, valid JSON.
+- **Rate limits** (response headers): 1,000 requests a day and 8,000 tokens a minute per model.
+- **Change:**
+  - Replies use `qwen/qwen3.8-27b` with reasoning off.
+  - JSON checks use `openai/gpt-oss-20b` with low reasoning and 256 extra tokens for the thinking, so the two
+    have separate limits.
+  - The reasoning settings are environment variables (`GROQ_*_REASONING_EFFORT`).
+- **Check through the app's own code** (laptop, hosted engine settings, real Groq calls):
+  - 3 chat turns at N5 took 2.5–4.5 s, all with level-checked replies.
+  - Grammar on "がっこうを いきます" found を→へ (LLM) in 2.1 s; on "おいしいでした" the rule fired in 2.2 s.
+  - The roleplay classifier picked "order" for "すしを ひとつ おねがいします" and none for small talk, in about
+    1.8 s.
+  - Speech recognition answered in 2.4 s. A pure tone was heard as "はい", a known Whisper behaviour on
+    non-speech.
+- **Tests:** 776 passed, 5 skipped.
+- **Not yet checked:** the full flow through the web app and on Render after the next deploy.

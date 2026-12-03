@@ -154,8 +154,16 @@ DIALOGUE_NUM_CTX = env.int("DIALOGUE_NUM_CTX", default=2048)
 # against the account's model list when the demo is set up.
 GROQ_API_KEY = env("GROQ_API_KEY", default="")
 GROQ_BASE_URL = env("GROQ_BASE_URL", default="https://api.groq.com/openai/v1")
-GROQ_CHAT_MODEL = env("GROQ_CHAT_MODEL", default="llama-3.3-70b-versatile")
-GROQ_FAST_MODEL = env("GROQ_FAST_MODEL", default="llama-3.1-8b-instant")
+# Groq retired the Llama 3.x models by 3 Dec 2026. Replies use Qwen (the same family as the
+# local model); JSON checks use gpt-oss-20b, so each has its own per-model rate limit (L-65).
+GROQ_CHAT_MODEL = env("GROQ_CHAT_MODEL", default="qwen/qwen3.8-27b")
+GROQ_FAST_MODEL = env("GROQ_FAST_MODEL", default="openai/gpt-oss-20b")
+# Both are reasoning models. "none" (Qwen) skips thinking; "low" (gpt-oss) keeps it short.
+# Empty means the parameter is not sent. Thinking tokens count against max_tokens, so calls
+# that allow thinking get GROQ_REASONING_HEADROOM extra tokens.
+GROQ_CHAT_REASONING_EFFORT = env("GROQ_CHAT_REASONING_EFFORT", default="none")
+GROQ_FAST_REASONING_EFFORT = env("GROQ_FAST_REASONING_EFFORT", default="low")
+GROQ_REASONING_HEADROOM = env.int("GROQ_REASONING_HEADROOM", default=256)
 GROQ_ASR_MODEL = env("GROQ_ASR_MODEL", default="whisper-large-v3")
 GROQ_TIMEOUT_S = env.int("GROQ_TIMEOUT_S", default=30)
 # One retry after a rate limit, only if Groq asks to wait no longer than this (seconds).

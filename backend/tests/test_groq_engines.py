@@ -90,6 +90,26 @@ def test_NFR_ACCESS_01_groq_json_calls_use_the_fast_model_in_json_mode(groq):
     assert result.model == "groq:fast-model"
 
 
+def test_NFR_ACCESS_01_groq_reasoning_effort_and_headroom(groq, settings):
+    """Reasoning models: replies skip thinking; JSON checks think briefly with room to answer."""
+    settings.GROQ_CHAT_REASONING_EFFORT = "none"
+    settings.GROQ_FAST_REASONING_EFFORT = "low"
+    settings.GROQ_REASONING_HEADROOM = 256
+    sent, install = groq
+    install(reply('{"errors": []}'))
+    llm.GroqClient().chat([{"role": "user", "content": "x"}], max_tokens=64)
+    llm.GroqClient().chat([{"role": "user", "content": "x"}], max_tokens=30, json_output=True)
+    assert sent[0]["json"]["reasoning_effort"] == "none"
+    assert sent[0]["json"]["max_tokens"] == 64
+    assert sent[1]["json"]["reasoning_effort"] == "low"
+    assert sent[1]["json"]["max_tokens"] == 30 + 256
+
+    settings.GROQ_FAST_REASONING_EFFORT = ""  # a non-reasoning model: parameter not sent
+    llm.GroqClient().chat([{"role": "user", "content": "x"}], max_tokens=30, json_output=True)
+    assert "reasoning_effort" not in sent[2]["json"]
+    assert sent[2]["json"]["max_tokens"] == 30
+
+
 def test_NFR_ACCESS_01_groq_hidden_reasoning_is_removed(groq):
     _, install = groq
     install(reply("<think>the learner said hello\nreply simply</think>\nこんにちは！"))

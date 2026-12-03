@@ -124,7 +124,7 @@
   <text x="1140" y="631" text-anchor="middle" class="tag">NO LAPTOP NEEDED</text>
   <text x="680" y="668" class="t">• Render free web service (Docker, Singapore)</text>
   <text x="680" y="696" class="t">• One origin: web app + API + live rooms via a relay</text>
-  <text x="680" y="724" class="t">• Chat: Llama 3.3 70B / 3.1 8B via Groq (free tier)</text>
+  <text x="680" y="724" class="t">• Chat: Qwen3.8 27B + gpt-oss-20b via Groq (free tier)</text>
   <text x="680" y="752" class="t">• Speech recognition: Whisper large-v3 via Groq</text>
   <text x="680" y="780" class="t">• Kept awake by an uptime monitor; health check covers AI</text>
   <text x="680" y="818" class="s">Small free server cannot hold local models, so cloud engines are swapped in</text>
