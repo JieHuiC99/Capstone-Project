@@ -122,3 +122,16 @@
     non-speech.
 - **Tests:** 776 passed, 5 skipped.
 - **Not yet checked:** the full flow through the web app and on Render after the next deploy.
+
+## Hosted AI live on Render, 3 Dec 2026
+
+- After deploying `d33b305`/`4ba008c`, `/api/health/?deep=1` on Render reported `"model":"unavailable"`, although the
+  same Groq key worked from the laptop.
+- **Cause:** the key stored in Render's dashboard carried surrounding whitespace, which broke every Groq call.
+- **Change (`6862b7e`):**
+  - The server trims the key.
+  - A failed model check now reports a reason (`model_detail`, e.g. `HTTP 401`) and logs Groq's message, with the
+    key masked.
+- **Check:** after deploying `6862b7e`, `/api/health/?deep=1` returned `{"status":"ok","database":"ok","model":"ok"}`.
+- **CI:** also fixed. `requirements-dev.txt` had not been recompiled after `jieba`/`pypinyin` were added (14 Mandarin
+  tests failed on CI only), and the SQLite-only `seed_demo` test now skips on PostgreSQL.
