@@ -33,3 +33,41 @@ def test_NFR_ACCESS_01_tunnel_hosts_are_accepted_only_in_tunnel_mode(client, set
     response = client.get("/api/health/", HTTP_HOST=host, HTTP_X_FORWARDED_PROTO="https")
     assert response.status_code == 200
     assert response.wsgi_request.is_secure()
+
+
+class _Pinged:
+    def __init__(self, ok):
+        self.ok = ok
+
+    def ping(self):
+        return self.ok
+
+
+@pytest.mark.django_db
+def test_NFR_ACCESS_01_deep_health_reports_whether_the_model_answers(client, monkeypatch):
+    """A monitor can tell "server up but AI down" from "server down" (hosted demo, ADR-023)."""
+    from core import views
+    from dialogue import llm
+
+    monkeypatch.setattr(views, "_model_check", {"at": float("-inf"), "ok": False})
+    monkeypatch.setattr(llm, "get_client", lambda: _Pinged(False))
+    response = client.get("/api/health/?deep=1")
+    assert response.status_code == 503
+    assert response.json() == {"status": "degraded", "database": "ok", "model": "unavailable"}
+    assert client.get("/api/health/").status_code == 200  # the plain check never asks the model
+
+    monkeypatch.setattr(views, "_model_check", {"at": float("-inf"), "ok": False})
+    monkeypatch.setattr(llm, "get_client", lambda: _Pinged(True))
+    response = client.get("/api/health/?deep=1")
+    assert response.status_code == 200
+    assert response.json()["model"] == "ok"
+
+
+@pytest.mark.django_db
+def test_NFR_ACCESS_01_features_name_the_model_that_answers(client_for, monkeypatch, settings):
+    from dialogue import llm
+
+    settings.GROQ_CHAT_MODEL = "chat-model"
+    monkeypatch.setattr(llm, "get_client", lambda: llm.GroqClient())
+    body = client_for("00000000-0000-0000-0000-000000000001").get("/api/features/").json()
+    assert body["dialogue_model"] == "groq:chat-model"

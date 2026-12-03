@@ -17,6 +17,7 @@ never holds the tuned and the base model at once (``OLLAMA_MAX_LOADED_MODELS=1``
 ADR-018). Every completion records the model that actually answered.
 """
 
+import logging
 import re
 import threading
 import time
@@ -26,6 +27,8 @@ from functools import cache
 import requests
 from django.conf import settings
 from django.utils.module_loading import import_string
+
+logger = logging.getLogger(__name__)
 
 
 class DialogueUnavailable(Exception):
@@ -103,6 +106,16 @@ class OllamaClient:
         except (requests.RequestException, KeyError, ValueError, TypeError):
             return frozenset()
 
+    def label(self) -> str:
+        return f"ollama:{settings.DIALOGUE_MODEL}"
+
+    def ping(self) -> bool:
+        """Is the Ollama server answering?"""
+        try:
+            return requests.get(f"{self.url}/api/tags", timeout=5).status_code == 200
+        except requests.RequestException:
+            return False
+
 
 _THINKING = re.compile(r"<think>.*?</think>", re.DOTALL)
 
@@ -140,18 +153,25 @@ class GroqClient:
             payload["response_format"] = {"type": "json_object"}
         start = time.perf_counter()
         try:
-            response = requests.post(
-                f"{settings.GROQ_BASE_URL.rstrip('/')}/chat/completions",
-                json=payload,
-                headers={"Authorization": f"Bearer {settings.GROQ_API_KEY}"},
-                timeout=settings.GROQ_TIMEOUT_S,
-            )
+            response = self._post(payload)
             if response.status_code == 429:
-                raise DialogueUnavailable("the hosted model is busy (rate limit); try again")
+                # Groq's free tier limits requests per minute. A short wait (Retry-After) is
+                # worth one retry; a long one is not, so the learner gets the "try again"
+                # message instead of a reply that never comes.
+                wait = _retry_after_s(response)
+                if wait is None or wait > settings.GROQ_RETRY_MAX_WAIT_S:
+                    raise DialogueUnavailable("the hosted model is busy (rate limit); try again")
+                time.sleep(wait)
+                response = self._post(payload)
+                if response.status_code == 429:
+                    raise DialogueUnavailable("the hosted model is busy (rate limit); try again")
             response.raise_for_status()
             content = response.json()["choices"][0]["message"]["content"] or ""
         except requests.HTTPError as exc:
             status = getattr(exc.response, "status_code", "?")
+            if status in (400, 404):
+                # Most often a model Groq has retired: name it so the fix is obvious in the logs.
+                logger.error("Groq rejected model %r (HTTP %s); check GROQ_*_MODEL.", name, status)
             raise DialogueUnavailable(f"hosted model error {status}") from None
         except (requests.RequestException, KeyError, IndexError, ValueError, TypeError) as exc:
             raise DialogueUnavailable(f"hosted model unavailable: {type(exc).__name__}") from None
@@ -162,6 +182,39 @@ class GroqClient:
     def installed(self) -> frozenset[str]:
         """No certificate-tuned models on the hosted demo: every language uses the base path."""
         return frozenset()
+
+    def label(self) -> str:
+        return f"groq:{settings.GROQ_CHAT_MODEL}"
+
+    def ping(self) -> bool:
+        """Can the server reach Groq with its key? One cheap call that uses no chat quota."""
+        if not settings.GROQ_API_KEY:
+            return False
+        try:
+            response = requests.get(
+                f"{settings.GROQ_BASE_URL.rstrip('/')}/models",
+                headers={"Authorization": f"Bearer {settings.GROQ_API_KEY}"},
+                timeout=5,
+            )
+        except requests.RequestException:
+            return False
+        return response.status_code == 200
+
+    def _post(self, payload: dict):
+        return requests.post(
+            f"{settings.GROQ_BASE_URL.rstrip('/')}/chat/completions",
+            json=payload,
+            headers={"Authorization": f"Bearer {settings.GROQ_API_KEY}"},
+            timeout=settings.GROQ_TIMEOUT_S,
+        )
+
+
+def _retry_after_s(response) -> float | None:
+    """Groq's Retry-After header in seconds, or None when missing or unreadable."""
+    try:
+        return max(0.0, float(response.headers.get("retry-after", "")))
+    except (TypeError, ValueError, AttributeError):
+        return None
 
 
 class FakeClient:

@@ -241,10 +241,49 @@ inbound rule from its installation, as does Expo, which also runs on Node.
 If Windows ever shows an "Allow access?" prompt for this project, choose **Cancel**:
 nothing in the project should listen on the network except Node.
 
-## Share with evaluators: public link (ADR-022)
+## Share with evaluators: hosted demo and Android app (ADR-023, ADR-024)
 
-Lecturers and examiners can use Lotl from anywhere, through a public HTTPS link. It works in any browser, on
-mobile data too. Run:
+The main route needs no laptop:
+- **Web:** `https://lotl-demo.onrender.com` in any browser (Chrome or Edge for the microphone).
+- **Android:** install the Lotl APK once and open it from the home screen. No Expo Go or QR code.
+  It talks to the same hosted server.
+
+The hosted demo uses cloud models (Groq) because the free server cannot run the local ones. Every
+evaluated result comes from the laptop setup with the local models.
+
+**Build the APK** (from `mobile/`, after creating a free Expo account):
+
+```powershell
+npx eas-cli@latest login
+```
+
+```powershell
+npx eas-cli@latest init
+```
+
+```powershell
+npx eas-cli@latest env:create --environment preview --name EXPO_PUBLIC_SUPABASE_URL --visibility plaintext
+```
+
+```powershell
+npx eas-cli@latest env:create --environment preview --name EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY --visibility plaintext
+```
+
+```powershell
+npx eas-cli@latest build -p android --profile preview
+```
+
+Each `env:create` asks for the value: paste it from `mobile/.env`. These are public values. The
+API address is already in `mobile/eas.json`.
+
+**Keep it awake:** a free uptime monitor (UptimeRobot or cron-job.org) sends GET
+`https://lotl-demo.onrender.com/api/health/` every 5–10 minutes (L-66).
+`/api/health/?deep=1` also checks that the AI model answers.
+
+## Fallback: public link to the laptop (ADR-022)
+
+If the hosted demo is down, the laptop can share itself through a public HTTPS link. It works in any
+browser, on mobile data too. Run:
 
 ```powershell
 .\scripts\demo.ps1 -Profile live -Tunnel

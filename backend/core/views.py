@@ -1,4 +1,5 @@
 import logging
+import time
 
 from django.db import DatabaseError, connection
 from rest_framework.decorators import api_view, authentication_classes, permission_classes
@@ -12,7 +13,12 @@ logger = logging.getLogger(__name__)
 @authentication_classes([])
 @permission_classes([AllowAny])
 def health(request):
-    """Public liveness check: is the API up, and can it reach its database?"""
+    """Public liveness check: is the API up, and can it reach its database?
+
+    ``?deep=1`` also asks whether the conversation model answers (NFR-ACCESS-01), so a
+    monitor can tell "server down" from "server up but AI down". That answer is cached for
+    a minute, so pinging it often costs at most one model call a minute.
+    """
     try:
         # A real query, not just a connection: the hosted demo's weekly ping (ADR-022) must
         # count as database activity so the free Supabase project is not paused.
@@ -21,7 +27,29 @@ def health(request):
     except DatabaseError:
         logger.exception("Health check could not connect to the database.")
         return Response({"status": "degraded", "database": "unavailable"}, status=503)
-    return Response({"status": "ok", "database": "ok"})
+    body = {"status": "ok", "database": "ok"}
+    if request.query_params.get("deep") == "1":
+        model_ok = _model_reachable()
+        body["model"] = "ok" if model_ok else "unavailable"
+        if not model_ok:
+            body["status"] = "degraded"
+            return Response(body, status=503)
+    return Response(body)
+
+
+_MODEL_CHECK_TTL_S = 60
+_model_check: dict = {"at": float("-inf"), "ok": False}
+
+
+def _model_reachable() -> bool:
+    from dialogue.llm import get_client
+
+    now = time.monotonic()
+    if now - _model_check["at"] >= _MODEL_CHECK_TTL_S:
+        ping = getattr(get_client(), "ping", None)
+        _model_check["ok"] = bool(ping()) if ping else True
+        _model_check["at"] = now
+    return _model_check["ok"]
 
 
 @api_view(["GET"])
@@ -36,7 +64,8 @@ def features(request):
         {
             "speech_input": settings.VOICE_ASR_ENABLED,
             "server_speech": settings.VOICE_SERVER_TTS_ENABLED,
-            "dialogue_model": settings.DIALOGUE_MODEL,
+            # The model actually answering (Ollama on the laptop, Groq on the hosted demo).
+            "dialogue_model": _model_label(),
             "free_text_scoring": settings.CERT_SIMILARITY.rsplit(".", 1)[-1],
             # Camera AR (ADR-016) and the languages whose Say it mode can score speech.
             "ar": settings.VISION_AR_ENABLED,
@@ -46,6 +75,15 @@ def features(request):
             "live_hint_seconds": settings.LIVE_HINT_SECONDS,
         }
     )
+
+
+def _model_label() -> str:
+    from django.conf import settings
+
+    from dialogue.llm import get_client
+
+    label = getattr(get_client(), "label", None)
+    return label() if label else settings.DIALOGUE_MODEL
 
 
 @api_view(["GET"])

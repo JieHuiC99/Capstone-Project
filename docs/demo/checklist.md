@@ -1,4 +1,17 @@
-# Demo checklist (RAM budget, ADR-018)
+# Demo checklist
+
+## Hosted demo (main route, ADR-023/024)
+
+10 minutes before presenting:
+
+1. Open `https://lotl-demo.onrender.com/api/health/?deep=1`. Expect `"status":"ok"` and
+   `"model":"ok"`. A wait of about a minute means the service was asleep, so check the uptime
+   monitor afterwards.
+2. Open the Lotl APK on the phone, sign in with the demo account and send one chat message.
+3. Keep a short screen recording of chat, voice and flashcards as a backup.
+4. If the hosted demo fails, use the laptop setup below (`demo.ps1`) as the fallback.
+
+## Laptop demo (RAM budget, ADR-018)
 
 The laptop has 7.7 GB of RAM and no upgrade path (L-17). On 23 Nov 2026, quitting browsers and
 background apps **doubled free RAM at idle (805 → 1,840 MB)**. A spoken turn also got faster

@@ -74,3 +74,25 @@
   not connect.
 - **Consequence:** only the laptop needs a network that allows port 7844. Evaluators open the link from any
   network. The demo checklist and L-64 are updated.
+
+## Hosted demo on Render and the always-on plan (ADR-023, ADR-024), 2–3 Dec 2026
+
+- **Deployed:** Render free web service `lotl-demo` (Docker, Singapore) serving the web build, the API and live
+  rooms from one origin, with Groq for chat and speech-to-text. On 3 Dec the server migrates and seeds the
+  database on start, a restart loop was fixed (the one-off seed job had counted as a stopped service), and the
+  service moved from Oregon to Singapore (Oregon added about 120–150 ms to each database query).
+- **Check, 3 Dec:** `GET /api/health/` returned 200 `{"status":"ok","database":"ok"}` in 1.4 s.
+- **Problems reported:** Expo Go needed a new QR code whenever the laptop's network or `expo start` changed,
+  because the phone app used the laptop's Wi-Fi address; the first load after a quiet spell was slow (Render
+  sleeps after about 15 minutes); AI features failed on the hosted and laptop web builds (cause not yet
+  diagnosed; no Groq key in the laptop's `backend/.env`).
+- **Changes:**
+  - Groq client: one retry after a short rate limit (Retry-After ≤ 3 s); a rejected model is named in the log.
+  - Hosted runs allow one level-check retry instead of two.
+  - `/api/features/` names the model that actually answers (`groq:…` on the hosted demo).
+  - `/api/health/?deep=1` also reports whether the model answers (cached for a minute).
+  - `mobile/eas.json`: an APK profile pointed at the hosted server (ADR-024).
+  - Tests: 6 new (775 passed, 5 skipped).
+- **Next:** diagnose each AI feature with a Groq key on the laptop and from the Render logs; build the APK and run
+  TC-ACCESS-01 on mobile data with the laptop off; create the uptime monitor; measure hosted latency
+  (`eval/results/hosted_spike.csv`).

@@ -158,6 +158,8 @@ GROQ_CHAT_MODEL = env("GROQ_CHAT_MODEL", default="llama-3.3-70b-versatile")
 GROQ_FAST_MODEL = env("GROQ_FAST_MODEL", default="llama-3.1-8b-instant")
 GROQ_ASR_MODEL = env("GROQ_ASR_MODEL", default="whisper-large-v3")
 GROQ_TIMEOUT_S = env.int("GROQ_TIMEOUT_S", default=30)
+# One retry after a rate limit, only if Groq asks to wait no longer than this (seconds).
+GROQ_RETRY_MAX_WAIT_S = env.float("GROQ_RETRY_MAX_WAIT_S", default=3.0)
 # Let the model classify roleplay input that no authored pattern matches (off: see L-15).
 ROLEPLAY_MODEL_FALLBACK = env.bool("ROLEPLAY_MODEL_FALLBACK", default=False)
 # Level checker (FR-CHAT-07, ADR-019): replies must use the learner's level. Retries name the

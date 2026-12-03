@@ -17,9 +17,10 @@ KEY = "gsk_test_not_a_real_key"
 
 
 class FakeResponse:
-    def __init__(self, status=200, body=None):
+    def __init__(self, status=200, body=None, headers=None):
         self.status_code = status
         self._body = body if body is not None else {}
+        self.headers = headers or {}
 
     def json(self):
         if isinstance(self._body, Exception):
@@ -38,14 +39,20 @@ def groq(settings, monkeypatch):
     settings.GROQ_CHAT_MODEL = "chat-model"
     settings.GROQ_FAST_MODEL = "fast-model"
     settings.GROQ_ASR_MODEL = "whisper-model"
+    settings.GROQ_RETRY_MAX_WAIT_S = 3.0
+    monkeypatch.setattr(llm.time, "sleep", lambda seconds: None)
     sent = []
 
     def install(response):
+        """One response for every call, or a list answered in order."""
+        queue = list(response) if isinstance(response, list) else None
+
         def fake_post(url, **kwargs):
             sent.append({"url": url, **kwargs})
-            if isinstance(response, Exception):
-                raise response
-            return response
+            current = queue.pop(0) if queue is not None else response
+            if isinstance(current, Exception):
+                raise current
+            return current
 
         monkeypatch.setattr(requests, "post", fake_post)
         monkeypatch.setattr(llm.requests, "post", fake_post)
@@ -105,6 +112,44 @@ def test_NFR_ACCESS_01_groq_failures_become_dialogue_unavailable(groq, response)
     with pytest.raises(llm.DialogueUnavailable) as caught:
         llm.GroqClient().chat([{"role": "user", "content": "x"}])
     assert KEY not in str(caught.value)
+
+
+def test_NFR_ACCESS_01_groq_retries_once_after_a_short_rate_limit(groq):
+    sent, install = groq
+    install([FakeResponse(429, headers={"retry-after": "1"}), reply("はい。")])
+    completion = llm.GroqClient().chat([{"role": "user", "content": "x"}])
+    assert completion.text == "はい。"
+    assert len(sent) == 2
+
+
+def test_NFR_ACCESS_01_groq_does_not_wait_out_a_long_rate_limit(groq):
+    sent, install = groq
+    install([FakeResponse(429, headers={"retry-after": "40"}), reply("unused")])
+    with pytest.raises(llm.DialogueUnavailable, match="busy"):
+        llm.GroqClient().chat([{"role": "user", "content": "x"}])
+    assert len(sent) == 1
+
+
+def test_NFR_ACCESS_01_groq_retired_model_is_named_in_the_log(groq, caplog):
+    _, install = groq
+    install(FakeResponse(404))
+    with pytest.raises(llm.DialogueUnavailable):
+        llm.GroqClient().chat([{"role": "user", "content": "x"}])
+    assert "chat-model" in caplog.text
+    assert KEY not in caplog.text
+
+
+def test_NFR_ACCESS_01_groq_ping_checks_the_key_without_chatting(groq, monkeypatch):
+    calls = []
+
+    def fake_get(url, **kwargs):
+        calls.append(url)
+        return FakeResponse(200)
+
+    monkeypatch.setattr(llm.requests, "get", fake_get)
+    assert llm.GroqClient().ping() is True
+    assert calls == ["https://groq.test/openai/v1/models"]
+    assert llm.GroqClient().label() == "groq:chat-model"
 
 
 def test_NFR_ACCESS_01_groq_without_a_key_is_unavailable(settings):

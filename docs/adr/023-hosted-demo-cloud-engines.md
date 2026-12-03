@@ -1,6 +1,6 @@
 # ADR-023: Hosted evaluator demo with cloud AI engines
 
-- **Status:** Proposed (H1: engines built and tested offline; not yet deployed)
+- **Status:** Proposed (deployed 3 Dec 2026 on Render free, Singapore, at `lotl-demo.onrender.com`; hosted AI latency not yet measured. Access and keep-awake: ADR-024)
 - **Date:** 2026-12-01
 - **Deciders:** Developer (no separate supervisor sign-off, requirements v0.18)
 - **Related requirements:** NFR-ACCESS-01, NFR-COST-01, NFR-PRIV-01; ADR-003, ADR-005, ADR-008,

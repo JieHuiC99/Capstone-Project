@@ -22,10 +22,12 @@ asr_pid=$!
 realtime_pid=$!
 
 # Django with the cloud engines (ADR-023); the laptop defaults are overridden only here.
+# One level-check retry instead of two keeps a chat turn within Groq's free per-minute limit.
 export DJANGO_ALLOWED_HOSTS="${RENDER_EXTERNAL_HOSTNAME},127.0.0.1,localhost" \
   DJANGO_CSRF_TRUSTED_ORIGINS="https://${RENDER_EXTERNAL_HOSTNAME}" \
   DJANGO_BEHIND_TLS_PROXY=true \
   DIALOGUE_CLIENT=dialogue.llm.GroqClient \
+  LEVEL_MAX_RETRIES="${LEVEL_MAX_RETRIES:-1}" \
   VOICE_ASR=voice.engines.GroqASR \
   VOICE_DECODER=voice.engines.ServiceDecoder \
   VOICE_ASR_ENABLED=true VOICE_ASR_URL=http://127.0.0.1:8002 \
