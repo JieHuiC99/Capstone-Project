@@ -5,6 +5,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 from django.core.management import call_command
+from django.db import connection
 
 from accounts.models import Profile
 from dashboard import stats
@@ -138,6 +139,10 @@ def test_NFR_EVAL_01_backfill_migration_logic():
     assert dict(ReviewLog.objects.values_list("id", "state_before")) == recorded
 
 
+@pytest.mark.skipif(
+    connection.vendor != "sqlite",
+    reason="seed_demo refuses any database but local SQLite, so it cannot touch real data.",
+)
 def test_FR_DASH_01_demo_seed_fills_progress_and_refuses_twice():
     from django.core.management import call_command
     from django.core.management.base import CommandError

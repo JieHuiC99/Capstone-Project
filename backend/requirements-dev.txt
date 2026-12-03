@@ -51,6 +51,10 @@ janome==0.5.1
     # via
     #   -c requirements.txt
     #   -r requirements.in
+jieba==0.42.1
+    # via
+    #   -c requirements.txt
+    #   -r requirements.in
 packaging==26.3
     # via pytest
 pluggy==1.6.0
@@ -58,6 +62,10 @@ pluggy==1.6.0
 pygments==2.21.0
     # via pytest
 pyjwt==2.15.1
+    # via
+    #   -c requirements.txt
+    #   -r requirements.in
+pypinyin==0.55.0
     # via
     #   -c requirements.txt
     #   -r requirements.in
