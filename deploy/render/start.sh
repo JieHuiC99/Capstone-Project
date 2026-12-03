@@ -16,8 +16,10 @@ APP="$(pwd)"
 
 # Decoder only: uploads (phone m4a, browser WAV) -> 16 kHz samples. Whisper here stays unloaded.
 (cd services/asr && exec node server.mjs 8002) &
+asr_pid=$!
 # Live rooms (ADR-020).
 (cd services/realtime && exec node main.mjs 8004 8001) &
+realtime_pid=$!
 
 # Django with the cloud engines (ADR-023); the laptop defaults are overridden only here.
 export DJANGO_ALLOWED_HOSTS="${RENDER_EXTERNAL_HOSTNAME},127.0.0.1,localhost" \
@@ -35,6 +37,7 @@ export DJANGO_ALLOWED_HOSTS="${RENDER_EXTERNAL_HOSTNAME},127.0.0.1,localhost" \
 (cd backend && python manage.py migrate --noinput -v0)
 (cd backend && exec gunicorn config.wsgi:application --bind 127.0.0.1:8001 \
   --workers 1 --threads 4 --timeout 120 --access-logfile -) &
+django_pid=$!
 # Course content, the same sets demo.ps1 loads, only while the database has none; in the
 # background, so the site is up meanwhile. All seed commands are idempotent.
 (cd backend && if ! python manage.py shell -c "from learning.models import Item; import sys; sys.exit(0 if Item.objects.exists() else 1)" 2>/dev/null; then
@@ -48,7 +51,10 @@ fi) &
 export RELAY_HOST=0.0.0.0 RELAY_WEB_ROOT="${APP}/mobile/dist" \
   RELAY_STATIC_ROOT="${APP}/backend/staticfiles"
 node scripts/api-relay.mjs "${PORT}" 8001 8004 &
+relay_pid=$!
 
-wait -n
+# Watch only the long-running services. The content loader above is a one-off job: it must
+# not count as "a part stopped" when it finishes (that caused a restart loop on 3 Dec).
+wait -n "$asr_pid" "$realtime_pid" "$django_pid" "$relay_pid"
 echo "A part of the demo stopped; exiting so Render restarts the service." >&2
 exit 1
