@@ -1,0 +1,60 @@
+# Remaining checks before submission (3 Dec 2026)
+
+Every feature in `requirements.md` v0.18 is built and covered by automated tests (777 backend and
+224 app tests pass). What is left is **verification on a real device** and **evaluation**. The
+pass/fail table is in [test-cases.md](../test-cases.md); record each result there (actual result,
+Pass/Fail, date).
+
+Of 72 manual test cases, 3 have passed, 4 partly passed and 1 failed and was fixed (10 Nov run). The
+order below puts the protected core and the demo path first.
+
+**Where to test:** the hosted demo (`https://lotl-demo.onrender.com` in Chrome or Edge, and the
+APK once built). Use the laptop setup only where marked.
+
+## A. Before the poster and demo (core, about 1.5 hours)
+
+| Done | Case | What it shows | Notes |
+|---|---|---|---|
+| [ ] | TC-ACCESS-01 | Opens on mobile data with the laptop off | Use the APK or web link (steps still describe the tunnel; update them) |
+| [ ] | TC-AUTH-02, TC-AUTH-04 | Sign out and in; wrong password is refused | |
+| [ ] | TC-PROF-02 | Profile changes survive a restart | |
+| [ ] | TC-FSRS-02, TC-FSRS-03 | Rating cards; "Nothing due" afterwards | FSRS-02 was partial: rate one card Again |
+| [ ] | TC-CHAT-02 | Grammar card for 難しいでした | |
+| [ ] | TC-CHAT-03 | Add a word from a reply to flashcards | |
+| [ ] | TC-VOICE-03 | Speak to the AI; reply appears and is spoken | Core voice requirement; note the time |
+| [ ] | TC-VOICE-01, TC-VOICE-02 | Speaking practice score and wrong-word highlight | |
+| [ ] | TC-VOICE-04 | Microphone denied: clear message, no crash | |
+| [ ] | TC-RP-01, TC-RP-02 | Café roleplay to the end; small talk redirected | RP-01 failed on 10 Nov and was fixed: re-test |
+| [ ] | TC-CERT-01, TC-CERT-02 | Mock test scored; kana-only answer accepted | |
+| [ ] | TC-DASH-01 | Progress: readiness, recall with n and CI, charts | |
+| [ ] | TC-PRIV-01 | Delete voice data | |
+
+## B. Rest of the phone checks (about 2 hours)
+
+TC-AUTH-01 (finish), TC-AUTH-03, TC-AUTH-05 (needs Google provider), TC-PROF-01 (finish),
+TC-PRIV-02, TC-PRIV-03, TC-FSRS-04, TC-FSRS-05, TC-UI-01 to TC-UI-05, TC-KANA-01 to TC-KANA-03,
+TC-LISTEN-01, TC-FSRS-06 (both rows), TC-CHAT-04, TC-CHAT-05 (both rows), TC-CHAT-06,
+TC-DASH-03, TC-VOICE-05, TC-LANG-01 to TC-LANG-04, TC-SEC-01 to TC-SEC-03.
+
+**Fix in the table:** TC-FSRS-06 and TC-CHAT-05 are each used for two different cases. Renumber
+one of each, for example TC-FSRS-07 and TC-CHAT-08, and update `traceability.md`.
+
+## C. Laptop setup only
+
+- Camera AR: TC-AR-01 to TC-AR-09, TC-PRIV-04. AR is off on the hosted demo.
+- Live rooms: TC-LIVE-01 to TC-LIVE-07. These need two devices or accounts.
+- TC-RES-01 (RAM budget) and TC-CHAT-07 (the tuned local model).
+
+## D. Evaluation (objective O3, most of the V&V marks)
+
+| Done | Task | Requirement | Script |
+|---|---|---|---|
+| [ ] | UAT with 10–15 participants, then the SUS questionnaire | NFR-USAB-01, NFR-ACC-02 | `eval/sus_summary.py` |
+| [ ] | 20 recordings p01–p20 → speech accuracy (kana CER) | NFR-ACC-01 | `eval/asr_cer.py` |
+| [ ] | Spoken-turn latency, p50/p95 per stage | NFR-PERF-01 | `eval/voice_latency.py` |
+| [ ] | Hosted demo latency over about 20 turns → `eval/results/hosted_spike.csv` | NFR-ACCESS-01, ADR-023 | |
+| [ ] | FSRS retention from real review logs | NFR-EVAL-01 | `eval/fsrs_retention.py` |
+| [ ] | Grammar held-out set, reply ratings, cert similarity labels (M3) | FR-CHAT-02, FR-CERT-02 | `eval/` |
+
+Discuss each result against the literature in the report, as the rubric requires. Only anonymised
+aggregates go in the repository; no recordings, transcripts or responses.
