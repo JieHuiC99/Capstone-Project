@@ -32,6 +32,8 @@ import {
 } from "@/lib/kana";
 import { speakLearning } from "@/lib/speech";
 import { fonts, palette, radius, type } from "@/theme";
+import { ALPHABET } from "@/lib/languages";
+import { useProfile } from "@/providers/profile-provider";
 
 type Mode = "chart" | "quiz";
 
@@ -275,6 +277,7 @@ function ChartGroup({
 }
 
 function Quiz({ kana }: { kana: Kana[] }) {
+  const course = useProfile().profile?.target_language ?? "ja";
   const groups = GROUPS.map((g) => g.key);
   const [chosen, setChosen] = useState<Kana["group"][]>(["basic"]);
   const [questions, setQuestions] = useState<QuizQuestion[] | null>(null);
@@ -329,7 +332,7 @@ function Quiz({ kana }: { kana: Kana[] }) {
           <Text style={type.h1}>
             {score} / {questions.length}
           </Text>
-          <Body>{perfect ? "Perfect! すごい!" : "Nice work. Try again to beat your score."}</Body>
+          <Body>{perfect ? `Perfect! ${ALPHABET[course].wow}` : "Nice work. Try again to beat your score."}</Body>
           <View style={{ alignSelf: "stretch", gap: 10 }}>
             <Button title="Play again" onPress={() => setQuestions(null)} />
           </View>

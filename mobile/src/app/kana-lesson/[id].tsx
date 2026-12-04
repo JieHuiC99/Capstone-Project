@@ -38,6 +38,9 @@ import {
 } from "@/lib/lesson";
 import { speakLearning } from "@/lib/speech";
 import { fonts, palette, radius, type } from "@/theme";
+import { ALPHABET } from "@/lib/languages";
+import { praise } from "@/lib/partner-text";
+import { useProfile } from "@/providers/profile-provider";
 
 const STEP_LABEL: Record<LessonStep, string> = {
   meet: "Meet the letters",
@@ -415,11 +418,12 @@ function Done({
   const sameScript = lessons.filter((l) => l.script === lesson.script);
   const next = sameScript[sameScript.indexOf(lesson) + 1];
 
+  const course = useProfile().profile?.target_language ?? "ja";
   return (
     <View>
       <FadeUp style={{ alignItems: "center", gap: 10 }}>
         <Lotl emotion="excited" size="lg" decorative />
-        <Text style={type.h1}>よくできました!</Text>
+        <Text style={type.h1}>{praise(course)}</Text>
         {score.total ? (
           <Body>
             {score.right} of {score.total} right in the practice.
@@ -431,7 +435,7 @@ function Done({
           <Body>
             {added.length
               ? `Added ${added.join(" ")} to your flashcards. They come up in Review, spaced so they stick.`
-              : "These kana are already in your flashcards."}
+              : `These ${ALPHABET[course].name} are already in your flashcards.`}
           </Body>
         ) : null}
       </FadeUp>
@@ -439,7 +443,7 @@ function Done({
         {next ? (
           <Button title={`Next: ${next.title}`} onPress={() => router.replace(`/kana-lesson/${next.id}` as Href)} />
         ) : null}
-        <Button title="Back to kana" variant="secondary" onPress={() => router.replace("/kana" as Href)} />
+        <Button title={`Back to ${ALPHABET[course].title}`} variant="secondary" onPress={() => router.replace("/kana" as Href)} />
       </View>
       <Confetti />
     </View>

@@ -1,6 +1,6 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Platform, StyleSheet, Text, View } from "react-native";
 
 import { FadeUp } from "@/components/motion";
 import { Button, Card } from "@/components/ui";
@@ -21,6 +21,20 @@ const TEST_PHRASE: Record<string, string> = {
   zh: "你好。我是学生。",
   en: "Hello. Nice to meet you.",
 };
+
+/** Where to install a voice, for the device the app is running on. */
+export function installVoiceSteps(name: string): string {
+  if (Platform.OS === "web") {
+    return (
+      `Use Chrome or Edge (they include online voices), or add one in Windows: Settings → Time & ` +
+      `language → Speech → Add voices → ${name}. Then reload this page.`
+    );
+  }
+  return (
+    `Settings → Accessibility → Text-to-speech output → Preferred engine: Google → engine ` +
+    `settings → Install voice data → ${name}. Then come back and tap Test voice.`
+  );
+}
 
 /**
  * Shown when the phone has no text-to-speech voice for the language, with the steps to install
@@ -55,13 +69,10 @@ export function VoiceNotice({ language }: { language?: string }) {
           <Text style={[type.h3, { flexShrink: 1 }]}>Install a {name} voice</Text>
         </View>
         <Text style={[type.body, styles.text]}>
-          Your phone has no {name} voice, so sounds are switched off (rather than read with the
+          This device has no {name} voice, so sounds are switched off (rather than read with the
           wrong language).
         </Text>
-        <Text style={styles.steps}>
-          Settings → Accessibility → Text-to-speech output → Preferred engine: Google → engine
-          settings → Install voice data → {name}. Then come back and tap Test voice.
-        </Text>
+        <Text style={styles.steps}>{installVoiceSteps(name)}</Text>
         <Button title="Test voice" variant="secondary" onPress={() => void test()} />
         {tested === false ? (
           <Text style={[type.micro, { color: palette.warn }]}>Still no {name} voice found.</Text>

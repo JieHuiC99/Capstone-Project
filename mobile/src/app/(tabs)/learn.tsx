@@ -55,7 +55,6 @@ const ACTIVITIES: Activity[] = [
     description: "Point your camera at things: Lotl names them, hunts due words and hears you say them.",
     icon: "camera-outline",
     colors: [palette.rose, palette.turquoise],
-    tag: "New",
     feature: "ar",
   },
   {
@@ -104,7 +103,6 @@ const ACTIVITIES: Activity[] = [
     description: "Read a text, tap new words and turn them into cards with their sentence.",
     icon: "book-outline",
     colors: [palette.roseDeep, palette.rose],
-    tag: "New",
   },
   {
     href: "/roleplay",

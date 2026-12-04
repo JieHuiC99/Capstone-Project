@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Speech from "expo-speech";
+import { Platform } from "react-native";
 
 /**
  * Spoken text using the phone's own text-to-speech (FR-VOICE-02, ADR-006, ADR-011).
@@ -78,13 +79,36 @@ export type VoiceStatus = "ok" | "missing" | "unknown";
 
 const voiceCache = new Map<string, Promise<{ status: VoiceStatus; identifier?: string }>>();
 
+/**
+ * How long to wait for the voice list. In a browser expo-speech waits for `voiceschanged`, which
+ * may never fire (or fire for another caller only), so an unbounded wait made Listen silent for
+ * the rest of the session (user test, 5 Dec).
+ */
+export const VOICE_LOOKUP_MS = 1500;
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T | "timeout"> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => resolve("timeout"), ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error) => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
+}
+
 /** Looks the voice up once per locale per app run (the list can be empty until the engine starts). */
 function voiceFor(locale: string) {
   let pending = voiceCache.get(locale);
   if (!pending) {
-    pending = Speech.getAvailableVoicesAsync()
+    pending = withTimeout(Speech.getAvailableVoicesAsync(), VOICE_LOOKUP_MS)
       .then((voices) => {
-        if (!voices.length) {
+        if (voices === "timeout" || !voices.length) {
           voiceCache.delete(locale); // engine not ready yet: ask again next time
           return { status: "unknown" as const };
         }
@@ -111,14 +135,31 @@ export function resetVoiceCache() {
   voiceCache.clear();
 }
 
+type MissingListener = (locale: string) => void;
+const missingListeners = new Set<MissingListener>();
+
+/** Called whenever something could not be spoken because the device has no voice for it. */
+export function onVoiceMissing(listener: MissingListener) {
+  missingListeners.add(listener);
+  return () => {
+    missingListeners.delete(listener);
+  };
+}
+
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
 /**
  * Speak text in a locale, interrupting anything already speaking. Resolves false (and says
- * nothing) when the phone has no voice for that language.
+ * nothing) when the device has no voice for that language; listeners from `onVoiceMissing`
+ * are told, so the app can say why it is silent instead of doing nothing.
  */
 export async function speakIn(locale: string, text: string, onDone?: () => void): Promise<boolean> {
   await Speech.stop();
+  // Chrome drops an utterance queued in the same moment as cancel().
+  if (Platform.OS === "web") await pause(60);
   const voice = await voiceFor(locale);
   if (voice.status === "missing") {
+    missingListeners.forEach((listener) => listener(locale));
     onDone?.();
     return false;
   }

@@ -3,6 +3,7 @@ import * as Speech from "expo-speech";
 import {
   chooseJapaneseVoice,
   chooseVoice,
+  onVoiceMissing,
   resetVoiceCache,
   setLearningLanguage,
   speakJapanese,
@@ -88,6 +89,46 @@ describe("FR-LANG-01 voices per language", () => {
     setLearningLanguage("zh");
     expect(await speakLearning("你好")).toBe(false);
     expect(speak).not.toHaveBeenCalled();
+    setLearningLanguage("ja");
+  });
+});
+
+describe("FR-VOICE-02 Listen is never silent without a reason", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    resetVoiceCache();
+  });
+  afterEach(() => jest.useRealTimers());
+
+  test("test_FR_VOICE_02_hanging_voice_list_does_not_block_speech", async () => {
+    jest.useFakeTimers();
+    voices.mockReturnValue(new Promise(() => undefined)); // browser never fires voiceschanged
+    const spoken = speakLearning("こんにちは");
+    await jest.advanceTimersByTimeAsync(2000);
+    expect(await spoken).toBe(true);
+    expect(speak).toHaveBeenCalledWith("こんにちは", expect.objectContaining({ language: "ja-JP" }));
+    expect(speak.mock.calls[0][1].voice).toBeUndefined();
+  });
+
+  test("test_FR_VOICE_02_voice_list_is_asked_again_after_a_timeout", async () => {
+    jest.useFakeTimers();
+    voices.mockReturnValueOnce(new Promise(() => undefined));
+    const first = speakLearning("あ");
+    await jest.advanceTimersByTimeAsync(2000);
+    await first;
+    voices.mockResolvedValue([JA_LOCAL]);
+    expect(await speakLearning("い")).toBe(true);
+    expect(speak).toHaveBeenLastCalledWith("い", expect.objectContaining({ voice: JA_LOCAL.identifier }));
+  });
+
+  test("test_FR_VOICE_02_missing_voice_is_reported_to_the_app", async () => {
+    voices.mockResolvedValue([EN]);
+    const heard = jest.fn();
+    const stop = onVoiceMissing(heard);
+    setLearningLanguage("ko");
+    expect(await speakLearning("안녕")).toBe(false);
+    expect(heard).toHaveBeenCalledWith("ko-KR");
+    stop();
     setLearningLanguage("ja");
   });
 });

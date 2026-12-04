@@ -1,6 +1,7 @@
 from datetime import UTC, timedelta
 
 from django.conf import settings
+from django.db.models import Q
 from django.http import Http404
 from django.utils import timezone
 from rest_framework.response import Response
@@ -18,6 +19,9 @@ from .serializers import AddWordSerializer, CardSerializer, ReviewInputSerialize
 from .vocab import add_word
 
 QUEUE_LIMIT = 100
+# Anki's learn-ahead limit: a card in its learning steps (e.g. Hard = 5 min) that falls due within
+# this window is shown again in the same session instead of waiting for the next one.
+LEARN_AHEAD = timedelta(minutes=20)
 MAX_OFFLINE_AGE = timedelta(days=7)
 
 
@@ -48,9 +52,14 @@ class DueQueueView(APIView):
         tz = parse_tz(request.query_params.get("tz"))
         deck = deck_for(profile)
         introduce_new_cards(profile, now, tz)
+        mine = studyable(Card.objects.filter(user=profile), now).filter(
+            item__level__in=levels_of(profile.target_language)
+        )
         due = (
-            studyable(Card.objects.filter(user=profile), now)
-            .filter(due__lte=now, item__level__in=levels_of(profile.target_language))
+            mine.filter(
+                Q(state=Card.State.REVIEW, due__lte=now)
+                | (~Q(state=Card.State.REVIEW) & Q(due__lte=now + LEARN_AHEAD))
+            )
             .select_related("item")
             .order_by("due", "id")
         )
@@ -111,9 +120,14 @@ class ReviewView(APIView):
         except Card.DoesNotExist:
             # Another learner's card and a missing card look the same (ADR-001).
             raise Http404 from None
+        # The interval labels for the card's next rating, so the app can show it again in this
+        # session when it is still in its learning steps (Anki's learn-ahead).
+        profile = Profile.objects.get(user_id=request.user.id)
+        exact = scheduler_from(profile, deck_for(profile), fuzzing=False)
+        previews = {card.id: preview(card, exact, timezone.now())}
         return Response(
             {
-                "card": CardSerializer(card).data,
+                "card": CardSerializer(card, context={"previews": previews}).data,
                 "review_id": log.pk,
                 "next_due": card.due,
                 "leech": getattr(card, "became_leech", False),  # FR-FSRS-10

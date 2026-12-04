@@ -18,11 +18,11 @@ import {
 } from "@/components/ui";
 import { fonts, palette, type } from "@/theme";
 import { ApiError, errorMessage } from "@/lib/api";
-import { getLanguages, SPEED_SAMPLE, type LanguageInfo } from "@/lib/languages";
+import { ALPHABET, getLanguages, READING_AID, SPEED_SAMPLE, type LanguageInfo } from "@/lib/languages";
 import { LEVELS_BY_LANGUAGE, type LanguageCode, type Level } from "@/lib/profile";
 import { supabase } from "@/lib/supabase";
 import { requestReminderPermission } from "@/lib/reminders";
-import { setSpeechRate, SPEECH_RATES, speakLearning, speechRate } from "@/lib/speech";
+import { LANGUAGE_NAMES, setSpeechRate, SPEECH_RATES, speakLearning, speechRate } from "@/lib/speech";
 import { deleteAccount, deleteVoiceData } from "@/lib/voice";
 import { useProfile } from "@/providers/profile-provider";
 
@@ -43,6 +43,8 @@ const RETENTION_OPTIONS = [
 /** FR-AUTH-02: view and edit the profile stored by the Django API. */
 export default function ProfileScreen() {
   const { profile, update } = useProfile();
+  const course = profile?.target_language ?? "ja";
+  const readingAid = READING_AID[course];
   const [name, setName] = useState(profile?.display_name ?? "");
   const [level, setLevel] = useState<Level | undefined>(profile?.level || undefined);
   const [retention, setRetention] = useState(profile?.desired_retention ?? 0.9);
@@ -217,13 +219,22 @@ export default function ProfileScreen() {
       <FadeUp index={4}>
         <Card>
           <Text style={type.h3}>Learning</Text>
-          <View style={styles.switchRow}>
-            <View style={{ flex: 1 }}>
-              <Text style={type.bodyStrong}>Start with kana</Text>
-              <Text style={[type.body, { fontSize: 13 }]}>Show the kana lessons first on Home.</Text>
+          {course !== "en" ? (
+            <View style={styles.switchRow}>
+              <View style={{ flex: 1 }}>
+                <Text style={type.bodyStrong}>Start with {ALPHABET[course].name}</Text>
+                <Text style={[type.body, { fontSize: 13 }]}>
+                  Show the {ALPHABET[course].title} lessons first on Home.
+                </Text>
+              </View>
+              <Switch
+                value={studyKana}
+                onValueChange={setStudyKana}
+                accessibilityLabel={`Start with ${ALPHABET[course].name}`}
+                {...switchProps}
+              />
             </View>
-            <Switch value={studyKana} onValueChange={setStudyKana} accessibilityLabel="Start with kana" {...switchProps} />
-          </View>
+          ) : null}
           <View style={styles.switchRow}>
             <View style={{ flex: 1 }}>
               <Text style={type.bodyStrong}>I am a tutor</Text>
@@ -247,13 +258,20 @@ export default function ProfileScreen() {
               {...switchProps}
             />
           </View>
-          <View style={styles.switchRow}>
-            <View style={{ flex: 1 }}>
-              <Text style={type.bodyStrong}>Show furigana</Text>
-              <Text style={[type.body, { fontSize: 13 }]}>Readings above kanji in conversations.</Text>
+          {readingAid ? (
+            <View style={styles.switchRow}>
+              <View style={{ flex: 1 }}>
+                <Text style={type.bodyStrong}>{readingAid.label}</Text>
+                <Text style={[type.body, { fontSize: 13 }]}>{readingAid.body}</Text>
+              </View>
+              <Switch
+                value={furigana}
+                onValueChange={setFurigana}
+                accessibilityLabel={readingAid.label}
+                {...switchProps}
+              />
             </View>
-            <Switch value={furigana} onValueChange={setFurigana} accessibilityLabel="Show furigana" {...switchProps} />
-          </View>
+          ) : null}
           <View style={styles.switchRow}>
             <View style={{ flex: 1 }}>
               <Text style={type.bodyStrong}>Review reminders</Text>
@@ -269,7 +287,7 @@ export default function ProfileScreen() {
 
       <FadeUp index={5}>
         <Text style={styles.section}>Speaking speed</Text>
-        <Body>Replies are read aloud by your phone&apos;s Japanese voice.</Body>
+        <Body>Replies are read aloud by your device&apos;s {LANGUAGE_NAMES[course]} voice.</Body>
       </FadeUp>
       <ChoiceGroup
         options={SPEECH_RATES.map((r) => ({ value: r.value, label: r.label }))}

@@ -177,7 +177,7 @@ export default function PracticeScreen() {
             <Text style={styles.meaning}>Extra sounds heard: {result.extra}</Text>
           ) : null}
           <Text style={styles.note}>
-            The score compares what the speech recogniser heard with the sentence (kana-level). It
+            The score compares what the speech recogniser heard with the sentence, sound by sound. It
             is a guide, not an exact pronunciation measure.
           </Text>
           </View>

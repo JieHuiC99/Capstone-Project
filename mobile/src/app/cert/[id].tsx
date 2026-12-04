@@ -7,6 +7,8 @@ import { fonts, palette } from "@/theme";
 import { errorMessage } from "@/lib/api";
 import { Lotl } from "@/components/lotl";
 import { getTest, submitTest, type CertAttempt, type Question, type ResultItem } from "@/lib/cert";
+import { ANSWER_PLACEHOLDER } from "@/lib/languages";
+import { useProfile } from "@/providers/profile-provider";
 
 const TYPE_LABEL: Record<Question["type"], string> = {
   vocab_reading: "Reading",
@@ -108,6 +110,7 @@ function QuestionCard({
   result?: ResultItem;
 }) {
   const locked = Boolean(result);
+  const language = useProfile().profile?.target_language ?? "ja";
   return (
     <View style={styles.card}>
       <Text style={styles.label}>
@@ -123,7 +126,7 @@ function QuestionCard({
             value={locked ? String(result?.given ?? "") : String(value ?? "")}
             onChangeText={onChange}
             editable={!locked}
-            placeholder="日本語で書いてください"
+            placeholder={ANSWER_PLACEHOLDER[language]}
             placeholderTextColor={colors.muted}
             maxLength={120}
           />

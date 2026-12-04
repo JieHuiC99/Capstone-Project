@@ -14,11 +14,13 @@ import { View } from "react-native";
 
 import { ServerWakeBanner } from "@/components/server-wake-banner";
 import { CenteredLoading, colors } from "@/components/ui";
+import { VoiceMissingBanner } from "@/components/voice-missing-banner";
 import { journeyStage } from "@/lib/journey";
 import { AuthProvider, useAuth } from "@/providers/auth-provider";
 import { IntroProvider, useIntro } from "@/providers/intro-provider";
 import { ProfileProvider, useProfile } from "@/providers/profile-provider";
 import { fonts, palette } from "@/theme";
+import { ALPHABET } from "@/lib/languages";
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
@@ -46,6 +48,7 @@ export default function RootLayout() {
           <View style={{ flex: 1 }}>
             <ServerWakeBanner />
             <RootNavigator />
+            <VoiceMissingBanner />
           </View>
         </IntroProvider>
       </ProfileProvider>
@@ -66,6 +69,7 @@ function RootNavigator() {
   if (isLoading) return <CenteredLoading />; // reading the stored session
 
   const stage = journeyStage(session !== null, profile, seen);
+  const alphabet = ALPHABET[profile?.target_language ?? "ja"];
 
   return (
     <Stack
@@ -133,8 +137,8 @@ function RootNavigator() {
         <Stack.Screen name="live/index" options={{ title: "Talk live" }} />
         <Stack.Screen name="live/[id]" options={{ title: "Live room" }} />
         <Stack.Screen name="live/summary/[id]" options={{ title: "Summary", headerBackVisible: false }} />
-        <Stack.Screen name="kana" options={{ title: "Hiragana & katakana" }} />
-        <Stack.Screen name="kana-lesson/[id]" options={{ title: "Kana lesson" }} />
+        <Stack.Screen name="kana" options={{ title: alphabet.title }} />
+        <Stack.Screen name="kana-lesson/[id]" options={{ title: alphabet.lesson }} />
         <Stack.Screen name="cert/index" options={{ title: "Mock test" }} />
         <Stack.Screen name="cert/[id]" options={{ title: "Mock test" }} />
         <Stack.Screen name="roleplay/index" options={{ title: "Roleplay" }} />

@@ -21,6 +21,8 @@ import {
   type TutorLink,
 } from "@/lib/tutoring";
 import { fonts, palette, radius, type } from "@/theme";
+import { WORD_LIST_EXAMPLE } from "@/lib/languages";
+import type { LanguageCode } from "@/lib/profile";
 
 const pct = (v: number | null | undefined) => (v == null ? "–" : `${Math.round(v * 100)}%`);
 
@@ -191,7 +193,7 @@ function LearnerDetail({ id }: { id: number }) {
         multiline
         value={words}
         onChangeText={setWords}
-        placeholder={"One word per line, e.g.\n犬 - dog\n猫 - cat"}
+        placeholder={"One word per line, e.g.\n" + WORD_LIST_EXAMPLE[(data?.link.language ?? "ja") as LanguageCode]}
         placeholderTextColor={palette.muted}
         accessibilityLabel="Word list"
       />

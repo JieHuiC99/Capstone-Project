@@ -11,6 +11,7 @@ import { speakLearning, SPEECH_RATES, setSpeechRate, speechRate } from "@/lib/sp
 import { listen, listSentences, type ListeningResult, type PracticeSentence } from "@/lib/voice";
 import { useProfile } from "@/providers/profile-provider";
 import { fonts, palette, radius, type } from "@/theme";
+import { LISTEN_PLACEHOLDER, WRITE_IN } from "@/lib/languages";
 
 /** FR-VOICE-05: hear a sentence in the phone's Japanese voice, type it, get a score. */
 export default function ListeningScreen() {
@@ -23,7 +24,9 @@ export default function ListeningScreen() {
   const [playing, setPlaying] = useState(false);
   const [rate, setRate] = useState(0.9);
   const [showMeaning, setShowMeaning] = useState(false);
-  const furigana = useProfile().profile?.show_furigana ?? true;
+  const { profile } = useProfile();
+  const furigana = profile?.show_furigana ?? true;
+  const language = profile?.target_language ?? "ja";
 
   useEffect(() => {
     void speechRate().then(setRate);
@@ -88,7 +91,7 @@ export default function ListeningScreen() {
         <Text style={type.h1}>Listen and type</Text>
         <Body>
           Sentence {index + 1} of {sentences.length}. Play it as often as you like, then write what you
-          heard in kana or kanji.
+          heard {WRITE_IN[language]}.
         </Body>
       </FadeUp>
       <VoiceNotice />
@@ -137,7 +140,7 @@ export default function ListeningScreen() {
             style={styles.input}
             value={answer}
             onChangeText={setAnswer}
-            placeholder="聞いた文を書いてください"
+            placeholder={LISTEN_PLACEHOLDER[language]}
             placeholderTextColor={palette.muted}
             accessibilityLabel="What you heard"
             maxLength={200}

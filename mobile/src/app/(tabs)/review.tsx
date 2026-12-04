@@ -40,6 +40,7 @@ import {
   formatInterval,
   getDueQueue,
   RATINGS,
+  requeue,
   submitReview,
   type Rating,
   type ReviewCard,
@@ -130,6 +131,8 @@ export default function ReviewScreen() {
         reviewedAt: pending.reviewedAt,
       });
       setLastNextDue(result.next_due);
+      // Anki's learn-ahead: Again/Hard/Good on a learning card brings it back in this session.
+      setQueue((q) => (q ? requeue(q, index, result.card) : q));
       // FR-FSRS-10: the card was forgotten too often and is now suspended as a leech.
       setNotice(result.leech ? "This word keeps slipping, so it was moved to Leeches. Find it in Browse." : null);
       if (offline) {
@@ -262,7 +265,7 @@ export default function ReviewScreen() {
 
       {card.kana ? <JapaneseVoiceNotice /> : <VoiceNotice />}
 
-      <FlipCard key={card.id} card={card} revealed={revealed} onReveal={() => setRevealed(true)} />
+      <FlipCard key={`${card.id}-${index}`} card={card} revealed={revealed} onReveal={() => setRevealed(true)} />
 
       <ErrorMessage message={error} />
 

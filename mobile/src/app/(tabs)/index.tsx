@@ -16,7 +16,7 @@ import { cacheQueue, syncPending } from "@/lib/offline";
 import { scheduleReviewReminder } from "@/lib/reminders";
 import { getDueQueue } from "@/lib/reviews";
 import { markBadgesSeen, newlyEarned, seenBadges, type Badge } from "@/lib/badges";
-import { GREETING } from "@/lib/languages";
+import { ALPHABET, GREETING } from "@/lib/languages";
 import { cameBack, LOTL_LINES } from "@/lib/lotl-lines";
 import { levelLabel } from "@/lib/profile";
 import { getStats, goalProgress, type Stats } from "@/lib/stats";
@@ -92,7 +92,8 @@ export default function HomeScreen() {
 
   const greeting = (
     <FadeUp style={styles.greeting}>
-      <View style={{ flex: 1, gap: 4 }}>
+      {/* minWidth: the text keeps room for whole words; Lotl and its bubble never shrink. */}
+      <View style={styles.greetingText}>
         <Eyebrow>{levelLabel(profile.level)}</Eyebrow>
         <Text style={wide ? type.mega : type.h1}>
           {GREETING[profile.target_language] ?? GREETING.ja}
@@ -170,18 +171,18 @@ export default function HomeScreen() {
   );
 
   const kana =
-    profile.study_kana && profile.target_language === "ja" ? (
+    profile.study_kana && profile.target_language !== "en" ? (
       <FadeUp index={2}>
         <PressCard
           onPress={() => router.push(KANA)}
           tint={palette.turquoiseSoft}
-          accessibilityLabel="Start with kana"
+          accessibilityLabel={`Start with ${ALPHABET[profile.target_language].name}`}
           style={styles.row}
         >
-          <Text style={styles.kanaGlyph}>あ</Text>
+          <Text style={styles.kanaGlyph}>{ALPHABET[profile.target_language].glyph}</Text>
           <View style={{ flex: 1 }}>
-            <Text style={type.h3}>Start with kana</Text>
-            <Text style={type.body}>Guided lessons for hiragana and katakana, one row at a time.</Text>
+            <Text style={type.h3}>Start with {ALPHABET[profile.target_language].name}</Text>
+            <Text style={type.body}>{ALPHABET[profile.target_language].pitch}</Text>
           </View>
           <Ionicons name="chevron-forward" size={20} color={palette.ink} />
         </PressCard>
@@ -233,10 +234,9 @@ export default function HomeScreen() {
     // Laptop layout: greeting band, then "today" on the left and progress on the right.
     return (
       <Screen wide>
-        <View style={styles.topRow}>
-          <View style={{ flex: 1 }}>{greeting}</View>
-          <LanguageSwitcher />
-        </View>
+        {/* The language chips get their own row: beside the greeting they took half its width. */}
+        <LanguageSwitcher />
+        {greeting}
         {tutorCards}
         {freshBadge}
         <Grid columns={2} gap={20}>
@@ -349,7 +349,8 @@ function GoalLine({ done, text }: { done: boolean; text: string }) {
 }
 
 const styles = StyleSheet.create({
-  greeting: { flexDirection: "row", alignItems: "center", gap: 12 },
+  greeting: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 12 },
+  greetingText: { flex: 1, minWidth: 240, gap: 4 },
   fresh: { flexDirection: "row", alignItems: "center", gap: 12 },
   chips: { flexDirection: "row", gap: 8, marginTop: 4, flexWrap: "wrap" },
   goal: { flexDirection: "row", alignItems: "center", gap: 16, overflow: "hidden" },
@@ -361,7 +362,6 @@ const styles = StyleSheet.create({
   dueValue: { fontFamily: fonts.black, fontSize: 40, color: palette.ink },
   tiles: { flexDirection: "row", gap: 10, flexWrap: "wrap" },
   tileValue: { fontFamily: fonts.black, fontSize: 24, color: palette.ink },
-  topRow: { flexDirection: "row", alignItems: "flex-start", gap: 20 },
   stack: { gap: 16 },
   hero: { borderRadius: radius.panel, padding: 18, gap: 16, overflow: "hidden", ...shadows.lift },
   heroTop: { flexDirection: "row", alignItems: "center", gap: 8 },

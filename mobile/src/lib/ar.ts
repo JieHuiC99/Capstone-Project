@@ -173,6 +173,13 @@ export async function sayIt(itemId: number, uri: string) {
   });
 }
 
+/** What Lotl says about a Say it score (0-100, from the character error rate). */
+export function sayVerdict(score: number): { title: string; good: boolean } {
+  if (score >= 85) return { title: "Spot on!", good: true };
+  if (score >= 60) return { title: "Close! Try once more", good: false };
+  return { title: "Not quite. Listen and try again", good: false };
+}
+
 export const STATUS_TEXT: Record<ArStatus, string> = { new: "New", learning: "Learning", known: "Known" };
 
 /** Screen-reader text for a tag. */

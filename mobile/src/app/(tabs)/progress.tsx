@@ -29,6 +29,8 @@ import { getLearnerModel, type LearnerModel } from "@/lib/learner-model";
 import { getStats, type Stats } from "@/lib/stats";
 import { useLayout } from "@/hooks/use-layout";
 import { fonts, palette, type } from "@/theme";
+import { EXAM_NAME } from "@/lib/languages";
+import { useProfile } from "@/providers/profile-provider";
 
 const percent = (value: number | null | undefined) =>
   value === null || value === undefined ? "–" : `${Math.round(value * 100)}%`;
@@ -40,6 +42,7 @@ export default function ProgressScreen() {
   const [heat, setHeat] = useState<Heatmap | null>(null);
   const [error, setError] = useState<string | null>(null);
   const layout = useLayout();
+  const language = useProfile().profile?.target_language ?? "ja";
   const [segment, setSegment] = useState<Segment>(lastSegment);
   const pickSegment = (value: Segment) => {
     lastSegment = value;
@@ -299,7 +302,7 @@ export default function ProgressScreen() {
           Coverage {percent(stats.readiness.components.coverage)} × 0.4, recall{" "}
           {percent(stats.readiness.components.retention)} × 0.3, latest mock{" "}
           {percent(stats.readiness.components.mock)} × 0.3 (missing parts are left out). It is an
-          estimate, not a prediction of passing the JLPT.
+          estimate, not a prediction of passing {EXAM_NAME[language]}.
         </Body>
       </Section>
     </>

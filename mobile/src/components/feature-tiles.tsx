@@ -17,7 +17,7 @@ export type FeatureTile = {
   icon: IconName;
   href: Href;
   colors: readonly [string, string];
-  badge?: "New" | "AI" | "3D" | "Live";
+  badge?: "AI" | "3D" | "Live";
   /** Only shown when the server offers it (GET /api/features/). */
   needs?: "ar" | "live_rooms";
 };
@@ -31,7 +31,6 @@ export const EXPLORE: FeatureTile[] = [
     icon: "scan",
     href: "/ar",
     colors: ["#2EC4B6", "#7FE0D6"],
-    badge: "New",
     needs: "ar",
   },
   {

@@ -26,7 +26,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ArWordSheet, type SheetChoice } from "@/components/ar-word-sheet";
 import { Lotl, type LotlEmotion } from "@/components/lotl";
-import { RecordButton } from "@/components/record-button";
 import { Backdrop, Body, Button, CenteredLoading, EmptyState, ErrorMessage } from "@/components/ui";
 import { useArLoop } from "@/hooks/use-ar-loop";
 import { useVoiceRecorder, type Take } from "@/hooks/use-voice-recorder";
@@ -35,6 +34,7 @@ import {
   getHunt,
   identifyFrame,
   sayIt,
+  sayVerdict,
   sendHuntResult,
   SNAPSHOT_OPTIONS,
   STATUS_TEXT,
@@ -228,6 +228,9 @@ function ArCamera({ sayAvailable, live }: { sayAvailable: boolean; live: boolean
       setSayItem(tag);
       setSayResult(null);
       setSayError(null);
+      // Tapping the tag is the cue to speak (5 Dec feedback: saying the word did nothing,
+      // because the mic only started from a separate unlabelled button).
+      if (recorder.phase === "idle") void recorder.toggle();
       return;
     }
     setNotice(null);
@@ -396,7 +399,9 @@ function ArCamera({ sayAvailable, live }: { sayAvailable: boolean; live: boolean
                     ? "Tap a word for details. Tap anything else to ask Lotl."
                     : live
                       ? "Point at something, then tap it or press What's this?"
-                      : "Press Scan to label what you see, or tap one thing to ask Lotl."}
+                      : loop.scanning
+                        ? "Lotl is looking…"
+                        : "Lotl scans on its own every 20 seconds. Press Scan to look now, or tap one thing to ask Lotl."}
                 </Text>
                 <View style={styles.actions}>
                   {scanButton}
@@ -448,36 +453,85 @@ function ArCamera({ sayAvailable, live }: { sayAvailable: boolean; live: boolean
             {mode === "say" && !sayItem ? (
               <>
                 <Text style={styles.help}>
-                  {live ? "Tap a hidden tag, then say the word." : "Press Scan, tap a hidden tag, then say the word."}
+                  {tags.length
+                    ? "Tap a hidden tag and say the word. The mic starts by itself."
+                    : "Lotl is finding things to name. Tags appear here in a moment."}
                 </Text>
                 {scanButton}
               </>
             ) : null}
             {mode === "say" && sayItem ? (
               <>
-                {sayResult ? (
-                  <Text style={styles.huntWord} accessibilityLiveRegion="polite">
-                    {sayResult.item.expression} · {sayResult.score}
+                {recorder.isRecording ? (
+                  <Text style={styles.sayStatus} accessibilityLiveRegion="polite">
+                    Listening… say the word, then press Stop and check.
                   </Text>
+                ) : recorder.isBusy || sayBusy ? (
+                  <Text style={styles.sayStatus} accessibilityLiveRegion="polite">
+                    Checking what you said…
+                  </Text>
+                ) : sayResult ? (
+                  <View style={styles.sayResult} accessibilityLiveRegion="polite">
+                    <Text style={[styles.sayVerdict, sayVerdict(sayResult.score).good && styles.sayGood]}>
+                      {sayVerdict(sayResult.score).title} · {sayResult.score}/100
+                    </Text>
+                    <Text style={styles.huntWord}>{sayResult.item.expression}</Text>
+                    <Text style={styles.help}>
+                      {[
+                        sayResult.item.reading !== sayResult.item.expression ? sayResult.item.reading : "",
+                        sayItem.english,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </Text>
+                    <Text style={styles.help}>We heard: {sayResult.transcript || "(nothing clear)"}</Text>
+                  </View>
                 ) : (
-                  <Text style={styles.help}>What is this called?</Text>
+                  <Text style={styles.help}>What is this called? Press Say it and speak.</Text>
                 )}
-                {sayResult ? <Text style={styles.help}>We heard: {sayResult.transcript}</Text> : null}
                 <View style={styles.actions}>
-                  <RecordButton
-                    compact
-                    recording={recorder.isRecording}
-                    busy={recorder.isBusy || sayBusy}
-                    seconds={recorder.seconds}
-                    onPress={() => void recorder.toggle()}
-                  />
-                  <Button title="Back to camera" variant="secondary" onPress={() => setSayItem(null)} />
+                  {recorder.isRecording ? (
+                    <Button
+                      title={`Stop and check · ${recorder.seconds}s`}
+                      icon="stop"
+                      variant="accent"
+                      onPress={() => void recorder.toggle()}
+                    />
+                  ) : (
+                    <Button
+                      title={sayResult ? "Try again" : "Say it"}
+                      icon="mic"
+                      onPress={() => void recorder.toggle()}
+                      loading={recorder.isBusy || sayBusy}
+                      disabled={recorder.isBusy || sayBusy}
+                    />
+                  )}
+                  {sayResult ? (
+                    <Button
+                      title="Hear it"
+                      icon="volume-high"
+                      variant="secondary"
+                      onPress={() => void speakLearning(sayResult.item.expression)}
+                    />
+                  ) : null}
+                  {!recorder.isRecording ? (
+                    <Button
+                      title={sayResult ? "Next word" : "Back to camera"}
+                      variant="secondary"
+                      onPress={() => {
+                        setSayItem(null);
+                        setSayResult(null);
+                      }}
+                      disabled={recorder.isBusy || sayBusy}
+                    />
+                  ) : null}
                 </View>
                 <ErrorMessage message={sayError ?? recorder.error} />
               </>
             ) : null}
 
             {notice ? <Text style={styles.help}>{notice}</Text> : null}
+            {!live && !loop.stalled && loop.error ? <ErrorMessage message={loop.error} /> : null}
             {loop.stalled ? (
               <>
                 <ErrorMessage message={loop.error ?? "Lost touch with the server."} />
@@ -623,6 +677,10 @@ const styles = StyleSheet.create({
   promptBodyStacked: { flex: 0 },
   promptBody: { flex: 1, gap: 6 },
   huntWord: { fontFamily: fonts.black, fontSize: 26, color: palette.ink },
+  sayStatus: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 22, color: palette.roseDeep },
+  sayResult: { gap: 2 },
+  sayVerdict: { fontFamily: fonts.bold, fontSize: 16, color: palette.warn },
+  sayGood: { color: palette.turquoiseDeep },
   hint: { fontFamily: fonts.semibold, fontSize: 15, color: palette.turquoiseDeep },
   help: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 21, color: palette.muted },
   actions: { flexDirection: "row", gap: 8, flexWrap: "wrap", alignItems: "center" },

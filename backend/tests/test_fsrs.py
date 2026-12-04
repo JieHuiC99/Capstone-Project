@@ -212,3 +212,38 @@ def test_FR_FSRS_01_introduce_new_cards_respects_level():
     profile = learner(level="N4")
     assert introduce_new_cards(profile) == 3
     assert set(Card.objects.filter(user=profile).values_list("item__level", flat=True)) == {"N4"}
+
+
+# --- FR-FSRS-01/02: learning steps come back in the same session (Anki's learn-ahead) ---
+
+
+def test_FR_FSRS_01_hard_card_returns_in_the_same_session(client_for):
+    profile = learner()
+    card = Card.objects.create(user=profile, item=make_items(1)[0], step=0, due=timezone.now())
+    client = client_for(profile.user_id)
+    rated = client.post(REVIEW_URL, {"card_id": card.pk, "rating": 2}, format="json").data
+    # Hard keeps the card in its learning steps, a few minutes away, with fresh interval labels.
+    assert rated["card"]["state"] != Card.State.REVIEW
+    assert set(rated["card"]["preview"]) == {1, 2, 3, 4}
+    queue = client.get(DUE_URL).data["cards"]
+    assert [c["id"] for c in queue] == [card.pk]
+
+
+def test_FR_FSRS_01_learn_ahead_does_not_pull_review_cards_forward(client_for):
+    profile = learner()
+    soon = timezone.now() + timedelta(minutes=10)
+    review = Card.objects.create(
+        user=profile, item=make_items(1)[0], state=Card.State.REVIEW, stability=5.0,
+        difficulty=5.0, due=soon, last_review=timezone.now() - timedelta(days=5),
+    )  # fmt: skip
+    queue = client_for(profile.user_id).get(DUE_URL).data["cards"]
+    assert review.pk not in [c["id"] for c in queue]
+
+
+def test_FR_FSRS_01_learning_card_beyond_learn_ahead_waits(client_for):
+    profile = learner()
+    later = Card.objects.create(
+        user=profile, item=make_items(1)[0], step=1, due=timezone.now() + timedelta(hours=1)
+    )
+    queue = client_for(profile.user_id).get(DUE_URL).data["cards"]
+    assert later.pk not in [c["id"] for c in queue]

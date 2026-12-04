@@ -261,3 +261,21 @@
   - "End the room" moved to the live room's header
 - **Not covered:** large system font sizes and real Android devices (only the web build was measured).
 - **Tests:** app 309 passed (52 suites); `tsc` clean.
+
+## 5 Dec 2026: fixes from the user's walkthrough (Korean course, web)
+- **Home (laptop width):** the greeting was squeezed into a one-character column beside the language switcher. The switcher now has its own row and the greeting text keeps at least 240 px.
+- **Review works like Anki (FR-FSRS-01/02):**
+  - a card rated Again or Hard that is still in learning comes back in the same session
+  - the server's due queue shows learning cards up to 20 minutes early (Anki's learn-ahead limit), but never review cards
+  - each rating response now includes the next-interval preview
+- **Listen made no sound (FR-VOICE-02):**
+  - in a browser, expo-speech waits for a `voiceschanged` event that may never fire, and the app cached that waiting promise, so every later Listen was silent
+  - fixed: the voice lookup now gives up after 1.5 s and asks again next time, and the app waits briefly after stopping speech, because Chrome drops speech queued at the same moment
+  - when the device has no voice for the language, a banner now says so and gives install steps for the phone or for Windows/Chrome
+- **Look & label (FR-AR-01/03):**
+  - Say it: tapping a hidden tag now starts the microphone; a labelled "Stop and check" button replaces the unlabelled icon; the result shows a verdict, the word, its meaning and what was heard
+  - the hosted (tap-to-scan) mode scans when the camera opens and then every 20 s while idle; Scan still looks at once
+  - scan errors are now shown (they were hidden unless the loop stopped)
+  - "New" badges removed from the Look & label and Read & mine tiles and from the Home feature tile
+- **Texts follow the course language:** placeholders in listening and mock-test answers and in the tutor word list; Profile ("Start with Hangul letters / pinyin sounds", "Show furigana / pinyin", hidden for Korean and English; the voice line names the course language); alphabet screen titles, lesson praise and the Home "Start with…" card; the readiness note names JLPT, TOPIK, HSK or a CEFR exam.
+- **Tests:** backend 829 passed, 5 skipped; app 320 passed (53 suites); `tsc` clean; ruff clean.

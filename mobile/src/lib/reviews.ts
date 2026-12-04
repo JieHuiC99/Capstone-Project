@@ -84,6 +84,24 @@ export const submitReview = (
     }),
   });
 
+/** Anki's learn-ahead limit: learning-step cards due within this window come back this session. */
+export const LEARN_AHEAD_MS = 20 * 60_000;
+
+/**
+ * FR-FSRS-01/02 (Anki behaviour): after a rating, a card still in its learning steps (Again 1 min,
+ * Hard 5 min, Good 10 min on a new card) is shown again later in the same session instead of the
+ * session ending. It goes after the cards that are due before it; a card that has graduated to
+ * Review (days away) is not re-queued.
+ */
+export function requeue(queue: ReviewCard[], index: number, updated: ReviewCard, now = Date.now()): ReviewCard[] {
+  if (updated.state === 2 || !updated.due) return queue;
+  const due = new Date(updated.due).getTime();
+  if (Number.isNaN(due) || due - now > LEARN_AHEAD_MS) return queue;
+  const later = queue.findIndex((c, i) => i > index && new Date(c.due).getTime() > due);
+  const at = later === -1 ? queue.length : later;
+  return [...queue.slice(0, at), updated, ...queue.slice(at)];
+}
+
 /** A short human description of when a card is next due, e.g. "in 10 min". */
 export function describeNextDue(nextDue: string, now = Date.now()): string {
   const minutes = Math.max(0, Math.round((new Date(nextDue).getTime() - now) / 60_000));
