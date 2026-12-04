@@ -73,6 +73,19 @@ def test_FR_LANG_01_languages_endpoint(client_for):
     assert [lv["code"] for lv in ja["levels"]] == ["N5", "N4"]
 
 
+def test_FR_LANG_01_camera_words_alone_do_not_make_a_language_available(client_for):
+    """Only course items count; seed_ar_words' "Around me" words do not (fixed 4 Dec, hosted)."""
+    from django.core.management import call_command
+
+    call_command("seed_ar_words", verbosity=0)
+    data = client_for(uuid.uuid4()).get("/api/languages/").data["languages"]
+    assert {x["code"]: x["available"] for x in data}["ko"] is False
+
+    call_command("seed_language", "ko", verbosity=0)
+    data = client_for(uuid.uuid4()).get("/api/languages/").data["languages"]
+    assert {x["code"]: x["available"] for x in data}["ko"] is True
+
+
 def test_FR_LANG_01_unavailable_language_cannot_be_chosen(client_for, monkeypatch):
     monkeypatch.setattr(languages, "is_available", lambda code: code == "ja")
     response = client_for(uuid.uuid4()).patch("/api/me/", {"target_language": "zh"}, format="json")

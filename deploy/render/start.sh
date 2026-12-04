@@ -51,12 +51,14 @@ django_pid=$!
   done
 fi
 # The other language packs (Korean, Mandarin, English) and the demo tutor directory, each
-# only while missing, then the camera words for every language.
+# only while missing, then the camera words for every language. Camera words (kind object)
+# do not count as a course, as in /api/languages/ (they made every pack look loaded, 4 Dec).
 missing="$(python manage.py shell -v0 -c "
 from core.languages import levels_of
 from learning.models import Item
 from tutoring.models import TutorProfile
-gone = [c for c in ('ko', 'zh', 'en') if not Item.objects.filter(added_by__isnull=True, level__in=levels_of(c)).exists()]
+course = Item.objects.filter(added_by__isnull=True).exclude(kind=Item.Kind.OBJECT)
+gone = [c for c in ('ko', 'zh', 'en') if not course.filter(level__in=levels_of(c)).exists()]
 print(' '.join(gone + ([] if TutorProfile.objects.filter(is_demo=True).exists() else ['tutors'])))
 " 2>/dev/null || echo "ko zh en tutors")"
 for code in $missing; do
