@@ -73,7 +73,10 @@ export function repeatTarget(message: LearnerMessage): { text: string; why: stri
 export type LevelTag = { label: string; title: string; explain: string; words: OutOfLevel[] };
 
 function examples(items: OutOfLevel[]): string {
-  const words = items.slice(0, 3).map((i) => `${i.surface} (${i.label ?? i.level})`);
+  const words = items.slice(0, 3).map((i) => {
+    const level = i.label ?? i.level;
+    return level ? `${i.surface} (${level})` : i.surface; // words on no list have no level
+  });
   return words.length ? ` (${words.join(", ")})` : "";
 }
 

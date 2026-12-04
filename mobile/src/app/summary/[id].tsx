@@ -10,7 +10,8 @@ import { errorMessage } from "@/lib/api";
 import { getSessionReport, type SessionReport } from "@/lib/chat";
 import { fonts, palette, type } from "@/theme";
 
-const label = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, " ");
+const label = (s: string) =>
+  s === "ai suggestion" ? "AI suggestions" : s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, " ");
 
 /**
  * FR-CHAT-10: what happened in one conversation and what to do next. Built from the saved
@@ -58,16 +59,15 @@ export default function SessionSummaryScreen() {
   return (
     <Screen>
       <FadeUp style={styles.hero}>
-        <Lotl
-          emotion={clean ? "excited" : "encouraging"}
-          size="md"
-          say={clean ? "No grammar errors. Lovely!" : "Every fix makes the next one easier."}
-        />
-        <View style={{ gap: 4 }}>
-          <Eyebrow>Conversation summary</Eyebrow>
+        <Lotl emotion={clean ? "excited" : "encouraging"} size="sm" decorative />
+        <View style={{ gap: 2, flex: 1 }}>
+          <Eyebrow>Summary</Eyebrow>
           <Text style={type.h1}>
             {report.turns} message{report.turns === 1 ? "" : "s"}
             {report.spoken ? ` · ${report.spoken} spoken` : ""}
+          </Text>
+          <Text style={styles.muted}>
+            {clean ? "No grammar errors. Lovely!" : "Every fix makes the next one easier."}
           </Text>
         </View>
       </FadeUp>
@@ -148,7 +148,10 @@ export default function SessionSummaryScreen() {
             {report.words_met.length ? (
               <Body>
                 Lotl's replies included: {report.words_met
-                  .map((w) => `${w.surface} (${w.level}${w.gloss ? `, ${w.gloss}` : ""})`)
+                  .map((w) => {
+                    const detail = [w.level, w.gloss].filter(Boolean).join(", ");
+                    return detail ? `${w.surface} (${detail})` : w.surface;
+                  })
                   .join(", ")}
                 . Tap them in the conversation to add them to your cards.
               </Body>

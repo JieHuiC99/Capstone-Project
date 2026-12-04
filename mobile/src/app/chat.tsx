@@ -1,10 +1,10 @@
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { router, Stack, type Href } from "expo-router";
 import { useEffect, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import { ConversationView } from "@/components/conversation-view";
 import { Button, CenteredLoading, colors, ErrorMessage, Screen } from "@/components/ui";
-import { fonts } from "@/theme";
 import { errorMessage } from "@/lib/api";
 import { startChat, type Conversation } from "@/lib/chat";
 import { chatPlaceholder } from "@/lib/partner-text";
@@ -50,23 +50,25 @@ export default function ChatScreen() {
       <Stack.Screen
         options={{
           headerRight: () => (
-            <View style={{ flexDirection: "row", gap: 18, alignItems: "center" }}>
-              {/* FR-CHAT-10: what this conversation showed, and what to do next. */}
+            <View style={{ flexDirection: "row", gap: 6, alignItems: "center" }}>
+              {/* FR-CHAT-10: what this conversation showed, and what to do next. Icons fit a phone header. */}
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="See a summary of this conversation"
                 onPress={() => router.push(`/summary/${conversation.id}` as Href)}
-                hitSlop={12}
+                hitSlop={8}
+                style={headerButton}
               >
-                <Text style={{ color: colors.primary, fontSize: 16, fontFamily: fonts.semibold }}>Summary</Text>
+                <Ionicons name="stats-chart-outline" size={22} color={colors.primary} />
               </Pressable>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Start a new conversation"
                 onPress={startNew}
-                hitSlop={12}
+                hitSlop={8}
+                style={headerButton}
               >
-                <Text style={{ color: colors.primary, fontSize: 16, fontFamily: fonts.semibold }}>New</Text>
+                <Ionicons name="create-outline" size={23} color={colors.primary} />
               </Pressable>
             </View>
           ),
@@ -80,3 +82,5 @@ export default function ChatScreen() {
     </>
   );
 }
+
+const headerButton = { width: 40, height: 40, alignItems: "center", justifyContent: "center" } as const;

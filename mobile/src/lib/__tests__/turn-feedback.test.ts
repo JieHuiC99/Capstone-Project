@@ -93,6 +93,12 @@ describe("FR_CHAT_07 level tag", () => {
     expect(tag?.label).toBe("Simplified for N5");
     expect(tag?.explain).toContain("説明 (N3)");
   });
+  test("a word on no level list is named without a level", () => {
+    const unlisted = [{ surface: "そうですね", kind: "word" as const, level: null }];
+    const tag = levelTag(partner({ level_check: "fallback", out_of_level: unlisted as never }));
+    expect(tag?.explain).toContain("(そうですね)");
+    expect(tag?.explain).not.toContain("null");
+  });
   test("a retried reply says it was adjusted", () => {
     expect(levelTag(partner({ level_check: "retried", out_of_level: words }))?.label).toBe("Adjusted to N5");
   });
