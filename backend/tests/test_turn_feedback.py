@@ -177,3 +177,19 @@ def test_FR_CHAT_07_reported_words_annotated():
     marked = [t for t in tokens if t.get("level")]
     assert marked, tokens
     assert all(t["level"] != "A1" for t in marked)
+
+
+def test_FR_CHAT_02_ai_spelling_variant_is_not_a_grammar_error(fake_llm):
+    fake_llm.json_reply = (
+        '{"errors": [{"span": "きのう", "fix": "昨日", "explain": "x"}], "natural": ""}'
+    )
+    feedback = grammar.check("きのう、映画を見ました。", pack=JA)
+    assert feedback.findings == []
+
+
+def test_FR_CHAT_07_fallback_lines_alternate_between_turns():
+    from dialogue.level import fallback_line
+
+    first = fallback_line("N5", JA, turn=len(["u"]) // 2)
+    second = fallback_line("N5", JA, turn=len(["u", "a", "u"]) // 2)
+    assert first != second

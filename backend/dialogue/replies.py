@@ -138,7 +138,7 @@ def generate_reply(
                 last_level.out_of_level,
                 level_retries,
             )
-        text = levels.fallback_line(level, pack, turn=len(history))
+        text = levels.fallback_line(level, pack, turn=len(history) // 2)
         return Reply(
             text,
             latency,

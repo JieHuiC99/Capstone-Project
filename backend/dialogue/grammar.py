@@ -483,6 +483,20 @@ def llm_findings(text: str, prompt: str = GRAMMAR_SYSTEM_PROMPT, code: str = "ja
     )
 
 
+def _reading(text: str) -> str:
+    return "".join(t.reading for t in tokenize(text))
+
+
+def spelling_only(finding: dict, code: str) -> bool:
+    """Whether an AI "fix" only writes the same words another way (きのう -> 昨日).
+
+    Kana and kanji spellings are both correct, and speech scoring treats them as equal (kana
+    CER), so they are not grammar errors and are not shown."""
+    if code != "ja":
+        return False
+    return _reading(finding["span"]) == _reading(finding["fix"])
+
+
 def _overlaps(a, b):
     return a["start"] < b["end"] and b["start"] < a["end"]
 
@@ -522,4 +536,5 @@ def check(text: str, *, use_llm: bool = True, pack=None) -> Feedback:
     natural = result.natural
     if natural and pack.reply_problem(natural) is not None:
         natural = ""  # not in the course language
-    return Feedback(merge(rules, result.findings), result.latency_ms, CHECKED_RULES_AI, natural)
+    suggestions = [f for f in result.findings if not spelling_only(f, pack.code)]
+    return Feedback(merge(rules, suggestions), result.latency_ms, CHECKED_RULES_AI, natural)

@@ -109,7 +109,7 @@ def test_FR_CHAT_02_llm_findings_overlapping_a_rule_are_dropped(fake_llm):
     text = "毎日学校を行きます。"
     fake_llm.json_reply = (
         '{"errors": [{"span": "学校を", "fix": "学校に", "explain": "destination"},'
-        ' {"span": "毎日", "fix": "まいにち", "explain": "spelling"}]}'
+        ' {"span": "毎日", "fix": "毎朝", "explain": "every morning"}]}'
     )
     feedback = grammar.check(text)
     assert [f["source"] for f in feedback.findings] == ["rule", "llm"]
