@@ -16,6 +16,7 @@ import {
 
 import { Lotl, type LotlEmotion } from "@/components/lotl";
 import { FadeUp, PressableScale } from "@/components/motion";
+import { useLayout, WIDE_CONTENT_WIDTH } from "@/hooks/use-layout";
 import {
   MAX_CONTENT_WIDTH,
   colors,
@@ -41,18 +42,42 @@ export function Backdrop({ children, style }: PropsWithChildren<{ style?: StyleP
   );
 }
 
-/** A scrolling page: gradient wash, centred column (max width on tablets and the web). */
-export function Screen({ children }: PropsWithChildren) {
+/**
+ * A scrolling page: gradient wash, centred column (max width on tablets and the web).
+ * `wide` pages (Home, Learn, Progress) use the full laptop width for grids when there is room.
+ */
+export function Screen({ children, wide }: PropsWithChildren<{ wide?: boolean }>) {
+  const layout = useLayout();
+  const roomy = wide && layout.wide;
   return (
     <Backdrop>
       <ScrollView
         style={styles.screen}
-        contentContainerStyle={styles.screenContent}
+        contentContainerStyle={[styles.screenContent, roomy && styles.screenContentWide]}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={styles.column}>{children}</View>
+        <View style={[styles.column, roomy && styles.columnWide]}>{children}</View>
       </ScrollView>
     </Backdrop>
+  );
+}
+
+/** Wrapping grid of equal columns (one column on phones). Children are the cells. */
+export function Grid({
+  children,
+  columns,
+  gap = 16,
+}: PropsWithChildren<{ columns: number; gap?: number }>) {
+  const cells = (Array.isArray(children) ? children : [children]).filter(Boolean);
+  if (columns <= 1) return <View style={{ gap }}>{cells}</View>;
+  return (
+    <View style={{ flexDirection: "row", flexWrap: "wrap", marginHorizontal: -gap / 2, rowGap: gap }}>
+      {cells.map((cell, i) => (
+        <View key={i} style={{ width: `${100 / columns}%`, paddingHorizontal: gap / 2 }}>
+          {cell}
+        </View>
+      ))}
+    </View>
   );
 }
 
@@ -344,6 +369,8 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   screenContent: { padding: 20, paddingBottom: 40, alignItems: "center" },
   column: { width: "100%", maxWidth: MAX_CONTENT_WIDTH, gap: 16 },
+  screenContentWide: { paddingHorizontal: 36, paddingTop: 32 },
+  columnWide: { maxWidth: WIDE_CONTENT_WIDTH, gap: 22 },
   title: { ...type.h1 },
   body: { ...type.body },
   card: {

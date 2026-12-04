@@ -6,6 +6,7 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useState, type PropsWithChildren, type ReactNode } from "react";
 import {
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -31,7 +32,7 @@ import Animated, {
 } from "react-native-reanimated";
 import Svg, { Circle, G, Path } from "react-native-svg";
 
-import { palette } from "@/theme";
+import { palette, shadows } from "@/theme";
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const AnimatedPath = Animated.createAnimatedComponent(Path);
@@ -55,6 +56,12 @@ export function FadeUp({
   );
 }
 
+const hoverShadow: ViewStyle = Platform.OS === "web" ? { ...shadows.lift, cursor: "pointer" } : {};
+const focusRing: ViewStyle =
+  Platform.OS === "web"
+    ? { outlineWidth: 3, outlineStyle: "solid", outlineColor: palette.turquoise, outlineOffset: 2 }
+    : {};
+
 /** A Pressable that squishes slightly while pressed (KenaScam "pop" feel). */
 export function PressableScale({
   children,
@@ -64,7 +71,12 @@ export function PressableScale({
 }: Omit<PressableProps, "style"> & { style?: StyleProp<ViewStyle>; scaleTo?: number; children?: ReactNode }) {
   const reduced = useReducedMotion();
   const scale = useSharedValue(1);
-  const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  const lift = useSharedValue(0);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const animated = useAnimatedStyle(() => ({
+    transform: [{ translateY: lift.value }, { scale: scale.value }],
+  }));
   return (
     <Pressable
       {...props}
@@ -76,8 +88,31 @@ export function PressableScale({
         scale.value = withSpring(1, { damping: 14, stiffness: 260 });
         props.onPressOut?.(e);
       }}
+      // Web: lift on hover (affordance) and a visible keyboard focus ring (WCAG 2.4.7).
+      onHoverIn={(e) => {
+        setHovered(true);
+        if (!reduced) lift.value = withSpring(-3, { damping: 16, stiffness: 260 });
+        props.onHoverIn?.(e);
+      }}
+      onHoverOut={(e) => {
+        setHovered(false);
+        lift.value = withSpring(0, { damping: 16, stiffness: 260 });
+        props.onHoverOut?.(e);
+      }}
+      onFocus={(e) => {
+        setFocused(true);
+        props.onFocus?.(e);
+      }}
+      onBlur={(e) => {
+        setFocused(false);
+        props.onBlur?.(e);
+      }}
     >
-      <Animated.View style={[style, animated]}>{children}</Animated.View>
+      <Animated.View
+        style={[style, hovered && !props.disabled ? hoverShadow : null, focused ? focusRing : null, animated]}
+      >
+        {children}
+      </Animated.View>
     </Pressable>
   );
 }

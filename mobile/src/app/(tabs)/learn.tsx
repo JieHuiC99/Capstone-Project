@@ -7,7 +7,8 @@ import { StyleSheet, Text, View } from "react-native";
 import { FadeUp } from "@/components/motion";
 import { useFeatures } from "@/lib/features";
 import { useProfile } from "@/providers/profile-provider";
-import { Body, Eyebrow, PressCard, Screen } from "@/components/ui";
+import { Body, Eyebrow, Grid, PressCard, Screen } from "@/components/ui";
+import { useLayout } from "@/hooks/use-layout";
 import { fonts, palette, type } from "@/theme";
 
 type Activity = {
@@ -17,13 +18,28 @@ type Activity = {
   icon: ComponentProps<typeof Ionicons>["name"];
   colors: readonly [string, string];
   tag?: string;
+  group: Group;
+  /** Rough length of one session, shown on the card (sets expectations). */
+  minutes: number;
   /** Shown only when the server offers it (GET /api/features/). */
   feature?: "ar" | "live_rooms";
 };
 
+type Group = "speak" | "read" | "explore" | "exam";
+
+/** Gestalt grouping: activities by skill, so the list reads as four short sets, not twelve rows. */
+const GROUPS: { key: Group; title: string; line: string }[] = [
+  { key: "speak", title: "Speak", line: "Talk, roleplay and practise pronunciation" },
+  { key: "read", title: "Read & listen", line: "Alphabets, reading and listening" },
+  { key: "explore", title: "Explore", line: "Learn from the world around you" },
+  { key: "exam", title: "Exam", line: "Plan for the certification and test yourself" },
+];
+
 const ACTIVITIES: Activity[] = [
   {
     href: "/live" as Href,
+    group: "speak",
+    minutes: 10,
     title: "Talk live",
     description: "Talk with a partner by text or voice; Lotl gives the topic, hints and private tips.",
     icon: "radio-outline",
@@ -33,15 +49,19 @@ const ACTIVITIES: Activity[] = [
   },
   {
     href: "/ar" as Href,
+    group: "explore",
+    minutes: 5,
     title: "Look & label",
     description: "Point your camera at things: Lotl names them, hunts due words and hears you say them.",
     icon: "camera-outline",
     colors: [palette.rose, palette.turquoise],
-    tag: "Camera",
+    tag: "New",
     feature: "ar",
   },
   {
     href: "/exam" as Href,
+    group: "exam",
+    minutes: 5,
     title: "Exam centre",
     description: "Set your exam date, see what you will know on the day, and mark real past papers.",
     icon: "school-outline",
@@ -50,6 +70,8 @@ const ACTIVITIES: Activity[] = [
   },
   {
     href: "/kana" as Href,
+    group: "read",
+    minutes: 10,
     title: "Hiragana & katakana",
     description: "New to Japanese? Learn the two alphabets with a chart, sounds and a quiz.",
     icon: "text-outline",
@@ -58,6 +80,8 @@ const ACTIVITIES: Activity[] = [
   },
   {
     href: "/chat",
+    group: "speak",
+    minutes: 5,
     title: "Conversation",
     description: "Chat by text or voice; get grammar feedback and save new words.",
     icon: "chatbubbles-outline",
@@ -65,6 +89,8 @@ const ACTIVITIES: Activity[] = [
   },
   {
     href: "/tutors" as Href,
+    group: "explore",
+    minutes: 3,
     title: "Tutors",
     description: "Share your progress with a tutor, get word lists, or request a lesson (demo, no payment).",
     icon: "people-outline",
@@ -72,6 +98,8 @@ const ACTIVITIES: Activity[] = [
   },
   {
     href: "/read" as Href,
+    group: "read",
+    minutes: 10,
     title: "Read & mine",
     description: "Read a text, tap new words and turn them into cards with their sentence.",
     icon: "book-outline",
@@ -80,13 +108,17 @@ const ACTIVITIES: Activity[] = [
   },
   {
     href: "/roleplay",
-    title: "Roleplay",
-    description: "Order at a café or ask for directions, step by step.",
+    group: "speak",
+    minutes: 8,
+    title: "Roleplay & 3D café",
+    description: "Walk into Lotl's 3D café to order, or ask for directions, step by step.",
     icon: "cafe-outline",
     colors: [palette.lotlCoral, palette.blush],
   },
   {
     href: "/practice",
+    group: "speak",
+    minutes: 5,
     title: "Speaking practice",
     description: "Read sentences aloud and see which words were recognised.",
     icon: "mic-outline",
@@ -94,6 +126,8 @@ const ACTIVITIES: Activity[] = [
   },
   {
     href: "/shadowing" as Href,
+    group: "speak",
+    minutes: 5,
     title: "Shadowing",
     description: "Hear a sentence and repeat it straight away, three rounds, scored word by word.",
     icon: "repeat-outline",
@@ -101,6 +135,8 @@ const ACTIVITIES: Activity[] = [
   },
   {
     href: "/listening" as Href,
+    group: "read",
+    minutes: 5,
     title: "Listening",
     description: "Hear a sentence and type what you heard.",
     icon: "ear-outline",
@@ -108,6 +144,8 @@ const ACTIVITIES: Activity[] = [
   },
   {
     href: "/cert",
+    group: "exam",
+    minutes: 20,
     title: "Mock test",
     description: "20 exam-style questions and 2 translations, scored instantly.",
     icon: "document-text-outline",
@@ -120,7 +158,7 @@ const ALPHABETS: Record<string, Pick<Activity, "title" | "description">> = {
   zh: { title: "Pinyin and tones 拼音", description: "New to Chinese? Learn the sounds of Mandarin and hear the four tones." },
 };
 
-/** All practice activities in one place (Learn tab). */
+/** All practice activities in one place (Learn tab), grouped by skill; a grid on laptops. */
 export default function LearnScreen() {
   const language = useProfile().profile?.target_language ?? "ja";
   const features = useFeatures();
@@ -132,40 +170,63 @@ export default function LearnScreen() {
     const alphabet = ALPHABETS[language];
     return alphabet ? [{ ...a, ...alphabet }] : [];
   });
+  const { wide, columns } = useLayout();
+  let index = 0;
   return (
-    <Screen>
+    <Screen wide>
       <FadeUp>
         <Eyebrow>Learn</Eyebrow>
-        <Text style={type.h1}>What would you like to practise?</Text>
+        <Text style={wide ? type.mega : type.h1}>What would you like to practise?</Text>
         <Body>Everything works by text; conversation and roleplay also work by voice.</Body>
       </FadeUp>
-      {activities.map((activity, i) => (
-        <FadeUp key={activity.title} index={i + 1}>
-          <PressCard
-            accessibilityLabel={`${activity.title}. ${activity.description}`}
-            onPress={() => router.push(activity.href)}
-            style={styles.card}
-          >
-            <LinearGradient colors={activity.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.icon}>
-              <Ionicons name={activity.icon} size={24} color="#FFFFFF" />
-            </LinearGradient>
-            <View style={styles.text}>
-              <View style={styles.titleRow}>
-                <Text style={type.h3}>{activity.title}</Text>
-                {activity.tag ? <Text style={styles.tag}>{activity.tag}</Text> : null}
-              </View>
-              <Text style={[type.body, { fontSize: 14, lineHeight: 19 }]}>{activity.description}</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={20} color={palette.muted} />
-          </PressCard>
-        </FadeUp>
-      ))}
+      {GROUPS.map((group) => {
+        const items = activities.filter((a) => a.group === group.key);
+        if (!items.length) return null;
+        return (
+          <View key={group.key} style={styles.group}>
+            <FadeUp index={index++} style={styles.groupHead}>
+              <Text style={type.h2}>{group.title}</Text>
+              <Text style={type.micro}>{group.line}</Text>
+            </FadeUp>
+            <Grid columns={wide ? columns : 1} gap={12}>
+              {items.map((activity) => (
+                <FadeUp key={activity.title} index={index++} style={{ flex: 1 }}>
+                  <PressCard
+                    accessibilityLabel={`${activity.title}, about ${activity.minutes} minutes. ${activity.description}`}
+                    onPress={() => router.push(activity.href)}
+                    style={[styles.card, wide && styles.cardWide]}
+                  >
+                    <LinearGradient colors={activity.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.icon}>
+                      <Ionicons name={activity.icon} size={24} color="#FFFFFF" />
+                    </LinearGradient>
+                    <View style={styles.text}>
+                      <View style={styles.titleRow}>
+                        <Text style={type.h3}>{activity.title}</Text>
+                        {activity.tag ? <Text style={styles.tag}>{activity.tag}</Text> : null}
+                      </View>
+                      <Text style={[type.body, { fontSize: 14, lineHeight: 19 }]}>{activity.description}</Text>
+                      <Text style={styles.minutes}>
+                        <Ionicons name="time-outline" size={12} color={palette.muted} /> ~{activity.minutes} min
+                      </Text>
+                    </View>
+                    <Ionicons name="chevron-forward" size={20} color={palette.muted} />
+                  </PressCard>
+                </FadeUp>
+              ))}
+            </Grid>
+          </View>
+        );
+      })}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  group: { gap: 10 },
+  groupHead: { flexDirection: "row", alignItems: "baseline", gap: 10, flexWrap: "wrap", marginTop: 6 },
   card: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 84 },
+  cardWide: { flex: 1, minHeight: 120 },
+  minutes: { fontFamily: fonts.semibold, fontSize: 12, color: palette.muted, marginTop: 2 },
   icon: { width: 48, height: 48, borderRadius: 16, alignItems: "center", justifyContent: "center" },
   text: { flex: 1, gap: 3 },
   titleRow: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" },

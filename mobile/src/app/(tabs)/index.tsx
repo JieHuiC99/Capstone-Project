@@ -7,7 +7,10 @@ import { LanguageSwitcher } from "@/components/language-switcher";
 import { Lotl } from "@/components/lotl";
 import { BadgeMedal } from "@/components/badge-medal";
 import { Confetti, CountUp, FadeUp, FloatingBlob, ProgressRing } from "@/components/motion";
-import { Button, Card, Chip, Eyebrow, PressCard, Screen, StatTile } from "@/components/ui";
+import { EXPLORE, FeatureTiles, visibleTiles } from "@/components/feature-tiles";
+import { Button, Card, Chip, Eyebrow, Grid, PressCard, Screen, StatTile } from "@/components/ui";
+import { useLayout } from "@/hooks/use-layout";
+import { useFeatures } from "@/lib/features";
 import { cacheQueue, syncPending } from "@/lib/offline";
 import { scheduleReviewReminder } from "@/lib/reminders";
 import { getDueQueue } from "@/lib/reviews";
@@ -22,9 +25,14 @@ import { fonts, palette, type } from "@/theme";
 
 const KANA = "/kana" as Href; // typed routes regenerate on the next `expo start`
 
-/** Home: today's goal and reviews first, then a short summary and quick actions. */
+/**
+ * Home: today's goal and reviews first, then a short summary and the "Explore Lotl" feature
+ * tiles. On a laptop-wide window the same pieces sit in a two-column layout (4 Dec).
+ */
 export default function HomeScreen() {
   const { profile } = useProfile();
+  const { wide, columns } = useLayout();
+  const features = useFeatures();
   const [dueCount, setDueCount] = useState<number | null>(null);
   const [stats, setStats] = useState<Stats | null>(null);
   const [fresh, setFresh] = useState<Badge[]>([]);
@@ -79,10 +87,33 @@ export default function HomeScreen() {
     !!stats &&
     cameBack(stats.reviews_per_day, stats.today.reviews, stats.reviews_per_day.at(-1)?.date ?? "", stats.cards.review + stats.cards.relearning > 0);
 
-  return (
-    <Screen>
-      <LanguageSwitcher />
+  const greeting = (
+    <FadeUp style={styles.greeting}>
+      <View style={{ flex: 1, gap: 4 }}>
+        <Eyebrow>{levelLabel(profile.level)}</Eyebrow>
+        <Text style={wide ? type.mega : type.h1}>
+          {GREETING[profile.target_language] ?? GREETING.ja}
+          {name}!
+        </Text>
+        {stats ? (
+          <View style={styles.chips}>
+            <Chip icon="flame-outline" label={`${stats.streak}-day streak`} tone="sun" />
+            {today?.goal_met ? <Chip icon="checkmark-circle-outline" label="Goal met" tone="turquoise" /> : null}
+          </View>
+        ) : null}
+      </View>
+      {/* Lotl reflects the day: celebrating a goal or badge, glad you're back, or just hello. */}
+      <Lotl
+        emotion={today?.goal_met || fresh.length ? "excited" : away ? "sad" : "happy"}
+        say={away ? LOTL_LINES.welcomeBack : wide ? "What shall we try today?" : undefined}
+        size={wide ? "lg" : "md"}
+        decorative={!away && !wide}
+      />
+    </FadeUp>
+  );
 
+  const tutorCards = (
+    <>
       {profile.role === "tutor" ? (
         <PressCard onPress={() => router.push("/tutor-dashboard" as Href)} accessibilityLabel="Open the tutor dashboard">
           <Text style={type.h3}>Tutor dashboard</Text>
@@ -97,126 +128,140 @@ export default function HomeScreen() {
           </Text>
         </PressCard>
       ) : null}
+    </>
+  );
 
-      <FadeUp style={styles.greeting}>
+  const freshBadge = fresh.length ? (
+    <FadeUp>
+      <Card stamp tint={palette.roseSoft} style={styles.fresh}>
+        <BadgeMedal badge={fresh[0]} />
         <View style={{ flex: 1, gap: 4 }}>
-          <Eyebrow>{levelLabel(profile.level)}</Eyebrow>
-          <Text style={type.h1}>
-            {GREETING[profile.target_language] ?? GREETING.ja}
-            {name}!
-          </Text>
-          {stats ? (
-            <View style={styles.chips}>
-              <Chip icon="flame-outline" label={`${stats.streak}-day streak`} tone="sun" />
-              {today?.goal_met ? <Chip icon="checkmark-circle-outline" label="Goal met" tone="turquoise" /> : null}
-            </View>
-          ) : null}
+          <Text style={type.h3}>New badge: {fresh[0].title}</Text>
+          <Text style={[type.body, { fontSize: 14 }]}>{fresh[0].description}</Text>
+          {fresh.length > 1 ? <Text style={type.micro}>and {fresh.length - 1} more in Progress</Text> : null}
         </View>
-        {/* Lotl reflects the day: celebrating a goal or badge, glad you're back, or just hello. */}
-        <Lotl
-          emotion={today?.goal_met || fresh.length ? "excited" : away ? "sad" : "happy"}
-          say={away ? LOTL_LINES.welcomeBack : undefined}
-          size="md"
-          decorative={!away}
-        />
-      </FadeUp>
+      </Card>
+      <Confetti />
+    </FadeUp>
+  ) : null;
 
-      {fresh.length ? (
-        <FadeUp>
-          <Card stamp tint={palette.roseSoft} style={styles.fresh}>
-            <BadgeMedal badge={fresh[0]} />
-            <View style={{ flex: 1, gap: 4 }}>
-              <Text style={type.h3}>New badge: {fresh[0].title}</Text>
-              <Text style={[type.body, { fontSize: 14 }]}>{fresh[0].description}</Text>
-              {fresh.length > 1 ? (
-                <Text style={type.micro}>and {fresh.length - 1} more in Progress</Text>
-              ) : null}
-            </View>
-          </Card>
-          <Confetti />
-        </FadeUp>
-      ) : null}
+  // FR-UI-02: daily goal ring
+  const goal = (
+    <FadeUp index={1}>
+      <Card stamp style={styles.goal}>
+        <FloatingBlob size={150} style={{ right: -40, top: -50 }} />
+        <ProgressRing value={progress} size={112} stroke={12} color={palette.rose} track={palette.roseSoft}>
+          <CountUp value={Math.round(progress * 100)} suffix="%" style={styles.ringValue} />
+          <Text style={type.micro}>today</Text>
+        </ProgressRing>
+        <View style={{ flex: 1, gap: 8 }}>
+          <Text style={type.h2}>Daily goal</Text>
+          <GoalLine
+            done={(today?.reviews ?? 0) >= (today?.goal.reviews ?? 10)}
+            text={`${Math.min(today?.reviews ?? 0, today?.goal.reviews ?? 10)}/${today?.goal.reviews ?? 10} reviews`}
+          />
+          <GoalLine done={talked >= 1} text={talked >= 1 ? "Spoke or chatted" : "1 chat or speaking try"} />
+        </View>
+      </Card>
+    </FadeUp>
+  );
 
-      {/* FR-UI-02: daily goal ring */}
-      <FadeUp index={1}>
-        <Card stamp style={styles.goal}>
-          <FloatingBlob size={150} style={{ right: -40, top: -50 }} />
-          <ProgressRing value={progress} size={112} stroke={12} color={palette.rose} track={palette.roseSoft}>
-            <CountUp value={Math.round(progress * 100)} suffix="%" style={styles.ringValue} />
-            <Text style={type.micro}>today</Text>
-          </ProgressRing>
-          <View style={{ flex: 1, gap: 8 }}>
-            <Text style={type.h2}>Daily goal</Text>
-            <GoalLine
-              done={(today?.reviews ?? 0) >= (today?.goal.reviews ?? 10)}
-              text={`${Math.min(today?.reviews ?? 0, today?.goal.reviews ?? 10)}/${today?.goal.reviews ?? 10} reviews`}
-            />
-            <GoalLine done={talked >= 1} text={talked >= 1 ? "Spoke or chatted" : "1 chat or speaking try"} />
-          </View>
-        </Card>
-      </FadeUp>
-
-      {profile.study_kana && profile.target_language === "ja" ? (
-        <FadeUp index={2}>
-          <PressCard
-            onPress={() => router.push(KANA)}
-            tint={palette.turquoiseSoft}
-            accessibilityLabel="Start with kana"
-            style={styles.row}
-          >
-            <Text style={styles.kanaGlyph}>あ</Text>
-            <View style={{ flex: 1 }}>
-              <Text style={type.h3}>Start with kana</Text>
-              <Text style={type.body}>Guided lessons for hiragana and katakana, one row at a time.</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={20} color={palette.ink} />
-          </PressCard>
-        </FadeUp>
-      ) : null}
-
-      <FadeUp index={3}>
-        <Card style={styles.due}>
+  const kana =
+    profile.study_kana && profile.target_language === "ja" ? (
+      <FadeUp index={2}>
+        <PressCard
+          onPress={() => router.push(KANA)}
+          tint={palette.turquoiseSoft}
+          accessibilityLabel="Start with kana"
+          style={styles.row}
+        >
+          <Text style={styles.kanaGlyph}>あ</Text>
           <View style={{ flex: 1 }}>
-            <Text style={type.micro}>Flashcards due now</Text>
-            {dueCount === null ? (
-              <Text style={styles.dueValue}>–</Text>
-            ) : (
-              <CountUp value={dueCount} style={styles.dueValue} />
-            )}
+            <Text style={type.h3}>Start with kana</Text>
+            <Text style={type.body}>Guided lessons for hiragana and katakana, one row at a time.</Text>
           </View>
-          <View style={{ flex: 1.3 }}>
-            <Button
-              title={dueCount ? "Start review" : "Check flashcards"}
-              onPress={() => router.navigate("/review")}
-            />
+          <Ionicons name="chevron-forward" size={20} color={palette.ink} />
+        </PressCard>
+      </FadeUp>
+    ) : null;
+
+  const due = (
+    <FadeUp index={3}>
+      <Card style={styles.due}>
+        <View style={{ flex: 1 }}>
+          <Text style={type.micro}>Flashcards due now</Text>
+          {dueCount === null ? <Text style={styles.dueValue}>–</Text> : <CountUp value={dueCount} style={styles.dueValue} />}
+        </View>
+        <View style={{ flex: 1.3 }}>
+          <Button title={dueCount ? "Start review" : "Check flashcards"} onPress={() => router.navigate("/review")} />
+        </View>
+      </Card>
+    </FadeUp>
+  );
+
+  const statTiles = (
+    <FadeUp index={4} style={styles.tiles}>
+      <StatTile label="Reviews this week">
+        {reviewedThisWeek === null ? <Text style={styles.tileValue}>–</Text> : <CountUp value={reviewedThisWeek} style={styles.tileValue} />}
+      </StatTile>
+      <StatTile label="Measured recall">
+        {recall == null ? <Text style={styles.tileValue}>–</Text> : <CountUp value={Math.round(recall * 100)} suffix="%" style={styles.tileValue} />}
+      </StatTile>
+      <StatTile label="Readiness">
+        {stats?.readiness.value == null ? <Text style={styles.tileValue}>–</Text> : <CountUp value={stats.readiness.value} style={styles.tileValue} />}
+      </StatTile>
+    </FadeUp>
+  );
+
+  // Headline features as inviting tiles (4 Dec feedback: make features more interesting to explore).
+  const explore = (
+    <>
+      <FadeUp index={5} style={styles.exploreHead}>
+        <Text style={type.h2}>Explore Lotl</Text>
+        <Text style={type.micro}>All activities are in Learn</Text>
+      </FadeUp>
+      <FadeUp index={6}>
+        <FeatureTiles tiles={visibleTiles(EXPLORE, features)} columns={wide ? columns : 2} />
+      </FadeUp>
+    </>
+  );
+
+  if (wide) {
+    // Laptop layout: greeting band, then "today" on the left and progress on the right.
+    return (
+      <Screen wide>
+        <View style={styles.topRow}>
+          <View style={{ flex: 1 }}>{greeting}</View>
+          <LanguageSwitcher />
+        </View>
+        {tutorCards}
+        {freshBadge}
+        <Grid columns={2} gap={20}>
+          <View style={styles.stack}>
+            {due}
+            {kana}
           </View>
-        </Card>
-      </FadeUp>
+          <View style={styles.stack}>
+            {goal}
+            {statTiles}
+          </View>
+        </Grid>
+        {explore}
+      </Screen>
+    );
+  }
 
-      <FadeUp index={4} style={styles.tiles}>
-        <StatTile label="Reviews this week">
-          {reviewedThisWeek === null ? <Text style={styles.tileValue}>–</Text> : <CountUp value={reviewedThisWeek} style={styles.tileValue} />}
-        </StatTile>
-        <StatTile label="Measured recall">
-          {recall == null ? <Text style={styles.tileValue}>–</Text> : <CountUp value={Math.round(recall * 100)} suffix="%" style={styles.tileValue} />}
-        </StatTile>
-        <StatTile label="Readiness">
-          {stats?.readiness.value == null ? <Text style={styles.tileValue}>–</Text> : <CountUp value={stats.readiness.value} style={styles.tileValue} />}
-        </StatTile>
-      </FadeUp>
-
-      <FadeUp index={5}>
-        <Text style={type.h2}>Practise</Text>
-      </FadeUp>
-      <FadeUp index={6} style={styles.chipsWrap}>
-        <Chip icon="chatbubbles-outline" label="Conversation" onPress={() => router.push("/chat")} />
-        <Chip icon="mic-outline" label="Speaking" tone="turquoise" onPress={() => router.push("/practice")} />
-        <Chip icon="cafe-outline" label="Roleplay" tone="sun" onPress={() => router.push("/roleplay")} />
-        <Chip icon="document-text-outline" label="Mock test" onPress={() => router.push("/cert")} />
-        {profile.target_language === "ja" ? (
-          <Chip glyph="あ" label="Kana" tone="turquoise" onPress={() => router.push(KANA)} />
-        ) : null}
-      </FadeUp>
+  return (
+    <Screen>
+      <LanguageSwitcher />
+      {tutorCards}
+      {greeting}
+      {freshBadge}
+      {goal}
+      {kana}
+      {due}
+      {statTiles}
+      {explore}
     </Screen>
   );
 }
@@ -247,5 +292,7 @@ const styles = StyleSheet.create({
   dueValue: { fontFamily: fonts.black, fontSize: 40, color: palette.ink },
   tiles: { flexDirection: "row", gap: 10, flexWrap: "wrap" },
   tileValue: { fontFamily: fonts.black, fontSize: 24, color: palette.ink },
-  chipsWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  topRow: { flexDirection: "row", alignItems: "flex-start", gap: 20 },
+  stack: { gap: 16 },
+  exploreHead: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginTop: 6 },
 });

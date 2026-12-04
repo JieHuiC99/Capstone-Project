@@ -182,3 +182,21 @@
   differences.
 - **Tests:** backend 794 passed, 5 skipped; app 227 passed (39 suites, including the new
   tap-to-scan hook tests).
+
+## 4 Dec 2026 (later): full-screen AR, laptop web layout, HCI review
+
+- **Merged** the first-person 3D café branch into `main` (merge commit; the café roleplay now
+  opens the 3D world).
+- **Fixed:** Profile listed only Japanese and English on the hosted demo. The start-up check
+  counted the camera words as a loaded course, so the Korean, Mandarin and English packs were
+  never seeded (`test_FR_LANG_01_camera_words_alone_do_not_make_a_language_available`).
+- **AR:** the camera fills the screen; mode chips float at the top, controls sit in a frosted
+  bottom sheet; a sweep animation shows while a scan runs.
+- **Web layout at 1024 px and wider** (phone layout unchanged): left sidebar with a rotating
+  "Try something new" card; Home with a two-column Today area and an "Explore Lotl" tile grid;
+  Learn in four skill groups with time estimates; Progress as a two-column dashboard with
+  collapsible sections and a loading skeleton; hover lift and a visible focus ring on web.
+- **Review shortcuts (web):** Space or Enter shows the answer, 1–4 rate, ? lists the keys.
+- **Docs:** `docs/hci-review.md` (Nielsen heuristics and WCAG, before/after), TC-UI-06, L-69.
+- **Tests:** app 259 passed (45 suites); backend 795 passed, 5 skipped.
+

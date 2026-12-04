@@ -1,22 +1,22 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router, useFocusEffect, type Href } from "expo-router";
 import { useCallback, useState, type ReactNode } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { BadgeMedal } from "@/components/badge-medal";
 import { ReviewHeatmap } from "@/components/heatmap";
 import { getHeatmap, type Heatmap } from "@/lib/anki";
 import { Lotl } from "@/components/lotl";
 import { ReviewsBarChart, ScoreLineChart, StateBar } from "@/components/charts";
-import { CountUp, FadeUp, FloatingBlob, GrowIn, ProgressRing } from "@/components/motion";
+import { CountUp, FadeUp, FloatingBlob, GrowIn, ProgressRing, Shimmer } from "@/components/motion";
 import {
   Body,
   Button,
   Card,
-  CenteredLoading,
   Chip,
   ErrorMessage,
   Eyebrow,
+  Grid,
   PressCard,
   Screen,
   StatTile,
@@ -25,6 +25,7 @@ import { errorMessage } from "@/lib/api";
 import { ForecastBars, SkillsRadar } from "@/components/learner-model";
 import { getLearnerModel, type LearnerModel } from "@/lib/learner-model";
 import { getStats, type Stats } from "@/lib/stats";
+import { useLayout } from "@/hooks/use-layout";
 import { fonts, palette, type } from "@/theme";
 
 const percent = (value: number | null | undefined) =>
@@ -36,6 +37,7 @@ export default function ProgressScreen() {
   const [model, setModel] = useState<LearnerModel | null>(null);
   const [heat, setHeat] = useState<Heatmap | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const layout = useLayout();
 
   useFocusEffect(
     useCallback(() => {
@@ -57,7 +59,7 @@ export default function ProgressScreen() {
         <ErrorMessage message={error} />
       </Screen>
     ) : (
-      <CenteredLoading label="Adding up your progress…" />
+      <ProgressSkeleton />
     );
   }
 
@@ -69,16 +71,20 @@ export default function ProgressScreen() {
   }));
   const readiness = stats.readiness.value;
 
-  return (
-    <Screen>
+  const { wide } = layout;
+  const headerEl = (
+    <>
       <FadeUp style={styles.header}>
         <View style={{ flex: 1, gap: 4 }}>
           <Eyebrow>Progress</Eyebrow>
-          <Text style={type.h1}>Your progress</Text>
+          <Text style={layout.wide ? type.mega : type.h1}>Your progress</Text>
         </View>
         <Lotl emotion="happy" size="sm" decorative />
       </FadeUp>
-
+    </>
+  );
+  const heatEl = (
+    <>
       {heat ? (
         <FadeUp index={1}>
           <Card style={{ gap: 10 }}>
@@ -90,7 +96,10 @@ export default function ProgressScreen() {
           </Card>
         </FadeUp>
       ) : null}
-
+    </>
+  );
+  const heroEl = (
+    <>
       <FadeUp index={1}>
         <Card stamp style={styles.hero}>
           <FloatingBlob size={160} style={{ right: -50, bottom: -60 }} />
@@ -103,14 +112,17 @@ export default function ProgressScreen() {
             <Text style={type.micro}>readiness</Text>
           </ProgressRing>
           <View style={{ flex: 1, gap: 4 }}>
-            <Text style={type.h2}>JLPT {stats.coverage.level} readiness</Text>
+            <Text style={type.h2}>{stats.coverage.level} exam readiness</Text>
             <Text style={[type.body, { fontSize: 14 }]}>
               An estimate from your word coverage, recall and latest mock test, not a pass prediction.
             </Text>
           </View>
         </Card>
       </FadeUp>
-
+    </>
+  );
+  const tilesEl = (
+    <>
       <FadeUp index={2} style={styles.tiles}>
         <StatTile label="Streak" hint="in a row">
           <CountUp value={stats.streak} suffix={stats.streak === 1 ? " day" : " days"} style={styles.tileValue} />
@@ -129,10 +141,11 @@ export default function ProgressScreen() {
           <CountUp value={stats.cards.due_now} style={styles.tileValue} />
         </StatTile>
       </FadeUp>
-
-      {model ? (
-        <>
-          <Section
+    </>
+  );
+  const forecastEl = model ? (
+    <>
+      <Section
             index={2}
             title="Memory forecast"
             note={model.expected_recall === null ? undefined : `recall now ${Math.round(model.expected_recall * 100)}%`}
@@ -142,9 +155,17 @@ export default function ProgressScreen() {
             </Text>
             <ForecastBars forecast={model.forecast} />
           </Section>
+    </>
+  ) : null;
+  const skillsEl = model ? (
+    <>
           <Section index={2} title="Skills">
             <SkillsRadar skills={model.skills} />
           </Section>
+    </>
+  ) : null;
+  const riskEl = model?.at_risk.length ? (
+    <>
           {model.at_risk.length ? (
             <Section index={2} title="Words at risk" note="lowest recall now">
               {model.at_risk.slice(0, 5).map((w) => (
@@ -158,9 +179,10 @@ export default function ProgressScreen() {
               <Button title="Review now" variant="secondary" onPress={() => router.navigate("/review")} />
             </Section>
           ) : null}
-        </>
-      ) : null}
-
+    </>
+  ) : null;
+  const weakEl = (
+    <>
       <FadeUp index={2}>
         <PressCard
           accessibilityLabel="Open my weak points"
@@ -177,10 +199,14 @@ export default function ProgressScreen() {
           <Ionicons name="chevron-forward" size={20} color={palette.roseDeep} />
         </PressCard>
       </FadeUp>
-
+    </>
+  );
+  const badgesEl = (
+    <>
       <Section
         index={3}
         title="Badges"
+        collapsible
         note={`${stats.badges.filter((b) => b.earned).length} of ${stats.badges.length}`}
       >
         <View style={styles.badges}>
@@ -189,13 +215,19 @@ export default function ProgressScreen() {
           ))}
         </View>
       </Section>
-
+    </>
+  );
+  const reviewsEl = (
+    <>
       <Section index={3} title={`Reviews, last ${stats.days} days`} note={`${reviewsTotal} in total`}>
         <GrowIn>
           <ReviewsBarChart data={stats.reviews_per_day} />
         </GrowIn>
       </Section>
-
+    </>
+  );
+  const recallEl = (
+    <>
       <Section index={4} title="Recall of review cards">
         {ret.n ? (
           <>
@@ -210,7 +242,10 @@ export default function ProgressScreen() {
           <Body>Recall is measured once cards reach the Review stage, after a few days.</Body>
         )}
       </Section>
-
+    </>
+  );
+  const stageEl = (
+    <>
       <Section index={5} title="Cards by stage">
         <StateBar
           parts={[
@@ -224,7 +259,10 @@ export default function ProgressScreen() {
           Review stage ({percent(stats.coverage.rate)}).
         </Body>
       </Section>
-
+    </>
+  );
+  const mockEl = (
+    <>
       <Section index={6} title="Mock tests">
         {mockPoints.length ? (
           <GrowIn>
@@ -234,7 +272,10 @@ export default function ProgressScreen() {
           <Body>Take a mock test to see your scores here.</Body>
         )}
       </Section>
-
+    </>
+  );
+  const speakEl = (
+    <>
       <Section index={7} title="Speaking practice (30 days)">
         <Body>
           {stats.voice_practice.n
@@ -242,8 +283,11 @@ export default function ProgressScreen() {
             : "No speaking practice yet."}
         </Body>
       </Section>
-
-      <Section index={8} title="How readiness is calculated">
+    </>
+  );
+  const howEl = (
+    <>
+      <Section index={8} title="How readiness is calculated" collapsible startClosed>
         <Body>
           Coverage {percent(stats.readiness.components.coverage)} × 0.4, recall{" "}
           {percent(stats.readiness.components.retention)} × 0.3, latest mock{" "}
@@ -251,6 +295,53 @@ export default function ProgressScreen() {
           estimate, not a prediction of passing the JLPT.
         </Body>
       </Section>
+    </>
+  );
+
+  if (wide) {
+    // Laptop dashboard: key figures first, the calendar across, then charts in pairs.
+    return (
+      <Screen wide>
+        {headerEl}
+        <Grid columns={2} gap={20}>
+          {heroEl}
+          {tilesEl}
+        </Grid>
+        {heatEl}
+        <Grid columns={2} gap={20}>
+          {forecastEl}
+          {skillsEl}
+          {riskEl}
+          {weakEl}
+          {reviewsEl}
+          {stageEl}
+          {mockEl}
+          {recallEl}
+          {speakEl}
+        </Grid>
+        {badgesEl}
+        {howEl}
+      </Screen>
+    );
+  }
+
+  return (
+    <Screen>
+      {headerEl}
+      {heatEl}
+      {heroEl}
+      {tilesEl}
+      {forecastEl}
+      {skillsEl}
+      {riskEl}
+      {weakEl}
+      {badgesEl}
+      {reviewsEl}
+      {recallEl}
+      {stageEl}
+      {mockEl}
+      {speakEl}
+      {howEl}
     </Screen>
   );
 }
@@ -260,22 +351,59 @@ function Section({
   note,
   index,
   children,
+  collapsible,
+  startClosed,
 }: {
   title: string;
   note?: string;
   index: number;
   children: ReactNode;
+  /** Progressive disclosure: secondary detail can be folded away. */
+  collapsible?: boolean;
+  startClosed?: boolean;
 }) {
+  const [open, setOpen] = useState(!startClosed);
+  const head = (
+    <View style={styles.sectionHead}>
+      <Text style={type.h3}>{title}</Text>
+      <View style={styles.sectionNote}>
+        {note ? <Text style={type.micro}>{note}</Text> : null}
+        {collapsible ? (
+          <Ionicons name={open ? "chevron-up" : "chevron-down"} size={18} color={palette.muted} />
+        ) : null}
+      </View>
+    </View>
+  );
   return (
-    <FadeUp index={index}>
-      <Card>
-        <View style={styles.sectionHead}>
-          <Text style={type.h3}>{title}</Text>
-          {note ? <Text style={type.micro}>{note}</Text> : null}
-        </View>
-        {children}
+    <FadeUp index={index} style={{ flex: 1 }}>
+      <Card style={{ flex: 1 }}>
+        {collapsible ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded: open }}
+            accessibilityLabel={`${title}, ${open ? "hide" : "show"}`}
+            onPress={() => setOpen((v) => !v)}
+          >
+            {head}
+          </Pressable>
+        ) : (
+          head
+        )}
+        {open ? children : null}
       </Card>
     </FadeUp>
+  );
+}
+
+/** Placeholder blocks while the figures load (perceived speed; replaces a lone spinner). */
+function ProgressSkeleton() {
+  return (
+    <Screen wide>
+      <Shimmer height={34} width="45%" />
+      <Shimmer height={150} radius={18} />
+      <Shimmer height={90} radius={18} />
+      <Shimmer height={220} radius={18} />
+    </Screen>
   );
 }
 
@@ -285,7 +413,8 @@ const styles = StyleSheet.create({
   ringValue: { fontFamily: fonts.black, fontSize: 30, color: palette.ink },
   tiles: { flexDirection: "row", gap: 10, flexWrap: "wrap" },
   tileValue: { fontFamily: fonts.black, fontSize: 24, color: palette.ink },
-  sectionHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
+  sectionHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  sectionNote: { flexDirection: "row", alignItems: "center", gap: 6 },
   big: { fontFamily: fonts.black, fontSize: 30, color: palette.ink },
   riskRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   riskWord: { fontSize: 18, fontWeight: "700", color: palette.ink },

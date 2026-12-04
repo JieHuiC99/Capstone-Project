@@ -1,7 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router, useFocusEffect, useLocalSearchParams, type Href } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, {
   interpolate,
   useAnimatedStyle,
@@ -43,6 +43,7 @@ import {
   type Rating,
   type ReviewCard,
 } from "@/lib/reviews";
+import { reviewKeyAction } from "@/lib/review-keys";
 import { speakJapanese, speakLearning } from "@/lib/speech";
 import { fonts, palette, radius, shadows, type } from "@/theme";
 
@@ -150,6 +151,31 @@ export default function ReviewScreen() {
     shownAt.current = Date.now();
     setBusy(false);
   }
+
+  // Web keyboard shortcuts (HCI: flexibility and efficiency of use): Space or Enter shows the
+  // answer, 1-4 rate it. Listening only while this tab is focused, since tabs stay mounted.
+  const keys = useRef({ revealed, busy, hasCard: false, rate });
+  keys.current = { revealed, busy, hasCard: !!queue?.[index], rate };
+  const [showKeys, setShowKeys] = useState(false);
+  useFocusEffect(
+    useCallback(() => {
+      if (Platform.OS !== "web" || typeof window === "undefined") return;
+      const onKey = (e: KeyboardEvent) => {
+        const target = e.target as HTMLElement | null;
+        if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const k = keys.current;
+        const action = reviewKeyAction(e.key, k);
+        if (!action) return;
+        e.preventDefault();
+        if (action.type === "help") setShowKeys((v) => !v);
+        else if (action.type === "reveal") setRevealed(true);
+        else void k.rate(action.rating);
+      };
+      window.addEventListener("keydown", onKey);
+      return () => window.removeEventListener("keydown", onKey);
+    }, []),
+  );
 
   if (!queue) {
     return error ? (
@@ -261,7 +287,33 @@ export default function ReviewScreen() {
       ) : (
         <Body>How well do you remember it? Think of the reading and meaning, then tap the card.</Body>
       )}
+      {Platform.OS === "web" ? <ShortcutHint open={showKeys} onToggle={() => setShowKeys((v) => !v)} /> : null}
     </Screen>
+  );
+}
+
+/** Web only: a "?" toggle that lists the review keyboard shortcuts. */
+function ShortcutHint({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+  return (
+    <View style={styles.keysWrap}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Keyboard shortcuts"
+        accessibilityState={{ expanded: open }}
+        onPress={onToggle}
+        style={styles.keysToggle}
+      >
+        <Ionicons name="keypad-outline" size={14} color={palette.muted} />
+        <Text style={styles.keysText}>Keyboard shortcuts (?)</Text>
+      </Pressable>
+      {open ? (
+        <View style={styles.keysList}>
+          <Text style={styles.keysText}>Space or Enter: show the answer</Text>
+          <Text style={styles.keysText}>1 Again · 2 Hard · 3 Good · 4 Easy</Text>
+          <Text style={styles.keysText}>?: show or hide this list</Text>
+        </View>
+      ) : null}
+    </View>
   );
 }
 
@@ -429,6 +481,17 @@ function FlipCard({
 }
 
 const styles = StyleSheet.create({
+  keysWrap: { alignItems: "center", gap: 6 },
+  keysToggle: { flexDirection: "row", alignItems: "center", gap: 6, padding: 6 },
+  keysList: {
+    gap: 4,
+    padding: 12,
+    borderRadius: radius.card,
+    backgroundColor: palette.paper,
+    borderWidth: 1,
+    borderColor: palette.line,
+  },
+  keysText: { fontFamily: fonts.medium, fontSize: 13, color: palette.muted },
   lotl: { alignSelf: "flex-start" },
   done: { alignItems: "center", gap: 10, paddingTop: 24 },
   progressRow: { flexDirection: "row", justifyContent: "space-between", gap: 8 },

@@ -11,8 +11,14 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { router, type Href } from "expo-router";
+import { LinearGradient } from "expo-linear-gradient";
 
-import { fonts, MAX_CONTENT_WIDTH, palette, shadows } from "@/theme";
+import { Lotl } from "@/components/lotl";
+import { SIDEBAR_WIDTH } from "@/hooks/use-layout";
+import { useFeatures } from "@/lib/features";
+import { useProfile } from "@/providers/profile-provider";
+import { fonts, gradients, MAX_CONTENT_WIDTH, palette, shadows } from "@/theme";
 
 type IconName = ComponentProps<typeof Ionicons>["name"];
 
@@ -98,6 +104,136 @@ export function AnimatedTabBar({ tabs, activeIndex, onSelect }: Props) {
     </View>
   );
 }
+
+type Spotlight = { title: string; line: string; icon: IconName; href: Href };
+
+/** Feature shortcuts the sidebar rotates through, so visitors find the less obvious ones. */
+function useSpotlights(): Spotlight[] {
+  const features = useFeatures();
+  const list: Spotlight[] = [
+    { title: "Lotl's 3D café", line: "Walk in and order in your new language", icon: "cafe", href: "/roleplay?start=cafe" },
+  ];
+  if (features.ar) {
+    list.unshift({ title: "Camera AR", line: "Point at things, learn their names", icon: "scan", href: "/ar" });
+  }
+  if (features.live_rooms) {
+    list.push({ title: "Live rooms", line: "Talk with a partner, Lotl helps", icon: "people", href: "/live" });
+  }
+  return list;
+}
+
+/**
+ * The laptop layout's left sidebar (4 Dec web feedback): logo, the five areas with hover
+ * states, a rotating "Try something new" card and the learner's course.
+ */
+export function SideNav({ tabs, activeIndex, onSelect }: Props) {
+  const spotlights = useSpotlights();
+  const [spot, setSpot] = useState(0);
+  const { profile } = useProfile();
+  useEffect(() => {
+    const timer = setInterval(() => setSpot((n) => n + 1), 6000);
+    return () => clearInterval(timer);
+  }, []);
+  const current = spotlights[spot % spotlights.length];
+
+  return (
+    <View style={side.root} accessibilityRole="tablist">
+      <View style={side.brand}>
+        <Lotl emotion="happy" size="sm" />
+        <View>
+          <Text style={side.wordmark}>Lotl</Text>
+          <Text style={side.tagline}>Learn by talking</Text>
+        </View>
+      </View>
+      <View style={side.items}>
+        {tabs.map((tab, index) => {
+          const active = index === activeIndex;
+          return (
+            <Pressable
+              key={tab.name}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: active }}
+              accessibilityLabel={tab.title}
+              onPress={() => onSelect(tab.name, index)}
+              style={(state) => {
+                const hovered = (state as { hovered?: boolean }).hovered;
+                return [side.item, hovered && side.itemHover, active && side.itemActive];
+              }}
+            >
+              <Ionicons
+                name={active ? tab.iconActive : tab.icon}
+                size={21}
+                color={active ? palette.rose : palette.muted}
+              />
+              <Text style={[side.label, active && side.labelActive]}>{tab.title}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      {current ? (
+        <Pressable
+          accessibilityRole="link"
+          accessibilityLabel={`Try something new: ${current.title}`}
+          onPress={() => router.push(current.href)}
+          style={(state) => [side.spot, (state as { hovered?: boolean }).hovered && side.spotHover]}
+        >
+          <LinearGradient colors={gradients.hero} style={side.spotInner} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>
+            <Text style={side.spotEyebrow}>TRY SOMETHING NEW</Text>
+            <View style={side.spotRow}>
+              <Ionicons name={current.icon} size={20} color={palette.ink} />
+              <Text style={side.spotTitle}>{current.title}</Text>
+            </View>
+            <Text style={side.spotLine}>{current.line}</Text>
+          </LinearGradient>
+        </Pressable>
+      ) : null}
+      <View style={side.footer}>
+        <Ionicons name="school-outline" size={16} color={palette.muted} />
+        <Text style={side.footerText}>
+          {profile?.level ? `Studying ${profile.level}` : "Choose a course in Profile"}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
+const side = StyleSheet.create({
+  root: {
+    width: SIDEBAR_WIDTH,
+    paddingHorizontal: 16,
+    paddingVertical: 20,
+    gap: 18,
+    backgroundColor: palette.paper,
+    borderRightWidth: 1,
+    borderRightColor: palette.line,
+  },
+  brand: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 4 },
+  wordmark: { fontFamily: fonts.black, fontSize: 24, color: palette.ink },
+  tagline: { fontFamily: fonts.medium, fontSize: 12, color: palette.muted },
+  items: { gap: 4 },
+  item: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingHorizontal: 14,
+    minHeight: 46,
+    borderRadius: 14,
+    cursor: "pointer",
+  },
+  itemHover: { backgroundColor: palette.wash },
+  itemActive: { backgroundColor: palette.roseSoft },
+  label: { fontFamily: fonts.semibold, fontSize: 15, color: palette.muted },
+  labelActive: { color: palette.roseDeep, fontFamily: fonts.bold },
+  spot: { borderRadius: 18, cursor: "pointer", ...shadows.card },
+  spotHover: { transform: [{ translateY: -2 }], ...shadows.lift },
+  spotInner: { borderRadius: 18, padding: 14, gap: 6 },
+  spotEyebrow: { fontFamily: fonts.bold, fontSize: 10, letterSpacing: 1, color: palette.roseDeep },
+  spotRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  spotTitle: { fontFamily: fonts.bold, fontSize: 16, color: palette.ink },
+  spotLine: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: palette.ink },
+  footer: { marginTop: "auto", flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 6 },
+  footerText: { fontFamily: fonts.medium, fontSize: 13, color: palette.muted },
+});
 
 const styles = StyleSheet.create({
   outer: { paddingHorizontal: 12, paddingTop: 6, backgroundColor: "transparent", alignItems: "center" },
