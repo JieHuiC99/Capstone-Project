@@ -34,7 +34,7 @@ export function VoiceMissingBanner() {
   if (!language) return null;
   return (
     <View
-      style={[styles.wrap, { bottom: insets.bottom + 84 }]}
+      style={[styles.wrap, { top: insets.top + 12 }]}
       pointerEvents="box-none"
       accessibilityRole="alert"
       accessibilityLiveRegion="polite"
