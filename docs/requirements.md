@@ -1,6 +1,6 @@
 # Requirements Baseline
 
-> **Status: Baseline v0.21 (3 Dec 2026).** The developer decided that no separate supervisor
+> **Status: Baseline v0.22 (5 Dec 2026).** The developer decided that no separate supervisor
 > sign-off of this list is needed. This is the list that Verification & Validation is measured
 > against; changes are recorded in the change log at the bottom.
 
@@ -63,6 +63,8 @@ motivates the requirement.
 | FR-CHAT-06 | Curriculum inventory per certificate level. *(Added 23 Nov, requested by the supervisor; ADR-019.)* | Should | `backend/content/<code>/curriculum/` holds each level's words (JLPT N5–N4, HSK 3.0 levels 1–2, CEFR A1–A2) and the Japanese grammar points, built from sources whose licence allows reuse and recorded in `SOURCES.md`; a higher level includes the lower ones; the levels above the course are listed so an out-of-level word reports its level. | 2.5, 3.5.2 |
 | FR-CHAT-07 | Every AI reply is at the learner's level. *(Added 23 Nov, requested by the supervisor; ADR-019.)* | Should | Every model reply on every AI surface goes through the level checker: an out-of-level reply is retried up to 2 times with a note naming the words, then replaced by an authored in-level line (or glossed, a setting); names, numbers, the learner's own words and declared scenario words are allowed; each message stores level, result, out-of-level words, retries and model; authored roleplay and fallback lines are checked by a test. Enforced for Japanese and Mandarin, report-only for English, off for Korean (no list). | 2.5, 3.5.2 |
 | FR-CHAT-08 | A dialogue model fine-tuned per certificate, with fallback to the base model. *(Added 23 Nov, requested by the supervisor; ADR-019.)* | Should | A LoRA adapter of Qwen2.5-1.5B-Instruct trained once on level-filtered data (data card in `training/DATA_CARD.md`), exported to GGUF and served by Ollama in place of the base model (never both loaded); if it is missing the base model is used and the reply records which model answered. | 3.5.2, 3.6.3 |
+| FR-CHAT-09 | Feedback on every learner turn beyond grammar. *(Added 5 Dec, developer; no new model call.)* | Could | Under each learner message one summary line opens into: the grammar findings; whether the AI check ran (`checked_by` rules or rules+ai, so "no issues" is never claimed when only the rules ran); one more natural wording from the same grammar call, dropped if unchanged, much longer, in another language or above the learner's level; the listed words the learner used with their level, words above the level marked as a stretch; the number of mistake cards made. |  2.5 (feedback), 3.5.2 |
+| FR-CHAT-10 | Conversation summary with a next step. *(Added 5 Dec, developer.)* | Could | `GET /api/conversations/{id}/report/` (owner only; another learner's conversation is 404) returns turns, spoken turns, grammar errors by category with an example, natural wordings, stretch words, out-of-level words met, mistake cards, simplified replies, the average "Say it again" score and one suggested next step; it uses no model call. | 2.5, 3.5.5 |
 
 ### Voice practice (protected core)
 
@@ -129,6 +131,7 @@ motivates the requirement.
 | FR-TUTOR-02 | A tutor sees only what is shared and can send word lists. | Could | A tutor sees a linked learner's progress, weak points or exam results only for scopes that are on; otherwise 404; word lists become cards only when the learner accepts. | 1.6 |
 | FR-TUTOR-03 | Tutor directory and lesson requests, without payment. | Could | Listed tutors (demo profiles marked) can be requested for a lesson; the fee is shown but no payment is taken and no payment details are asked for; tutors accept or decline their own requests. | 1.6 |
 | FR-VOICE-06 | Shadowing practice. | Could | Recording starts after the sentence is spoken and stops after a time set by its length; three scored rounds per sentence; attempts are stored as shadowing and count towards the speaking skill. | 2.5.7 |
+| FR-VOICE-08 | "Say it again" in a conversation. *(Added 5 Dec, developer.)* | Could | Under the newest learner message the learner can hear and then record the more natural wording (else the corrected sentence, else their own); `POST /api/conversations/{id}/repeat/` accepts only a sentence from that conversation, scores it like speaking practice (kana/jamo/pinyin CER, highlighted words) and stores a `repeat` voice attempt. | 2.5.7 |
 
 ### Camera AR *(added 23 Nov, pending supervisor; ADR-016, Q16)*
 
@@ -255,6 +258,7 @@ transcript. Off by default (`LIVE_ROOMS_ENABLED`); every live endpoint is 404 wh
 |---|---|---|
 | 0.1 | 14 Oct 2026 | First draft from the CP1 proposal and the kickoff seed list. |
 | 0.2 | 28 Oct 2026 | FR-AUTH-01 reset uses an emailed code; questions 10 (UAT email) and 11 (ADR-003 stack changes) added. |
+| 0.22 | 5 Dec 2026 | Added Could requirements FR-CHAT-09 (feedback on every turn: AI-check status, a more natural wording from the same model call, the learner's level words, mistake cards), FR-CHAT-10 (conversation summary with a next step) and FR-VOICE-08 ("Say it again" pronunciation scoring inside a conversation), from the developer's completion audit (`docs/audit-2026-12.md`). FR-CHAT-01: a send carries a turn id so a retry after a timeout is not saved twice. FR-CHAT-07: the app now shows when a reply was simplified or adjusted and marks out-of-level words with their level and meaning. FR-FSRS-06: mistake cards are tagged `mistake` and can be filtered in Browse and studied in Custom study. |
 | 0.21 | 3 Dec 2026 | NFR-PRIV-01: UAT consent is captured on the signed consent form before each session; the in-app consent screen is switched off by default (`STUDY_CONSENT_VERSION=0`), so the app opens straight to the level choice. TC-PRIV-03 no longer applies. Developer decision. |
 | 0.20 | 1 Dec 2026 | NFR-ACCESS-01 now targets a hosted demo with cloud engines (ADR-023): the laptop tunnel was blocked on both available networks (port 7844). The hosted demo is for evaluators only; the evaluated results stay on the laptop setup. |
 | 0.19 | 30 Nov 2026 | Added NFR-ACCESS-01 (Should): evaluator access without a dev setup through a public link (laptop + Cloudflare quick tunnel, ADR-022), after Hugging Face Spaces became paid and Azure for Students refused the account. |

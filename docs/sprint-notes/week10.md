@@ -221,3 +221,29 @@
   - The walkthrough gives each card a coloured stage.
 - **Tests:** app 276 passed (49 suites).
 
+
+## 5 Dec 2026: completion audit; conversation feedback
+
+- **Audit** (`docs/audit-2026-12.md`):
+  - mistake cards, the level check and out-of-level words worked in the backend but were not shown in the app
+  - the level check applies to Lotl's replies, not the learner's
+- **Fixes:**
+  - grammar status says when only the rules ran (`checked_by`)
+  - a turn id stops a retried send from being saved twice (typed and spoken)
+  - free chat uses the per-language level for the prompt
+  - the web microphone's audio context is resumed inside the tap
+  - word and report dialogs use a sheet (`Alert` does nothing on the web)
+  - the Report menu names the course language
+  - the role-play ending praises in the course language
+- **New (requirements v0.22):**
+  - FR-CHAT-09: a feedback line per message with a more natural wording (from the same grammar call), level words and mistake cards
+  - FR-CHAT-07 in the app: the "Simplified / Adjusted" tag and dotted out-of-level words with their meaning
+  - FR-FSRS-06: mistake cards tagged `mistake` (migration `learning/0014`), a "My mistakes" filter, "Practise my mistake cards"
+  - FR-VOICE-08: "Say it again" (`POST /api/conversations/{id}/repeat/`, migration `voice/0007`)
+  - FR-CHAT-10: conversation summary (`GET /api/conversations/{id}/report/`)
+- **Docs:**
+  - TC-CHAT-09..12 and TC-VOICE-08
+  - L-70 and L-71
+  - `hci-review.md` conversation section
+  - `demo/final-demo-script.md`
+- **Tests:** backend 824 passed, 5 skipped; app 308 passed (52 suites); `tsc` clean.

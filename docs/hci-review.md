@@ -55,6 +55,20 @@ suited to a small touch screen.
 | Brand recognition | "Lotl" typed in the body font in several places | One `Wordmark` component (sign-in, sidebar, phone header, walkthrough) reading `fonts.brand`, ready for a custom Lotl font |
 | Walkthrough | Lotl on a plain wash | Each card puts Lotl on its own coloured stage, with the wordmark at the top |
 
+## Conversation feedback (5 Dec 2026)
+
+From the completion audit (`docs/audit-2026-12.md`): the conversation screen is where learners
+should understand their mistakes and know what to do next.
+
+| Heuristic / pattern | Before | After |
+|---|---|---|
+| H1 Visibility of system status | "No grammar issues found" also when the AI check had failed; cards made from mistakes, simplified replies and out-of-level words were invisible | Rules-only status said plainly; "1 card added"; a "Simplified for N5" tag on replies; out-of-level words marked |
+| H9 Recognise, diagnose, recover | A fix and an explanation only | Also a more natural wording, "Say it again" with a score, and a next step in the summary |
+| Progressive disclosure; cognitive load | Every finding expanded under every message | One summary line per message ("1 grammar fix · 1 card added"); the newest opens, older ones stay collapsed |
+| H6 Recognition rather than recall | Corrections scrolled away | Conversation summary lists fixes, wordings and words met |
+| H5 Error prevention | A timed-out send could be sent twice | Each send has an id; a retry returns the saved turn |
+| H4 Consistency (web) | `Alert` dialogs did nothing in a browser | One sheet for adding words, reporting and explanations on phone and web |
+
 ## Not changed, and why
 
 - **Colours, fonts, the Lotl mascot:** the feedback liked them; contrast had already been checked
