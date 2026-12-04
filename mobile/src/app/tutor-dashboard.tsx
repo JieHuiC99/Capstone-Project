@@ -260,7 +260,7 @@ function DirectoryProfile() {
 
 const styles = StyleSheet.create({
   joinRow: { flexDirection: "row", alignItems: "flex-end", gap: 10 },
-  row: { flexDirection: "row", alignItems: "center", gap: 10 },
+  row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 10 },
   section: { fontFamily: fonts.bold, fontSize: 17, color: palette.ink },
   name: { fontFamily: fonts.bold, fontSize: 16, color: palette.ink },
   label: { fontFamily: fonts.semibold, color: palette.ink },

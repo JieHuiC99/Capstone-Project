@@ -193,7 +193,8 @@ function Detail({ kana }: { kana: Kana }) {
   return (
     <Animated.View style={pop}>
       <Card stamp style={styles.detail}>
-        <Text style={styles.detailChar}>{kana.char}</Text>
+        {/* Combination kana (きゃ) are two characters wide, so they get a smaller size. */}
+        <Text style={[styles.detailChar, kana.char.length > 1 && styles.detailCharPair]}>{kana.char}</Text>
         <View style={{ flex: 1, gap: 4 }}>
           <Text style={styles.detailRomaji}>{kana.romaji}</Text>
           {kana.example ? (
@@ -424,8 +425,9 @@ const styles = StyleSheet.create({
   stopKana: { fontSize: 15, color: palette.muted, marginTop: 2 },
   switchRow: { flexDirection: "row", gap: 8, alignItems: "center", flexWrap: "wrap" },
   toggle: { flexDirection: "row", alignItems: "center", gap: 12 },
-  detail: { flexDirection: "row", alignItems: "center", gap: 16 },
+  detail: { flexDirection: "row", alignItems: "center", gap: 12 },
   detailChar: { fontSize: 56, fontWeight: "700", color: palette.ink, minWidth: 70, textAlign: "center" },
+  detailCharPair: { fontSize: 40 },
   detailRomaji: { fontFamily: fonts.black, fontSize: 24, color: palette.roseDeep },
   speak: {
     width: 48,

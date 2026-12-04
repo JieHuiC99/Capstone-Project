@@ -37,6 +37,6 @@ export default function LotlGallery() {
 const styles = StyleSheet.create({
   card: { gap: 6 },
   name: { fontFamily: fonts.bold, fontSize: 17, color: palette.roseDeep, textTransform: "capitalize" },
-  row: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-around", gap: 12 },
+  row: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-around", gap: 12 },
   cell: { alignItems: "center", gap: 4 },
 });

@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import {
   FlatList,
+  ScrollView,
   StyleSheet,
   Text,
   useWindowDimensions,
@@ -68,8 +69,10 @@ function Dot({ active }: { active: boolean }) {
 /** FR-UI-04: three swipeable cards shown once, after consent and the level choice. */
 export default function IntroScreen() {
   const { markSeen } = useIntro();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const pageWidth = Math.min(width, MAX_CONTENT_WIDTH);
+  // A short phone gets a smaller picture, so the text and the button still fit on screen.
+  const stageSize = Math.max(140, Math.min(230, Math.round(height * 0.3)));
   const [page, setPage] = useState(0);
   const list = useRef<FlatList<(typeof SLIDES)[number]>>(null);
   const last = page === SLIDES.length - 1;
@@ -105,10 +108,19 @@ export default function IntroScreen() {
             style={{ width: pageWidth }}
             getItemLayout={(_, index) => ({ length: pageWidth, offset: pageWidth * index, index })}
             renderItem={({ item }) => (
-              <View style={[styles.slide, { width: pageWidth }]}>
+              <ScrollView
+                style={{ width: pageWidth }}
+                contentContainerStyle={styles.slide}
+                showsVerticalScrollIndicator={false}
+              >
                 <FadeUp style={styles.center}>
-                  <LinearGradient colors={item.stage} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={styles.stage}>
-                    <Lotl emotion={item.emotion} size="lg" />
+                  <LinearGradient
+                    colors={item.stage}
+                    start={{ x: 0.2, y: 0 }}
+                    end={{ x: 0.8, y: 1 }}
+                    style={[styles.stage, { width: stageSize, height: stageSize, borderRadius: stageSize / 2 }]}
+                  >
+                    <Lotl emotion={item.emotion} size={stageSize < 200 ? "md" : "lg"} />
                   </LinearGradient>
                 </FadeUp>
                 <FadeUp index={1} style={styles.center}>
@@ -119,7 +131,7 @@ export default function IntroScreen() {
                   <Text style={[type.h1, styles.text]}>{item.title}</Text>
                   <Text style={[type.body, styles.text]}>{item.body}</Text>
                 </FadeUp>
-              </View>
+              </ScrollView>
             )}
           />
         </View>
@@ -148,8 +160,8 @@ const styles = StyleSheet.create({
     maxWidth: MAX_CONTENT_WIDTH,
     alignSelf: "center",
   },
-  stage: { width: 230, height: 230, borderRadius: 115, alignItems: "center", justifyContent: "center" },
-  slide: { flex: 1, justifyContent: "center", paddingHorizontal: 28, gap: 22 },
+  stage: { alignItems: "center", justifyContent: "center" },
+  slide: { flexGrow: 1, justifyContent: "center", paddingHorizontal: 28, paddingVertical: 12, gap: 18 },
   center: { alignItems: "center", gap: 10 },
   iconBadge: {
     width: 52,

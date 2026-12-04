@@ -112,8 +112,11 @@ export function SkillsRadar({ skills }: { skills: LearnerModel["skills"] }) {
             })}
             {names.map((n, i) => {
               const [lx, ly] = point(i, 1.2);
+              // Keep a side label inside the chart: a narrow card would cut "Listening" in half.
+              const half = SKILL_LABEL[n].length * 3.2 + 2;
+              const x = Math.min(Math.max(lx, half), size - half);
               return (
-                <SvgText key={`l-${n}`} x={lx} y={ly + 4} fontSize={11} fill={palette.muted} textAnchor="middle">
+                <SvgText key={`l-${n}`} x={x} y={ly + 4} fontSize={11} fill={palette.muted} textAnchor="middle">
                   {SKILL_LABEL[n]}
                 </SvgText>
               );

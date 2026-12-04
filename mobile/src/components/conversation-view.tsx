@@ -11,6 +11,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ActionSheet, type SheetAction } from "@/components/action-sheet";
 import { FuriganaText } from "@/components/furigana";
@@ -61,6 +62,7 @@ type Props = {
  * tappable words (FR-CHAT-03) and a report action (FR-CHAT-04).
  */
 export function ConversationView({ conversation, onChange, header, footer, placeholder }: Props) {
+  const insets = useSafeAreaInsets();
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -268,7 +270,7 @@ export function ConversationView({ conversation, onChange, header, footer, place
           ) : undefined
         }
       />
-      <View style={styles.bottom}>
+      <View style={[styles.bottom, { paddingBottom: 12 + insets.bottom }]}>
         {notice ? <Text style={styles.notice}>{notice}</Text> : null}
         <ErrorMessage message={error ?? recorder.error} />
         {header}
@@ -479,6 +481,7 @@ const styles = StyleSheet.create({
     backgroundColor: palette.sunSoft,
   },
   levelTag: {
+    maxWidth: "100%",
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
@@ -489,8 +492,8 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 999,
   },
-  levelTagText: { fontSize: 12, color: palette.warn, fontFamily: fonts.bold },
-  partnerMeta: { flexDirection: "row", gap: 14, paddingHorizontal: 4, alignItems: "center" },
+  levelTagText: { fontSize: 12, color: palette.warn, fontFamily: fonts.bold, flexShrink: 1 },
+  partnerMeta: { flexDirection: "row", flexWrap: "wrap", columnGap: 14, rowGap: 6, paddingHorizontal: 4, alignItems: "center" },
   meta: { fontSize: 12, color: palette.muted, fontFamily: fonts.medium },
   report: { fontSize: 12, color: palette.danger, fontFamily: fonts.bold },
   listenPill: {
@@ -528,6 +531,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   practising: {
+    maxWidth: "100%",
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
@@ -536,7 +540,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 999,
   },
-  practisingText: { fontSize: 12, color: palette.turquoiseDeep, fontFamily: fonts.bold },
+  practisingText: { fontSize: 12, color: palette.turquoiseDeep, fontFamily: fonts.bold, flexShrink: 1 },
   notice: { fontSize: 13, color: palette.turquoiseDeep, fontFamily: fonts.semibold },
   inputRow: { flexDirection: "row", gap: 8, alignItems: "flex-end", width: "100%", maxWidth: 720, alignSelf: "center" },
   input: {

@@ -1,6 +1,6 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { LinearGradient } from "expo-linear-gradient";
-import type { ComponentProps, ComponentRef, PropsWithChildren, ReactNode, RefObject } from "react";
+import { createContext, useContext, type ComponentProps, type ComponentRef, type PropsWithChildren, type ReactNode, type RefObject } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -49,19 +49,35 @@ export function Backdrop({ children, style }: PropsWithChildren<{ style?: StyleP
  * A scrolling page: gradient wash, centred column (max width on tablets and the web).
  * `wide` pages (Home, Learn, Progress) use the full laptop width for grids when there is room.
  */
+/** True inside the tab screens: the tab bar already sits above the system navigation bar. */
+export const InTabsContext = createContext(false);
+
 export function Screen({
   children,
   wide,
   scrollRef,
-}: PropsWithChildren<{ wide?: boolean; scrollRef?: RefObject<ComponentRef<typeof ScrollView> | null> }>) {
+  safeTop,
+}: PropsWithChildren<{
+  wide?: boolean;
+  scrollRef?: RefObject<ComponentRef<typeof ScrollView> | null>;
+  /** A tab screen state without a PageHeader (error, done): keep it below the status bar. */
+  safeTop?: boolean;
+}>) {
   const layout = useLayout();
+  const insets = useSafeAreaInsets();
+  const inTabs = useContext(InTabsContext);
   const roomy = wide && layout.wide;
+  // Android draws edge to edge, so the last button must clear the gesture or 3-button bar.
+  const edges = {
+    paddingBottom: 40 + (inTabs ? 0 : insets.bottom),
+    ...(safeTop && !layout.wide ? { paddingTop: 20 + insets.top } : null),
+  };
   return (
     <Backdrop>
       <ScrollView
         ref={scrollRef}
         style={styles.screen}
-        contentContainerStyle={[styles.screenContent, roomy && styles.screenContentWide]}
+        contentContainerStyle={[styles.screenContent, edges, roomy && styles.screenContentWide]}
         keyboardShouldPersistTaps="handled"
       >
         <View style={[styles.column, roomy && styles.columnWide]}>{children}</View>
@@ -121,7 +137,7 @@ export function Segmented<T extends string>({
             }}
             style={[styles.segment, active && styles.segmentActive]}
           >
-            <Text style={[styles.segmentText, active && styles.segmentTextActive]} numberOfLines={1}>
+            <Text style={[styles.segmentText, active && styles.segmentTextActive]} numberOfLines={2}>
               {o.label}
             </Text>
           </Pressable>
@@ -449,7 +465,7 @@ const styles = StyleSheet.create({
   },
   segment: { flex: 1, minHeight: 40, alignItems: "center", justifyContent: "center", borderRadius: radius.pill, paddingHorizontal: 8 },
   segmentActive: { backgroundColor: palette.rose },
-  segmentText: { fontFamily: fonts.semibold, fontSize: 13, color: palette.muted },
+  segmentText: { fontFamily: fonts.semibold, fontSize: 13, color: palette.muted, textAlign: "center" },
   segmentTextActive: { color: "#FFFFFF" },
   screenContent: { padding: 20, paddingBottom: 40, alignItems: "center" },
   column: { width: "100%", maxWidth: MAX_CONTENT_WIDTH, gap: 16 },
@@ -467,6 +483,7 @@ const styles = StyleSheet.create({
   },
   cardStamp: { borderWidth: 2, borderColor: palette.ink },
   chip: {
+    maxWidth: "100%",
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
@@ -475,7 +492,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
   },
   chipGlyph: { fontSize: 14, fontWeight: "700" },
-  chipText: { fontFamily: fonts.semibold, fontSize: 13 },
+  chipText: { fontFamily: fonts.semibold, fontSize: 13, flexShrink: 1 },
   stat: { flex: 1, minWidth: 140, gap: 4 },
   statLabel: { ...type.micro, fontFamily: fonts.semibold },
   statHint: { ...type.micro },
@@ -496,10 +513,10 @@ const styles = StyleSheet.create({
   fieldError: { fontFamily: fonts.medium, fontSize: 13, color: palette.danger },
   buttonShell: { borderRadius: radius.pill },
   button: { borderRadius: radius.pill, paddingVertical: 15, paddingHorizontal: 20, alignItems: "center" },
-  buttonRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  buttonRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, maxWidth: "100%" },
   buttonSecondary: { backgroundColor: palette.paper, borderWidth: 1.5, borderColor: palette.line },
   buttonDimmed: { opacity: 0.55 },
-  buttonText: { ...type.button },
+  buttonText: { ...type.button, flexShrink: 1, textAlign: "center" },
   link: { paddingVertical: 6, alignSelf: "center" },
   linkText: { fontFamily: fonts.bold, color: palette.roseDeep, fontSize: 15 },
   errorBox: {

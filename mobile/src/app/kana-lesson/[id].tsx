@@ -454,6 +454,7 @@ const styles = StyleSheet.create({
   romaji: { fontFamily: fonts.black, fontSize: 28, color: palette.roseDeep },
   romajiBig: { fontFamily: fonts.black, fontSize: 52, color: palette.roseDeep },
   sound: {
+    maxWidth: "100%",
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
@@ -462,7 +463,7 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
     borderRadius: 999,
   },
-  soundText: { fontFamily: fonts.bold, fontSize: 14, color: palette.roseDeep },
+  soundText: { fontFamily: fonts.bold, fontSize: 14, color: palette.roseDeep, flexShrink: 1 },
   matchGrid: { flexDirection: "row", gap: 12 },
   column: { flex: 1, gap: 10 },
   tile: {

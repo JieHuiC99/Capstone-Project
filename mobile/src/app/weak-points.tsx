@@ -77,7 +77,7 @@ export default function WeakPointsScreen() {
         <FadeUp key={g.rule} index={i + 1}>
           <Card>
             <View style={styles.head}>
-              <Text style={type.h3}>{label(g.category || g.rule)}</Text>
+              <Text style={[type.h3, { flexShrink: 1 }]}>{label(g.category || g.rule)}</Text>
               <Text style={styles.count}>{g.count}×</Text>
             </View>
             {g.example ? (

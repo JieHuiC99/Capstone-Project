@@ -247,3 +247,17 @@
   - `hci-review.md` conversation section
   - `demo/final-demo-script.md`
 - **Tests:** backend 824 passed, 5 skipped; app 308 passed (52 suites); `tsc` clean.
+
+## 5 Dec 2026: layout check on small phones (NFR-USAB, HCI)
+- **Method:** every screen of the web build was checked at 320×640, 360×740 and 1280×800. A script listed text outside the screen, outside its card, or overlapping other text; the changed screens were also checked by eye.
+- **Found and fixed:**
+  - the study calendar cut off the latest months on phones; it now shows the most recent weeks that fit and says so
+  - review cards: a long answer could cover the rating buttons; the card now grows with the taller side
+  - on a laptop, the Badges card was shorter than its badges and overlapped the next card
+  - Lotl gallery spilled out of its card; Home greeting broke inside こんにちは; "Exam & voice" was cut off
+  - chips, buttons, tags and section titles now shrink or wrap instead of pushing past the edge
+  - the chat and live-room message bars, the screens outside the tabs and both bottom sheets keep clear of Android's navigation bar; sheets scroll when long
+  - the intro slides scroll and use a smaller picture on short screens; the AR panel stacks on phones and is capped at 55% of the screen
+  - "End the room" moved to the live room's header
+- **Not covered:** large system font sizes and real Android devices (only the web build was measured).
+- **Tests:** app 309 passed (52 suites); `tsc` clean.

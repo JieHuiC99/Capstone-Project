@@ -32,7 +32,8 @@ const KANA = "/kana" as Href; // typed routes regenerate on the next `expo start
  */
 export default function HomeScreen() {
   const { profile } = useProfile();
-  const { wide, columns } = useLayout();
+  const { wide, columns, width } = useLayout();
+  const narrow = width < 360; // small phones: a smaller Lotl leaves the greeting room
   const features = useFeatures();
   const [dueCount, setDueCount] = useState<number | null>(null);
   const [stats, setStats] = useState<Stats | null>(null);
@@ -77,7 +78,8 @@ export default function HomeScreen() {
 
   if (!profile) return null;
 
-  const sep = profile.target_language === "ja" || profile.target_language === "zh" ? "、" : ", ";
+  const cjk = profile.target_language === "ja" || profile.target_language === "zh";
+  const sep = cjk ? "、" : ", ";
   const name = profile.display_name ? `${sep}${profile.display_name}` : "";
   const reviewedThisWeek = stats?.reviews_per_day.reduce((sum, d) => sum + d.count, 0) ?? null;
   const recall = stats?.retention.rate;
@@ -261,15 +263,19 @@ export default function HomeScreen() {
         <View style={styles.heroTop}>
           <View style={{ flex: 1, gap: 4 }}>
             <Eyebrow color={palette.roseDeep}>{levelLabel(profile.level)}</Eyebrow>
-            <Text style={type.h1}>
-              {GREETING[profile.target_language] ?? GREETING.ja}
-              {name}!
-            </Text>
+            {/* Two pieces so a narrow phone breaks between greeting and name, not inside a word. */}
+            <View style={[styles.greetingLine, !cjk && { columnGap: 8 }]}>
+              <Text style={type.h1}>
+                {GREETING[profile.target_language] ?? GREETING.ja}
+                {profile.display_name ? sep.trim() : "!"}
+              </Text>
+              {profile.display_name ? <Text style={type.h1}>{profile.display_name}!</Text> : null}
+            </View>
             <Text style={styles.heroLine}>
               {away ? LOTL_LINES.welcomeBack : hasDue ? `${dueCount} cards are ready for you.` : "All caught up. Fancy a chat?"}
             </Text>
           </View>
-          <Lotl emotion={today?.goal_met || fresh.length ? "excited" : away ? "sad" : "happy"} size="md" decorative />
+          <Lotl emotion={today?.goal_met || fresh.length ? "excited" : away ? "sad" : "happy"} size={narrow ? "sm" : "md"} decorative />
         </View>
         <PressCard
           onPress={() => (hasDue ? router.navigate("/review") : router.push("/chat"))}
@@ -293,7 +299,7 @@ export default function HomeScreen() {
           <Text style={styles.compactRing}>{Math.round(progress * 100)}%</Text>
         </ProgressRing>
         <Mini label="Goal" value={today?.goal_met ? "Met" : `${Math.min(today?.reviews ?? 0, today?.goal.reviews ?? 10)}/${today?.goal.reviews ?? 10}`} />
-        <Mini label="This week" value={reviewedThisWeek == null ? "–" : String(reviewedThisWeek)} />
+        <Mini label="7 days" value={reviewedThisWeek == null ? "–" : String(reviewedThisWeek)} />
         <Mini label="Recall" value={recall == null ? "–" : `${Math.round(recall * 100)}%`} />
         <Mini label="Ready" value={stats?.readiness.value == null ? "–" : String(stats.readiness.value)} />
       </Card>
@@ -319,8 +325,12 @@ export default function HomeScreen() {
 function Mini({ label, value }: { label: string; value: string }) {
   return (
     <View style={styles.mini} accessible accessibilityLabel={`${label}: ${value}`}>
-      <Text style={styles.miniValue}>{value}</Text>
-      <Text style={styles.miniLabel}>{label}</Text>
+      <Text style={styles.miniValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+        {value}
+      </Text>
+      <Text style={styles.miniLabel} numberOfLines={1}>
+        {label}
+      </Text>
     </View>
   );
 }
@@ -363,5 +373,13 @@ const styles = StyleSheet.create({
   mini: { flex: 1, alignItems: "center", gap: 2 },
   miniValue: { fontFamily: fonts.black, fontSize: 18, color: palette.ink },
   miniLabel: { fontFamily: fonts.medium, fontSize: 11, color: palette.muted },
-  exploreHead: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginTop: 6 },
+  exploreHead: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "baseline",
+    justifyContent: "space-between",
+    columnGap: 8,
+    marginTop: 6,
+  },
+  greetingLine: { flexDirection: "row", flexWrap: "wrap" },
 });

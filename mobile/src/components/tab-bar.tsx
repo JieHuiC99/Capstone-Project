@@ -64,7 +64,9 @@ function TabButton({
           color={active ? palette.rose : palette.muted}
         />
       </Animated.View>
-      <Text style={[styles.label, active && styles.labelActive]}>{tab.title}</Text>
+      <Text style={[styles.label, active && styles.labelActive]} numberOfLines={1}>
+        {tab.title}
+      </Text>
     </Pressable>
   );
 }

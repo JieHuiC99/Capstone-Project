@@ -127,7 +127,7 @@ export default function PaperScreen() {
       </View>
 
       <Card style={styles.timerCard}>
-        <View style={{ flex: 1 }}>
+        <View style={styles.timerText}>
           <Text style={styles.sectionName}>{current.name}</Text>
           <Text style={type.micro}>Official time: {current.minutes} minutes</Text>
         </View>
@@ -289,7 +289,8 @@ function Results({ paper }: { paper: PaperAttempt }) {
 
 const styles = StyleSheet.create({
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  timerCard: { flexDirection: "row", alignItems: "center", gap: 12 },
+  timerCard: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 12 },
+  timerText: { flex: 1, minWidth: 130 },
   sectionName: { fontFamily: fonts.bold, fontSize: 16, color: palette.ink },
   clock: { fontFamily: fonts.black, fontSize: 24, color: palette.roseDeep, fontVariant: ["tabular-nums"] },
   qRow: { flexDirection: "row", alignItems: "center", gap: 10 },

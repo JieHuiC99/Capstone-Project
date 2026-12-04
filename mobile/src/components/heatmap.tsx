@@ -8,6 +8,7 @@ import { fonts, palette, type } from "@/theme";
 const SHADES = [palette.line, palette.lotlCream, palette.blush, palette.lotlCoral, palette.rose];
 const GAP = 3;
 const LABEL_H = 14;
+const MIN_CELL = 7;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /**
@@ -29,7 +30,11 @@ export function ReviewHeatmap({ data }: { data: Heatmap }) {
     return out;
   }, [data.days]);
 
-  const cell = width ? Math.max(4, Math.min(14, (width - GAP * weeks.length) / Math.max(weeks.length, 1))) : 0;
+  // On a narrow phone a whole year does not fit at a readable size: show the most recent weeks
+  // that do, so today is never cut off at the right edge.
+  const fits = width ? Math.max(1, Math.floor((width + GAP) / (MIN_CELL + GAP))) : 0;
+  const shown = fits && weeks.length > fits ? weeks.slice(-fits) : weeks;
+  const cell = width ? Math.min(14, (width - GAP * (shown.length - 1)) / Math.max(shown.length, 1)) : 0;
   const height = LABEL_H + 7 * (cell + GAP);
 
   return (
@@ -41,9 +46,11 @@ export function ReviewHeatmap({ data }: { data: Heatmap }) {
       >
         {cell > 0 ? (
           <Svg width={width} height={height}>
-            {weeks.map((week, w) => {
+            {shown.map((week, w) => {
               const firstDay = week.find(Boolean);
-              const isMonthStart = firstDay && Number(firstDay.date.slice(8, 10)) <= 7;
+              // A label too close to the right edge would be cut off, so it is left out.
+              const isMonthStart =
+                firstDay && Number(firstDay.date.slice(8, 10)) <= 7 && w * (cell + GAP) + 18 <= width;
               return (
                 <G key={w}>
                   {isMonthStart ? (
@@ -72,6 +79,9 @@ export function ReviewHeatmap({ data }: { data: Heatmap }) {
           </Svg>
         ) : null}
       </View>
+      {shown.length < weeks.length ? (
+        <Text style={type.micro}>Showing the last {shown.length} weeks; a wider screen shows the whole year.</Text>
+      ) : null}
       <View style={styles.legendRow}>
         <Text style={type.micro}>
           {picked ? `${picked.date}: ${picked.count} review${picked.count === 1 ? "" : "s"}` : "Tap a day"}

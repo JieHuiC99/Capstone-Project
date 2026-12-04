@@ -1,6 +1,6 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import type { ReactNode } from "react";
-import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -44,20 +44,23 @@ export function ActionSheet({ visible, title, body, actions = [], onClose }: Pro
             <Ionicons name="close" size={22} color={palette.muted} />
           </Pressable>
         </View>
-        {typeof body === "string" ? <Text style={styles.body}>{body}</Text> : body}
-        {actions.length ? (
-          <View style={styles.actions}>
-            {actions.map((a) => (
-              <Button
-                key={a.label}
-                title={a.label}
-                variant={a.variant ?? "secondary"}
-                icon={a.icon as never}
-                onPress={a.onPress}
-              />
-            ))}
-          </View>
-        ) : null}
+        {/* Long explanations scroll inside the sheet, so it never runs off a short screen. */}
+        <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} bounces={false}>
+          {typeof body === "string" ? <Text style={styles.body}>{body}</Text> : body}
+          {actions.length ? (
+            <View style={styles.actions}>
+              {actions.map((a) => (
+                <Button
+                  key={a.label}
+                  title={a.label}
+                  variant={a.variant ?? "secondary"}
+                  icon={a.icon as never}
+                  onPress={a.onPress}
+                />
+              ))}
+            </View>
+          ) : null}
+        </ScrollView>
       </View>
     </Modal>
   );
@@ -73,8 +76,11 @@ const styles = StyleSheet.create({
     gap: 12,
     width: "100%",
     maxWidth: 560,
+    maxHeight: "85%",
     alignSelf: "center",
   },
+  scroll: { flexGrow: 0 },
+  scrollContent: { gap: 12 },
   header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12 },
   title: { flex: 1, fontFamily: fonts.bold, fontSize: 18, color: palette.ink },
   body: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 22, color: palette.ink },

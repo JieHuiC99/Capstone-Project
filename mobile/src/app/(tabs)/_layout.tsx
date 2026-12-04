@@ -1,6 +1,7 @@
 import { Tabs } from "expo-router/js-tabs";
 
 import { AnimatedTabBar, SideNav, type TabSpec } from "@/components/tab-bar";
+import { InTabsContext } from "@/components/ui";
 import { useLayout } from "@/hooks/use-layout";
 import { fonts, palette } from "@/theme";
 
@@ -19,35 +20,37 @@ const TABS: (TabSpec & { header: string })[] = [
 export default function TabsLayout() {
   const { wide } = useLayout();
   return (
-    <Tabs
-      screenOptions={{
-        tabBarPosition: wide ? "left" : "bottom",
-        headerShown: false, // phones: each tab draws its own PageHeader; laptops: the sidebar
-        headerTitleAlign: "center",
-        headerShadowVisible: false,
-        headerStyle: { backgroundColor: palette.wash },
-        headerTitleStyle: { fontFamily: fonts.bold, color: palette.ink },
-        sceneStyle: { backgroundColor: palette.wash },
-      }}
-      tabBar={({ state, navigateToTab }) => {
-        // SDK 58 tab bar API: match routes by name, navigate by route key.
-        const activeName = state.routes[state.index]?.name;
-        const Bar = wide ? SideNav : AnimatedTabBar;
-        return (
-          <Bar
-            tabs={TABS}
-            activeIndex={Math.max(0, TABS.findIndex((t) => t.name === activeName))}
-            onSelect={(name) => {
-              const route = state.routes.find((r) => r.name === name);
-              if (route && name !== activeName) navigateToTab(route.key);
-            }}
-          />
-        );
-      }}
-    >
-      {TABS.map((tab) => (
-        <Tabs.Screen key={tab.name} name={tab.name} options={{ title: tab.title, headerTitle: tab.header }} />
-      ))}
-    </Tabs>
+    <InTabsContext.Provider value>
+      <Tabs
+        screenOptions={{
+          tabBarPosition: wide ? "left" : "bottom",
+          headerShown: false, // phones: each tab draws its own PageHeader; laptops: the sidebar
+          headerTitleAlign: "center",
+          headerShadowVisible: false,
+          headerStyle: { backgroundColor: palette.wash },
+          headerTitleStyle: { fontFamily: fonts.bold, color: palette.ink },
+          sceneStyle: { backgroundColor: palette.wash },
+        }}
+        tabBar={({ state, navigateToTab }) => {
+          // SDK 58 tab bar API: match routes by name, navigate by route key.
+          const activeName = state.routes[state.index]?.name;
+          const Bar = wide ? SideNav : AnimatedTabBar;
+          return (
+            <Bar
+              tabs={TABS}
+              activeIndex={Math.max(0, TABS.findIndex((t) => t.name === activeName))}
+              onSelect={(name) => {
+                const route = state.routes.find((r) => r.name === name);
+                if (route && name !== activeName) navigateToTab(route.key);
+              }}
+            />
+          );
+        }}
+      >
+        {TABS.map((tab) => (
+          <Tabs.Screen key={tab.name} name={tab.name} options={{ title: tab.title, headerTitle: tab.header }} />
+        ))}
+      </Tabs>
+    </InTabsContext.Provider>
   );
 }

@@ -1,7 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router, useFocusEffect, useLocalSearchParams, type Href } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from "react-native";
 import Animated, {
   interpolate,
   useAnimatedStyle,
@@ -184,7 +184,7 @@ export default function ReviewScreen() {
 
   if (!queue) {
     return error ? (
-      <Screen>
+      <Screen safeTop>
         <ErrorMessage message={error} />
         <Button title="Try again" onPress={load} />
       </Screen>
@@ -213,7 +213,7 @@ export default function ReviewScreen() {
     }
     return (
       <View style={{ flex: 1 }}>
-        <Screen>
+        <Screen safeTop>
           <FadeUp style={styles.done}>
             <Lotl emotion="excited" size="lg" decorative />
             <Title>Session complete!</Title>
@@ -345,6 +345,9 @@ function StudyTools() {
   );
 }
 
+/** A long word or phrase shrinks to fit the card on phones instead of running past its edge. */
+const FIT = Platform.OS === "web" ? {} : { numberOfLines: 3, adjustsFontSizeToFit: true, minimumFontScale: 0.45 };
+
 const TEMPLATE_TAG: Record<string, string> = {
   reverse: "Meaning → word",
   listening: "Listening",
@@ -370,6 +373,14 @@ function FlipCard({
 }) {
   const reduced = useReducedMotion();
   const flip = useSharedValue(0);
+  // Both faces are stacked absolutely for the flip, so the area takes the taller face's height:
+  // a long answer then pushes the rating buttons down instead of covering them.
+  const [heights, setHeights] = useState({ front: 0, back: 0 });
+  const faceHeight = Math.max(260, heights.front, heights.back);
+  const measure = (face: "front" | "back") => (e: LayoutChangeEvent) => {
+    const h = Math.ceil(e.nativeEvent.layout.height);
+    setHeights((old) => (Math.abs(old[face] - h) > 1 ? { ...old, [face]: h } : old));
+  };
   useEffect(() => {
     flip.value = reduced ? (revealed ? 1 : 0) : withTiming(revealed ? 1 : 0, { duration: 450 });
   }, [revealed, reduced, flip]);
@@ -404,11 +415,12 @@ function FlipCard({
       accessibilityHint={revealed ? undefined : "Shows the reading and meaning"}
       onPress={onReveal}
       disabled={revealed}
-      style={styles.cardArea}
+      style={[styles.cardArea, { height: faceHeight }]}
     >
       <Animated.View
-        style={[styles.card, shadows.lift, front]}
+        style={[styles.card, shadows.lift, { minHeight: faceHeight }, front]}
         pointerEvents={revealed ? "none" : "auto"}
+        onLayout={measure("front")}
       >
         <Text style={styles.kindTag}>
           {mistake ? "Fix the sentence" : kana ? kana.script : TEMPLATE_TAG[template] ?? card.level}
@@ -436,7 +448,9 @@ function FlipCard({
             {card.expression.slice(mistake.end)}
           </Text>
         ) : (
-          <Text style={[styles.expression, kana ? styles.kanaFace : null]}>{card.expression}</Text>
+          <Text style={[styles.expression, kana ? styles.kanaFace : null]} {...FIT}>
+            {card.expression}
+          </Text>
         )}
         <Text style={styles.hint}>
           {mistake
@@ -451,8 +465,9 @@ function FlipCard({
         </Text>
       </Animated.View>
       <Animated.View
-        style={[styles.card, styles.cardBack, shadows.lift, back]}
+        style={[styles.card, styles.cardBack, shadows.lift, { minHeight: faceHeight }, back]}
         pointerEvents={revealed ? "auto" : "none"}
+        onLayout={measure("back")}
       >
         {mistake ? (
           <View style={styles.answer}>
@@ -465,7 +480,9 @@ function FlipCard({
           </View>
         ) : (
           <>
-            <Text style={styles.expression}>{card.expression}</Text>
+            <Text style={styles.expression} {...FIT}>
+              {card.expression}
+            </Text>
             <View style={styles.answer}>
               <Text style={styles.reading}>{kana ? kana.romaji : card.reading}</Text>
               <Text style={styles.meaning}>{meaning}</Text>
@@ -501,10 +518,10 @@ const styles = StyleSheet.create({
   keysText: { fontFamily: fonts.medium, fontSize: 13, color: palette.muted },
   lotl: { alignSelf: "flex-start" },
   done: { alignItems: "center", gap: 10, paddingTop: 24 },
-  progressRow: { flexDirection: "row", justifyContent: "space-between", gap: 8 },
+  progressRow: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", columnGap: 8 },
   progress: { ...type.micro },
   offline: { color: palette.warn, fontSize: 14, fontFamily: fonts.semibold },
-  cardArea: { minHeight: 270 },
+  cardArea: { minHeight: 260 },
   bigPlay: { alignSelf: "center", padding: 18, borderRadius: 999, backgroundColor: palette.roseSoft },
   card: {
     position: "absolute",

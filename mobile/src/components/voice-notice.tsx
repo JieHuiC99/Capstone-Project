@@ -52,7 +52,7 @@ export function VoiceNotice({ language }: { language?: string }) {
       <Card tint={palette.warnSoft} style={styles.card}>
         <View style={styles.head}>
           <Ionicons name="volume-mute-outline" size={20} color={palette.warn} />
-          <Text style={type.h3}>Install a {name} voice</Text>
+          <Text style={[type.h3, { flexShrink: 1 }]}>Install a {name} voice</Text>
         </View>
         <Text style={[type.body, styles.text]}>
           Your phone has no {name} voice, so sounds are switched off (rather than read with the

@@ -13,6 +13,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Lotl } from "@/components/lotl";
 import { PressableScale, TypingDots } from "@/components/motion";
@@ -197,6 +198,7 @@ function TopicCard({ room, onLongPress }: { room: RoomState; onLongPress?: () =>
 function Conversation({ room, onEnded }: { room: RoomState; onEnded: () => void }) {
   const features = useFeatures();
   const navigation = useNavigation();
+  const insets = useSafeAreaInsets();
   const locale = LOCALES[room.language] ?? "en-US";
   const [log, setLog] = useState<RoomLog>(emptyLog());
   const logRef = useRef(log);
@@ -238,8 +240,25 @@ function Conversation({ room, onEnded }: { room: RoomState; onEnded: () => void 
     }
   }, []);
 
+  // "End" sits in the header, so the message bar keeps its room for typing on a small phone.
+  const endRef = useRef<() => Promise<void>>(async () => {});
   useEffect(() => {
-    navigation.setOptions({ title: partner ? `Live with ${partner.name}` : "Live room" });
+    navigation.setOptions({
+      title: partner ? `Live with ${partner.name}` : "Live room",
+      headerRight: () => (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="End the room"
+          onPress={() => void endRef.current()}
+          hitSlop={8}
+          style={styles.endButton}
+        >
+          <Ionicons name="stop-circle-outline" size={18} color={palette.danger} />
+          <Text style={styles.endText}>End</Text>
+        </Pressable>
+      ),
+    });
+    return () => navigation.setOptions({ headerRight: undefined });
   }, [navigation, partner]);
 
   useEffect(() => {
@@ -428,6 +447,7 @@ function Conversation({ room, onEnded }: { room: RoomState; onEnded: () => void 
     }
   }
 
+  endRef.current = end;
   const items: (LiveMessage | Outgoing)[] = [...log.messages, ...log.outbox];
 
   return (
@@ -484,7 +504,7 @@ function Conversation({ room, onEnded }: { room: RoomState; onEnded: () => void 
             ) : undefined
           }
         />
-        <View style={styles.bottom}>
+        <View style={[styles.bottom, { paddingBottom: 12 + insets.bottom }]}>
           {connection !== "open" ? (
             <Text style={styles.notice}>{connection === "stopped" ? "Disconnected." : "Connecting…"}</Text>
           ) : null}
@@ -550,7 +570,6 @@ function Conversation({ room, onEnded }: { room: RoomState; onEnded: () => void 
               </LinearGradient>
             </PressableScale>
           </View>
-          <Button title="End the room" variant="secondary" icon="stop-circle-outline" onPress={() => void end()} />
         </View>
       </KeyboardAvoidingView>
     </Backdrop>
@@ -687,6 +706,8 @@ const styles = StyleSheet.create({
   words: { flexDirection: "row", flexWrap: "wrap", gap: 6, maxWidth: "90%" },
   failed: { fontFamily: fonts.semibold, fontSize: 12, color: palette.danger },
   bottom: { padding: 12, gap: 8, borderTopWidth: 1, borderColor: palette.line, backgroundColor: palette.paper },
+  endButton: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, minHeight: 40 },
+  endText: { fontFamily: fonts.bold, fontSize: 14, color: palette.danger },
   notice: { ...type.micro, textAlign: "center" },
   hint: {
     flexDirection: "row",

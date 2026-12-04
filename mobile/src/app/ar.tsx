@@ -12,7 +12,7 @@ import { CameraView, useCameraPermissions } from "expo-camera";
 import * as Linking from "expo-linking";
 import { useIsFocused } from "expo-router";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
-import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View, type LayoutChangeEvent } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, {
   Easing,
@@ -123,6 +123,9 @@ export default function ArScreen() {
 function ArCamera({ sayAvailable, live }: { sayAvailable: boolean; live: boolean }) {
   const focused = useIsFocused();
   const insets = useSafeAreaInsets();
+  const screen = useWindowDimensions();
+  // A phone stacks Lotl's line above the actions; side by side leaves the buttons too little room.
+  const narrow = screen.width < 480;
   const camera = useRef<CameraView>(null);
   const [ready, setReady] = useState(false);
   const [pictureSize, setPictureSize] = useState<string | undefined>();
@@ -382,10 +385,10 @@ function ArCamera({ sayAvailable, live }: { sayAvailable: boolean; live: boolean
         </View>
       </View>
 
-      <View style={[styles.panel, { paddingBottom: insets.bottom + 14 }]}>
-        <View style={styles.prompt}>
+      <View style={[styles.panel, { paddingBottom: insets.bottom + 14, maxHeight: Math.round(screen.height * 0.55) }]}>
+        <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={[styles.prompt, narrow && styles.promptStacked]} keyboardShouldPersistTaps="handled">
           <Lotl emotion={lotl.emotion} size="sm" say={lotl.line} />
-          <View style={styles.promptBody}>
+          <View style={[styles.promptBody, narrow && styles.promptBodyStacked]}>
             {mode === "label" ? (
               <>
                 <Text style={styles.help}>
@@ -482,7 +485,7 @@ function ArCamera({ sayAvailable, live }: { sayAvailable: boolean; live: boolean
               </>
             ) : null}
           </View>
-        </View>
+        </ScrollView>
       </View>
     </View>
   );
@@ -616,6 +619,8 @@ const styles = StyleSheet.create({
   modeText: { fontFamily: fonts.bold, fontSize: 14, color: palette.roseDeep },
   modeTextSelected: { color: "#FFFFFF" },
   prompt: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
+  promptStacked: { flexDirection: "column", alignItems: "stretch" },
+  promptBodyStacked: { flex: 0 },
   promptBody: { flex: 1, gap: 6 },
   huntWord: { fontFamily: fonts.black, fontSize: 26, color: palette.ink },
   hint: { fontFamily: fonts.semibold, fontSize: 15, color: palette.turquoiseDeep },

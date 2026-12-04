@@ -10,11 +10,13 @@ import {
   AccessibilityInfo,
   Modal,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   View,
 } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button, ErrorMessage } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
@@ -32,6 +34,7 @@ type Props = {
 
 export function ArWordSheet({ choices, onClose, onSaved }: Props) {
   const reduced = useReducedMotion();
+  const insets = useSafeAreaInsets();
   const [index, setIndex] = useState(0);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState<Record<number, ArStatus>>({});
@@ -70,72 +73,74 @@ export function ArWordSheet({ choices, onClose, onSaved }: Props) {
   return (
     <Modal transparent visible animationType={reduced ? "none" : "slide"} onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Close word details" />
-      <View style={styles.sheet} accessibilityViewIsModal>
-        <View style={styles.header}>
-          <Text style={styles.badge}>{model.badge}</Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Close"
-            onPress={onClose}
-            hitSlop={12}
-          >
-            <Ionicons name="close" size={24} color={palette.muted} />
-          </Pressable>
-        </View>
-
-        <Text style={styles.word} accessibilityRole="header">
-          {model.title}
-        </Text>
-        {model.reading ? <Text style={styles.reading}>{model.reading}</Text> : null}
-
-        <View style={styles.rows}>
-          <Row label="In English" value={model.english} />
-          <Row label={model.meaningLabel} value={model.meaning} />
-          <Row label="Language" value={model.language} />
-          {choice.score !== undefined ? (
-            <Row label="Lotl's confidence" value={`${Math.round(choice.score * 100)}%`} />
-          ) : null}
-        </View>
-
-        {choices.length > 1 ? (
-          <View style={styles.maybe}>
-            <Text style={styles.maybeLabel}>Not right? Or maybe…</Text>
-            <View style={styles.chips}>
-              {choices.map((c, i) =>
-                i === index ? null : (
-                  <Pressable
-                    key={c.item.id}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Show ${c.item.expression}, ${c.english}`}
-                    onPress={() => setIndex(i)}
-                    style={styles.chip}
-                  >
-                    <Text style={styles.chipText}>
-                      {c.item.expression} · {c.english}
-                    </Text>
-                  </Pressable>
-                ),
-              )}
-            </View>
+      <View style={[styles.sheet, { paddingBottom: 20 + insets.bottom }]} accessibilityViewIsModal>
+        <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={styles.content} bounces={false}>
+          <View style={styles.header}>
+            <Text style={styles.badge}>{model.badge}</Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Close"
+              onPress={onClose}
+              hitSlop={12}
+            >
+              <Ionicons name="close" size={24} color={palette.muted} />
+            </Pressable>
           </View>
-        ) : null}
 
-        <View style={styles.actions}>
-          <Button
-            title="Hear it"
-            icon="volume-high-outline"
-            variant="secondary"
-            onPress={() => void speakLearning(choice.item.expression)}
-          />
-          <Button
-            title={model.saveLabel}
-            icon={model.canSave ? "add-circle-outline" : "checkmark-circle-outline"}
-            onPress={() => void save()}
-            loading={saving}
-            disabled={!model.canSave}
-          />
-        </View>
-        <ErrorMessage message={error} />
+          <Text style={styles.word} accessibilityRole="header">
+            {model.title}
+          </Text>
+          {model.reading ? <Text style={styles.reading}>{model.reading}</Text> : null}
+
+          <View style={styles.rows}>
+            <Row label="In English" value={model.english} />
+            <Row label={model.meaningLabel} value={model.meaning} />
+            <Row label="Language" value={model.language} />
+            {choice.score !== undefined ? (
+              <Row label="Lotl's confidence" value={`${Math.round(choice.score * 100)}%`} />
+            ) : null}
+          </View>
+
+          {choices.length > 1 ? (
+            <View style={styles.maybe}>
+              <Text style={styles.maybeLabel}>Not right? Or maybe…</Text>
+              <View style={styles.chips}>
+                {choices.map((c, i) =>
+                  i === index ? null : (
+                    <Pressable
+                      key={c.item.id}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Show ${c.item.expression}, ${c.english}`}
+                      onPress={() => setIndex(i)}
+                      style={styles.chip}
+                    >
+                      <Text style={styles.chipText}>
+                        {c.item.expression} · {c.english}
+                      </Text>
+                    </Pressable>
+                  ),
+                )}
+              </View>
+            </View>
+          ) : null}
+
+          <View style={styles.actions}>
+            <Button
+              title="Hear it"
+              icon="volume-high-outline"
+              variant="secondary"
+              onPress={() => void speakLearning(choice.item.expression)}
+            />
+            <Button
+              title={model.saveLabel}
+              icon={model.canSave ? "add-circle-outline" : "checkmark-circle-outline"}
+              onPress={() => void save()}
+              loading={saving}
+              disabled={!model.canSave}
+            />
+          </View>
+          <ErrorMessage message={error} />
+        </ScrollView>
       </View>
     </Modal>
   );
@@ -157,9 +162,9 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: radius.card,
     borderTopRightRadius: radius.card,
     padding: 20,
-    paddingBottom: 32,
-    gap: 10,
+    maxHeight: "88%",
   },
+  content: { gap: 10 },
   header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   badge: {
     fontFamily: fonts.bold,
@@ -171,11 +176,11 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     overflow: "hidden",
   },
-  word: { fontFamily: fonts.black, fontSize: 40, color: palette.ink },
+  word: { fontFamily: fonts.black, fontSize: 40, color: palette.ink, flexShrink: 1 },
   reading: { fontFamily: fonts.medium, fontSize: 18, color: palette.muted, marginTop: -6 },
   rows: { gap: 6, marginTop: 4 },
   row: { flexDirection: "row", gap: 10 },
-  rowLabel: { fontFamily: fonts.semibold, fontSize: 15, color: palette.muted, width: 128 },
+  rowLabel: { fontFamily: fonts.semibold, fontSize: 15, color: palette.muted, width: "38%", maxWidth: 128 },
   rowValue: { fontFamily: fonts.regular, fontSize: 15, color: palette.ink, flex: 1 },
   maybe: { gap: 6, marginTop: 4 },
   maybeLabel: { fontFamily: fonts.semibold, fontSize: 14, color: palette.muted },

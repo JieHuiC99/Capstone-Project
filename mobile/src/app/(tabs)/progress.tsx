@@ -62,7 +62,7 @@ export default function ProgressScreen() {
 
   if (!stats) {
     return error ? (
-      <Screen>
+      <Screen safeTop>
         <ErrorMessage message={error} />
       </Screen>
     ) : (
@@ -95,8 +95,8 @@ export default function ProgressScreen() {
       {heat ? (
         <FadeUp index={1}>
           <Card style={{ gap: 10 }}>
-            <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-              <Text style={type.h2}>Study calendar</Text>
+            <View style={styles.calendarHead}>
+              <Text style={[type.h2, { flexShrink: 1 }]}>Study calendar</Text>
               <Chip label="Browse cards" icon="search-outline" onPress={() => router.push("/cards" as Href)} />
             </View>
             <ReviewHeatmap data={heat} />
@@ -118,7 +118,7 @@ export default function ProgressScreen() {
             )}
             <Text style={type.micro}>readiness</Text>
           </ProgressRing>
-          <View style={{ flex: 1, gap: 4 }}>
+          <View style={styles.heroText}>
             <Text style={type.h2}>{stats.coverage.level} exam readiness</Text>
             <Text style={[type.body, { fontSize: 14 }]}>
               An estimate from your word coverage, recall and latest mock test, not a pass prediction.
@@ -178,7 +178,7 @@ export default function ProgressScreen() {
               {model.at_risk.slice(0, 5).map((w) => (
                 <View key={w.card_id} style={styles.riskRow}>
                   <Text style={styles.riskWord}>{w.expression}</Text>
-                  <Text style={type.micro}>{w.reading !== w.expression ? w.reading : ""}</Text>
+                  <Text style={[type.micro, { flexShrink: 1 }]}>{w.reading !== w.expression ? w.reading : ""}</Text>
                   <View style={{ flex: 1 }} />
                   <Text style={styles.riskRecall}>{Math.round(w.recall * 100)}%</Text>
                 </View>
@@ -411,9 +411,9 @@ function Section({
   const [open, setOpen] = useState(!startClosed);
   const head = (
     <View style={styles.sectionHead}>
-      <Text style={type.h3}>{title}</Text>
+      <Text style={[type.h3, { flexShrink: 1 }]}>{title}</Text>
       <View style={styles.sectionNote}>
-        {note ? <Text style={type.micro}>{note}</Text> : null}
+        {note ? <Text style={[type.micro, { flexShrink: 1, textAlign: "right" }]}>{note}</Text> : null}
         {collapsible ? (
           <Ionicons name={open ? "chevron-up" : "chevron-down"} size={18} color={palette.muted} />
         ) : null}
@@ -421,8 +421,10 @@ function Section({
     </View>
   );
   return (
-    <FadeUp index={index} style={{ flex: 1 }}>
-      <Card style={{ flex: 1 }}>
+    // flexGrow, not flex: 1. Cards in a grid row still match heights, but a card never shrinks
+    // below its content (flex: 1 let the badges spill over the next card on a laptop).
+    <FadeUp index={index} style={{ flexGrow: 1 }}>
+      <Card style={{ flexGrow: 1 }}>
         {collapsible ? (
           <Pressable
             accessibilityRole="button"
@@ -444,7 +446,7 @@ function Section({
 /** Placeholder blocks while the figures load (perceived speed; replaces a lone spinner). */
 function ProgressSkeleton() {
   return (
-    <Screen wide>
+    <Screen wide safeTop>
       <Shimmer height={34} width="45%" />
       <Shimmer height={150} radius={18} />
       <Shimmer height={90} radius={18} />
@@ -455,7 +457,9 @@ function ProgressSkeleton() {
 
 const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", gap: 12 },
-  hero: { flexDirection: "row", alignItems: "center", gap: 16, overflow: "hidden" },
+  hero: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 16, overflow: "hidden" },
+  heroText: { flex: 1, minWidth: 140, gap: 4 },
+  calendarHead: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8 },
   ringValue: { fontFamily: fonts.black, fontSize: 30, color: palette.ink },
   tiles: { flexDirection: "row", gap: 10, flexWrap: "wrap" },
   tileValue: { fontFamily: fonts.black, fontSize: 24, color: palette.ink },
@@ -463,11 +467,11 @@ const styles = StyleSheet.create({
   kpi: { flex: 1, alignItems: "center", gap: 2 },
   kpiValue: { fontFamily: fonts.black, fontSize: 22, color: palette.ink },
   kpiHint: { fontFamily: fonts.medium, fontSize: 11, color: palette.muted },
-  sectionHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  sectionNote: { flexDirection: "row", alignItems: "center", gap: 6 },
+  sectionHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
+  sectionNote: { flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 1 },
   big: { fontFamily: fonts.black, fontSize: 30, color: palette.ink },
   riskRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  riskWord: { fontSize: 18, fontWeight: "700", color: palette.ink },
+  riskWord: { fontSize: 18, fontWeight: "700", color: palette.ink, flexShrink: 1 },
   riskRecall: { fontFamily: fonts.bold, color: palette.danger },
   weakLink: { flexDirection: "row", alignItems: "center", gap: 12 },
   badges: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 8 },
