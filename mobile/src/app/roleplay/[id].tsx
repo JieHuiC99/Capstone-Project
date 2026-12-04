@@ -7,12 +7,17 @@ import { Button, CenteredLoading, colors, ErrorMessage, Screen } from "@/compone
 import { fonts } from "@/theme";
 import { errorMessage } from "@/lib/api";
 import { getConversation, type Conversation, type PartnerMessage } from "@/lib/chat";
+import { cafeProgress, glAvailable, isCafeScenario } from "@/world/cafe-state";
+import { CafeWorld } from "@/world/cafe/cafe-world";
 
 /** One roleplay session, driven by the scenario's state machine (FR-RP-01, FR-RP-02). */
 export default function RoleplayScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [conversation, setConversation] = useState<Conversation | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // The café scenarios open as a first-person 3D café; without WebGL, or if the scene
+  // fails, the screen falls back to the plain 2D roleplay.
+  const [sceneFailed, setSceneFailed] = useState(() => !glAvailable());
 
   useEffect(() => {
     getConversation(Number(id))
@@ -37,7 +42,10 @@ export default function RoleplayScreen() {
   );
   const finished = Boolean(conversation.completed_at);
 
-  return (
+  const slug = conversation.scenario?.slug;
+  const showCafe = isCafeScenario(slug) && !sceneFailed;
+
+  const view = (
     <ConversationView
       conversation={conversation}
       onChange={setConversation}
@@ -63,6 +71,21 @@ export default function RoleplayScreen() {
           </View>
         ) : undefined
       }
+    />
+  );
+
+  if (!showCafe || !slug) return view;
+  const { partnerTurns, completed } = cafeProgress(conversation);
+  return (
+    <CafeWorld
+      slug={slug}
+      partnerTurns={partnerTurns}
+      completed={completed}
+      conversation={view}
+      onError={(e) => {
+        console.warn("[cafe] 3D café failed, showing the 2D roleplay", e);
+        setSceneFailed(true);
+      }}
     />
   );
 }
