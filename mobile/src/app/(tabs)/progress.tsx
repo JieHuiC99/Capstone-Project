@@ -17,8 +17,10 @@ import {
   ErrorMessage,
   Eyebrow,
   Grid,
+  PageHeader,
   PressCard,
   Screen,
+  Segmented,
   StatTile,
 } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
@@ -38,6 +40,11 @@ export default function ProgressScreen() {
   const [heat, setHeat] = useState<Heatmap | null>(null);
   const [error, setError] = useState<string | null>(null);
   const layout = useLayout();
+  const [segment, setSegment] = useState<Segment>(lastSegment);
+  const pickSegment = (value: Segment) => {
+    lastSegment = value;
+    setSegment(value);
+  };
 
   useFocusEffect(
     useCallback(() => {
@@ -325,26 +332,65 @@ export default function ProgressScreen() {
     );
   }
 
+  // Phone: key figures on top, then one chunk at a time instead of 13 cards in a row
+  // (progressive disclosure, 4 Dec phone layout).
   return (
     <Screen>
-      {headerEl}
-      {heatEl}
+      <PageHeader title="Progress" />
       {heroEl}
-      {tilesEl}
-      {forecastEl}
-      {skillsEl}
-      {riskEl}
-      {weakEl}
-      {badgesEl}
-      {reviewsEl}
-      {recallEl}
-      {stageEl}
-      {mockEl}
-      {speakEl}
-      {howEl}
+      <FadeUp index={2}>
+        <Card style={styles.kpis}>
+          <Kpi label="Streak" value={`${stats.streak} d`} />
+          <Kpi label="Recall" value={percent(ret.rate)} hint={ret.n ? `n=${ret.n}` : "no reviews yet"} />
+          <Kpi label="Due now" value={String(stats.cards.due_now)} hint={`${stats.cards.total} cards`} />
+        </Card>
+      </FadeUp>
+      <Segmented options={SEGMENTS} value={segment} onChange={pickSegment} />
+      {segment === "overview" ? (
+        <>
+          {heatEl}
+          {forecastEl}
+          {badgesEl}
+        </>
+      ) : segment === "memory" ? (
+        <>
+          {riskEl}
+          {weakEl}
+          {stageEl}
+          {reviewsEl}
+          {recallEl}
+        </>
+      ) : (
+        <>
+          {skillsEl}
+          {mockEl}
+          {speakEl}
+          {howEl}
+        </>
+      )}
     </Screen>
   );
 }
+
+/** Phone: one compact figure in the key-figures row. */
+function Kpi({ label, value, hint }: { label: string; value: string; hint?: string }) {
+  return (
+    <View style={styles.kpi} accessible accessibilityLabel={`${label}: ${value}${hint ? `, ${hint}` : ""}`}>
+      <Text style={styles.kpiValue}>{value}</Text>
+      <Text style={type.micro}>{label}</Text>
+      {hint ? <Text style={styles.kpiHint}>{hint}</Text> : null}
+    </View>
+  );
+}
+
+type Segment = "overview" | "memory" | "exam";
+const SEGMENTS: { value: Segment; label: string }[] = [
+  { value: "overview", label: "Overview" },
+  { value: "memory", label: "Memory" },
+  { value: "exam", label: "Exam & voice" },
+];
+/** The chosen segment is kept while the app is open, so returning to Progress lands there. */
+let lastSegment: Segment = "overview";
 
 function Section({
   title,
@@ -413,6 +459,10 @@ const styles = StyleSheet.create({
   ringValue: { fontFamily: fonts.black, fontSize: 30, color: palette.ink },
   tiles: { flexDirection: "row", gap: 10, flexWrap: "wrap" },
   tileValue: { fontFamily: fonts.black, fontSize: 24, color: palette.ink },
+  kpis: { flexDirection: "row", paddingVertical: 14 },
+  kpi: { flex: 1, alignItems: "center", gap: 2 },
+  kpiValue: { fontFamily: fonts.black, fontSize: 22, color: palette.ink },
+  kpiHint: { fontFamily: fonts.medium, fontSize: 11, color: palette.muted },
   sectionHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   sectionNote: { flexDirection: "row", alignItems: "center", gap: 6 },
   big: { fontFamily: fonts.black, fontSize: 30, color: palette.ink },

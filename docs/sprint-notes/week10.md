@@ -200,3 +200,14 @@
 - **Docs:** `docs/hci-review.md` (Nielsen heuristics and WCAG, before/after), TC-UI-06, L-69.
 - **Tests:** app 259 passed (45 suites); backend 795 passed, 5 skipped.
 
+## 4 Dec 2026 (evening): phone layout in the web style
+
+- Pushed the café merge, the languages fix, full-screen AR and the laptop layout to `main`.
+- **Phone layout** (`docs/hci-review.md`, "Phone layout"):
+  - In-page header with the Lotl logo instead of the navigation bar.
+  - Home: a hero card with the main action, a compact goal-and-figures row and an Explore carousel.
+  - Learn: 2-column tiles and jump chips.
+  - Progress: key figures, then Overview, Memory, and Exam & voice segments.
+  - Light haptics (`expo-haptics`, added with `npx expo install`; needs a new APK).
+- **Docs:** TC-UI-07; L-69 updated.
+

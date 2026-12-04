@@ -1,6 +1,6 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { LinearGradient } from "expo-linear-gradient";
-import type { ComponentProps, PropsWithChildren, ReactNode } from "react";
+import type { ComponentProps, ComponentRef, PropsWithChildren, ReactNode, RefObject } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -13,9 +13,11 @@ import {
   type TextInputProps,
   type ViewStyle,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Lotl, type LotlEmotion } from "@/components/lotl";
 import { FadeUp, PressableScale } from "@/components/motion";
+import { tap } from "@/lib/haptics";
 import { useLayout, WIDE_CONTENT_WIDTH } from "@/hooks/use-layout";
 import {
   MAX_CONTENT_WIDTH,
@@ -46,12 +48,17 @@ export function Backdrop({ children, style }: PropsWithChildren<{ style?: StyleP
  * A scrolling page: gradient wash, centred column (max width on tablets and the web).
  * `wide` pages (Home, Learn, Progress) use the full laptop width for grids when there is room.
  */
-export function Screen({ children, wide }: PropsWithChildren<{ wide?: boolean }>) {
+export function Screen({
+  children,
+  wide,
+  scrollRef,
+}: PropsWithChildren<{ wide?: boolean; scrollRef?: RefObject<ComponentRef<typeof ScrollView> | null> }>) {
   const layout = useLayout();
   const roomy = wide && layout.wide;
   return (
     <Backdrop>
       <ScrollView
+        ref={scrollRef}
         style={styles.screen}
         contentContainerStyle={[styles.screenContent, roomy && styles.screenContentWide]}
         keyboardShouldPersistTaps="handled"
@@ -59,6 +66,63 @@ export function Screen({ children, wide }: PropsWithChildren<{ wide?: boolean }>
         <View style={[styles.column, roomy && styles.columnWide]}>{children}</View>
       </ScrollView>
     </Backdrop>
+  );
+}
+
+/**
+ * Phone page header (4 Dec, phone layout): the tabs hide the navigation bar, so each tab starts
+ * with this slim brand row under the status bar, like the laptop sidebar's logo. Nothing on the
+ * laptop layout, where the sidebar shows the brand.
+ */
+export function PageHeader({ title, right }: { title?: string; right?: ReactNode }) {
+  const insets = useSafeAreaInsets();
+  const { wide } = useLayout();
+  if (wide) return null;
+  return (
+    <View style={[styles.pageHeader, { marginTop: insets.top - 6 }]}>
+      <Lotl emotion="happy" size="sm" decorative />
+      <Text style={styles.pageTitle} accessibilityRole="header">
+        {title ?? "Lotl"}
+      </Text>
+      <View style={{ flex: 1 }} />
+      {right}
+    </View>
+  );
+}
+
+/** A segmented control (Progress on phones): one chunk of content at a time. */
+export function Segmented<T extends string>({
+  options,
+  value,
+  onChange,
+}: {
+  options: { value: T; label: string }[];
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <View style={styles.segmented} accessibilityRole="tablist">
+      {options.map((o) => {
+        const active = o.value === value;
+        return (
+          <Pressable
+            key={o.value}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: active }}
+            accessibilityLabel={o.label}
+            onPress={() => {
+              if (!active) tap("select");
+              onChange(o.value);
+            }}
+            style={[styles.segment, active && styles.segmentActive]}
+          >
+            <Text style={[styles.segmentText, active && styles.segmentTextActive]} numberOfLines={1}>
+              {o.label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
   );
 }
 
@@ -367,6 +431,21 @@ export function EmptyState({
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
+  pageHeader: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 48 },
+  pageTitle: { fontFamily: fonts.black, fontSize: 22, color: palette.ink },
+  segmented: {
+    flexDirection: "row",
+    padding: 4,
+    gap: 4,
+    borderRadius: radius.pill,
+    backgroundColor: palette.paper,
+    borderWidth: 1,
+    borderColor: palette.line,
+  },
+  segment: { flex: 1, minHeight: 40, alignItems: "center", justifyContent: "center", borderRadius: radius.pill, paddingHorizontal: 8 },
+  segmentActive: { backgroundColor: palette.rose },
+  segmentText: { fontFamily: fonts.semibold, fontSize: 13, color: palette.muted },
+  segmentTextActive: { color: "#FFFFFF" },
   screenContent: { padding: 20, paddingBottom: 40, alignItems: "center" },
   column: { width: "100%", maxWidth: MAX_CONTENT_WIDTH, gap: 16 },
   screenContentWide: { paddingHorizontal: 36, paddingTop: 32 },

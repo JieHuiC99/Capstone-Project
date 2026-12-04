@@ -1,13 +1,13 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router, type Href } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
-import type { ComponentProps } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { useRef, type ComponentProps, type ComponentRef } from "react";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { FadeUp } from "@/components/motion";
 import { useFeatures } from "@/lib/features";
 import { useProfile } from "@/providers/profile-provider";
-import { Body, Eyebrow, Grid, PressCard, Screen } from "@/components/ui";
+import { Body, Chip, Eyebrow, Grid, PageHeader, PressCard, Screen } from "@/components/ui";
 import { useLayout } from "@/hooks/use-layout";
 import { fonts, palette, type } from "@/theme";
 
@@ -171,45 +171,69 @@ export default function LearnScreen() {
     return alphabet ? [{ ...a, ...alphabet }] : [];
   });
   const { wide, columns } = useLayout();
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  // Phone: chips that jump to each group (long list, so let the learner skip ahead).
+  const groupY = useRef<Partial<Record<Group, number>>>({});
+  const present = GROUPS.filter((g) => activities.some((a) => a.group === g.key));
   let index = 0;
   return (
-    <Screen wide>
+    <Screen wide scrollRef={scroll}>
+      <PageHeader title="Learn" />
       <FadeUp>
-        <Eyebrow>Learn</Eyebrow>
-        <Text style={wide ? type.mega : type.h1}>What would you like to practise?</Text>
+        {wide ? <Eyebrow>Learn</Eyebrow> : null}
+        <Text style={wide ? type.mega : type.h2}>What would you like to practise?</Text>
         <Body>Everything works by text; conversation and roleplay also work by voice.</Body>
       </FadeUp>
+      {!wide && present.length > 1 ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.jump}>
+          {present.map((g) => (
+            <Chip
+              key={g.key}
+              label={g.title}
+              tone={g.key === "explore" ? "turquoise" : g.key === "exam" ? "sun" : "rose"}
+              onPress={() => scroll.current?.scrollTo({ y: Math.max(0, (groupY.current[g.key] ?? 0) + 10), animated: true })}
+            />
+          ))}
+        </ScrollView>
+      ) : null}
       {GROUPS.map((group) => {
         const items = activities.filter((a) => a.group === group.key);
         if (!items.length) return null;
         return (
-          <View key={group.key} style={styles.group}>
+          <View
+            key={group.key}
+            style={styles.group}
+            onLayout={(e) => {
+              groupY.current[group.key] = e.nativeEvent.layout.y;
+            }}
+          >
             <FadeUp index={index++} style={styles.groupHead}>
               <Text style={type.h2}>{group.title}</Text>
               <Text style={type.micro}>{group.line}</Text>
             </FadeUp>
-            <Grid columns={wide ? columns : 1} gap={12}>
+            <Grid columns={wide ? columns : 2} gap={12}>
               {items.map((activity) => (
                 <FadeUp key={activity.title} index={index++} style={{ flex: 1 }}>
                   <PressCard
                     accessibilityLabel={`${activity.title}, about ${activity.minutes} minutes. ${activity.description}`}
                     onPress={() => router.push(activity.href)}
-                    style={[styles.card, wide && styles.cardWide]}
+                    style={wide ? [styles.card, styles.cardWide] : styles.tile}
                   >
                     <LinearGradient colors={activity.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.icon}>
                       <Ionicons name={activity.icon} size={24} color="#FFFFFF" />
                     </LinearGradient>
                     <View style={styles.text}>
                       <View style={styles.titleRow}>
-                        <Text style={type.h3}>{activity.title}</Text>
+                        <Text style={wide ? type.h3 : styles.tileTitle}>{activity.title}</Text>
                         {activity.tag ? <Text style={styles.tag}>{activity.tag}</Text> : null}
                       </View>
-                      <Text style={[type.body, { fontSize: 14, lineHeight: 19 }]}>{activity.description}</Text>
+                      {/* Phones show the title alone (recognition over reading); the label keeps the full text. */}
+                      {wide ? <Text style={[type.body, { fontSize: 14, lineHeight: 19 }]}>{activity.description}</Text> : null}
                       <Text style={styles.minutes}>
                         <Ionicons name="time-outline" size={12} color={palette.muted} /> ~{activity.minutes} min
                       </Text>
                     </View>
-                    <Ionicons name="chevron-forward" size={20} color={palette.muted} />
+                    {wide ? <Ionicons name="chevron-forward" size={20} color={palette.muted} /> : null}
                   </PressCard>
                 </FadeUp>
               ))}
@@ -226,6 +250,9 @@ const styles = StyleSheet.create({
   groupHead: { flexDirection: "row", alignItems: "baseline", gap: 10, flexWrap: "wrap", marginTop: 6 },
   card: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 84 },
   cardWide: { flex: 1, minHeight: 120 },
+  tile: { flex: 1, gap: 10, minHeight: 132, padding: 14 },
+  tileTitle: { fontFamily: fonts.bold, fontSize: 15, lineHeight: 20, color: palette.ink },
+  jump: { gap: 8, paddingVertical: 2 },
   minutes: { fontFamily: fonts.semibold, fontSize: 12, color: palette.muted, marginTop: 2 },
   icon: { width: 48, height: 48, borderRadius: 16, alignItems: "center", justifyContent: "center" },
   text: { flex: 1, gap: 3 },

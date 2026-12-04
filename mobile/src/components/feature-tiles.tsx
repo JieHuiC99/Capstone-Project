@@ -1,11 +1,13 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router, type Href } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
-import { StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 
 import { PressableScale } from "@/components/motion";
 import { Grid, type IconName } from "@/components/ui";
 import type { Features } from "@/lib/features";
+import { tap } from "@/lib/haptics";
 import { fonts, palette, radius, shadows } from "@/theme";
 
 export type FeatureTile = {
@@ -82,35 +84,86 @@ export function visibleTiles(tiles: FeatureTile[], features: Features): FeatureT
   return tiles.filter((t) => !t.needs || features[t.needs]);
 }
 
-/** A colourful tile grid; tiles lift on hover (web) and squish on press. */
-export function FeatureTiles({ tiles, columns }: { tiles: FeatureTile[]; columns: number }) {
+function Tile({ tile, style }: { tile: FeatureTile; style?: object }) {
+  return (
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityLabel={`${tile.title}. ${tile.line}`}
+      onPress={() => {
+        tap("light");
+        router.push(tile.href);
+      }}
+      style={[styles.tile, style]}
+    >
+      <LinearGradient colors={tile.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.art}>
+        <Ionicons name={tile.icon} size={34} color="#FFFFFF" />
+        {tile.badge ? (
+          <View style={styles.badge}>
+            <Text style={styles.badgeText}>{tile.badge}</Text>
+          </View>
+        ) : null}
+      </LinearGradient>
+      <View style={styles.body}>
+        <Text style={styles.title}>{tile.title}</Text>
+        <Text style={styles.line}>{tile.line}</Text>
+      </View>
+      <View style={styles.go}>
+        <Text style={styles.goText}>Open</Text>
+        <Ionicons name="arrow-forward" size={14} color={palette.roseDeep} />
+      </View>
+    </PressableScale>
+  );
+}
+
+const CAROUSEL_GAP = 12;
+
+/**
+ * Feature tiles: a grid on laptops (tiles lift on hover), a swipeable carousel on phones where
+ * the next tile peeks in to show there is more (4 Dec phone layout).
+ */
+export function FeatureTiles({
+  tiles,
+  columns,
+  layout = "grid",
+}: {
+  tiles: FeatureTile[];
+  columns: number;
+  layout?: "grid" | "carousel";
+}) {
+  const { width } = useWindowDimensions();
+  const [page, setPage] = useState(0);
+  if (layout === "carousel") {
+    const tileWidth = Math.min(Math.round(width * 0.72), 320);
+    const step = tileWidth + CAROUSEL_GAP;
+    return (
+      <View style={{ gap: 10 }}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          snapToInterval={step}
+          decelerationRate="fast"
+          contentContainerStyle={styles.carousel}
+          style={styles.carouselBleed}
+          scrollEventThrottle={32}
+          onScroll={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / step))}
+          accessibilityLabel="Explore Lotl features, swipe for more"
+        >
+          {tiles.map((tile) => (
+            <Tile key={tile.key} tile={tile} style={{ width: tileWidth, flexGrow: 0, flexShrink: 0, flexBasis: "auto" }} />
+          ))}
+        </ScrollView>
+        <View style={styles.dots} importantForAccessibility="no-hide-descendants">
+          {tiles.map((tile, i) => (
+            <View key={tile.key} style={[styles.dot, i === Math.min(page, tiles.length - 1) && styles.dotActive]} />
+          ))}
+        </View>
+      </View>
+    );
+  }
   return (
     <Grid columns={columns} gap={14}>
       {tiles.map((tile) => (
-        <PressableScale
-          key={tile.key}
-          accessibilityRole="button"
-          accessibilityLabel={`${tile.title}. ${tile.line}`}
-          onPress={() => router.push(tile.href)}
-          style={styles.tile}
-        >
-          <LinearGradient colors={tile.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.art}>
-            <Ionicons name={tile.icon} size={34} color="#FFFFFF" />
-            {tile.badge ? (
-              <View style={styles.badge}>
-                <Text style={styles.badgeText}>{tile.badge}</Text>
-              </View>
-            ) : null}
-          </LinearGradient>
-          <View style={styles.body}>
-            <Text style={styles.title}>{tile.title}</Text>
-            <Text style={styles.line}>{tile.line}</Text>
-          </View>
-          <View style={styles.go}>
-            <Text style={styles.goText}>Open</Text>
-            <Ionicons name="arrow-forward" size={14} color={palette.roseDeep} />
-          </View>
-        </PressableScale>
+        <Tile key={tile.key} tile={tile} />
       ))}
     </Grid>
   );
@@ -141,5 +194,10 @@ const styles = StyleSheet.create({
   title: { fontFamily: fonts.bold, fontSize: 17, color: palette.ink },
   line: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: palette.muted },
   go: { flexDirection: "row", alignItems: "center", gap: 4, padding: 14, paddingTop: 10 },
+  carousel: { gap: CAROUSEL_GAP, paddingHorizontal: 20, paddingVertical: 6 },
+  carouselBleed: { marginHorizontal: -20 },
+  dots: { flexDirection: "row", justifyContent: "center", gap: 6 },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: palette.line },
+  dotActive: { width: 18, backgroundColor: palette.rose },
   goText: { fontFamily: fonts.bold, fontSize: 13, color: palette.roseDeep },
 });

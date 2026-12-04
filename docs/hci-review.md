@@ -26,12 +26,31 @@
 | WCAG 2.3.3 / reduced motion | Animations already respected the system setting | Unchanged: the new hover lift, sweep and tile animations also respect reduced motion |
 | Immersion (all widths) | AR camera above a solid panel; header pushed it down | Camera fills the screen; mode chips float at the top, controls sit in a frosted bottom sheet within thumb reach; the header is transparent |
 
+## Phone layout (second pass, 4 Dec 2026)
+
+After the laptop layout, the phone view was brought into the same visual language with patterns
+suited to a small touch screen.
+
+| Heuristic / pattern | Before (phone) | After (phone) |
+|---|---|---|
+| H8; screen space | A navigation bar saying "Lotl" or the tab name on every tab | A slim in-page header (Lotl logo, page title, streak chip) under the status bar, matching the sidebar's brand row |
+| Fitts's law; one dominant action | "Start review" was the 5th card down | A gradient hero card with the greeting, Lotl and a large "Review N cards" button (or "Start a conversation" when nothing is due) |
+| H8; chunking | Goal ring and three figure tiles stacked (about 350 px) | One compact row: goal ring plus Goal, This week, Recall, Ready |
+| Affordance (peek) | Explore tiles as a 2-column grid of tall cards | A swipeable carousel: the next tile peeks in, page dots show position |
+| H6 Recognition rather than recall; H7 efficiency | Learn: one card per row with a description each | 2-column compact tiles (icon, title, time); jump chips (Speak, Read & listen, Explore, Exam) scroll to each group; the full description stays in the screen-reader label |
+| Progressive disclosure | Progress: about 13 cards in one scroll | Key figures on top, then Overview, Memory, and Exam & voice segments; the choice is kept while the app is open |
+| H1 Visibility of system status (feedback) | No touch feedback | Light haptics on tab change, segment change, tile press and card rating (`expo-haptics`; nothing on the web) |
+| Gestalt similarity | Tab bar active pill in flat pink | A soft rose gradient pill, matching the hero card and tiles |
+
+- Touch targets are at least 48 dp (segments 40 dp high inside a 48 dp control; hero button 54 dp).
+- Segments use `accessibilityRole="tab"` with the selected state; the carousel keeps one label per tile.
+
 ## Not changed, and why
 
 - **Colours, fonts, the Lotl mascot:** the feedback liked them; contrast had already been checked
   for NFR-ACCESS-01.
-- **Phone layout:** UAT participants use the APK on Android phones, so the evaluated layout stays
-  as it was tested.
+- **Phone layout (first pass):** kept unchanged while the laptop layout was built; changed in the
+  second pass above, before UAT, so UAT and SUS evaluate the new phone layout.
 - **Other screens** (chat, roleplay, cert, settings) keep one centred column on the laptop: they
   are reading or conversation screens where a narrow line length is easier to read.
 - **No dark mode, no customisable dashboard:** out of scope for the time left; recorded as
@@ -43,4 +62,4 @@
   the server's features, the review shortcuts (TC-UI-06 in `test-cases.md`).
 - Browser screenshots at 1440x900 and 375x812 (sprint note, week 10).
 - Evaluation: SUS and the UAT tasks (NFR-USAB-01) with 10–15 participants; laptop web use is
-  outside the UAT protocol, so these changes are supported by the heuristic review only (L-69).
+  outside the UAT protocol, so the laptop changes are supported by the heuristic review only (L-69); the phone changes are part of what UAT evaluates (TC-UI-07).

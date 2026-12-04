@@ -17,6 +17,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Lotl } from "@/components/lotl";
 import { SIDEBAR_WIDTH } from "@/hooks/use-layout";
 import { useFeatures } from "@/lib/features";
+import { tap } from "@/lib/haptics";
 import { useProfile } from "@/providers/profile-provider";
 import { fonts, gradients, MAX_CONTENT_WIDTH, palette, shadows } from "@/theme";
 
@@ -90,14 +91,19 @@ export function AnimatedTabBar({ tabs, activeIndex, onSelect }: Props) {
         accessibilityRole="tablist"
       >
         {width > 0 ? (
-          <Animated.View style={[styles.pill, { width: slot - 8 }, pill]} pointerEvents="none" />
+          <Animated.View style={[styles.pill, { width: slot - 8 }, pill]} pointerEvents="none">
+            <LinearGradient colors={["#FFE3EC", "#FFF1E6"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.pillFill} />
+          </Animated.View>
         ) : null}
         {tabs.map((tab, index) => (
           <TabButton
             key={tab.name}
             tab={tab}
             active={index === activeIndex}
-            onPress={() => onSelect(tab.name, index)}
+            onPress={() => {
+              if (index !== activeIndex) tap("select");
+              onSelect(tab.name, index);
+            }}
           />
         ))}
       </View>
@@ -253,8 +259,11 @@ const styles = StyleSheet.create({
     bottom: 6,
     left: 10,
     borderRadius: 20,
-    backgroundColor: palette.roseSoft,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: "#FFD0DE",
   },
+  pillFill: { flex: 1 },
   tab: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 7, gap: 2 },
   label: { fontFamily: fonts.semibold, fontSize: 11, color: palette.muted },
   labelActive: { color: palette.roseDeep },

@@ -13,6 +13,7 @@ import {
   ErrorMessage,
   Eyebrow,
   Field,
+  PageHeader,
   Screen,
 } from "@/components/ui";
 import { fonts, palette, type } from "@/theme";
@@ -152,6 +153,7 @@ export default function ProfileScreen() {
 
   return (
     <Screen>
+      <PageHeader title="Profile" />
       <FadeUp style={styles.header}>
         <Pressable
           accessibilityRole="button"

@@ -20,6 +20,16 @@ jest.mock("react-native-safe-area-context", () => ({
 }));
 
 describe("NFR_USAB_01 Learn groups", () => {
+  test("phones get jump chips for the groups present only", async () => {
+    mockFeatures.ar = false;
+    mockWide = false;
+    await render(<LearnScreen />);
+    for (const label of ["Speak", "Read & listen", "Exam"]) {
+      expect(screen.getByRole("button", { name: label })).toBeTruthy();
+    }
+    expect(screen.queryByRole("button", { name: "Explore" })).toBeTruthy(); // Tutors is in Explore
+  });
+
   test("shows the four skill groups with time estimates; AR and Live rooms off are hidden", async () => {
     await render(<LearnScreen />);
     for (const line of [/^Talk, roleplay/, /^Alphabets, reading/, /^Plan for the certification/])

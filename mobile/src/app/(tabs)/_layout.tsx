@@ -22,7 +22,7 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         tabBarPosition: wide ? "left" : "bottom",
-        headerShown: !wide,
+        headerShown: false, // phones: each tab draws its own PageHeader; laptops: the sidebar
         headerTitleAlign: "center",
         headerShadowVisible: false,
         headerStyle: { backgroundColor: palette.wash },

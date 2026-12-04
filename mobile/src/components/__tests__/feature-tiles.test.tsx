@@ -18,9 +18,19 @@ describe("NFR_USAB_01 explore tiles", () => {
     const tiles = visibleTiles(EXPLORE, { ar: true, live_rooms: true } as never);
     expect(tiles).toHaveLength(6);
     await render(<FeatureTiles tiles={tiles} columns={3} />);
-    fireEvent.press(screen.getByLabelText(/^Camera AR\./));
+    await fireEvent.press(screen.getByLabelText(/^Camera AR\./));
     expect(router.push).toHaveBeenCalledWith("/ar");
-    fireEvent.press(screen.getByLabelText(/^Lotl's 3D café\./));
+    await fireEvent.press(screen.getByLabelText(/^Lotl's 3D café\./));
     expect(router.push).toHaveBeenCalledWith("/roleplay?start=cafe");
+  });
+});
+
+describe("NFR_USAB_01 phone explore carousel", () => {
+  test("the carousel shows every visible tile with page dots, and a tile opens its feature", async () => {
+    const tiles = visibleTiles(EXPLORE, { ar: true, live_rooms: false } as never);
+    await render(<FeatureTiles tiles={tiles} columns={1} layout="carousel" />);
+    for (const tile of tiles) expect(screen.getByText(tile.title)).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText(/^Mock test\./));
+    expect(router.push).toHaveBeenCalledWith("/cert");
   });
 });

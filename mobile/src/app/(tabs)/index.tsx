@@ -1,6 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router, useFocusEffect, type Href } from "expo-router";
 import { useCallback, useState } from "react";
+import { LinearGradient } from "expo-linear-gradient";
 import { StyleSheet, Text, View } from "react-native";
 
 import { LanguageSwitcher } from "@/components/language-switcher";
@@ -8,7 +9,7 @@ import { Lotl } from "@/components/lotl";
 import { BadgeMedal } from "@/components/badge-medal";
 import { Confetti, CountUp, FadeUp, FloatingBlob, ProgressRing } from "@/components/motion";
 import { EXPLORE, FeatureTiles, visibleTiles } from "@/components/feature-tiles";
-import { Button, Card, Chip, Eyebrow, Grid, PressCard, Screen, StatTile } from "@/components/ui";
+import { Button, Card, Chip, Eyebrow, Grid, PageHeader, PressCard, Screen, StatTile } from "@/components/ui";
 import { useLayout } from "@/hooks/use-layout";
 import { useFeatures } from "@/lib/features";
 import { cacheQueue, syncPending } from "@/lib/offline";
@@ -21,7 +22,7 @@ import { levelLabel } from "@/lib/profile";
 import { getStats, goalProgress, type Stats } from "@/lib/stats";
 import { myAssignments } from "@/lib/tutoring";
 import { useProfile } from "@/providers/profile-provider";
-import { fonts, palette, type } from "@/theme";
+import { fonts, gradients, palette, radius, shadows, type } from "@/theme";
 
 const KANA = "/kana" as Href; // typed routes regenerate on the next `expo start`
 
@@ -221,7 +222,7 @@ export default function HomeScreen() {
         <Text style={type.micro}>All activities are in Learn</Text>
       </FadeUp>
       <FadeUp index={6}>
-        <FeatureTiles tiles={visibleTiles(EXPLORE, features)} columns={wide ? columns : 2} />
+        <FeatureTiles tiles={visibleTiles(EXPLORE, features)} columns={columns} layout={wide ? "grid" : "carousel"} />
       </FadeUp>
     </>
   );
@@ -251,18 +252,76 @@ export default function HomeScreen() {
     );
   }
 
+  // Phone hero: greeting, Lotl and the one main action (Fitts's law: big, low, first).
+  const hasDue = (dueCount ?? 0) > 0;
+  const hero = (
+    <FadeUp>
+      <LinearGradient colors={gradients.hero} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+        <FloatingBlob size={170} colors={["rgba(255,255,255,0.55)", "rgba(127,224,214,0.35)"] as const} style={{ right: -50, top: -60 }} />
+        <View style={styles.heroTop}>
+          <View style={{ flex: 1, gap: 4 }}>
+            <Eyebrow color={palette.roseDeep}>{levelLabel(profile.level)}</Eyebrow>
+            <Text style={type.h1}>
+              {GREETING[profile.target_language] ?? GREETING.ja}
+              {name}!
+            </Text>
+            <Text style={styles.heroLine}>
+              {away ? LOTL_LINES.welcomeBack : hasDue ? `${dueCount} cards are ready for you.` : "All caught up. Fancy a chat?"}
+            </Text>
+          </View>
+          <Lotl emotion={today?.goal_met || fresh.length ? "excited" : away ? "sad" : "happy"} size="md" decorative />
+        </View>
+        <PressCard
+          onPress={() => (hasDue ? router.navigate("/review") : router.push("/chat"))}
+          accessibilityLabel={hasDue ? `Review ${dueCount} cards` : "Start a conversation"}
+          tint={palette.ink}
+          style={styles.heroButton}
+        >
+          <Ionicons name={hasDue ? "albums" : "chatbubbles"} size={20} color="#FFFFFF" />
+          <Text style={styles.heroButtonText}>{hasDue ? `Review ${dueCount} cards` : "Start a conversation"}</Text>
+          <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
+        </PressCard>
+      </LinearGradient>
+    </FadeUp>
+  );
+
+  // Phone: goal ring and the three figures in one row instead of four stacked cards.
+  const compact = (
+    <FadeUp index={1}>
+      <Card style={styles.compact}>
+        <ProgressRing value={progress} size={64} stroke={8} color={palette.rose} track={palette.roseSoft}>
+          <Text style={styles.compactRing}>{Math.round(progress * 100)}%</Text>
+        </ProgressRing>
+        <Mini label="Goal" value={today?.goal_met ? "Met" : `${Math.min(today?.reviews ?? 0, today?.goal.reviews ?? 10)}/${today?.goal.reviews ?? 10}`} />
+        <Mini label="This week" value={reviewedThisWeek == null ? "–" : String(reviewedThisWeek)} />
+        <Mini label="Recall" value={recall == null ? "–" : `${Math.round(recall * 100)}%`} />
+        <Mini label="Ready" value={stats?.readiness.value == null ? "–" : String(stats.readiness.value)} />
+      </Card>
+    </FadeUp>
+  );
+
   return (
     <Screen>
+      <PageHeader
+        right={stats ? <Chip icon="flame-outline" label={`${stats.streak}-day streak`} tone="sun" /> : null}
+      />
       <LanguageSwitcher />
+      {hero}
       {tutorCards}
-      {greeting}
       {freshBadge}
-      {goal}
+      {compact}
       {kana}
-      {due}
-      {statTiles}
       {explore}
     </Screen>
+  );
+}
+
+function Mini({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={styles.mini} accessible accessibilityLabel={`${label}: ${value}`}>
+      <Text style={styles.miniValue}>{value}</Text>
+      <Text style={styles.miniLabel}>{label}</Text>
+    </View>
   );
 }
 
@@ -294,5 +353,15 @@ const styles = StyleSheet.create({
   tileValue: { fontFamily: fonts.black, fontSize: 24, color: palette.ink },
   topRow: { flexDirection: "row", alignItems: "flex-start", gap: 20 },
   stack: { gap: 16 },
+  hero: { borderRadius: radius.panel, padding: 18, gap: 16, overflow: "hidden", ...shadows.lift },
+  heroTop: { flexDirection: "row", alignItems: "center", gap: 8 },
+  heroLine: { fontFamily: fonts.medium, fontSize: 15, color: palette.ink, opacity: 0.8 },
+  heroButton: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 54, paddingVertical: 14, borderWidth: 0 },
+  heroButtonText: { flex: 1, fontFamily: fonts.bold, fontSize: 17, color: "#FFFFFF" },
+  compact: { flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 12 },
+  compactRing: { fontFamily: fonts.black, fontSize: 15, color: palette.ink },
+  mini: { flex: 1, alignItems: "center", gap: 2 },
+  miniValue: { fontFamily: fonts.black, fontSize: 18, color: palette.ink },
+  miniLabel: { fontFamily: fonts.medium, fontSize: 11, color: palette.muted },
   exploreHead: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginTop: 6 },
 });

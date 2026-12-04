@@ -21,6 +21,7 @@ import {
   Chip,
   EmptyState,
   ErrorMessage,
+  PageHeader,
   Screen,
   Title,
 } from "@/components/ui";
@@ -43,7 +44,9 @@ import {
   type Rating,
   type ReviewCard,
 } from "@/lib/reviews";
+import { tap } from "@/lib/haptics";
 import { reviewKeyAction } from "@/lib/review-keys";
+import { useLayout } from "@/hooks/use-layout";
 import { speakJapanese, speakLearning } from "@/lib/speech";
 import { fonts, palette, radius, shadows, type } from "@/theme";
 
@@ -114,6 +117,7 @@ export default function ReviewScreen() {
 
   async function rate(rating: Rating) {
     if (!queue) return;
+    tap(rating === 1 ? "light" : "select");
     const card = queue[index];
     setBusy(true);
     setError(null);
@@ -157,6 +161,7 @@ export default function ReviewScreen() {
   const keys = useRef({ revealed, busy, hasCard: false, rate });
   keys.current = { revealed, busy, hasCard: !!queue?.[index], rate };
   const [showKeys, setShowKeys] = useState(false);
+  const { wide } = useLayout(); // the shortcut hint only where a keyboard is likely
   useFocusEffect(
     useCallback(() => {
       if (Platform.OS !== "web" || typeof window === "undefined") return;
@@ -193,6 +198,7 @@ export default function ReviewScreen() {
     if (reviewed === 0) {
       return (
         <Screen>
+          <PageHeader title="Review" />
           <EmptyState
             title={custom ? "Nothing to study in this session" : "Nothing due right now"}
             body="Come back later: cards appear when FSRS predicts you are about to forget them."
@@ -227,6 +233,7 @@ export default function ReviewScreen() {
 
   return (
     <Screen>
+      <PageHeader title="Review" />
       <StudyTools />
       {custom ? <CustomBanner /> : null}
       {notice ? <Text style={styles.notice}>{notice}</Text> : null}
@@ -287,7 +294,7 @@ export default function ReviewScreen() {
       ) : (
         <Body>How well do you remember it? Think of the reading and meaning, then tap the card.</Body>
       )}
-      {Platform.OS === "web" ? <ShortcutHint open={showKeys} onToggle={() => setShowKeys((v) => !v)} /> : null}
+      {Platform.OS === "web" && wide ? <ShortcutHint open={showKeys} onToggle={() => setShowKeys((v) => !v)} /> : null}
     </Screen>
   );
 }
