@@ -23,6 +23,8 @@ type Props = {
   drill: Drill;
   language: CafeLanguage;
   onClose: () => void;
+  /** Landscape: a panel down the right side instead of a sheet from the bottom. */
+  landscape?: boolean;
 };
 
 /**
@@ -30,7 +32,7 @@ type Props = {
  * Speech is scored by the server's practice-sentence scorer when it has speech input and the
  * phrase is one of its sentences; otherwise the typed answer is compared.
  */
-export function DrillSheet({ npc, drill, language, onClose }: Props) {
+export function DrillSheet({ npc, drill, language, onClose, landscape = false }: Props) {
   const features = useFeatures();
   const [sentence, setSentence] = useState<PracticeSentence | null>(null);
   const [typed, setTyped] = useState("");
@@ -77,7 +79,7 @@ export function DrillSheet({ npc, drill, language, onClose }: Props) {
   const canSpeak = features.speech_input && sentence !== null;
 
   return (
-    <View style={styles.sheet} accessibilityViewIsModal testID="drill-sheet">
+    <View style={landscape ? panelStyle : sheetStyle} accessibilityViewIsModal testID="drill-sheet">
       <View style={styles.head}>
         <Text style={styles.name}>{NPC_NAMES[npc]}</Text>
         <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" hitSlop={12}>
@@ -141,8 +143,8 @@ export function DrillSheet({ npc, drill, language, onClose }: Props) {
   );
 }
 
-export const sheetStyle = StyleSheet.create({
-  sheet: {
+const sheets = StyleSheet.create({
+  bottom: {
     position: "absolute",
     left: 0,
     right: 0,
@@ -153,10 +155,25 @@ export const sheetStyle = StyleSheet.create({
     borderTopRightRadius: 22,
     overflow: "hidden",
   },
-}).sheet;
+  side: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    width: "55%",
+    backgroundColor: colors.background,
+    borderTopLeftRadius: 22,
+    borderBottomLeftRadius: 22,
+    overflow: "hidden",
+  },
+});
+
+/** A sheet from the bottom (portrait, web). */
+export const sheetStyle = sheets.bottom;
+/** A panel down the right side (landscape), leaving the café in view on the left. */
+export const panelStyle = sheets.side;
 
 const styles = StyleSheet.create({
-  sheet: sheetStyle,
   head: {
     flexDirection: "row",
     alignItems: "center",

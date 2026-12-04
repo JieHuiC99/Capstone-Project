@@ -24,10 +24,15 @@ const around = (x: number, z: number, half: number, halfZ = half): Box => ({
 });
 
 export const TABLES: Point[] = [
-  { x: 2.8, z: -1.9 },
+  { x: 2.8, z: -1.9 }, // Yuki's
   { x: 2.8, z: 1.5 },
-  { x: -2.4, z: 2.5 },
+  { x: -2.4, z: 2.5 }, // Lotl's
+  { x: -3.0, z: -0.2 },
+  { x: 0.4, z: 4.1 },
 ];
+
+/** Ken's laptop table against the left wall, under the first window. */
+export const KEN_DESK: Point = { x: -5.78, z: 2.6 };
 
 export type NpcId = "barista" | "yuki" | "ken" | "lotl";
 export type Npc = { id: NpcId; x: number; z: number; facing: number };
@@ -48,6 +53,12 @@ export const COLLIDERS: Box[] = [
   { minX: 0.45, maxX: 3.4, minZ: ROOM.minZ, maxZ: -4.25 },
   // tables with their chairs
   ...TABLES.map((t) => around(t.x, t.z, 1.05, 0.6)),
+  // Ken's laptop table, the bench by the door, the reading nook in the back-right corner
+  { minX: ROOM.minX, maxX: KEN_DESK.x + 0.25, minZ: KEN_DESK.z - 0.55, maxZ: KEN_DESK.z + 0.55 },
+  { minX: 1.4, maxX: 3.0, minZ: 4.5, maxZ: ROOM.maxZ },
+  { minX: -3.45, maxX: -2.55, minZ: 4.45, maxZ: ROOM.maxZ }, // tall bookcase on the front wall
+  { minX: 4.45, maxX: 5.4, minZ: -4.3, maxZ: -1.1 },
+  around(5.7, -0.75, 0.2),
   // sofa corner by the right wall
   { minX: 4.9, maxX: ROOM.maxX, minZ: -0.2, maxZ: 2.2 },
   { minX: 4.0, maxX: 4.85, minZ: 0.35, maxZ: 1.65 },

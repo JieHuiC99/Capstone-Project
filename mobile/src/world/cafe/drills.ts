@@ -3,9 +3,9 @@ import type { NpcId } from "./layout";
 
 /**
  * Short speaking drills for the café's customers and Lotl (the barista runs the real roleplay).
- * Each NPC says a line, then asks the learner to say one set phrase. For Japanese the phrase is
- * one of the seeded practice sentences, so the server can score a recording of it
- * (FR-VOICE-03); other languages, or a server without speech input, check a typed answer.
+ * Each NPC says a line, then asks the learner to say one set phrase. In every language the
+ * phrase is one of that language's seeded practice sentences, so the server can score a
+ * recording of it (FR-VOICE-03); a server without speech input checks a typed answer instead.
  */
 
 export type DrillNpc = Exclude<NpcId, "barista">;
@@ -47,62 +47,62 @@ export const DRILLS: Record<CafeLanguage, Record<DrillNpc, Drill>> = {
   },
   zh: {
     yuki: {
-      line: "你好！我叫小雪。你是第一次来吗？",
-      lineMeaning: "Hi! I'm Xiaoxue. Is this your first time here?",
-      target: "你好，很高兴认识你。",
-      meaning: "Hello, nice to meet you.",
+      line: "你好！我叫小雪。我们是第一次见面吧？",
+      lineMeaning: "Hi! I'm Xiaoxue. This is the first time we've met, right?",
+      target: "我很高兴认识你。",
+      meaning: "I am happy to meet you.",
     },
     ken: {
-      line: "这家咖啡店的咖啡很好喝。对了，车站旁边的面包店也……",
-      lineMeaning: "The coffee here is good. Oh, and the bakery by the station… (too fast!)",
-      target: "对不起，请再说一遍。",
-      meaning: "Sorry, please say it again.",
+      line: "这家店的咖啡很好喝！你想喝什么？",
+      lineMeaning: "The coffee here is really good! What would you like to drink?",
+      target: "我想喝一杯咖啡。",
+      meaning: "I would like a cup of coffee.",
     },
     lotl: {
-      line: "我好渴啊！你呢？",
-      lineMeaning: "I'm so thirsty! And you?",
-      target: "我想喝水。",
-      meaning: "I want to drink water.",
+      line: "我忘了戴手表……你可以帮我问问时间吗？",
+      lineMeaning: "I forgot my watch… can you ask what time it is for me?",
+      target: "现在几点？",
+      meaning: "What time is it now?",
     },
   },
   ko: {
     yuki: {
-      line: "안녕하세요! 저는 유키예요. 여기 처음 오셨어요?",
-      lineMeaning: "Hi! I'm Yuki. Is this your first time here?",
-      target: "안녕하세요, 만나서 반갑습니다.",
-      meaning: "Hello, nice to meet you.",
+      line: "안녕하세요! 저는 유키예요. 어느 나라 사람이에요?",
+      lineMeaning: "Hi! I'm Yuki. Which country are you from?",
+      target: "저는 말레이시아 사람이에요.",
+      meaning: "I am Malaysian.",
     },
     ken: {
-      line: "이 카페 커피가 정말 맛있어요. 아, 역 앞에 있는 빵집도…",
-      lineMeaning: "The coffee here is really good. Oh, and the bakery by the station… (too fast!)",
-      target: "죄송하지만 다시 한 번 말해 주세요.",
-      meaning: "Sorry, please say it once more.",
+      line: "저는 아침마다 여기서 커피를 마셔요. 당신은요?",
+      lineMeaning: "I drink coffee here every morning. How about you?",
+      target: "커피를 마셔요.",
+      meaning: "I drink coffee.",
     },
     lotl: {
-      line: "목말라요! 당신은요?",
-      lineMeaning: "I'm thirsty! And you?",
-      target: "물을 마시고 싶어요.",
-      meaning: "I want to drink water.",
+      line: "목말라요! 물 좀 부탁해 볼래요?",
+      lineMeaning: "I'm thirsty! Could you ask for some water?",
+      target: "물을 주세요.",
+      meaning: "Please give me water.",
     },
   },
   en: {
     yuki: {
-      line: "Hi! I'm Yuki. Is this your first time here?",
-      lineMeaning: "Hai! Saya Yuki. Pertama kali ke sini?",
-      target: "Nice to meet you.",
-      meaning: "Selamat berkenalan.",
+      line: "Hi! I'm Yuki. Are you a student here?",
+      lineMeaning: "Hai! Saya Yuki. Awak pelajar di sini?",
+      target: "I am a student.",
+      meaning: "Saya seorang pelajar.",
     },
     ken: {
-      line: "The coffee here is great. Oh, and the bakery next to the station…",
-      lineMeaning: "Kopi di sini sedap. Oh, dan kedai roti sebelah stesen… (terlalu laju!)",
-      target: "Sorry, could you say that again?",
-      meaning: "Maaf, boleh ulang sekali lagi?",
+      line: "The coffee here is great, and the bakery next to the station is also really, really…",
+      lineMeaning: "Kopi di sini sedap, dan kedai roti sebelah stesen juga sangat… (terlalu laju!)",
+      target: "Sorry, I don't understand.",
+      meaning: "Maaf, saya tidak faham.",
     },
     lotl: {
-      line: "I'm so thirsty! Are you?",
-      lineMeaning: "Saya sangat dahaga! Awak?",
-      target: "I would like some water, please.",
-      meaning: "Saya mahu air, tolong.",
+      line: "I'm so thirsty! Can you ask for some water?",
+      lineMeaning: "Saya sangat dahaga! Boleh awak minta air?",
+      target: "Can I have some water, please?",
+      meaning: "Boleh saya minta air?",
     },
   },
 };

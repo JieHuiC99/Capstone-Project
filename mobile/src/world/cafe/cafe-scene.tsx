@@ -1,6 +1,7 @@
-import { useFrame, useThree, type ThreeElements } from "@react-three/fiber";
-import { useLayoutEffect, useMemo, useRef, type MutableRefObject, type ReactNode } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
+import { useLayoutEffect, useMemo, useRef, type MutableRefObject } from "react";
 import {
+  Box3,
   Color,
   DataTexture,
   RepeatWrapping,
@@ -8,13 +9,17 @@ import {
   RGBAFormat,
   SRGBColorSpace,
   Vector2,
+  Vector3,
   type Object3D,
 } from "three";
 
 import type { CafeWordKey } from "../cafe-state";
-import { ROOM, TABLES, type NpcId, type Point } from "./layout";
-import { useModel, type ModelName } from "./models";
+import { CeilingFans, CounterItems, Pictures, StringLights, TableSettings } from "./decor";
+import { pulseSoftGlow, setGlow, tappableRoot } from "./highlight";
+import type { CafeInput } from "./input";
+import { KEN_DESK, ROOM, TABLES, type NpcId, type Point } from "./layout";
 import { CafeNpcs } from "./npcs";
+import { Prop, Word } from "./props";
 
 /**
  * The café: a room shell from simple shapes (floor, walls, door, windows' frames, menu board,
@@ -26,6 +31,11 @@ import { CafeNpcs } from "./npcs";
 export type Pick = { word: CafeWordKey } | { npc: NpcId } | null;
 
 type Props = {
+  input: CafeInput;
+  /** Touch screen (no hover): flash tapped things and softly pulse the ones nearby. */
+  touch: boolean;
+  /** What the mouse is over (web), whenever that changes. */
+  onHover?: (pick: Pick) => void;
   partnerTurns: number;
   completed: boolean;
   staticScene: boolean;
@@ -52,6 +62,7 @@ const C = {
 };
 
 const PICK_DISTANCE = 7; // m: no reading labels across the room
+const PULSE_RANGE = 2.5; // m: things this close glow softly on touch screens
 
 /** Wooden floor planks, drawn into a small texture in code (no image files). */
 function usePlankTexture() {
@@ -83,32 +94,6 @@ function usePlankTexture() {
     tex.needsUpdate = true;
     return tex;
   }, []);
-}
-
-type PropProps = {
-  model: ModelName;
-  position: [number, number, number];
-  rotation?: number;
-  word?: CafeWordKey;
-  scale?: number;
-};
-
-/** One furniture model, placed on the floor (or on something, via position y). */
-function Prop({ model, position, rotation = 0, word, scale }: PropProps) {
-  const object = useModel(model, scale);
-  useLayoutEffect(() => {
-    object.userData.word = word;
-  }, [object, word]);
-  return <primitive object={object} position={position} rotation={[0, rotation, 0]} />;
-}
-
-/** A group that teaches a word when tapped (for shapes built in code). */
-function Word({ word, children, ...rest }: { word: CafeWordKey; children: ReactNode } & ThreeElements["group"]) {
-  return (
-    <group {...rest} userData={{ word }}>
-      {children}
-    </group>
-  );
 }
 
 function RoomShell() {
@@ -251,9 +236,13 @@ function Counter({ completed }: { completed: boolean }) {
       <Prop model="stool" position={[-3.8, 0, -1.95]} />
 
       {/* back cabinets with the coffee machine, blender and toaster */}
-      {[-5.4, -4.54, -3.68, -2.82, -1.96, -1.1, -0.24].map((x) => (
+      {[-5.4, -4.54, -2.82, -1.96, -1.1, -0.24].map((x) => (
         <Prop key={x} model="cabinet" position={[x, 0, -4.72]} />
       ))}
+      <Prop model="sink" position={[-3.68, 0, -4.72]} />
+      <Prop model="microwave" position={[-5.4, 0.9, -4.75]} word="microwave" />
+      <Prop model="box" position={[-5.25, 0, -3.5]} rotation={0.3} />
+      <Prop model="plantSmall3" position={[-0.5, 0.86, -2.62]} word="plant" />
       <Prop model="coffeeMachine" position={[-2.6, 0.9, -4.75]} word="coffee" />
       <Prop model="coffeeMachine" position={[-1.6, 0.9, -4.75]} word="coffee" />
       <Prop model="blender" position={[-4.4, 0.9, -4.75]} />
@@ -266,6 +255,8 @@ function Counter({ completed }: { completed: boolean }) {
       <Prop model="fridge" position={[0.95, 0, -4.7]} word="fridge" />
       <Prop model="cabinet" position={[1.85, 0, -4.72]} />
       <Prop model="cabinet" position={[2.71, 0, -4.72]} />
+      <Prop model="cabinetUpperDouble" position={[1.85, 1.55, -4.8]} />
+      <Prop model="cabinetUpperDouble" position={[2.71, 1.55, -4.8]} />
       <Prop model="bin" position={[3.15, 0, -4.4]} word="bin" scale={1.6} />
 
       {/* menu board above the coffee machines */}
@@ -349,6 +340,40 @@ function Seating() {
       <Prop model="books" position={[-5.72, 0.42, 0.25]} rotation={Math.PI / 2} word="book" />
       <Prop model="speaker" position={[-5.72, 0.8, 0.35]} rotation={Math.PI / 2} />
 
+      {/* cushions on the sofa, wall lamps either side of the picture above it */}
+      <Prop model="pillow" position={[5.62, 0.42, 0.45]} rotation={-Math.PI / 2} word="pillow" />
+      <Prop model="pillow" position={[5.62, 0.42, 1.55]} rotation={-Math.PI / 2} word="pillow" />
+      <Prop model="lampWall" position={[ROOM.maxX - 0.16, 1.95, 0]} rotation={-Math.PI / 2} word="lamp" />
+      <Prop model="lampWall" position={[ROOM.maxX - 0.16, 1.95, 2]} rotation={-Math.PI / 2} word="lamp" />
+      <Prop model="lampWall" position={[ROOM.minX + 0.16, 1.95, -0.2]} rotation={Math.PI / 2} word="lamp" />
+
+      {/* the reading nook in the back-right corner */}
+      <Prop model="glassTable" position={[4.9, 0, -2.7]} rotation={Math.PI / 2} word="table" />
+      <Prop model="loungeChair" position={[4.9, 0, -1.55]} rotation={Math.PI} word="chair" />
+      <Prop model="loungeChair" position={[4.9, 0, -3.85]} word="chair" />
+      <Prop model="books" position={[4.85, 0.46, -2.95]} rotation={0.4} word="book" />
+      <Prop model="plantSmall2" position={[4.95, 0.46, -2.35]} word="plant" />
+      <Prop model="floorLamp" position={[5.7, 0, -0.75]} word="lamp" />
+
+      {/* Ken's laptop table under the first window */}
+      <Prop model="sideTable" position={[KEN_DESK.x, 0, KEN_DESK.z]} rotation={Math.PI / 2} word="table" />
+      <Prop model="laptop" position={[KEN_DESK.x + 0.02, 0.77, KEN_DESK.z - 0.15]} rotation={Math.PI / 2} word="laptop" />
+      <Word word="cup" position={[KEN_DESK.x, 0.77, KEN_DESK.z + 0.32]}>
+        <mesh position={[0, 0.05, 0]}>
+          <cylinderGeometry args={[0.055, 0.045, 0.1, 12]} />
+          <meshLambertMaterial color={C.cup} />
+        </mesh>
+      </Word>
+
+      {/* the bench and doormat by the door, the tall bookcase on the front wall */}
+      <Prop model="bench" position={[1.8, 0, 4.78]} rotation={Math.PI} word="chair" />
+      <Prop model="bench" position={[2.6, 0, 4.78]} rotation={Math.PI} word="chair" />
+      <Prop model="doormat" position={[4, 0.004, 4.55]} />
+      <Prop model="bookcaseTall" position={[-3.0, 0, 4.72]} rotation={Math.PI} />
+      <Prop model="books" position={[-3.1, 0.88, 4.7]} rotation={Math.PI} word="book" />
+      <Prop model="books" position={[-2.85, 1.3, 4.7]} rotation={Math.PI} word="book" />
+      <Prop model="plantSmall" position={[-3.0, 1.76, 4.72]} word="plant" />
+
       {/* plants and the coat rack */}
       <Prop model="plant" position={[-5.5, 0, 4.5]} word="plant" />
       <Prop model="plant" position={[5.5, 0, -4.5]} word="plant" />
@@ -357,32 +382,109 @@ function Seating() {
   );
 }
 
-export function CafeScene({ partnerTurns, completed, staticScene, player, pickRef, onFirstFrame }: Props) {
+function pickOf(root: Object3D | null): Pick {
+  if (!root) return null;
+  if (root.userData.npc) return { npc: root.userData.npc as NpcId };
+  return { word: root.userData.word as CafeWordKey };
+}
+
+/** Every word-teaching object (not NPCs) with its centre, for the touch-screen pulse. */
+function wordObjects(scene: Object3D) {
+  const found: { root: Object3D; centre: Vector3 }[] = [];
+  scene.traverse((o) => {
+    if (!o.userData.word || tappableRoot(o.parent) !== null) return; // outermost only
+    found.push({ root: o, centre: new Box3().setFromObject(o).getCenter(new Vector3()) });
+  });
+  return found;
+}
+
+export function CafeScene({
+  input,
+  touch,
+  onHover,
+  partnerTurns,
+  completed,
+  staticScene,
+  player,
+  pickRef,
+  onFirstFrame,
+}: Props) {
   const { camera, scene } = useThree();
   const raycaster = useMemo(() => new Raycaster(), []);
+  const pointer = useMemo(() => new Vector2(), []);
 
-  useLayoutEffect(() => {
-    pickRef.current = (nx, ny) => {
-      raycaster.setFromCamera(new Vector2(nx, ny), camera);
+  /** The tappable thing under a point of the view (-1..1 each way), within reach. */
+  const objectAt = useMemo(
+    () => (nx: number, ny: number) => {
+      pointer.set(nx, ny);
+      raycaster.setFromCamera(pointer, camera);
       raycaster.far = PICK_DISTANCE;
       const [hit] = raycaster.intersectObjects(scene.children, true);
-      for (let o: Object3D | null = hit?.object ?? null; o; o = o.parent) {
-        if (o.userData.npc) return { npc: o.userData.npc as NpcId };
-        if (o.userData.word) return { word: o.userData.word as CafeWordKey };
-      }
-      return null;
-    };
+      return tappableRoot(hit?.object ?? null);
+    },
+    [camera, scene, raycaster, pointer],
+  );
+
+  useLayoutEffect(() => {
+    pickRef.current = (nx, ny) => pickOf(objectAt(nx, ny));
     return () => {
       pickRef.current = null;
     };
-  }, [camera, scene, raycaster, pickRef]);
+  }, [objectAt, pickRef]);
 
   const first = useRef(false);
-  useFrame(() => {
+  const glow = useRef({
+    frame: 0,
+    time: 0,
+    hovered: null as Object3D | null,
+    flashed: null as { root: Object3D; until: number } | null,
+    nearby: [] as { root: Object3D; centre: Vector3 }[],
+  });
+
+  useFrame((_, delta) => {
     if (!first.current) {
       first.current = true;
       onFirstFrame?.();
     }
+    const g = glow.current;
+    g.frame += 1;
+    g.time += Math.min(delta, 0.1);
+
+    if (!touch) {
+      // Web: the thing under the mouse glows (checked every few frames; the view moves too).
+      if (g.frame % 3 !== 0) return;
+      const root = input.hover && !input.paused ? objectAt(input.hover.x, input.hover.y) : null;
+      if (root === g.hovered) return;
+      if (g.hovered) setGlow(g.hovered, "off");
+      if (root) setGlow(root, "strong");
+      g.hovered = root;
+      onHover?.(pickOf(root));
+      return;
+    }
+
+    // Touch: a tapped thing flashes, and things within reach pulse softly.
+    if (input.flash) {
+      const root = objectAt(input.flash.x, input.flash.y);
+      input.flash = null;
+      if (g.flashed) setGlow(g.flashed.root, "off");
+      g.flashed = root ? { root, until: g.time + 0.6 } : null;
+      if (root) setGlow(root, "strong");
+    }
+    if (g.flashed && g.time > g.flashed.until) {
+      setGlow(g.flashed.root, "off");
+      g.flashed = null;
+    }
+    if (staticScene) return;
+    if (g.frame % 120 === 1) g.nearby = wordObjects(scene);
+    if (g.frame % 10 === 0) {
+      const p = player.current;
+      for (const { root, centre } of g.nearby) {
+        if (root === g.flashed?.root) continue;
+        const close = Math.hypot(centre.x - p.x, centre.z - p.z) < PULSE_RANGE;
+        setGlow(root, close && !input.paused ? "soft" : "off");
+      }
+    }
+    pulseSoftGlow(g.time);
   });
 
   return (
@@ -393,7 +495,12 @@ export function CafeScene({ partnerTurns, completed, staticScene, player, pickRe
       <directionalLight position={[-6, 8, 4]} intensity={1.3} />
       <RoomShell />
       <Counter completed={completed} />
+      <CounterItems />
       <Seating />
+      <TableSettings />
+      <Pictures />
+      <StringLights />
+      <CeilingFans spin={!staticScene} />
       <CafeNpcs partnerTurns={partnerTurns} completed={completed} staticScene={staticScene} player={player} />
     </>
   );
