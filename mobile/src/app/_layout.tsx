@@ -81,8 +81,8 @@ function RootNavigator() {
     >
       <Stack.Protected guard={stage === "signed-out"}>
         <Stack.Screen name="sign-in" options={{ headerShown: false }} />
-        <Stack.Screen name="sign-up" options={{ title: "Create account" }} />
-        <Stack.Screen name="forgot-password" options={{ title: "Reset password" }} />
+        <Stack.Screen name="sign-up" options={{ headerShown: false }} />
+        <Stack.Screen name="forgot-password" options={{ headerShown: false }} />
       </Stack.Protected>
 
       <Stack.Protected guard={stage === "loading"}>
@@ -142,7 +142,7 @@ function RootNavigator() {
       </Stack.Protected>
 
       {/* Available in every state: verifying a code signs the user in part-way through. */}
-      <Stack.Screen name="verify-code" options={{ title: "Enter code" }} />
+      <Stack.Screen name="verify-code" options={{ headerShown: false }} />
       <Stack.Screen name="auth-callback" options={{ headerShown: false }} />
     </Stack>
   );

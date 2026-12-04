@@ -45,6 +45,16 @@ suited to a small touch screen.
 - Touch targets are at least 48 dp (segments 40 dp high inside a 48 dp control; hero button 54 dp).
 - Segments use `accessibilityRole="tab"` with the selected state; the carousel keeps one label per tile.
 
+## Sign-in and start screens (4 Dec 2026)
+
+| Heuristic / pattern | Before | After |
+|---|---|---|
+| First impression; H8 | A small centred column with a 48 px logo on every width | Laptop: a split screen, the brand story (wordmark, Lotl, three promises) on a gradient panel, the form on the right. Phone: a gradient hero with the wordmark and Lotl, the form card rising over it |
+| H4 Consistency | Sign-up, reset and code screens were plain forms under a navigation bar | All four auth screens share one layout (`AuthLayout`) with a Back link |
+| Fitts's law; H7 | Google below the password button | "Continue with Google" first (one tap), then "or with email"; Enter in the password field signs in |
+| Brand recognition | "Lotl" typed in the body font in several places | One `Wordmark` component (sign-in, sidebar, phone header, walkthrough) reading `fonts.brand`, ready for a custom Lotl font |
+| Walkthrough | Lotl on a plain wash | Each card puts Lotl on its own coloured stage, with the wordmark at the top |
+
 ## Not changed, and why
 
 - **Colours, fonts, the Lotl mascot:** the feedback liked them; contrast had already been checked

@@ -1,7 +1,8 @@
 import { router } from "expo-router";
 import { useState } from "react";
 
-import { Body, Button, ErrorMessage, Field, Screen, Title } from "@/components/ui";
+import { AuthLayout } from "@/components/auth-layout";
+import { Button, ErrorMessage, Field } from "@/components/ui";
 import { supabase } from "@/lib/supabase";
 
 /** FR-AUTH-01: request a password-reset code by email. */
@@ -25,9 +26,12 @@ export default function ForgotPasswordScreen() {
   }
 
   return (
-    <Screen>
-      <Title>Reset your password</Title>
-      <Body>We will email you a code. Enter it on the next screen with your new password.</Body>
+    <AuthLayout
+      title="Reset your password"
+      subtitle="We will email you a code. Enter it on the next screen with your new password."
+      say="Happens to everyone!"
+      onBack={() => router.back()}
+    >
       <Field
         label="Email"
         value={email}
@@ -39,6 +43,6 @@ export default function ForgotPasswordScreen() {
       />
       <ErrorMessage message={error} />
       <Button title="Send code" onPress={sendCode} loading={busy} />
-    </Screen>
+    </AuthLayout>
   );
 }

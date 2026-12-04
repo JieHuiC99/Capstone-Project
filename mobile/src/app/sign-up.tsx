@@ -1,7 +1,8 @@
 import { router } from "expo-router";
 import { useState } from "react";
 
-import { Body, Button, ErrorMessage, Field, LinkText, Screen, Title } from "@/components/ui";
+import { AuthLayout } from "@/components/auth-layout";
+import { Button, ErrorMessage, Field, LinkText } from "@/components/ui";
 import { supabase } from "@/lib/supabase";
 
 const MIN_PASSWORD_LENGTH = 8;
@@ -39,9 +40,13 @@ export default function SignUpScreen() {
   }
 
   return (
-    <Screen>
-      <Title>Create your account</Title>
-      <Body>Your email is used only to sign in and to recover your password.</Body>
+    <AuthLayout
+      title="Create your account"
+      subtitle="Your email is used only to sign in and to recover your password."
+      say="Nice to meet you!"
+      onBack={() => router.back()}
+      footer={<LinkText title="Already have an account? Sign in" onPress={() => router.back()} />}
+    >
       <Field
         label="Email"
         value={email}
@@ -69,7 +74,6 @@ export default function SignUpScreen() {
       />
       <ErrorMessage message={error} />
       <Button title="Create account" onPress={signUp} loading={busy} />
-      <LinkText title="Already have an account? Sign in" onPress={() => router.back()} />
-    </Screen>
+    </AuthLayout>
   );
 }

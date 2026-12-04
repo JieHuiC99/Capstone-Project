@@ -77,6 +77,8 @@ export const fonts = {
   semibold: "Figtree_600SemiBold",
   bold: "Figtree_700Bold",
   black: "Figtree_800ExtraBold",
+  /** The Lotl wordmark only. Swap in the custom Lotl font here once it exists (load it in app/_layout). */
+  brand: "Figtree_800ExtraBold",
 };
 
 export const type = {

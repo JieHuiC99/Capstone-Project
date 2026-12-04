@@ -1,7 +1,8 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 
-import { Body, Button, ErrorMessage, Field, Screen, Title } from "@/components/ui";
+import { AuthLayout } from "@/components/auth-layout";
+import { Button, ErrorMessage, Field } from "@/components/ui";
 import { supabase } from "@/lib/supabase";
 
 const MIN_PASSWORD_LENGTH = 8;
@@ -52,9 +53,12 @@ export default function VerifyCodeScreen() {
   }
 
   return (
-    <Screen>
-      <Title>{isRecovery ? "Choose a new password" : "Confirm your email"}</Title>
-      <Body>Enter the code we sent to {email ?? "your email"}.</Body>
+    <AuthLayout
+      title={isRecovery ? "Choose a new password" : "Confirm your email"}
+      subtitle={`Enter the code we sent to ${email ?? "your email"}.`}
+      say="Almost there!"
+      onBack={() => router.back()}
+    >
       <Field
         label="Code"
         value={code}
@@ -76,6 +80,6 @@ export default function VerifyCodeScreen() {
       ) : null}
       <ErrorMessage message={error} />
       <Button title={isRecovery ? "Save new password" : "Confirm"} onPress={verify} loading={busy} />
-    </Screen>
+    </AuthLayout>
   );
 }

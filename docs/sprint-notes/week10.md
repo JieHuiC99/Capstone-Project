@@ -211,3 +211,13 @@
   - Light haptics (`expo-haptics`, added with `npx expo install`; needs a new APK).
 - **Docs:** TC-UI-07; L-69 updated.
 
+## 4 Dec 2026 (night): fuller café merged; sign-in redesign
+
+- Merged the café branch again (`5c40536`: fuller café, hover glow, landscape on Android, drills in all four languages).
+- **Sign-in and start screens:**
+  - New `AuthLayout`, used by sign-in, sign-up, password reset and the code screen: a split screen on laptops and a gradient hero on phones.
+  - "Continue with Google" comes first.
+  - A `Wordmark` component reads `fonts.brand`, so a custom Lotl font can replace Figtree in one place.
+  - The walkthrough gives each card a coloured stage.
+- **Tests:** app 276 passed (49 suites).
+

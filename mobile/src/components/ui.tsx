@@ -15,6 +15,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { Wordmark } from "@/components/brand";
 import { Lotl, type LotlEmotion } from "@/components/lotl";
 import { FadeUp, PressableScale } from "@/components/motion";
 import { tap } from "@/lib/haptics";
@@ -81,9 +82,13 @@ export function PageHeader({ title, right }: { title?: string; right?: ReactNode
   return (
     <View style={[styles.pageHeader, { marginTop: insets.top - 6 }]}>
       <Lotl emotion="happy" size="sm" decorative />
-      <Text style={styles.pageTitle} accessibilityRole="header">
-        {title ?? "Lotl"}
-      </Text>
+      {title ? (
+        <Text style={styles.pageTitle} accessibilityRole="header">
+          {title}
+        </Text>
+      ) : (
+        <Wordmark size={26} />
+      )}
       <View style={{ flex: 1 }} />
       {right}
     </View>

@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router, type Href } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 
+import { Wordmark } from "@/components/brand";
 import { Lotl } from "@/components/lotl";
 import { SIDEBAR_WIDTH } from "@/hooks/use-layout";
 import { useFeatures } from "@/lib/features";
@@ -147,7 +148,7 @@ export function SideNav({ tabs, activeIndex, onSelect }: Props) {
       <View style={side.brand}>
         <Lotl emotion="happy" size="sm" />
         <View>
-          <Text style={side.wordmark}>Lotl</Text>
+          <Wordmark size={26} />
           <Text style={side.tagline}>Learn by talking</Text>
         </View>
       </View>
@@ -214,7 +215,6 @@ const side = StyleSheet.create({
     borderRightColor: palette.line,
   },
   brand: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 4 },
-  wordmark: { fontFamily: fonts.black, fontSize: 24, color: palette.ink },
   tagline: { fontFamily: fonts.medium, fontSize: 12, color: palette.muted },
   items: { gap: 4 },
   item: {

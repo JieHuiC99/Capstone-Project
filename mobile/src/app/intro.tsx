@@ -12,6 +12,9 @@ import Animated, { useAnimatedStyle, withSpring } from "react-native-reanimated"
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { LinearGradient } from "expo-linear-gradient";
+
+import { Wordmark } from "@/components/brand";
 
 import { Lotl, type LotlEmotion } from "@/components/lotl";
 import { FadeUp, FloatingBlob } from "@/components/motion";
@@ -19,13 +22,22 @@ import { Backdrop, Button, Eyebrow, LinkText, type IconName } from "@/components
 import { useIntro } from "@/providers/intro-provider";
 import { MAX_CONTENT_WIDTH, palette, type } from "@/theme";
 
-export const SLIDES: { eyebrow: string; title: string; body: string; emotion: LotlEmotion; icon: IconName }[] = [
+export const SLIDES: {
+  eyebrow: string;
+  title: string;
+  body: string;
+  emotion: LotlEmotion;
+  icon: IconName;
+  /** The gradient "stage" behind Lotl on this card. */
+  stage: readonly [string, string];
+}[] = [
   {
     eyebrow: "Review",
     title: "A few cards a day, at the right time",
     body: "The scheduler shows each word just before you would forget it. Rate how well you remembered and it plans the next review.",
     emotion: "happy",
     icon: "albums-outline",
+    stage: ["#FFB3C7", "#FFE3EC"],
   },
   {
     eyebrow: "Learn",
@@ -33,6 +45,7 @@ export const SLIDES: { eyebrow: string; title: string; body: string; emotion: Lo
     body: "Chat with grammar tips, act out a café order, practise speaking aloud, and try a mock exam.",
     emotion: "thinking",
     icon: "chatbubbles-outline",
+    stage: ["#7FE0D6", "#E3F8F5"],
   },
   {
     eyebrow: "Progress",
@@ -40,6 +53,7 @@ export const SLIDES: { eyebrow: string; title: string; body: string; emotion: Lo
     body: "Your daily goal, streak, recall rate and readiness are worked out from what you actually do. New to the alphabet? Start with the lessons.",
     emotion: "excited",
     icon: "stats-chart-outline",
+    stage: ["#FFD58A", "#FFF3D6"],
   },
 ];
 
@@ -76,6 +90,7 @@ export default function IntroScreen() {
         <FloatingBlob size={220} style={{ top: -60, right: -70 }} />
         <FloatingBlob size={160} style={{ bottom: 120, left: -60 }} colors={[palette.turquoiseLight, palette.roseSoft]} duration={6400} />
         <View style={styles.top}>
+          <Wordmark size={30} />
           <LinkText title="Skip" onPress={() => void markSeen()} />
         </View>
         <View style={{ flex: 1, alignItems: "center" }}>
@@ -92,7 +107,9 @@ export default function IntroScreen() {
             renderItem={({ item }) => (
               <View style={[styles.slide, { width: pageWidth }]}>
                 <FadeUp style={styles.center}>
-                  <Lotl emotion={item.emotion} size="lg" />
+                  <LinearGradient colors={item.stage} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={styles.stage}>
+                    <Lotl emotion={item.emotion} size="lg" />
+                  </LinearGradient>
                 </FadeUp>
                 <FadeUp index={1} style={styles.center}>
                   <View style={styles.iconBadge}>
@@ -121,7 +138,17 @@ export default function IntroScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, overflow: "hidden" },
-  top: { alignItems: "flex-end", paddingHorizontal: 20, paddingTop: 8 },
+  top: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 20,
+    paddingTop: 8,
+    width: "100%",
+    maxWidth: MAX_CONTENT_WIDTH,
+    alignSelf: "center",
+  },
+  stage: { width: 230, height: 230, borderRadius: 115, alignItems: "center", justifyContent: "center" },
   slide: { flex: 1, justifyContent: "center", paddingHorizontal: 28, gap: 22 },
   center: { alignItems: "center", gap: 10 },
   iconBadge: {
