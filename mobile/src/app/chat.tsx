@@ -7,11 +7,14 @@ import { Button, CenteredLoading, colors, ErrorMessage, Screen } from "@/compone
 import { fonts } from "@/theme";
 import { errorMessage } from "@/lib/api";
 import { startChat, type Conversation } from "@/lib/chat";
+import { chatPlaceholder } from "@/lib/partner-text";
+import { useProfile } from "@/providers/profile-provider";
 
 /** Free conversation practice with grammar feedback (FR-CHAT-01..04). */
 export default function ChatScreen() {
   const [conversation, setConversation] = useState<Conversation | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const { profile } = useProfile();
   const [attempt, setAttempt] = useState(0);
   const [fresh, setFresh] = useState(false);
 
@@ -61,7 +64,7 @@ export default function ChatScreen() {
       <ConversationView
         conversation={conversation}
         onChange={setConversation}
-        placeholder="日本語で話しましょう (e.g. 週末に映画を見ました。)"
+        placeholder={chatPlaceholder(profile?.target_language)}
       />
     </>
   );

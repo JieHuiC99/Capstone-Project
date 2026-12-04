@@ -1,0 +1,34 @@
+/** Helpers for showing partner lines and the reply box per language; pure functions, no React. */
+
+import type { LanguageCode } from "@/lib/profile";
+
+/**
+ * Whether a space follows token i when the tokens are drawn one after another.
+ * The server marks the space that followed each word in the original line
+ * (Korean and English separate words with spaces; Japanese and Chinese do not),
+ * so the renderer must add it back or the words run together.
+ */
+export const spaceAfter = (tokens: { space?: boolean }[], i: number) =>
+  Boolean(tokens[i]?.space) && i < tokens.length - 1;
+
+const REPLY_PLACEHOLDERS: Record<LanguageCode, string> = {
+  ja: "日本語で書いてください",
+  ko: "한국어로 써 주세요",
+  zh: "请用中文写",
+  en: "Write in English",
+};
+
+/** The reply box's prompt, in the language being practised. */
+export const replyPlaceholder = (language: LanguageCode | undefined) =>
+  REPLY_PLACEHOLDERS[language ?? "ja"] ?? REPLY_PLACEHOLDERS.ja;
+
+const CHAT_PLACEHOLDERS: Record<LanguageCode, string> = {
+  ja: "日本語で話しましょう (e.g. 週末に映画を見ました。)",
+  ko: "한국어로 이야기해요 (e.g. 주말에 영화를 봤어요.)",
+  zh: "我们用中文聊天吧 (e.g. 周末我看了电影。)",
+  en: "Let's talk in English (e.g. I watched a film at the weekend.)",
+};
+
+/** The free-chat reply box's prompt, with an example sentence. */
+export const chatPlaceholder = (language: LanguageCode | undefined) =>
+  CHAT_PLACEHOLDERS[language ?? "ja"] ?? CHAT_PLACEHOLDERS.ja;
