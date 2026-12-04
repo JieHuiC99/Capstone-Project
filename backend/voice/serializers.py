@@ -42,6 +42,16 @@ class UploadSerializer(serializers.Serializer):
     device = DeviceField(required=False, default=dict)
 
 
+class RepeatUploadSerializer(UploadSerializer):
+    # A sentence from the same conversation (checked in the view).
+    text = serializers.CharField(max_length=300, trim_whitespace=True)
+
+
+class TurnUploadSerializer(UploadSerializer):
+    # The app's id for this send; a retry with the same id returns the saved turn.
+    turn_id = serializers.CharField(max_length=64, required=False, allow_blank=True, default="")
+
+
 class PracticeUploadSerializer(UploadSerializer):
     sentence_id = serializers.IntegerField(min_value=1)
     # FR-VOICE-06: the same scoring, recorded as shadowing (repeat straight after listening).

@@ -7,7 +7,8 @@ from core import languages
 from core.languages.learner import learner_levels
 from core.mixins import UserScopedQuerysetMixin
 
-from .conversation import ConversationFinished, take_turn
+from . import report as session_report
+from .conversation import ConversationFinished, take_turn, turn_index
 from .llm import DialogueUnavailable
 from .models import AIReport, Conversation, Scenario
 from .roleplay import opening_entry
@@ -78,7 +79,9 @@ class MessageView(UserScopedQuerysetMixin, generics.GenericAPIView):
         if conversation.completed_at:
             raise ValidationError({"detail": "This conversation has finished."})
         try:
-            updated, entries = self.respond(conversation, data.validated_data["text"])
+            updated, entries = self.respond(
+                conversation, data.validated_data["text"], data.validated_data.get("turn_id", "")
+            )
         except DialogueUnavailable:
             return Response(UNAVAILABLE, status=status.HTTP_503_SERVICE_UNAVAILABLE)
         except ConversationFinished:
@@ -86,14 +89,23 @@ class MessageView(UserScopedQuerysetMixin, generics.GenericAPIView):
         return Response(
             {
                 "conversation": ConversationSerializer(updated).data,
-                "first_new_index": len(updated.transcript) - len(entries),
+                "first_new_index": turn_index(updated.transcript, entries),
                 "messages": entries,
             },
             status=status.HTTP_201_CREATED,
         )
 
-    def respond(self, conversation, text):
-        return take_turn(conversation, text)
+    def respond(self, conversation, text, turn_id=""):
+        return take_turn(conversation, text, turn_id=turn_id)
+
+
+class SessionReportView(UserScopedQuerysetMixin, generics.GenericAPIView):
+    """GET a summary of one of the learner's conversations (FR-CHAT-10); no model call."""
+
+    queryset = Conversation.objects.all()
+
+    def get(self, request, pk):
+        return Response(session_report.build(self.get_object()))
 
 
 class ReportView(UserScopedQuerysetMixin, generics.GenericAPIView):

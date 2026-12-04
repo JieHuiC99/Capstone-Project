@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from "react-native";
 
 import { colors } from "@/components/ui";
+import { palette } from "@/theme";
 import type { Token } from "@/lib/chat";
 import { readingFor } from "@/lib/furigana";
 import { spaceAfter } from "@/lib/partner-text";
@@ -24,10 +25,17 @@ export function FuriganaText({
     <View style={styles.row}>
       {tokens.map((token, i) => {
         const reading = readingFor(token);
+        const tappable = (token.addable || Boolean(token.level)) && onWord;
         const word = (
           <Text
-            style={[{ fontSize, color: colors.text }, token.addable && onWord ? styles.tappable : null]}
-            onPress={token.addable && onWord ? () => onWord(token) : undefined}
+            style={[
+              { fontSize, color: colors.text },
+              tappable ? styles.tappable : null,
+              // FR-CHAT-07: a word above the learner's level, dotted so it stands out gently.
+              token.level ? styles.aboveLevel : null,
+            ]}
+            onPress={tappable ? () => onWord(token) : undefined}
+            accessibilityHint={token.level ? `Above your level (${token.level}); tap for its meaning` : undefined}
           >
             {token.surface}
           </Text>
@@ -55,4 +63,10 @@ const styles = StyleSheet.create({
   token: { alignItems: "center" },
   ruby: { color: colors.muted },
   tappable: { textDecorationLine: "underline", textDecorationColor: colors.border },
+  aboveLevel: {
+    textDecorationLine: "underline",
+    textDecorationStyle: "dotted",
+    textDecorationColor: palette.warn,
+    backgroundColor: palette.sunSoft,
+  },
 });

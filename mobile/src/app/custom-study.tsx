@@ -63,7 +63,7 @@ export default function CustomStudyScreen() {
             {tags.map((tag) => (
               <Chip
                 key={tag}
-                label={tag.replace(/^import:/, "")}
+                label={tag === "mistake" ? "My mistakes" : tag.replace(/^import:/, "")}
                 onPress={() => router.push(`/review?custom=tag&tag=${encodeURIComponent(tag)}` as Href)}
               />
             ))}

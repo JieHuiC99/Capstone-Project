@@ -40,26 +40,62 @@ def pack_of(conversation: Conversation):
     return languages.get(conversation.language or languages.DEFAULT)
 
 
-def learner_entry(text: str, via: str = "text", pack=None) -> dict:
+def learner_entry(
+    text: str, via: str = "text", pack=None, level_code: str | None = None, turn_id: str = ""
+) -> dict:
     """The learner's message with grammar feedback (rules + LLM, ADR-004).
 
     ``via`` is "text" or "voice"; voice transcripts can be erased on request (FR-PRIV-01).
+    ``checked_by`` says whether the AI check ran (FR-CHAT-02); ``natural`` is the AI's more
+    natural wording, kept only if it is at the learner's level (FR-CHAT-09). ``turn_id`` is
+    the app's id for this send, so a retry after a timeout is not saved twice.
     """
     feedback = grammar.check(text, pack=pack)
-    return {
+    natural = feedback.natural
+    if natural and pack is not None and level.enabled(pack):
+        # The learner's own words are allowed, as in the partner's replies.
+        allow = level.allow_keys(pack, [text])
+        checked = level.check(natural, level.course_level(pack, level_code), pack, allow)
+        if not checked.ok and checked.mode == "enforce":
+            natural = ""
+    entry = {
         "role": "user",
         "text": text,
         "via": via,
         "feedback": feedback.findings,
         "feedback_ms": feedback.llm_ms,
+        "checked_by": feedback.checked_by,
         "created_at": _now_iso(),
     }
+    if natural:
+        entry["natural"] = natural
+    if pack is not None:
+        if words := level.learner_words(text, level_code, pack):
+            entry["words"] = words
+    if turn_id:
+        entry["turn_id"] = turn_id
+    return entry
+
+
+def find_turn(transcript: list[dict], turn_id: str) -> list[dict] | None:
+    """The saved learner message with ``turn_id`` and the replies after it, if any."""
+    if not turn_id:
+        return None
+    for i, entry in enumerate(transcript):
+        if entry.get("role") == "user" and entry.get("turn_id") == turn_id:
+            end = i + 1
+            while end < len(transcript) and transcript[end].get("role") != "user":
+                end += 1
+            return transcript[i:end]
+    return None
 
 
 def partner_entry(reply, pack=None, **extra) -> dict:
     pack = pack or languages.get(languages.DEFAULT)
     tokens = pack.tokens(reply.text)
-    if reply.level_check == level.LEVEL_GLOSSED:
+    # FR-CHAT-07: mark the out-of-level words that are still in the text (a glossed reply, or
+    # a report-only language) so the app can underline them with their level and meaning.
+    if reply.level_check in (level.LEVEL_GLOSSED, level.LEVEL_REPORTED):
         tokens = level.annotate_tokens(
             tokens, level.LevelResult(reply.level, "enforce", reply.out_of_level)
         )
@@ -95,8 +131,27 @@ def level_allow(conversation: Conversation, text: str, pack, targets=()) -> froz
     return level.allow_keys(pack, [*learner, text], words)
 
 
+def turn_index(transcript: list[dict], entries: list[dict]) -> int:
+    """Where ``entries`` start in ``transcript`` (the end, unless a saved turn was returned)."""
+    turn_id = entries[0].get("turn_id") if entries else None
+    if turn_id:
+        for i, entry in enumerate(transcript):
+            if entry.get("role") == "user" and entry.get("turn_id") == turn_id:
+                return i
+    return len(transcript) - len(entries)
+
+
 class ConversationFinished(Exception):
     """The conversation was completed (e.g. by a concurrent message) before this append."""
+
+
+class DuplicateTurn(Exception):  # noqa: N818 (a signal, not an error)
+    """This send was already saved (a retry after a timeout); carries the saved turn."""
+
+    def __init__(self, conversation: Conversation, entries: list[dict]):
+        super().__init__("duplicate turn")
+        self.conversation = conversation
+        self.entries = entries
 
 
 def append(conversation_id: int, entries: list[dict], **fields) -> Conversation:
@@ -109,6 +164,9 @@ def append(conversation_id: int, entries: list[dict], **fields) -> Conversation:
     # of an outer join (scenario is nullable); the scenario loads lazily if needed.
     with transaction.atomic():
         locked = Conversation.objects.select_for_update().get(pk=conversation_id)
+        turn_id = entries[0].get("turn_id", "") if entries else ""
+        if (saved := find_turn(locked.transcript, turn_id)) is not None:
+            raise DuplicateTurn(locked, saved)
         if locked.completed_at:
             raise ConversationFinished()
         locked.transcript = [*locked.transcript, *entries]
@@ -119,7 +177,7 @@ def append(conversation_id: int, entries: list[dict], **fields) -> Conversation:
 
 
 def roleplay_turn(
-    conversation: Conversation, text: str, via: str = "text"
+    conversation: Conversation, text: str, via: str = "text", turn_id: str = ""
 ) -> tuple[Conversation, list[dict]]:
     """Roleplay: the scenario's state machine decides the partner's authored line.
 
@@ -129,7 +187,7 @@ def roleplay_turn(
     started = time.perf_counter()
     script = conversation.scenario.script
     pack = pack_of(conversation)
-    user = learner_entry(text, via, pack)
+    user = learner_entry(text, via, pack, learner_level(conversation.user, pack), turn_id)
     _mistakes_to_cards(conversation, user)
     step = roleplay.advance(script, conversation.state, text)
     fields = {"state": step.state_after}
@@ -162,7 +220,7 @@ def roleplay_turn(
 
 
 def chat_turn(
-    conversation: Conversation, text: str, via: str = "text"
+    conversation: Conversation, text: str, via: str = "text", turn_id: str = ""
 ) -> tuple[Conversation, list[dict]]:
     """Free chat: grammar feedback on the learner's text, then the partner's reply.
 
@@ -171,18 +229,18 @@ def chat_turn(
     """
     started = time.perf_counter()
     pack = pack_of(conversation)
-    user = learner_entry(text, via, pack)
+    learner = learner_level(conversation.user, pack)
+    user = learner_entry(text, via, pack, learner, turn_id)
     _mistakes_to_cards(conversation, user)
     history = [*model_history(conversation.transcript), {"role": "user", "content": text}]
     # FR-CHAT-05: ask the partner to reuse the learner's weakest words (from FSRS).
     targets = target_words(conversation.user)
-    prompt = pack.chat_prompt(conversation.user.level)
+    # The per-language level (FR-LANG-05), the same one the reply is checked against.
+    prompt = pack.chat_prompt(learner)
     if targets:
         prompt += "\n" + pack.targets_note(targets)
     allow = level_allow(conversation, text, pack, targets)
-    reply = generate_reply(
-        prompt, history, pack, level=learner_level(conversation.user, pack), allow=allow
-    )
+    reply = generate_reply(prompt, history, pack, level=learner, allow=allow)
     total_ms = round((time.perf_counter() - started) * 1000)
     used = used_targets(reply.text, targets, readings_for(conversation.user, targets))
     partner = partner_entry(reply, pack, total_ms=total_ms, targets=targets, targets_used=used)
@@ -190,8 +248,17 @@ def chat_turn(
     return updated, [user, partner]
 
 
-def take_turn(conversation: Conversation, text: str, via: str = "text"):
-    """Dispatch to free chat or roleplay according to the conversation's mode."""
-    if conversation.mode == Conversation.Mode.ROLEPLAY:
-        return roleplay_turn(conversation, text, via)
-    return chat_turn(conversation, text, via)
+def take_turn(conversation: Conversation, text: str, via: str = "text", turn_id: str = ""):
+    """Dispatch to free chat or roleplay according to the conversation's mode.
+
+    A send whose ``turn_id`` is already saved returns the saved turn, without calling any
+    model again (a retry after the app timed out).
+    """
+    if (saved := find_turn(conversation.transcript, turn_id)) is not None:
+        return conversation, saved
+    try:
+        if conversation.mode == Conversation.Mode.ROLEPLAY:
+            return roleplay_turn(conversation, text, via, turn_id)
+        return chat_turn(conversation, text, via, turn_id)
+    except DuplicateTurn as dup:  # saved by a concurrent request meanwhile
+        return dup.conversation, dup.entries

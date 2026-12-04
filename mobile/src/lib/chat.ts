@@ -23,7 +23,25 @@ export type Token = {
   pos: string;
   addable: boolean;
   space: boolean;
+  /** FR-CHAT-07: set on a word above the learner's level, with its meaning when known. */
+  level?: string;
+  gloss?: string;
 };
+
+/** FR-CHAT-09: a listed word the learner used; `stretch` when it is above their level. */
+export type LearnerWord = { surface: string; level: string; label: string; stretch?: boolean; gloss?: string };
+
+/** FR-CHAT-07: a word or grammar point of a reply that was above the learner's level. */
+export type OutOfLevel = {
+  surface: string;
+  kind: "word" | "grammar";
+  level: string;
+  gloss?: string;
+  label?: string;
+};
+
+/** How the level check treated a reply (FR-CHAT-07). */
+export type LevelCheck = "ok" | "retried" | "fallback" | "glossed" | "reported" | "off";
 
 export type LearnerMessage = {
   role: "user";
@@ -32,6 +50,15 @@ export type LearnerMessage = {
   via?: "text" | "voice";
   deleted?: boolean; // a voice transcript erased on request (FR-PRIV-01)
   created_at: string;
+  /** FR-CHAT-02: "rules" when the AI check could not run (rate limit, model down). */
+  checked_by?: "rules" | "rules+ai";
+  /** FR-CHAT-09: a more natural wording at the learner's level, from the same AI check. */
+  natural?: string;
+  /** FR-CHAT-09: listed words the learner used, stretch words first. */
+  words?: LearnerWord[];
+  /** FR-FSRS-06: "Fix the sentence" cards made from this message. */
+  mistake_cards?: number;
+  turn_id?: string;
 };
 
 export type PartnerMessage = {
@@ -45,6 +72,11 @@ export type PartnerMessage = {
   /** FR-CHAT-05: weak words the partner was asked to reuse, and those it used. */
   targets?: string[];
   targets_used?: string[];
+  /** FR-CHAT-07: the level check of this reply. */
+  level?: string | null;
+  level_check?: LevelCheck;
+  out_of_level?: OutOfLevel[];
+  level_retries?: number;
   // Roleplay only
   state?: string;
   hint?: string;
@@ -70,6 +102,7 @@ export type Conversation = {
   state: string;
   completed_at: string | null;
   transcript: Message[];
+  language?: string;
   created_at: string;
   updated_at: string;
 };
@@ -94,12 +127,45 @@ export const getConversation = (id: number) =>
   apiFetch<Conversation>(`/api/conversations/${id}/`);
 
 /** FR-CHAT-01/02, FR-RP-01: send a message; returns feedback and the partner's reply. */
-export const sendMessage = (conversationId: number, text: string) =>
+export const sendMessage = (conversationId: number, text: string, turnId?: string) =>
   apiFetch<TurnResult>(`/api/conversations/${conversationId}/messages/`, {
     method: "POST",
-    body: JSON.stringify({ text }),
+    body: JSON.stringify(turnId ? { text, turn_id: turnId } : { text }),
     timeoutMs: MODEL_TIMEOUT_MS,
   });
+
+/** A fresh id for one send, so a retry after a timeout is not saved twice (FR-CHAT-01). */
+export function newTurnId(): string {
+  const random = globalThis.crypto?.randomUUID?.();
+  return random ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+}
+
+/** Whether the conversation already holds the learner message sent with `turnId`. */
+export function hasTurn(conversation: Conversation, turnId: string): boolean {
+  return conversation.transcript.some((m) => m.role === "user" && m.turn_id === turnId);
+}
+
+/** FR-CHAT-10: a summary of one conversation, with a suggested next step. */
+export type SessionReport = {
+  id: number;
+  mode: Conversation["mode"];
+  language: string;
+  turns: number;
+  spoken: number;
+  grammar_errors: number;
+  grammar: { category: string; count: number; example: { span: string; fix: string; explain: string } }[];
+  rules_only_turns: number;
+  phrasings: { text: string; natural: string }[];
+  stretch_words: LearnerWord[];
+  words_met: { surface: string; level: string; gloss?: string }[];
+  mistake_cards: number;
+  simplified_replies: number;
+  pronunciation: { attempts: number; average: number | null; best: number | null };
+  next_step: { kind: "review_mistakes" | "weak_points" | "chat"; text: string };
+};
+
+export const getSessionReport = (conversationId: number) =>
+  apiFetch<SessionReport>(`/api/conversations/${conversationId}/report/`);
 
 /** FR-CHAT-04: report a partner message as wrong or unhelpful. */
 export const reportMessage = (conversationId: number, messageIndex: number, note: string) =>

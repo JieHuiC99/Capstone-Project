@@ -1,5 +1,5 @@
 import * as DocumentPicker from "expo-document-picker";
-import { router, useFocusEffect, type Href } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams, type Href } from "expo-router";
 import { useCallback, useState } from "react";
 import { Platform, Share, StyleSheet, Text, View } from "react-native";
 
@@ -10,6 +10,8 @@ import { errorMessage } from "@/lib/api";
 import { describeNextDue } from "@/lib/reviews";
 import { fonts, palette, type } from "@/theme";
 
+const MISTAKE_TAG = "mistake";
+
 const STATES: { value: NonNullable<CardFilter["state"]>; label: string }[] = [
   { value: "new", label: "New" },
   { value: "learning", label: "Learning" },
@@ -19,7 +21,9 @@ const STATES: { value: NonNullable<CardFilter["state"]>; label: string }[] = [
 
 /** FR-FSRS-09/12: browse, search and filter every card; import an Anki deck or export CSV. */
 export default function CardBrowser() {
-  const [filter, setFilter] = useState<CardFilter>({ page: 1 });
+  // `?tag=mistake` opens the learner's mistake cards (linked from the chat feedback, FR-FSRS-06).
+  const params = useLocalSearchParams<{ tag?: string }>();
+  const [filter, setFilter] = useState<CardFilter>({ page: 1, tag: params.tag || undefined });
   const [query, setQuery] = useState("");
   const [data, setData] = useState<CardPage | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -104,11 +108,28 @@ export default function CardBrowser() {
         ))}
         <Chip label="Suspended" selected={!!filter.suspended} onPress={() => apply({ suspended: true, state: undefined, tag: undefined })} />
         <Chip label="Leeches" tone="sun" selected={filter.tag === "leech"} onPress={() => apply({ tag: "leech", state: undefined, suspended: false })} />
+        <Chip label="My mistakes" icon="construct-outline" tone="turquoise" selected={filter.tag === MISTAKE_TAG} onPress={() => apply({ tag: MISTAKE_TAG, state: undefined, suspended: false })} />
       </View>
-      {data?.tags.filter((t) => t !== "leech").length ? (
+      {filter.tag === MISTAKE_TAG ? (
+        <Card>
+          <Text style={type.bodyStrong}>Cards made from your own mistakes</Text>
+          <Body>
+            When the grammar rules spot an error in a chat or roleplay message, your sentence becomes a "Fix the
+            sentence" card. FSRS schedules it like any other card, so the fix comes back just before you would forget it.
+          </Body>
+          {data?.count ? (
+            <Button
+              title="Practise these now"
+              icon="play"
+              onPress={() => router.push(`/review?custom=tag&tag=${MISTAKE_TAG}` as Href)}
+            />
+          ) : null}
+        </Card>
+      ) : null}
+      {data?.tags.filter((t) => t !== "leech" && t !== MISTAKE_TAG).length ? (
         <View style={styles.chips}>
           {data.tags
-            .filter((t) => t !== "leech")
+            .filter((t) => t !== "leech" && t !== MISTAKE_TAG)
             .map((t) => (
               <Chip key={t} label={t.replace(/^import:/, "Deck: ")} selected={filter.tag === t} onPress={() => apply({ tag: t })} />
             ))}
@@ -124,7 +145,13 @@ export default function CardBrowser() {
             {data.count} card{data.count === 1 ? "" : "s"}
             {data.pages > 1 ? ` · page ${data.page} of ${data.pages}` : ""}
           </Text>
-          {data.cards.length === 0 ? (
+          {data.cards.length === 0 && filter.tag === MISTAKE_TAG ? (
+            <EmptyState
+              title="No mistake cards yet"
+              body="Chat or role-play with Lotl: grammar errors the rules catch become cards here."
+              emotion="happy"
+            />
+          ) : data.cards.length === 0 ? (
             <EmptyState title="No cards match" body="Try another filter, or import a deck below." emotion="confused" />
           ) : (
             data.cards.map((c) => (

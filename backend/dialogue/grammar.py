@@ -416,10 +416,47 @@ def parse_llm_findings(text: str, raw: str) -> list[dict]:
     return out
 
 
-def llm_findings(
-    text: str, prompt: str = GRAMMAR_SYSTEM_PROMPT, code: str = "ja"
-) -> tuple[list[dict], int]:
-    """The model's suggested corrections and the time taken (ms).
+# FR-CHAT-09: the same call also suggests one more natural wording, so the richer feedback
+# costs no extra model request (the hosted free tier is rate-limited, L-65).
+NATURAL_NOTE = (
+    ' Also add the key "natural": the whole sentence as a native speaker would say it, kept '
+    'simple enough for the same beginner, in the same language as the sentence; use "" if '
+    "the sentence is already natural."
+)
+MAX_NATURAL_FACTOR = 3  # a rewording much longer than the learner's sentence is not a rewording
+
+
+def _plain(text: str) -> str:
+    return re.sub(r"[\s。、．，,.!?！？]+", "", text).lower()
+
+
+def parse_natural(text: str, raw: str) -> str:
+    """The model's "natural" rewording, or "" when missing, unchanged or implausible."""
+    try:
+        data = json.loads(raw)
+    except (TypeError, ValueError):
+        return ""
+    natural = data.get("natural") if isinstance(data, dict) else None
+    if not isinstance(natural, str):
+        return ""
+    natural = natural.strip()
+    if not natural or _plain(natural) == _plain(text):
+        return ""
+    if len(natural) > MAX_NATURAL_FACTOR * len(text) + 20:
+        return ""
+    return natural
+
+
+@dataclass
+class LlmCheck:
+    findings: list[dict] = field(default_factory=list)
+    latency_ms: int = 0
+    ok: bool = False  # False when the model could not be reached (rules only)
+    natural: str = ""
+
+
+def llm_findings(text: str, prompt: str = GRAMMAR_SYSTEM_PROMPT, code: str = "ja") -> LlmCheck:
+    """The model's suggested corrections, a more natural wording, and the time taken (ms).
 
     Uses the language's model (FR-CHAT-08): the tuned model when installed, so the base
     model is never loaded beside it."""
@@ -428,17 +465,22 @@ def llm_findings(
         completion = llm.chat(
             code,
             [
-                {"role": "system", "content": prompt},
+                {"role": "system", "content": prompt + NATURAL_NOTE},
                 {"role": "user", "content": text},
             ],
             temperature=0.0,
             json_output=True,
-            max_tokens=200,
+            max_tokens=280,
         )
     except DialogueUnavailable:
         logger.warning("Grammar LLM check skipped: dialogue model unavailable")
-        return [], round((time.perf_counter() - started) * 1000)
-    return parse_llm_findings(text, completion.text), completion.latency_ms
+        return LlmCheck(latency_ms=round((time.perf_counter() - started) * 1000))
+    return LlmCheck(
+        parse_llm_findings(text, completion.text),
+        completion.latency_ms,
+        True,
+        parse_natural(text, completion.text),
+    )
 
 
 def _overlaps(a, b):
@@ -452,10 +494,17 @@ def merge(rules: list[dict], llm: list[dict]) -> list[dict]:
     return rules + kept
 
 
+CHECKED_RULES = "rules"
+CHECKED_RULES_AI = "rules+ai"
+
+
 @dataclass
 class Feedback:
     findings: list[dict] = field(default_factory=list)
     llm_ms: int = 0
+    # FR-CHAT-02: which checks ran, so the app never says "no issues" when only rules ran.
+    checked_by: str = CHECKED_RULES
+    natural: str = ""
 
 
 def check(text: str, *, use_llm: bool = True, pack=None) -> Feedback:
@@ -467,5 +516,10 @@ def check(text: str, *, use_llm: bool = True, pack=None) -> Feedback:
     rules = pack.grammar(text)
     if not use_llm:
         return Feedback(rules, 0)
-    suggestions, llm_ms = llm_findings(text, pack.grammar_llm_prompt(), pack.code)
-    return Feedback(merge(rules, suggestions), llm_ms)
+    result = llm_findings(text, pack.grammar_llm_prompt(), pack.code)
+    if not result.ok:
+        return Feedback(rules, result.latency_ms, CHECKED_RULES)
+    natural = result.natural
+    if natural and pack.reply_problem(natural) is not None:
+        natural = ""  # not in the course language
+    return Feedback(merge(rules, result.findings), result.latency_ms, CHECKED_RULES_AI, natural)

@@ -1,6 +1,6 @@
-import { Stack } from "expo-router";
+import { router, Stack, type Href } from "expo-router";
 import { useEffect, useState } from "react";
-import { Pressable, Text } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
 import { ConversationView } from "@/components/conversation-view";
 import { Button, CenteredLoading, colors, ErrorMessage, Screen } from "@/components/ui";
@@ -50,14 +50,25 @@ export default function ChatScreen() {
       <Stack.Screen
         options={{
           headerRight: () => (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Start a new conversation"
-              onPress={startNew}
-              hitSlop={12}
-            >
-              <Text style={{ color: colors.primary, fontSize: 16, fontFamily: fonts.semibold }}>New</Text>
-            </Pressable>
+            <View style={{ flexDirection: "row", gap: 18, alignItems: "center" }}>
+              {/* FR-CHAT-10: what this conversation showed, and what to do next. */}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="See a summary of this conversation"
+                onPress={() => router.push(`/summary/${conversation.id}` as Href)}
+                hitSlop={12}
+              >
+                <Text style={{ color: colors.primary, fontSize: 16, fontFamily: fonts.semibold }}>Summary</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Start a new conversation"
+                onPress={startNew}
+                hitSlop={12}
+              >
+                <Text style={{ color: colors.primary, fontSize: 16, fontFamily: fonts.semibold }}>New</Text>
+              </Pressable>
+            </View>
           ),
         }}
       />

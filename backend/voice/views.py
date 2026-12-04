@@ -8,7 +8,7 @@ from rest_framework.views import APIView
 from accounts.models import Profile
 from core.languages import levels_of
 from core.mixins import UserScopedQuerysetMixin
-from dialogue.conversation import ConversationFinished
+from dialogue.conversation import ConversationFinished, find_turn, turn_index
 from dialogue.llm import DialogueUnavailable
 from dialogue.models import Conversation
 from dialogue.serializers import ConversationSerializer
@@ -22,7 +22,8 @@ from .serializers import (
     AttemptTimingSerializer,
     PracticeSentenceSerializer,
     PracticeUploadSerializer,
-    UploadSerializer,
+    RepeatUploadSerializer,
+    TurnUploadSerializer,
 )
 
 VOICE_UNAVAILABLE = {
@@ -173,13 +174,28 @@ class ConversationVoiceView(UserScopedQuerysetMixin, generics.GenericAPIView):
         if rejected := too_large(request):
             return rejected
         conversation = self.get_object()
-        data = UploadSerializer(data=request.data)
+        data = TurnUploadSerializer(data=request.data)
         data.is_valid(raise_exception=True)
+        turn_id = data.validated_data["turn_id"]
+        if (saved := find_turn(conversation.transcript, turn_id)) is not None:
+            # A retry after the app timed out: the turn is already saved; no second ASR run.
+            return Response(
+                {
+                    "conversation": ConversationSerializer(conversation).data,
+                    "first_new_index": turn_index(conversation.transcript, saved),
+                    "messages": saved,
+                    "attempt": None,
+                },
+                status=status.HTTP_200_OK,
+            )
         if conversation.completed_at:
             raise ValidationError({"detail": "This conversation has finished."})
         try:
             updated, entries, attempt = services.converse(
-                conversation, data.validated_data["audio"].read(), data.validated_data["device"]
+                conversation,
+                data.validated_data["audio"].read(),
+                data.validated_data["device"],
+                turn_id=turn_id,
             )
         except AudioError as exc:
             return audio_error(exc)
@@ -192,9 +208,53 @@ class ConversationVoiceView(UserScopedQuerysetMixin, generics.GenericAPIView):
         return Response(
             {
                 "conversation": ConversationSerializer(updated).data,
-                "first_new_index": len(updated.transcript) - len(entries),
+                "first_new_index": turn_index(updated.transcript, entries),
                 "messages": entries,
                 "attempt": AttemptSerializer(attempt).data,
+            },
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class ConversationRepeatView(UserScopedQuerysetMixin, generics.GenericAPIView):
+    """POST a recording of the learner saying a sentence of their conversation again.
+
+    FR-VOICE-08: "Say it again" under a spoken turn. The sentence must be one of the learner's
+    own messages, its corrected form or its more natural wording; the score and highlighted
+    words are the same as in speaking practice.
+    """
+
+    queryset = Conversation.objects.select_related("user")
+
+    def post(self, request, pk):
+        if off := feature_off(settings.VOICE_ASR_ENABLED):
+            return off
+        if rejected := too_large(request):
+            return rejected
+        conversation = self.get_object()
+        data = RepeatUploadSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        text = data.validated_data["text"]
+        if text not in services.repeat_targets(conversation):
+            raise ValidationError({"text": "Choose a sentence from this conversation."})
+        try:
+            attempt, result = services.repeat(
+                conversation, text, data.validated_data["audio"].read(),
+                data.validated_data["device"],
+            )  # fmt: skip
+        except AudioError as exc:
+            return audio_error(exc)
+        except VoiceUnavailable:
+            return Response(VOICE_UNAVAILABLE, status=503)
+        return Response(
+            {
+                "attempt": AttemptSerializer(attempt).data,
+                "reference": text,
+                "transcript": attempt.transcript,
+                "score": result.score,
+                "cer": round(result.cer, 4),
+                "words": result.words,
+                "extra": result.extra,
             },
             status=status.HTTP_201_CREATED,
         )

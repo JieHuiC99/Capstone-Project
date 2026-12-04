@@ -135,3 +135,36 @@ def annotate_tokens(tokens: list[dict], result: LevelResult | None) -> list[dict
                 token["gloss"] = item["gloss"]
         out.append(token)
     return out
+
+
+MAX_LEARNER_WORDS = 4
+
+
+def learner_words(text: str, level: str | None, pack) -> list[dict]:
+    """Listed words the learner used, with their level (FR-CHAT-09 vocabulary feedback).
+
+    Words above the learner's level come first, marked ``stretch``: they are praised, never
+    penalised (the learner may use any word). Unlisted words, names and numbers are skipped.
+    """
+    if not settings.LEVEL_CHECK:
+        return []
+    cur = curriculum.get(pack.code)
+    analysis = curriculum.analyse(pack.code, text)
+    if cur is None or analysis is None:
+        return []
+    level = course_level(pack, level)
+    seen, out = set(), []
+    for unit in analysis.words:
+        listed = [cur.level_of_key[k] for k in unit.keys if k in cur.level_of_key]
+        if not listed or unit.surface in seen:
+            continue
+        seen.add(unit.surface)
+        lowest = min(listed, key=cur.rank)
+        item = {"surface": unit.surface, "level": lowest, "label": cur.label(lowest)}
+        if level and cur.above(lowest, level):
+            item["stretch"] = True
+        if gloss := next((cur.gloss[k] for k in unit.keys if k in cur.gloss), ""):
+            item["gloss"] = gloss
+        out.append(item)
+    out.sort(key=lambda i: not i.get("stretch"))
+    return out[:MAX_LEARNER_WORDS]

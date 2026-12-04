@@ -35,7 +35,8 @@ export type PracticeResult = {
   extra: string;
 };
 
-export type VoiceTurnResult = TurnResult & { attempt: Attempt };
+/** `attempt` is null when a retry returned a turn that was already saved. */
+export type VoiceTurnResult = TurnResult & { attempt: Attempt | null };
 
 /** Device details stored with each attempt, so latency can be reported per phone (NFR-PERF-01). */
 export function deviceInfo(): Record<string, string | number> {
@@ -113,10 +114,20 @@ export const listen = (sentenceId: number, answer: string) =>
   });
 
 /** FR-VOICE-01/02: send a spoken message to a chat or roleplay. */
-export const speakTurn = async (conversationId: number, uri: string) =>
+export const speakTurn = async (conversationId: number, uri: string, turnId?: string) =>
   apiFetch<VoiceTurnResult>(`/api/conversations/${conversationId}/voice/`, {
     method: "POST",
-    body: await recordingForm(uri),
+    body: await recordingForm(uri, turnId ? { turn_id: turnId } : {}),
+    timeoutMs: VOICE_TIMEOUT_MS,
+  });
+
+export type RepeatResult = Omit<PracticeResult, "sentence"> & { reference: string };
+
+/** FR-VOICE-08: score the learner saying a sentence of their conversation again. */
+export const repeatTurn = async (conversationId: number, text: string, uri: string) =>
+  apiFetch<RepeatResult>(`/api/conversations/${conversationId}/repeat/`, {
+    method: "POST",
+    body: await recordingForm(uri, { text }),
     timeoutMs: VOICE_TIMEOUT_MS,
   });
 

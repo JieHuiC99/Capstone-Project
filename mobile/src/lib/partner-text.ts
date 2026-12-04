@@ -32,3 +32,13 @@ const CHAT_PLACEHOLDERS: Record<LanguageCode, string> = {
 /** The free-chat reply box's prompt, with an example sentence. */
 export const chatPlaceholder = (language: LanguageCode | undefined) =>
   CHAT_PLACEHOLDERS[language ?? "ja"] ?? CHAT_PLACEHOLDERS.ja;
+
+const PRAISE: Record<LanguageCode, string> = {
+  ja: "よくできました！",
+  ko: "잘했어요!",
+  zh: "做得好！",
+  en: "Well done!",
+};
+
+/** A short "well done" in the language being practised (end of a role-play). */
+export const praise = (language: string | undefined) => PRAISE[(language ?? "ja") as LanguageCode] ?? PRAISE.ja;

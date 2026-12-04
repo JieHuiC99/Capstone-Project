@@ -3,6 +3,7 @@ from django.urls import path
 from .views import (
     AttemptAudioView,
     AttemptView,
+    ConversationRepeatView,
     ConversationVoiceView,
     ListeningView,
     PracticeView,
@@ -22,6 +23,11 @@ urlpatterns = [
     path("voice/attempts/<int:pk>/audio/", AttemptAudioView.as_view(), name="voice-attempt-audio"),
     path(
         "conversations/<int:pk>/voice/", ConversationVoiceView.as_view(), name="conversation-voice"
+    ),
+    path(
+        "conversations/<int:pk>/repeat/",
+        ConversationRepeatView.as_view(),
+        name="conversation-repeat",
     ),
     path("me/voice-data/", VoiceDataView.as_view(), name="me-voice-data"),
 ]

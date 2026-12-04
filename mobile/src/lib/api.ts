@@ -26,6 +26,12 @@ type ApiRequestInit = Omit<RequestInit, "headers" | "signal"> & {
 };
 
 const TIMEOUT_MS = 10_000;
+const TIMEOUT_MESSAGE = "The server took too long to answer. Please try again.";
+
+/** Whether a call gave up waiting; the server may still have finished the request. */
+export function isTimeout(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 0 && error.message === TIMEOUT_MESSAGE;
+}
 
 /**
  * Call the Django API with the signed-in user's Supabase access token.
@@ -56,7 +62,7 @@ export async function apiFetch<T>(path: string, options: ApiRequestInit = {}): P
     // Visible in the Expo terminal; never includes the token.
     console.warn(`[api] ${init.method ?? "GET"} ${path} failed:`, e instanceof Error ? e.message : e);
     if (controller.signal.aborted) {
-      throw new ApiError(0, "The server took too long to answer. Please try again.");
+      throw new ApiError(0, TIMEOUT_MESSAGE);
     }
     throw new ApiError(
       0,

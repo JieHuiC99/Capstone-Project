@@ -98,13 +98,62 @@ def listen(profile: Profile, sentence: PracticeSentence, answer: str):
     return attempt, result
 
 
+def repeat_targets(conversation: Conversation) -> set[str]:
+    """Sentences a learner may say again in a conversation (FR-VOICE-08): their own messages,
+    each one with its grammar fixes applied, and the more natural wordings."""
+    from learning.mistakes import corrected
+
+    targets = set()
+    for entry in conversation.transcript:
+        if entry.get("role") != "user" or entry.get("deleted"):
+            continue
+        text = entry.get("text", "")
+        targets.add(text)
+        if entry.get("natural"):
+            targets.add(entry["natural"])
+        fixed = text
+        errors = [f for f in entry.get("feedback", []) if f.get("severity") == "error"]
+        for finding in sorted(errors, key=lambda f: f["start"], reverse=True):
+            if fixed[finding["start"] : finding["end"]] == finding["span"]:
+                fixed = corrected(fixed, finding)
+        targets.add(fixed)
+    return {t for t in targets if t.strip()}
+
+
+def repeat(conversation: Conversation, text: str, data: bytes, device: dict):
+    """Score the learner saying a sentence from their conversation again (FR-VOICE-08).
+
+    The same kana/jamo/pinyin comparison as speaking practice (L-18: it scores what was heard,
+    not the sound itself). Missed words become cards, as in practice (FR-FSRS-06).
+    """
+    started = time.perf_counter()
+    pack = languages.get(conversation.language or languages.DEFAULT)
+    transcript, timings = _recognise(data, engines.asr_language_of(conversation.language))
+    result = pack.feedback(text, transcript)
+    record_missed_words(conversation.user, result.words, "speaking")
+    attempt = VoiceAttempt.objects.create(
+        user=conversation.user,
+        kind=VoiceAttempt.Kind.REPEAT,
+        conversation=conversation,
+        reference_text=text,
+        transcript=transcript,
+        cer=round(result.cer, 4),
+        score=result.score,
+        server_ms=round((time.perf_counter() - started) * 1000),
+        model_versions=_models_used(),
+        device=device,
+        **timings,
+    )
+    return attempt, result
+
+
 def save_reply_audio(wav: bytes) -> str:
     name = f"{uuid.uuid4().hex}.wav"
     (media_root() / name).write_bytes(wav)
     return name
 
 
-def converse(conversation: Conversation, data: bytes, device: dict):
+def converse(conversation: Conversation, data: bytes, device: dict, turn_id: str = ""):
     """A spoken conversation turn: ASR -> chat or roleplay turn -> TTS (FR-VOICE-01/02).
 
     Raises AudioError, VoiceUnavailable or DialogueUnavailable before the turn is
@@ -117,7 +166,7 @@ def converse(conversation: Conversation, data: bytes, device: dict):
     transcript, timings = _recognise(data, engines.asr_language_of(conversation.language))
 
     turn_started = time.perf_counter()
-    updated, entries = take_turn(conversation, transcript, via="voice")
+    updated, entries = take_turn(conversation, transcript, via="voice", turn_id=turn_id)
     dialogue_ms = round((time.perf_counter() - turn_started) * 1000)
 
     reply_text = entries[-1]["text"]

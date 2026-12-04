@@ -26,6 +26,7 @@ class ConversationSerializer(serializers.ModelSerializer):
             "state",
             "completed_at",
             "transcript",
+            "language",
             "created_at",
             "updated_at",
         ]
@@ -52,6 +53,8 @@ class ConversationCreateSerializer(serializers.Serializer):
 
 class MessageInputSerializer(serializers.Serializer):
     text = serializers.CharField(max_length=MAX_MESSAGE_CHARS, trim_whitespace=True)
+    # The app's id for this send; a retry with the same id returns the saved turn.
+    turn_id = serializers.CharField(max_length=64, required=False, allow_blank=True, default="")
 
 
 class ReportInputSerializer(serializers.Serializer):

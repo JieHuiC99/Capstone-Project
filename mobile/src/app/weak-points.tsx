@@ -1,10 +1,10 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { useFocusEffect } from "expo-router";
+import { router, useFocusEffect, type Href } from "expo-router";
 import { useCallback, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { AnimatedBar, FadeUp } from "@/components/motion";
-import { Body, Card, CenteredLoading, EmptyState, ErrorMessage, Eyebrow, Screen } from "@/components/ui";
+import { Body, Button, Card, CenteredLoading, EmptyState, ErrorMessage, Eyebrow, Screen } from "@/components/ui";
 import { apiFetch, errorMessage } from "@/lib/api";
 import { fonts, palette, type } from "@/theme";
 
@@ -55,6 +55,16 @@ export default function WeakPointsScreen() {
           flashcard, so it comes back in Review until you get it right.
         </Body>
       </FadeUp>
+
+      {data.grammar.length ? (
+        <FadeUp index={1}>
+          <Button
+            title="Practise my mistake cards"
+            icon="play"
+            onPress={() => router.push("/review?custom=tag&tag=mistake" as Href)}
+          />
+        </FadeUp>
+      ) : null}
 
       {empty ? (
         <EmptyState

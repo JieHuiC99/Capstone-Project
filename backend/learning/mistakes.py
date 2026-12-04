@@ -25,6 +25,7 @@ from .vocab import add_word, card_for_item
 MAX_GRAMMAR_CARDS_PER_DAY = 5
 MAX_WORDS_PER_ATTEMPT = 3
 SOURCE = "Learner's own mistake (FR-FSRS-06)"
+TAG = "mistake"  # lets Browse and Custom study show only these cards
 LICENCE = "n/a (learner's own sentence)"
 
 
@@ -83,6 +84,9 @@ def record_grammar_mistakes(profile: Profile, text: str, findings: list[dict]) -
             item = Item.objects.get(added_by=profile, kind=Item.Kind.GRAMMAR, key=key)
         card, was_created = card_for_item(profile, item)
         if was_created:
+            if TAG not in (card.tags or []):
+                card.tags = [*(card.tags or []), TAG]
+                card.save(update_fields=["tags"])
             created.append(card)
     return created
 

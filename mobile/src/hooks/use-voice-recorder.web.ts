@@ -42,10 +42,21 @@ function describe(error: unknown): string {
 }
 
 async function openMicrophone(): Promise<Session> {
-  const stream = await navigator.mediaDevices.getUserMedia({
-    audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
-  });
+  // Created inside the tap, before the permission prompt: a context made after an await can
+  // start "suspended" (browser autoplay rules) and would then record only silence.
   const context = new AudioContext();
+  const resumed = context.state === "suspended" ? context.resume() : Promise.resolve();
+  let stream: MediaStream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
+    });
+    await resumed;
+  } catch (e) {
+    void context.close();
+    throw e;
+  }
+  if (context.state === "suspended") await context.resume().catch(() => undefined);
   const url = URL.createObjectURL(new Blob([CAPTURE_WORKLET], { type: "text/javascript" }));
   try {
     await context.audioWorklet.addModule(url);

@@ -1,4 +1,4 @@
-import { router, Stack, useLocalSearchParams } from "expo-router";
+import { router, Stack, useLocalSearchParams, type Href } from "expo-router";
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -8,6 +8,7 @@ import { fonts } from "@/theme";
 import { errorMessage } from "@/lib/api";
 import { getConversation, type Conversation, type PartnerMessage } from "@/lib/chat";
 import { cafeProgress, glAvailable, isCafeScenario } from "@/world/cafe-state";
+import { praise } from "@/lib/partner-text";
 import { CafeWorld } from "@/world/cafe/cafe-world";
 
 /** One roleplay session, driven by the scenario's state machine (FR-RP-01, FR-RP-02). */
@@ -60,13 +61,17 @@ export default function RoleplayScreen() {
       footer={
         finished ? (
           <View style={styles.done}>
-            <Text style={styles.doneTitle}>よくできました! Scenario complete.</Text>
+            <Text style={styles.doneTitle}>{praise(conversation.language)} Scenario complete.</Text>
             <Text style={styles.hintText}>
               {added.length
                 ? `${added.length} new flashcard${added.length === 1 ? "" : "s"} added.`
                 : "Its vocabulary is already in your flashcards."}
             </Text>
-            <Button title="Review flashcards" onPress={() => router.navigate("/review")} />
+            <Button
+              title="See my summary"
+              onPress={() => router.push(`/summary/${conversation.id}` as Href)}
+            />
+            <Button title="Review flashcards" variant="secondary" onPress={() => router.navigate("/review")} />
             <Button title="Back to scenarios" variant="secondary" onPress={() => router.back()} />
           </View>
         ) : undefined

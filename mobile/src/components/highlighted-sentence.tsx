@@ -4,7 +4,15 @@ import type { WordFeedback } from "@/lib/voice";
 import { palette } from "@/theme";
 
 /** Each word in red if it differed, with its reading and the mismatched kana marked (FR-VOICE-04/05). */
-export function HighlightedSentence({ words, furigana }: { words: WordFeedback[]; furigana: boolean }) {
+export function HighlightedSentence({
+  words,
+  furigana,
+  size = 26,
+}: {
+  words: WordFeedback[];
+  furigana: boolean;
+  size?: number;
+}) {
   return (
     <View style={styles.words}>
       {words.map((word, i) => (
@@ -16,7 +24,7 @@ export function HighlightedSentence({ words, furigana }: { words: WordFeedback[]
               </Text>
             ))}
           </Text>
-          <Text style={[styles.sentence, !word.ok && styles.wrong]}>{word.surface}</Text>
+          <Text style={[styles.sentence, { fontSize: size }, !word.ok && styles.wrong]}>{word.surface}</Text>
         </View>
       ))}
     </View>
