@@ -1,5 +1,13 @@
-import { useRef } from "react";
-import { Animated, StyleSheet, View, type GestureResponderEvent, type LayoutChangeEvent } from "react-native";
+import { useEffect, useRef, type ComponentRef } from "react";
+import {
+  Animated,
+  Platform,
+  StyleSheet,
+  View,
+  type GestureResponderEvent,
+  type LayoutChangeEvent,
+  type ViewStyle,
+} from "react-native";
 
 import { LOOK_SENSITIVITY, type CafeInput } from "./input";
 
@@ -30,12 +38,46 @@ type Finger = {
 type Props = {
   input: CafeInput;
   onTap: (x: number, y: number, width: number, height: number) => void;
+  /** Web: the mouse moved to (x, y) in this layer, or left it (null). */
+  onPointer?: (point: { x: number; y: number } | null) => void;
+  /** Web: a pointer cursor over things that can be clicked. */
+  cursor?: "pointer" | "grab";
 };
 
 type TouchLike = { identifier: number | string; pageX: number; pageY: number; locationX: number; locationY: number };
 
-export function TouchControls({ input, onTap }: Props) {
+export function TouchControls({ input, onTap, onPointer, cursor = "grab" }: Props) {
   const fingers = useRef(new Map<string, Finger>());
+  const layer = useRef<ComponentRef<typeof View>>(null);
+  const pointerCallback = useRef(onPointer);
+  pointerCallback.current = onPointer;
+
+  // Web: follow the mouse (not touches) so the scene can light up what is under it.
+  useEffect(() => {
+    if (Platform.OS !== "web") return;
+    const el = layer.current as unknown as HTMLElement | null;
+    if (!el?.addEventListener) return;
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const r = el.getBoundingClientRect();
+      const x = e.clientX - r.left;
+      const y = e.clientY - r.top;
+      const dragging = fingers.current.size > 0;
+      input.hover = dragging ? null : { x: (x / r.width) * 2 - 1, y: -((y / r.height) * 2 - 1) };
+      pointerCallback.current?.(dragging ? null : { x, y });
+    };
+    const leave = () => {
+      input.hover = null;
+      pointerCallback.current?.(null);
+    };
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerleave", leave);
+    return () => {
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerleave", leave);
+      leave();
+    };
+  }, [input]);
   const size = useRef({ width: 1, height: 1 });
   const knob = useRef(new Animated.ValueXY({ x: 0, y: 0 })).current;
 
@@ -140,7 +182,8 @@ export function TouchControls({ input, onTap }: Props) {
 
   return (
     <View
-      style={StyleSheet.absoluteFill}
+      ref={layer}
+      style={[StyleSheet.absoluteFill, Platform.OS === "web" && ({ cursor } as unknown as ViewStyle)]}
       onLayout={onLayout}
       onStartShouldSetResponder={() => true}
       onMoveShouldSetResponder={() => true}

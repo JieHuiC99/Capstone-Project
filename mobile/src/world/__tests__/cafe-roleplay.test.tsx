@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { router } from "expo-router";
 
 import RoleplayScreen from "@/app/roleplay/[id]";
 import { getConversation, type Conversation } from "@/lib/chat";
@@ -8,11 +9,23 @@ import { cafeProgress, cafeWords, glAvailable, isCafeScenario } from "@/world/ca
 const mockCanvas = jest.fn();
 const mockFeatures = { speech_input: false };
 let mockNear: string | null = null;
+const mockWindow = { width: 400, height: 800, scale: 2, fontScale: 1 };
+jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
+  __esModule: true,
+  default: () => mockWindow,
+}));
+const mockScreenOptions: Record<string, unknown>[] = [];
 let mockOnTake: ((take: { uri: string; stoppedAt: number }) => Promise<void>) | null = null;
 
 jest.mock("expo-router", () => ({
   router: { navigate: jest.fn(), back: jest.fn() },
   useLocalSearchParams: () => ({ id: "7" }),
+  Stack: {
+    Screen: ({ options }: { options: Record<string, unknown> }) => {
+      mockScreenOptions.push(options);
+      return null;
+    },
+  },
 }));
 jest.mock("@/lib/api", () => ({ errorMessage: (e: Error) => e.message }));
 jest.mock("@/lib/chat", () => ({ getConversation: jest.fn() }));
@@ -28,6 +41,7 @@ jest.mock("@react-three/fiber", () => {
       mockCanvas();
       return <View testID="cafe-canvas">{children}</View>;
     },
+    useThree: () => ({ camera: { fov: 70, updateProjectionMatrix: jest.fn() }, size: { width: 800, height: 400 } }),
   };
 });
 jest.mock("@/world/cafe/cafe-scene", () => ({
@@ -91,17 +105,43 @@ describe("FR-RP-01 café roleplay as a first-person 3D café", () => {
     mockCanvas.mockImplementation(() => undefined);
     mockFeatures.speech_input = false;
     mockNear = null;
+    mockScreenOptions.length = 0;
+    Object.assign(mockWindow, { width: 400, height: 800 });
     (glAvailable as jest.Mock).mockReturnValue(true);
     jest.spyOn(console, "warn").mockImplementation(() => undefined);
     jest.spyOn(console, "error").mockImplementation(() => undefined);
     jest.spyOn(console, "log").mockImplementation(() => undefined);
   });
+  afterEach(() => jest.restoreAllMocks());
 
   test.each(["cafe-order", "zh-cafe-order"])("%s opens the 3D café, not the chat", async (slug) => {
     await open(slug);
     expect(await screen.findByTestId("cafe-world")).toBeTruthy();
     expect(screen.getByTestId("cafe-canvas")).toBeTruthy();
     expect(screen.queryByText("conversation")).toBeNull();
+  });
+
+  test("the café turns the phone to landscape without a header, and has its own back button", async () => {
+    await open();
+    await screen.findByTestId("cafe-world");
+    expect(mockScreenOptions.at(-1)).toEqual({ orientation: "landscape", headerShown: false });
+    await fireEvent.press(screen.getByLabelText("Leave the café"));
+    expect(router.back).toHaveBeenCalled();
+  });
+
+  test("the 2D fallback goes back to portrait with the header", async () => {
+    (glAvailable as jest.Mock).mockReturnValue(false);
+    await open();
+    await screen.findByText("conversation");
+    expect(mockScreenOptions.at(-1)).toEqual({ orientation: "portrait", headerShown: true });
+  });
+
+  test("in landscape the conversation opens as a panel down the right side", async () => {
+    Object.assign(mockWindow, { width: 844, height: 390 });
+    mockNear = "barista";
+    await open();
+    await fireEvent.press(await screen.findByText("Talk to the barista"));
+    expect(screen.getByTestId("barista-sheet")).toHaveStyle({ width: "55%", top: 0 });
   });
 
   test("other scenarios keep the 2D screen", async () => {

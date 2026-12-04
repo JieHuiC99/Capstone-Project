@@ -42,7 +42,20 @@ export type CafeWordKey =
   | "bin"
   | "fridge"
   | "lamp"
-  | "water";
+  | "water"
+  | "spoon"
+  | "plate"
+  | "sugar"
+  | "milk"
+  | "bread"
+  | "flower"
+  | "picture"
+  | "laptop"
+  | "money"
+  | "register"
+  | "fan"
+  | "pillow"
+  | "microwave";
 
 type CafeWords = Record<CafeWordKey, WorldObject>;
 
@@ -66,6 +79,19 @@ const ROWS: Record<CafeWordKey, Row> = {
   fridge: { meaning: "fridge", ja: ["冷蔵庫", "れいぞうこ"], zh: ["冰箱", "bīngxiāng"], ko: ["냉장고", "naengjanggo"], en: ["fridge", "peti sejuk"] },
   lamp: { meaning: "light", ja: ["電気", "でんき"], zh: ["灯", "dēng"], ko: ["전등", "jeondeung"], en: ["lamp", "lampu"] },
   water: { meaning: "water", ja: ["水", "みず"], zh: ["水", "shuǐ"], ko: ["물", "mul"], en: ["water", "air"] },
+  spoon: { meaning: "spoon", ja: ["スプーン", "スプーン"], zh: ["勺子", "sháozi"], ko: ["숟가락", "sutgarak"], en: ["spoon", "sudu"] },
+  plate: { meaning: "plate", ja: ["お皿", "おさら"], zh: ["盘子", "pánzi"], ko: ["접시", "jeopsi"], en: ["plate", "pinggan"] },
+  sugar: { meaning: "sugar", ja: ["砂糖", "さとう"], zh: ["糖", "táng"], ko: ["설탕", "seoltang"], en: ["sugar", "gula"] },
+  milk: { meaning: "milk", ja: ["牛乳", "ぎゅうにゅう"], zh: ["牛奶", "niúnǎi"], ko: ["우유", "uyu"], en: ["milk", "susu"] },
+  bread: { meaning: "bread", ja: ["パン", "パン"], zh: ["面包", "miànbāo"], ko: ["빵", "ppang"], en: ["bread", "roti"] },
+  flower: { meaning: "flower", ja: ["花", "はな"], zh: ["花", "huā"], ko: ["꽃", "kkot"], en: ["flower", "bunga"] },
+  picture: { meaning: "picture", ja: ["絵", "え"], zh: ["画", "huà"], ko: ["그림", "geurim"], en: ["picture", "gambar"] },
+  laptop: { meaning: "laptop", ja: ["パソコン", "パソコン"], zh: ["电脑", "diànnǎo"], ko: ["노트북", "noteubuk"], en: ["laptop", "komputer riba"] },
+  money: { meaning: "money", ja: ["お金", "おかね"], zh: ["钱", "qián"], ko: ["돈", "don"], en: ["money", "wang"] },
+  register: { meaning: "till (checkout)", ja: ["レジ", "レジ"], zh: ["收银台", "shōuyíntái"], ko: ["계산대", "gyesandae"], en: ["till", "kaunter bayaran"] },
+  fan: { meaning: "ceiling fan", ja: ["シーリングファン", "シーリングファン"], zh: ["吊扇", "diàoshàn"], ko: ["천장 선풍기", "cheonjang seonpunggi"], en: ["ceiling fan", "kipas siling"] },
+  pillow: { meaning: "cushion", ja: ["クッション", "クッション"], zh: ["靠垫", "kàodiàn"], ko: ["쿠션", "kusyeon"], en: ["cushion", "kusyen"] },
+  microwave: { meaning: "microwave", ja: ["電子レンジ", "でんしレンジ"], zh: ["微波炉", "wēibōlú"], ko: ["전자레인지", "jeonjareinji"], en: ["microwave", "ketuhar gelombang mikro"] },
 };
 
 export type CafeLanguage = "ja" | "zh" | "ko" | "en";

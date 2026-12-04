@@ -10,10 +10,21 @@ export type CafeInput = {
   keys: { x: number; y: number }; // keyboard (web)
   look: { yaw: number; pitch: number }; // radians accumulated since the last frame
   paused: boolean; // a conversation sheet is open: no walking
+  /** Web: where the mouse is over the 3D view, in -1..1 view coordinates; null when it is off it. */
+  hover: { x: number; y: number } | null;
+  /** Touch screens: a just-tapped object to flash, set by the HUD and cleared by the scene. */
+  flash: { x: number; y: number } | null;
 };
 
 export function createInput(): CafeInput {
-  return { stick: { x: 0, y: 0 }, keys: { x: 0, y: 0 }, look: { yaw: 0, pitch: 0 }, paused: false };
+  return {
+    stick: { x: 0, y: 0 },
+    keys: { x: 0, y: 0 },
+    look: { yaw: 0, pitch: 0 },
+    paused: false,
+    hover: null,
+    flash: null,
+  };
 }
 
 /** Radians of turn per pixel dragged. */

@@ -1,7 +1,18 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Canvas } from "@react-three/fiber";
-import { Component, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Canvas, useThree } from "@react-three/fiber";
+import {
+  Component,
+  forwardRef,
+  Suspense,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import type { PerspectiveCamera } from "three";
 import { useReducedMotion } from "react-native-reanimated";
 
 import { colors } from "@/components/ui";
@@ -9,7 +20,7 @@ import { fonts } from "@/theme";
 
 import { cafeLanguage, cafeWords, type WorldObject } from "../cafe-state";
 import { CafeScene, type Pick } from "./cafe-scene";
-import { DrillSheet, sheetStyle } from "./drill-sheet";
+import { DrillSheet, panelStyle, sheetStyle } from "./drill-sheet";
 import { DRILLS, NPC_NAMES } from "./drills";
 import { createInput, useKeyboardWalk } from "./input";
 import { SPAWN, type NpcId, type Point } from "./layout";
@@ -41,7 +52,43 @@ type Props = {
   /** The roleplay conversation, shown in a sheet while talking to the barista. */
   conversation: ReactNode;
   onError: (error: unknown) => void;
+  /** The back button: leave the café (the screen has no header in landscape). */
+  onLeave?: () => void;
 };
+
+/** Touch screens have no hover: tapped things flash and nearby ones pulse instead. */
+const TOUCH = Platform.OS !== "web";
+
+/**
+ * Keeps about a 90° view across, whatever the screen's shape: a wide landscape phone needs a
+ * smaller vertical angle, a tall portrait window a bigger one (clamped so it never fish-eyes).
+ */
+function FieldOfView() {
+  const { camera, size } = useThree();
+  useEffect(() => {
+    const aspect = size.width / Math.max(1, size.height);
+    const vertical = (2 * Math.atan(Math.tan(Math.PI / 4) / aspect) * 180) / Math.PI;
+    const cam = camera as PerspectiveCamera;
+    cam.fov = Math.max(50, Math.min(80, vertical));
+    cam.updateProjectionMatrix();
+  }, [camera, size.width, size.height]);
+  return null;
+}
+
+type TipHandle = { move: (point: { x: number; y: number } | null) => void };
+
+/** The little label that follows the mouse over something clickable (web). */
+const HoverTip = forwardRef<TipHandle, { text: string | null }>(function HoverTip({ text }, ref) {
+  const [point, setPoint] = useState<{ x: number; y: number } | null>(null);
+  useImperativeHandle(ref, () => ({ move: setPoint }), []);
+  if (!text || !point) return null;
+  return (
+    <View style={[styles.tip, { left: point.x + 16, top: point.y + 12 }]} pointerEvents="none" testID="cafe-hover-tip">
+      <Ionicons name="sparkles" size={13} color={colors.primary} />
+      <Text style={styles.tipText}>{text}</Text>
+    </View>
+  );
+});
 
 const HELP =
   Platform.OS === "web"
@@ -53,7 +100,11 @@ const HELP =
  * word in the learner's language, talk to the barista to play the ordering roleplay, and to
  * the customers and Lotl for short speaking drills.
  */
-export function CafeWorld({ slug, partnerTurns, completed, conversation, onError }: Props) {
+export function CafeWorld({ slug, partnerTurns, completed, conversation, onError, onLeave }: Props) {
+  const dims = useWindowDimensions();
+  const landscape = dims.width > dims.height;
+  const tip = useRef<TipHandle>(null);
+  const [hovered, setHovered] = useState<Pick>(null);
   const reduceMotion = Boolean(useReducedMotion());
   const input = useRef(createInput()).current;
   const player = useRef<Point>({ x: SPAWN.x, z: SPAWN.z });
@@ -101,16 +152,25 @@ export function CafeWorld({ slug, partnerTurns, completed, conversation, onError
       if ("word" in hit) {
         setWord(words[hit.word]);
         setHelp(false);
+        input.flash = { x: (x / width) * 2 - 1, y: -((y / height) * 2 - 1) };
       } else if (hit.npc === near) {
         setTalking(hit.npc);
       } else {
         setNotice(`Walk closer to talk to ${NPC_NAMES[hit.npc]}.`);
       }
     },
-    [words, near],
+    [words, near, input],
   );
 
   const close = () => setTalking(null);
+  const onPointer = useCallback((point: { x: number; y: number } | null) => tip.current?.move(point), []);
+  const tipText = !hovered
+    ? null
+    : "word" in hovered
+      ? "Click to see the word"
+      : hovered.npc === near
+        ? `Click to talk to ${NPC_NAMES[hovered.npc]}`
+        : `Walk closer to talk to ${NPC_NAMES[hovered.npc]}`;
 
   return (
     <View style={styles.root} testID="cafe-world">
@@ -121,9 +181,13 @@ export function CafeWorld({ slug, partnerTurns, completed, conversation, onError
           dpr={[1, 1.5]}
           camera={{ fov: 70, near: 0.05, far: 40 }}
         >
+          <FieldOfView />
           <Player input={input} staticView={reduceMotion} position={player} onNearNpc={setNear} />
           <Suspense fallback={null}>
             <CafeScene
+              input={input}
+              touch={TOUCH}
+              onHover={setHovered}
               partnerTurns={partnerTurns}
               completed={completed}
               staticScene={reduceMotion}
@@ -135,7 +199,15 @@ export function CafeWorld({ slug, partnerTurns, completed, conversation, onError
         </Canvas>
       </SceneBoundary>
 
-      {talking === null ? <TouchControls input={input} onTap={onTap} /> : null}
+      {talking === null ? (
+        <TouchControls
+          input={input}
+          onTap={onTap}
+          onPointer={onPointer}
+          cursor={hovered && ("word" in hovered || hovered.npc === near) ? "pointer" : "grab"}
+        />
+      ) : null}
+      {talking === null ? <HoverTip ref={tip} text={tipText} /> : null}
 
       {!loaded ? (
         <View style={styles.loading} pointerEvents="none">
@@ -143,8 +215,21 @@ export function CafeWorld({ slug, partnerTurns, completed, conversation, onError
         </View>
       ) : null}
 
+      {talking === null && onLeave ? (
+        <Pressable
+          style={styles.back}
+          onPress={onLeave}
+          accessibilityRole="button"
+          accessibilityLabel="Leave the café"
+          hitSlop={8}
+          testID="cafe-back"
+        >
+          <Ionicons name="chevron-back" size={22} color={colors.text} />
+        </Pressable>
+      ) : null}
+
       {talking === null ? (
-        <View style={styles.top} pointerEvents="box-none">
+        <View style={[styles.top, onLeave && styles.topBesideBack]} pointerEvents="box-none">
           {word ? (
             <Pressable
               style={styles.word}
@@ -183,7 +268,7 @@ export function CafeWorld({ slug, partnerTurns, completed, conversation, onError
       ) : null}
 
       {talking === "barista" ? (
-        <View style={[sheetStyle, styles.conversation]} testID="barista-sheet">
+        <View style={landscape ? panelStyle : [sheetStyle, styles.conversation]} testID="barista-sheet">
           <View style={styles.sheetHead}>
             <Text style={styles.sheetTitle}>Ordering at the counter</Text>
             <Pressable onPress={close} accessibilityRole="button" accessibilityLabel="Close" hitSlop={12}>
@@ -193,7 +278,13 @@ export function CafeWorld({ slug, partnerTurns, completed, conversation, onError
           <View style={styles.flex}>{conversation}</View>
         </View>
       ) : talking ? (
-        <DrillSheet npc={talking} drill={DRILLS[language][talking]} language={language} onClose={close} />
+        <DrillSheet
+          npc={talking}
+          drill={DRILLS[language][talking]}
+          language={language}
+          onClose={close}
+          landscape={landscape}
+        />
       ) : null}
     </View>
   );
@@ -215,6 +306,29 @@ const styles = StyleSheet.create({
   },
   loadingText: { fontFamily: fonts.bold, fontSize: 16, color: colors.text },
   top: { position: "absolute", top: 12, left: 12, right: 12, alignItems: "center" },
+  topBesideBack: { left: 64, right: 64 },
+  back: {
+    position: "absolute",
+    top: 12,
+    left: 12,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(255,255,255,0.88)",
+  },
+  tip: {
+    position: "absolute",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: "rgba(255,255,255,0.95)",
+    borderRadius: 10,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  tipText: { fontSize: 12, fontFamily: fonts.bold, color: colors.text },
   chip: {
     fontSize: 13,
     fontFamily: fonts.bold,

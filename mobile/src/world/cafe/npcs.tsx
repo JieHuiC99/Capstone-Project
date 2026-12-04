@@ -6,6 +6,7 @@ import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js"
 import { LotlModel } from "../lotl-model";
 import { NPCS, type Npc, type NpcId, type Point } from "./layout";
 import { MODELS, modelSource, placeable } from "./models";
+import { HitBox } from "./props";
 
 /**
  * The café's people: the barista (the roleplay partner), two customers who run speaking
@@ -81,6 +82,7 @@ function Character({
 
   return (
     <group ref={holder} position={[npc.x, 0, npc.z]} userData={{ npc: npc.id }}>
+      <HitBox size={[0.6, HEIGHT, 0.5]} />
       <primitive object={body} />
     </group>
   );
@@ -102,6 +104,7 @@ function LotlNpc({ npc, player, staticScene, completed }: Shared & { npc: Npc; c
   });
   return (
     <group ref={holder} position={[npc.x, 0, npc.z]} rotation={[0, npc.facing, 0]} userData={{ npc: npc.id }}>
+      <HitBox size={[0.6, 0.7, 0.6]} />
       <group ref={body}>
         <LotlModel scale={0.8} />
       </group>

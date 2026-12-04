@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from "expo-router";
+import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -74,10 +74,20 @@ export default function RoleplayScreen() {
     />
   );
 
-  if (!showCafe || !slug) return view;
+  if (!showCafe || !slug) {
+    return (
+      <>
+        <Stack.Screen options={{ orientation: "portrait", headerShown: true }} />
+        {view}
+      </>
+    );
+  }
   const { partnerTurns, completed } = cafeProgress(conversation);
+  // The café fills the screen in landscape on the phone (no header: it has its own back button).
   return (
-    <CafeWorld
+    <>
+      <Stack.Screen options={{ orientation: "landscape", headerShown: false }} />
+      <CafeWorld
       slug={slug}
       partnerTurns={partnerTurns}
       completed={completed}
@@ -86,7 +96,9 @@ export default function RoleplayScreen() {
         console.warn("[cafe] 3D café failed, showing the 2D roleplay", e);
         setSceneFailed(true);
       }}
-    />
+      onLeave={() => router.back()}
+      />
+    </>
   );
 }
 
