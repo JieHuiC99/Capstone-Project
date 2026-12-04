@@ -117,7 +117,17 @@ function RootNavigator() {
         <Stack.Screen name="paper/[id]" options={{ title: "Past paper" }} />
         <Stack.Screen name="tutors" options={{ title: "Tutors" }} />
         <Stack.Screen name="shadowing" options={{ title: "Shadowing" }} />
-        <Stack.Screen name="ar" options={{ title: "Look & label" }} />
+        <Stack.Screen
+          name="ar"
+          options={{
+            title: "Look & label",
+            // The camera fills the screen behind a see-through header (4 Dec feedback).
+            headerTransparent: true,
+            headerStyle: { backgroundColor: "rgba(0, 0, 0, 0.25)" },
+            headerTintColor: "#FFFFFF",
+            headerTitleStyle: { fontFamily: fonts.bold, color: "#FFFFFF" },
+          }}
+        />
         <Stack.Screen name="tutor-dashboard" options={{ title: "Tutor dashboard" }} />
         <Stack.Screen name="live/index" options={{ title: "Talk live" }} />
         <Stack.Screen name="live/[id]" options={{ title: "Live room" }} />

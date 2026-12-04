@@ -13,7 +13,16 @@ import * as Linking from "expo-linking";
 import { useIsFocused } from "expo-router";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { LinearGradient } from "expo-linear-gradient";
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ArWordSheet, type SheetChoice } from "@/components/ar-word-sheet";
 import { Lotl, type LotlEmotion } from "@/components/lotl";
@@ -42,7 +51,7 @@ import { currentTarget, huntReducer, initialHunt } from "@/lib/hunt-machine";
 import { LOTL_LINES } from "@/lib/lotl-lines";
 import { speakLearning } from "@/lib/speech";
 import { useProfile } from "@/providers/profile-provider";
-import { fonts, palette, radius } from "@/theme";
+import { fonts, palette, radius, shadows } from "@/theme";
 
 type Mode = "label" | "hunt" | "say";
 const MODES: { value: Mode; label: string; icon: "pricetag-outline" | "search-outline" | "mic-outline" }[] = [
@@ -51,7 +60,8 @@ const MODES: { value: Mode; label: string; icon: "pricetag-outline" | "search-ou
   { value: "say", label: "Say it", icon: "mic-outline" },
 ];
 const LABEL_SIZE: Size = { width: 170, height: 50 }; // used to keep labels on screen
-const CENTRE_FRACTION = 0.5; // What's this? without a tap looks at the middle half of the view
+const CENTRE_FRACTION = 0.5;
+const HEADER_HEIGHT = 56; // the transparent stack header above the floating mode chips // What's this? without a tap looks at the middle half of the view
 
 /** A square crop around a point of the preview (or its centre), normalised to the snapshot. */
 function cropFor(point: { x: number; y: number } | null, image: Size | null, view: Size): Crop {
@@ -112,6 +122,7 @@ export default function ArScreen() {
 
 function ArCamera({ sayAvailable, live }: { sayAvailable: boolean; live: boolean }) {
   const focused = useIsFocused();
+  const insets = useSafeAreaInsets();
   const camera = useRef<CameraView>(null);
   const [ready, setReady] = useState(false);
   const [pictureSize, setPictureSize] = useState<string | undefined>();
@@ -273,9 +284,9 @@ function ArCamera({ sayAvailable, live }: { sayAvailable: boolean; live: boolean
   const lotl = lotlFor(mode, hunt.phase, hunt.outcome, hunt.error, sayAvailable);
 
   return (
-    <SafeAreaView style={styles.root} edges={["bottom"]}>
+    <View style={styles.root}>
       <Pressable
-        style={styles.preview}
+        style={StyleSheet.absoluteFill}
         onLayout={onLayout}
         onPress={(e) => void identifyAt({ x: e.nativeEvent.locationX, y: e.nativeEvent.locationY })}
         disabled={mode === "say"}
@@ -294,6 +305,7 @@ function ArCamera({ sayAvailable, live }: { sayAvailable: boolean; live: boolean
             onMountError={(e) => setNotice(e.message)}
           />
         ) : null}
+        {loop.scanning || identifying ? <ScanSweep height={view.height} /> : null}
         {mode !== "say" ? (
           <View pointerEvents="none" style={styles.reticleWrap}>
             <View style={[styles.reticle, identifying && styles.reticleBusy]} />
@@ -348,7 +360,8 @@ function ArCamera({ sayAvailable, live }: { sayAvailable: boolean; live: boolean
 
       {sheet ? <ArWordSheet choices={sheet} onClose={() => setSheet(null)} onSaved={onSaved} /> : null}
 
-      <View style={styles.panel}>
+      {/* Full-screen camera (4 Dec feedback): modes float at the top, controls in a bottom sheet. */}
+      <View pointerEvents="box-none" style={[styles.topBar, { paddingTop: insets.top + HEADER_HEIGHT }]}>
         <View style={styles.modes} accessibilityRole="tablist">
           {MODES.filter((m) => m.value !== "say" || sayAvailable).map((m) => {
             const selected = m.value === mode;
@@ -367,7 +380,9 @@ function ArCamera({ sayAvailable, live }: { sayAvailable: boolean; live: boolean
             );
           })}
         </View>
+      </View>
 
+      <View style={[styles.panel, { paddingBottom: insets.bottom + 14 }]}>
         <View style={styles.prompt}>
           <Lotl emotion={lotl.emotion} size="sm" say={lotl.line} />
           <View style={styles.promptBody}>
@@ -469,7 +484,27 @@ function ArCamera({ sayAvailable, live }: { sayAvailable: boolean; live: boolean
           </View>
         </View>
       </View>
-    </SafeAreaView>
+    </View>
+  );
+}
+
+/** A soft band sweeping down the camera while Lotl looks (Scan or What's this?). */
+function ScanSweep({ height }: { height: number }) {
+  const reduced = useReducedMotion();
+  const y = useSharedValue(0);
+  useEffect(() => {
+    if (reduced || !height) return;
+    y.value = withRepeat(withTiming(height, { duration: 1400, easing: Easing.inOut(Easing.quad) }), -1, true);
+  }, [height, reduced, y]);
+  const style = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
+  if (reduced) return null;
+  return (
+    <Animated.View pointerEvents="none" style={[styles.sweep, style]}>
+      <LinearGradient
+        colors={["rgba(46,196,182,0)", "rgba(46,196,182,0.45)", "rgba(46,196,182,0)"]}
+        style={StyleSheet.absoluteFill}
+      />
+    </Animated.View>
   );
 }
 
@@ -496,8 +531,9 @@ function lotlFor(
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: palette.wash },
-  preview: { flex: 1, backgroundColor: "#000000", overflow: "hidden" },
+  root: { flex: 1, backgroundColor: "#000000", overflow: "hidden" },
+  topBar: { position: "absolute", left: 0, right: 0, top: 0, alignItems: "center", paddingHorizontal: 12 },
+  sweep: { position: "absolute", left: 0, right: 0, top: -60, height: 120 },
   // A white halo around a rose border, so the box reads on light and dark backgrounds alike.
   boxHalo: { position: "absolute", borderWidth: 2, borderColor: "#FFFFFF", borderRadius: 12 },
   box: { flex: 1, borderWidth: 3, borderColor: palette.rose, borderRadius: 10 },
@@ -538,8 +574,33 @@ const styles = StyleSheet.create({
   status_new: { backgroundColor: palette.roseSoft, color: palette.roseDeep },
   status_learning: { backgroundColor: palette.sunSoft, color: palette.warn },
   status_known: { backgroundColor: palette.turquoiseSoft, color: palette.turquoiseDeep },
-  panel: { padding: 12, gap: 10, backgroundColor: palette.wash },
-  modes: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
+  // Frosted sheet over the camera; centred and narrower on a wide browser window.
+  panel: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    alignSelf: "center",
+    width: "100%",
+    maxWidth: 620,
+    marginHorizontal: "auto",
+    paddingHorizontal: 16,
+    paddingTop: 14,
+    gap: 10,
+    backgroundColor: "rgba(255, 247, 249, 0.9)",
+    borderTopLeftRadius: 26,
+    borderTopRightRadius: 26,
+    ...shadows.lift,
+  },
+  modes: {
+    flexDirection: "row",
+    gap: 6,
+    flexWrap: "wrap",
+    justifyContent: "center",
+    padding: 5,
+    borderRadius: 999,
+    backgroundColor: "rgba(42, 21, 32, 0.45)",
+  },
   mode: {
     flexDirection: "row",
     alignItems: "center",
