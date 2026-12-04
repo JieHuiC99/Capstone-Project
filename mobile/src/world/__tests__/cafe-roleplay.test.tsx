@@ -1,10 +1,14 @@
-import { render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
 
 import RoleplayScreen from "@/app/roleplay/[id]";
 import { getConversation, type Conversation } from "@/lib/chat";
+import { practise } from "@/lib/voice";
 import { cafeProgress, cafeWords, glAvailable, isCafeScenario } from "@/world/cafe-state";
 
 const mockCanvas = jest.fn();
+const mockFeatures = { speech_input: false };
+let mockNear: string | null = null;
+let mockOnTake: ((take: { uri: string; stoppedAt: number }) => Promise<void>) | null = null;
 
 jest.mock("expo-router", () => ({
   router: { navigate: jest.fn(), back: jest.fn() },
@@ -13,20 +17,48 @@ jest.mock("expo-router", () => ({
 jest.mock("@/lib/api", () => ({ errorMessage: (e: Error) => e.message }));
 jest.mock("@/lib/chat", () => ({ getConversation: jest.fn() }));
 jest.mock("@/components/conversation-view", () => {
-  const { Text: T } = jest.requireActual("react-native");
-  return { ConversationView: () => <T>conversation</T> };
+  const { Text } = jest.requireActual("react-native");
+  return { ConversationView: () => <Text>conversation</Text> };
 });
-// No GPU in jest: the canvas is a stub that can be told to fail like a missing GL context.
+// No GPU in jest: the canvas renders its (mocked) children, or fails like a missing GL context.
 jest.mock("@react-three/fiber", () => {
   const { View } = jest.requireActual("react-native");
   return {
-    Canvas: () => {
+    Canvas: ({ children }: { children: React.ReactNode }) => {
       mockCanvas();
-      return <View testID="cafe-canvas" />;
+      return <View testID="cafe-canvas">{children}</View>;
     },
   };
 });
-jest.mock("@/world/cafe", () => ({ CafeScene: () => null }));
+jest.mock("@/world/cafe/cafe-scene", () => ({
+  CafeScene: ({ onFirstFrame }: { onFirstFrame: () => void }) => {
+    const { useEffect: effect } = jest.requireActual("react");
+    effect(() => onFirstFrame(), [onFirstFrame]);
+    return null;
+  },
+}));
+jest.mock("@/world/cafe/player", () => ({
+  Player: ({ onNearNpc }: { onNearNpc: (id: string | null) => void }) => {
+    const { useEffect: effect } = jest.requireActual("react");
+    effect(() => onNearNpc(mockNear), [onNearNpc]);
+    return null;
+  },
+}));
+jest.mock("@/world/cafe/models", () => ({ preloadModels: jest.fn() }));
+jest.mock("@/lib/features", () => ({ useFeatures: () => mockFeatures }));
+jest.mock("@/lib/speech", () => ({ LOCALES: { ja: "ja-JP" }, speakIn: jest.fn(() => Promise.resolve(true)) }));
+jest.mock("@/lib/voice", () => ({
+  listSentences: jest.fn(() =>
+    Promise.resolve([{ id: 17, level: "N5", text: "すみません、もう一度お願いします。", meaning: "" }]),
+  ),
+  practise: jest.fn(),
+}));
+jest.mock("@/hooks/use-voice-recorder", () => ({
+  useVoiceRecorder: (onTake: typeof mockOnTake) => {
+    mockOnTake = onTake;
+    return { toggle: jest.fn(), isRecording: false, isBusy: false, seconds: 0, error: null };
+  },
+}));
 jest.mock("@/world/cafe-state", () => ({
   ...jest.requireActual("@/world/cafe-state"),
   glAvailable: jest.fn(() => true),
@@ -40,14 +72,7 @@ function conversation(slug: string, overrides: Partial<Conversation> = {}): Conv
     state: "greet",
     completed_at: null,
     transcript: [
-      {
-        role: "assistant",
-        text: "いらっしゃいませ。",
-        model: "fsm",
-        latency_ms: 0,
-        filter: "pass",
-        created_at: "",
-      },
+      { role: "assistant", text: "いらっしゃいませ。", model: "fsm", latency_ms: 0, filter: "pass", created_at: "" },
     ],
     created_at: "",
     updated_at: "",
@@ -55,36 +80,41 @@ function conversation(slug: string, overrides: Partial<Conversation> = {}): Conv
   };
 }
 
-describe("FR-RP-01 café roleplay in 3D", () => {
+async function open(slug = "cafe-order") {
+  (getConversation as jest.Mock).mockResolvedValue(conversation(slug));
+  await render(<RoleplayScreen />);
+}
+
+describe("FR-RP-01 café roleplay as a first-person 3D café", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockCanvas.mockImplementation(() => undefined);
+    mockFeatures.speech_input = false;
+    mockNear = null;
     (glAvailable as jest.Mock).mockReturnValue(true);
     jest.spyOn(console, "warn").mockImplementation(() => undefined);
     jest.spyOn(console, "error").mockImplementation(() => undefined);
+    jest.spyOn(console, "log").mockImplementation(() => undefined);
   });
 
-  test.each(["cafe-order", "zh-cafe-order"])("%s renders the 3D café above the conversation", async (slug) => {
-    (getConversation as jest.Mock).mockResolvedValue(conversation(slug));
-    await render(<RoleplayScreen />);
-    expect(await screen.findByText("conversation")).toBeTruthy();
-    expect(screen.getByTestId("cafe-world")).toBeTruthy();
+  test.each(["cafe-order", "zh-cafe-order"])("%s opens the 3D café, not the chat", async (slug) => {
+    await open(slug);
+    expect(await screen.findByTestId("cafe-world")).toBeTruthy();
     expect(screen.getByTestId("cafe-canvas")).toBeTruthy();
+    expect(screen.queryByText("conversation")).toBeNull();
   });
 
   test("other scenarios keep the 2D screen", async () => {
-    (getConversation as jest.Mock).mockResolvedValue(conversation("station-tickets"));
-    await render(<RoleplayScreen />);
+    await open("station-tickets");
     expect(await screen.findByText("conversation")).toBeTruthy();
     expect(screen.queryByTestId("cafe-world")).toBeNull();
   });
 
-  test("a canvas error falls back to the 2D roleplay", async () => {
+  test("a canvas or model error falls back to the 2D roleplay", async () => {
     mockCanvas.mockImplementation(() => {
       throw new Error("Error creating WebGL context.");
     });
-    (getConversation as jest.Mock).mockResolvedValue(conversation("cafe-order"));
-    await render(<RoleplayScreen />);
+    await open();
     expect(await screen.findByText("conversation")).toBeTruthy();
     expect(screen.queryByTestId("cafe-world")).toBeNull();
     expect(console.warn).toHaveBeenCalled();
@@ -92,15 +122,55 @@ describe("FR-RP-01 café roleplay in 3D", () => {
 
   test("without WebGL the café starts in 2D and never mounts a canvas", async () => {
     (glAvailable as jest.Mock).mockReturnValue(false);
-    (getConversation as jest.Mock).mockResolvedValue(conversation("cafe-order"));
-    await render(<RoleplayScreen />);
+    await open();
     expect(await screen.findByText("conversation")).toBeTruthy();
-    expect(screen.queryByTestId("cafe-world")).toBeNull();
     expect(mockCanvas).not.toHaveBeenCalled();
+  });
+
+  test("talking to the barista opens the roleplay conversation, and closing returns to the café", async () => {
+    mockNear = "barista";
+    await open();
+    await fireEvent.press(await screen.findByText("Talk to the barista"));
+    expect(screen.getByTestId("barista-sheet")).toBeTruthy();
+    expect(screen.getByText("conversation")).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText("Close"));
+    expect(screen.queryByText("conversation")).toBeNull();
+    expect(screen.getByText("Talk to the barista")).toBeTruthy();
+  });
+
+  test("no Talk button when nobody is in range", async () => {
+    await open();
+    await screen.findByTestId("cafe-world");
+    expect(screen.queryByTestId("cafe-talk")).toBeNull();
+  });
+
+  test("a customer's drill checks a typed answer when speech input is off", async () => {
+    mockNear = "ken";
+    await open();
+    await fireEvent.press(await screen.findByText("Talk to Ken"));
+    expect(screen.getByText("すみません、もう一度お願いします。")).toBeTruthy();
+    await fireEvent.changeText(screen.getByLabelText("Type it"), "すみません もう一度お願いします");
+    await fireEvent.press(screen.getByText("Check"));
+    expect(await screen.findByText("Nice! That's it.")).toBeTruthy();
+  });
+
+  test("a customer's drill scores a recording with the practice-sentence scorer", async () => {
+    mockFeatures.speech_input = true;
+    mockNear = "ken";
+    (practise as jest.Mock).mockResolvedValue({ score: 86, transcript: "すみませんもう一度お願いします" });
+    await open();
+    await fireEvent.press(await screen.findByText("Talk to Ken"));
+    expect(await screen.findByLabelText("Or type it")).toBeTruthy(); // speech offered first
+    await act(async () => {
+      await mockOnTake?.({ uri: "file:///take.m4a", stoppedAt: 0 });
+    });
+    expect(practise).toHaveBeenCalledWith(17, "file:///take.m4a");
+    expect(await screen.findByText("Score 86")).toBeTruthy();
+    expect(screen.getByText("Nice! That's it.")).toBeTruthy();
   });
 });
 
-describe("café scene state", () => {
+describe("café words and progress", () => {
   test("recognises the café slugs only", () => {
     expect(["cafe-order", "zh-cafe-order", "ko-cafe-order", "en-cafe-order"].every(isCafeScenario)).toBe(true);
     expect(isCafeScenario("station-tickets")).toBe(false);
@@ -108,17 +178,20 @@ describe("café scene state", () => {
     expect(isCafeScenario(undefined)).toBe(false);
   });
 
-  test("Lotl is at the counter to be greeted and to pay, at the table otherwise", () => {
-    expect(cafeProgress(conversation("cafe-order")).spot).toBe("counter");
-    expect(cafeProgress(conversation("cafe-order", { state: "order_drink" })).spot).toBe("table");
-    expect(cafeProgress(conversation("cafe-order", { state: "pay" })).spot).toBe("counter");
-    const done = cafeProgress(conversation("cafe-order", { state: "done", completed_at: "now" }));
-    expect(done).toEqual({ spot: "table", partnerTurns: 1, completed: true });
+  test("progress counts partner replies and completion", () => {
+    expect(cafeProgress(conversation("cafe-order"))).toEqual({ partnerTurns: 1, completed: false });
+    expect(cafeProgress(conversation("cafe-order", { completed_at: "now" })).completed).toBe(true);
   });
 
-  test("tappable words follow the scenario language", () => {
-    expect(cafeWords("cafe-order").cup.expression).toBe("コーヒー");
+  test("every object has a word in each café language", () => {
+    for (const slug of ["cafe-order", "zh-cafe-order", "ko-cafe-order", "en-cafe-order"]) {
+      for (const word of Object.values(cafeWords(slug))) {
+        expect(word.expression).toBeTruthy();
+        expect(word.meaning).toBeTruthy();
+      }
+    }
+    expect(cafeWords("cafe-order").coffee.expression).toBe("コーヒー");
     expect(cafeWords("zh-cafe-order").cake.expression).toBe("蛋糕");
-    expect(cafeWords("ko-cafe-order").menu.expression).toBe("메뉴");
+    expect(cafeWords("en-cafe-order").chair.meaning).toBe("kerusi");
   });
 });

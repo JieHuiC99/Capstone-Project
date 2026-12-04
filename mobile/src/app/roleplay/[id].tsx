@@ -8,15 +8,15 @@ import { fonts } from "@/theme";
 import { errorMessage } from "@/lib/api";
 import { getConversation, type Conversation, type PartnerMessage } from "@/lib/chat";
 import { cafeProgress, glAvailable, isCafeScenario } from "@/world/cafe-state";
-import { CafeWorld } from "@/world/cafe-world";
+import { CafeWorld } from "@/world/cafe/cafe-world";
 
 /** One roleplay session, driven by the scenario's state machine (FR-RP-01, FR-RP-02). */
 export default function RoleplayScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [conversation, setConversation] = useState<Conversation | null>(null);
   const [error, setError] = useState<string | null>(null);
-  // The café scenarios show a 3D café above the conversation; without WebGL, or if the
-  // canvas fails, the screen falls back to the plain 2D roleplay.
+  // The café scenarios open as a first-person 3D café; without WebGL, or if the scene
+  // fails, the screen falls back to the plain 2D roleplay.
   const [sceneFailed, setSceneFailed] = useState(() => !glAvailable());
 
   useEffect(() => {
@@ -45,51 +45,52 @@ export default function RoleplayScreen() {
   const slug = conversation.scenario?.slug;
   const showCafe = isCafeScenario(slug) && !sceneFailed;
 
-  // One wrapper in both cases, so a scene failure mid-conversation keeps the typed draft.
+  const view = (
+    <ConversationView
+      conversation={conversation}
+      onChange={setConversation}
+      header={
+        !finished && lastPartner?.hint ? (
+          <View style={styles.hint}>
+            <Text style={styles.hintLabel}>Tip</Text>
+            <Text style={styles.hintText}>{lastPartner.hint}</Text>
+          </View>
+        ) : null
+      }
+      footer={
+        finished ? (
+          <View style={styles.done}>
+            <Text style={styles.doneTitle}>よくできました! Scenario complete.</Text>
+            <Text style={styles.hintText}>
+              {added.length
+                ? `${added.length} new flashcard${added.length === 1 ? "" : "s"} added.`
+                : "Its vocabulary is already in your flashcards."}
+            </Text>
+            <Button title="Review flashcards" onPress={() => router.navigate("/review")} />
+            <Button title="Back to scenarios" variant="secondary" onPress={() => router.back()} />
+          </View>
+        ) : undefined
+      }
+    />
+  );
+
+  if (!showCafe || !slug) return view;
+  const { partnerTurns, completed } = cafeProgress(conversation);
   return (
-    <View style={styles.column}>
-      {showCafe && slug ? (
-        <CafeWorld
-          slug={slug}
-          {...cafeProgress(conversation)}
-          onError={(e) => {
-            console.warn("[cafe] 3D scene failed, showing the 2D roleplay", e);
-            setSceneFailed(true);
-          }}
-        />
-      ) : null}
-      <ConversationView
-        conversation={conversation}
-        onChange={setConversation}
-        header={
-          !finished && lastPartner?.hint ? (
-            <View style={styles.hint}>
-              <Text style={styles.hintLabel}>Tip</Text>
-              <Text style={styles.hintText}>{lastPartner.hint}</Text>
-            </View>
-          ) : null
-        }
-        footer={
-          finished ? (
-            <View style={styles.done}>
-              <Text style={styles.doneTitle}>よくできました! Scenario complete.</Text>
-              <Text style={styles.hintText}>
-                {added.length
-                  ? `${added.length} new flashcard${added.length === 1 ? "" : "s"} added.`
-                  : "Its vocabulary is already in your flashcards."}
-              </Text>
-              <Button title="Review flashcards" onPress={() => router.navigate("/review")} />
-              <Button title="Back to scenarios" variant="secondary" onPress={() => router.back()} />
-            </View>
-          ) : undefined
-        }
-      />
-    </View>
+    <CafeWorld
+      slug={slug}
+      partnerTurns={partnerTurns}
+      completed={completed}
+      conversation={view}
+      onError={(e) => {
+        console.warn("[cafe] 3D café failed, showing the 2D roleplay", e);
+        setSceneFailed(true);
+      }}
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  column: { flex: 1 },
   hint: {
     backgroundColor: colors.selected,
     borderRadius: 10,
