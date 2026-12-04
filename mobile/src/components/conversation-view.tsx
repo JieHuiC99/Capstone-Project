@@ -1,6 +1,6 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { LinearGradient } from "expo-linear-gradient";
-import { useRef, useState, type ReactNode } from "react";
+import { Fragment, useRef, useState, type ReactNode } from "react";
 import {
   Alert,
   FlatList,
@@ -36,6 +36,7 @@ import {
 } from "@/lib/chat";
 import { canSpeak, useFeatures } from "@/lib/features";
 import { LOTL_LINES } from "@/lib/lotl-lines";
+import { replyPlaceholder, spaceAfter } from "@/lib/partner-text";
 import { speakLearning } from "@/lib/speech";
 import { replyAudioPath, reportTiming, speakTurn } from "@/lib/voice";
 import { useProfile } from "@/providers/profile-provider";
@@ -218,7 +219,7 @@ export function ConversationView({ conversation, onChange, header, footer, place
               style={styles.input}
               value={draft}
               onChangeText={setDraft}
-              placeholder={placeholder ?? "日本語で書いてください"}
+              placeholder={placeholder ?? replyPlaceholder(profile?.target_language)}
               placeholderTextColor={colors.muted}
               accessibilityLabel="Message"
               maxLength={300}
@@ -326,10 +327,10 @@ function PartnerBubble({
         ) : (
         <Text style={styles.partnerText}>
           {message.tokens?.length
-            ? message.tokens.map((token, i) =>
-                token.addable ? (
+            ? message.tokens.map((token, i, all) => (
+              <Fragment key={i}>
+                {token.addable ? (
                   <Text
-                    key={i}
                     style={styles.word}
                     onPress={() => onWord(token)}
                     accessibilityRole="button"
@@ -338,9 +339,11 @@ function PartnerBubble({
                     {token.surface}
                   </Text>
                 ) : (
-                  <Text key={i}>{token.surface}</Text>
-                ),
-              )
+                  <Text>{token.surface}</Text>
+                )}
+                {spaceAfter(all, i) ? " " : null}
+              </Fragment>
+            ))
             : message.text}
         </Text>
         )}

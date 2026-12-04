@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { colors } from "@/components/ui";
 import type { Token } from "@/lib/chat";
 import { readingFor } from "@/lib/furigana";
+import { spaceAfter } from "@/lib/partner-text";
 
 /**
  * Japanese text with readings above words that contain kanji (FR-UI-01).
@@ -32,7 +33,14 @@ export function FuriganaText({
           </Text>
         );
         return (
-          <View key={i} style={styles.token}>
+          <View
+            key={i}
+            style={[
+              styles.token,
+              // Keep the space that followed the word (Korean, English); Japanese has none.
+              spaceAfter(tokens, i) ? { marginRight: fontSize * 0.3 } : null,
+            ]}
+          >
             <Text style={[styles.ruby, { fontSize: fontSize * 0.55 }]}>{reading ?? " "}</Text>
             {word}
           </View>
