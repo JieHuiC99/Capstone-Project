@@ -28,21 +28,25 @@ APK once built). Use the laptop setup only where marked.
 | [ ] | TC-CERT-01, TC-CERT-02 | Mock test scored; kana-only answer accepted | |
 | [ ] | TC-DASH-01 | Progress: readiness, recall with n and CI, charts | |
 | [ ] | TC-PRIV-01 | Delete voice data | |
+| [ ] | TC-AR-10 | Camera AR on the hosted demo: Scan, What's this?, hunt | New 4 Dec (ADR-025); laptop AR cases are in C |
 
 ## B. Rest of the phone checks (about 2 hours)
 
 TC-AUTH-01 (finish), TC-AUTH-03, TC-AUTH-05 (needs Google provider), TC-PROF-01 (finish),
 TC-PRIV-02, TC-FSRS-04, TC-FSRS-05, TC-UI-01 to TC-UI-05, TC-KANA-01 to TC-KANA-03,
 TC-LISTEN-01, TC-FSRS-06, TC-FSRS-07, TC-CHAT-04, TC-CHAT-05, TC-CHAT-06, TC-CHAT-08,
-TC-DASH-03, TC-VOICE-05, TC-LANG-01 to TC-LANG-04, TC-SEC-01 to TC-SEC-03.
+TC-DASH-03, TC-VOICE-05, TC-LANG-01 to TC-LANG-04 (all four courses now load on the hosted
+demo), TC-VOICE-06 (Korean speech, hosted), TC-SEC-01 to TC-SEC-03.
 
 Duplicate IDs fixed 3 Dec: the tab-switch rating case is now TC-FSRS-07 and the weak-word chat
 case TC-CHAT-08. TC-PRIV-03 (in-app consent) no longer applies: the screen is off (v0.21).
 
 ## C. Laptop setup only
 
-- Camera AR: TC-AR-01 to TC-AR-09, TC-PRIV-04. AR is off on the hosted demo.
-- Live rooms: TC-LIVE-01 to TC-LIVE-07. These need two devices or accounts.
+- Camera AR with the local detector: TC-AR-01 to TC-AR-09, TC-PRIV-04. The hosted demo has its
+  own AR case (TC-AR-10, cloud vision, tap-to-scan).
+- Live rooms (TC-LIVE-01 to TC-LIVE-07) are on in the hosted demo too; they need two devices or
+  accounts.
 - TC-RES-01 (RAM budget) and TC-CHAT-07 (the tuned local model).
 
 ## D. Evaluation (objective O3, most of the V&V marks)

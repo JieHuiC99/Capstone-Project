@@ -59,6 +59,8 @@ measurement keep the local engines.
 - **Camera AR:** decided by a spike (H4). "What's this?" may use a vision-capable model choosing
   from the existing concept list. If boxes for Look & label are not reliable, AR detection stays
   a laptop feature and the hosted demo switches the `ar` flag off. It is not faked.
+  **H4 result (4 Dec 2026):** boxes were reliable enough (6 of 7 labelled objects), so the hosted
+  demo uses Groq's vision model in tap-to-scan mode; see ADR-025.
 
 **Hosting** (H2): one free Render web service (no card) holds Django (gunicorn), the relay in
 one-origin mode with the web export, the realtime service and the decoder, at a fixed

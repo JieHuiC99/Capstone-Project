@@ -149,3 +149,36 @@
   - Duplicate test-case IDs renumbered (TC-FSRS-07, TC-CHAT-08).
   - TC-ACCESS-01 now uses the hosted web link and the APK.
 - **Tests:** 778 passed, 5 skipped.
+
+## Camera AR, all courses and more speech languages on the hosted demo, 4 Dec 2026
+
+- **AR spike (ADR-023 H4):**
+  - The 10 own AR photos were shrunk to phone-frame size and sent once to Groq's vision model
+    (`qwen/qwen3.8-27b`) through the new engine.
+  - Results: 6 of 7 labelled objects boxed; What's this? right within the top 3 for 6 of 7;
+    wrong extra tags on 3 photos; detect p50 1.2 s.
+  - Each call costs about 2,200 tokens against a 7,000-a-minute limit
+    (`eval/results/ar_groq_spike.csv`).
+- **Hosted AR (ADR-025):**
+  - `ar.engines.GroqVisionDetector` gives the same answers as the vision service, so views,
+    mapping, hunt and Say it are unchanged.
+  - Tap-to-scan (`ar_live_labels: false`): one frame per tap of **Scan**, at most 8 a minute per
+    learner.
+  - Fixed: the web camera sent PNG frames, which the server refuses; AR frames are now JPEG
+    everywhere.
+- **All courses on hosted:** `start.sh` loads the Korean, Mandarin and English packs and the
+  demo tutors when missing, then the camera words.
+- **Speech languages:**
+  - `VOICE_ASR_LANGUAGES` and `AR_SAY_LANGUAGES` are now settings; the hosted demo uses
+    ja, zh, ko, en.
+  - Fixed: spoken chat was always transcribed as Japanese; it now uses the conversation's
+    language.
+  - The app hides the microphone for languages the server cannot transcribe
+    (`speech_languages`).
+- **Google sign-in on the web:** the popup now hands the code back
+  (`WebBrowser.maybeCompleteAuthSession()` in `auth-callback`). The provider still has to be
+  enabled in Supabase (README).
+- **Docs:** ADR-025, ADR-023 H4 result, L-67, L-68, TC-AR-10, TC-VOICE-06, README hosted
+  differences.
+- **Tests:** backend 794 passed, 5 skipped; app 227 passed (39 suites, including the new
+  tap-to-scan hook tests).

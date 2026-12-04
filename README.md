@@ -217,8 +217,12 @@ laptop's LAN IP (for example `http://192.168.1.20:8000`), not `localhost`.
 2. Supabase → Authentication → Sign In / Providers → **Google**: enable it and
    paste the client ID and client secret. Never put these in the repository.
 3. Supabase → Authentication → URL Configuration → **Redirect URLs**: add
-   `exp://**` (Expo Go during development) and `lotl://**` (a
-   standalone build).
+   `exp://**` (Expo Go during development), `lotl://**` (the APK) and
+   `https://lotl-demo.onrender.com/**` (the hosted web demo; set the Site URL to
+   `https://lotl-demo.onrender.com` too).
+
+On the web, Google's page opens in a popup that returns to `/auth-callback`; allow popups
+for the site if the browser blocks it.
 
 ## Run on an Android phone (no firewall or security changes)
 
@@ -250,6 +254,15 @@ The main route needs no laptop:
 
 The hosted demo uses cloud models (Groq) because the free server cannot run the local ones. Every
 evaluated result comes from the laptop setup with the local models.
+
+What differs on the hosted demo:
+- **Camera AR** uses Groq's vision model instead of YOLOX and CLIP (ADR-025). Tags appear when you
+  tap **Scan**, not once a second, because each frame uses about 2,000 of Groq's 7,000 tokens a
+  minute. What's this?, the hunt and Say it work as on the laptop.
+- **Speech input** covers Japanese, Mandarin, Korean and English (Groq Whisper); the laptop's
+  service covers Japanese and Mandarin.
+- **All four courses** and the demo tutor directory are loaded at start-up.
+- Replies are spoken by the phone's or browser's own voice (no Piper).
 
 **Build the APK** (from `mobile/`, after creating a free Expo account):
 
