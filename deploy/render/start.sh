@@ -23,6 +23,8 @@ realtime_pid=$!
 
 # Django with the cloud engines (ADR-023); the laptop defaults are overridden only here.
 # One level-check retry instead of two keeps a chat turn within Groq's free per-minute limit.
+# Groq Whisper also transcribes Korean and English. Camera AR uses Groq's vision model
+# (ADR-025): tap-to-scan only, as each frame costs about 2,000 of 7,000 tokens a minute.
 export DJANGO_ALLOWED_HOSTS="${RENDER_EXTERNAL_HOSTNAME},127.0.0.1,localhost" \
   DJANGO_CSRF_TRUSTED_ORIGINS="https://${RENDER_EXTERNAL_HOSTNAME}" \
   DJANGO_BEHIND_TLS_PROXY=true \
@@ -31,7 +33,7 @@ export DJANGO_ALLOWED_HOSTS="${RENDER_EXTERNAL_HOSTNAME},127.0.0.1,localhost" \
   VOICE_ASR=voice.engines.GroqASR \
   VOICE_DECODER=voice.engines.ServiceDecoder \
   VOICE_ASR_ENABLED=true VOICE_ASR_URL=http://127.0.0.1:8002 \
-  VISION_AR_ENABLED="${VISION_AR_ENABLED:-false}" \
+  VOICE_ASR_LANGUAGES="${VOICE_ASR_LANGUAGES:-ja,zh,ko,en}"   AR_SAY_LANGUAGES="${AR_SAY_LANGUAGES:-ja,zh,ko,en}"   VISION_AR_ENABLED="${VISION_AR_ENABLED:-true}"   VISION_DETECTOR=ar.engines.GroqVisionDetector   AR_LIVE_LABELS=false AR_RATE="${AR_RATE:-8/min}" \
   LIVE_ROOMS_ENABLED=true \
   VOICE_MEDIA_ROOT=/tmp/voice-media
 # The hosted demo uses the Supabase Postgres database. The laptop cannot run migrations there
@@ -47,7 +49,25 @@ django_pid=$!
   for seed in seed_n5 seed_kana seed_scenarios seed_practice_sentences seed_ar_words; do
     python manage.py "$seed" || echo "seed $seed failed"
   done
-fi) &
+fi
+# The other language packs (Korean, Mandarin, English) and the demo tutor directory, each
+# only while missing, then the camera words for every language.
+missing="$(python manage.py shell -v0 -c "
+from core.languages import levels_of
+from learning.models import Item
+from tutoring.models import TutorProfile
+gone = [c for c in ('ko', 'zh', 'en') if not Item.objects.filter(added_by__isnull=True, level__in=levels_of(c)).exists()]
+print(' '.join(gone + ([] if TutorProfile.objects.filter(is_demo=True).exists() else ['tutors'])))
+" 2>/dev/null || echo "ko zh en tutors")"
+for code in $missing; do
+  if [ "$code" = tutors ]; then
+    python manage.py seed_tutors || echo "seed_tutors failed"
+  else
+    echo "Loading the $code language pack..."
+    python manage.py seed_language "$code" || echo "seed_language $code failed"
+  fi
+done
+if [ -n "$missing" ]; then python manage.py seed_ar_words || echo "seed_ar_words failed"; fi) &
 
 # The one public port.
 export RELAY_HOST=0.0.0.0 RELAY_WEB_ROOT="${APP}/mobile/dist" \

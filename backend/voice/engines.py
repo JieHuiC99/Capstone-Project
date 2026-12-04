@@ -369,12 +369,22 @@ def decode_upload(data: bytes) -> Timed:
 def asr_language(level: str) -> str:
     """The Whisper language for a level's pack, if the ASR service offers it; else Japanese.
 
-    The service accepts the languages in VOICE_ASR_LANGUAGES (ja, zh: ADR-016, L-27);
-    other packs keep the earlier Japanese behaviour until their speech input is added.
+    The engine accepts the languages in VOICE_ASR_LANGUAGES (laptop: ja, zh, L-27; the hosted
+    demo's Groq Whisper adds ko and en); other packs keep the earlier Japanese behaviour.
     """
     from core import languages
 
-    language = languages.for_level(level).asr_language
+    return asr_language_of(languages.language_of_level(level))
+
+
+def asr_language_of(code: str) -> str:
+    """The Whisper language for a language code (e.g. a conversation's), as asr_language."""
+    from core import languages
+
+    try:
+        language = languages.get(code or languages.DEFAULT).asr_language
+    except KeyError:
+        return "ja"
     return language if language in settings.VOICE_ASR_LANGUAGES else "ja"
 
 

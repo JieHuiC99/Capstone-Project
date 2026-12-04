@@ -113,7 +113,8 @@ def converse(conversation: Conversation, data: bytes, device: dict):
     error, so a retry cannot duplicate it.
     """
     started = time.perf_counter()
-    transcript, timings = _recognise(data)
+    # Heard in the conversation's own language (it was always Japanese before 4 Dec).
+    transcript, timings = _recognise(data, engines.asr_language_of(conversation.language))
 
     turn_started = time.perf_counter()
     updated, entries = take_turn(conversation, transcript, via="voice")

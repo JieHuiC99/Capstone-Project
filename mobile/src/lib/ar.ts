@@ -102,6 +102,10 @@ export function discardSnapshot(uri: string) {
  * Upload one snapshot. `previous` reports how long the last frame took on the phone (capture
  * finished -> tags received), so latency can be measured end to end (NFR-PERF-04).
  */
+/** Snapshot settings for every AR frame: small JPEGs (the web default would be PNG, which the
+ * server refuses). `imageType` only applies on the web. */
+export const SNAPSHOT_OPTIONS = { quality: 0.5, shutterSound: false, imageType: "jpg" } as const;
+
 export async function detectFrame(uri: string, previous?: { frameId: number; clientMs: number }) {
   const form = new FormData();
   form.append("frame", await filePart(uri), "frame.jpg");

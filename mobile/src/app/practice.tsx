@@ -13,7 +13,7 @@ import { useApiAudio } from "@/hooks/use-api-audio";
 import { useVoiceRecorder } from "@/hooks/use-voice-recorder";
 import { errorMessage } from "@/lib/api";
 import { LOTL_LINES } from "@/lib/lotl-lines";
-import { useFeatures } from "@/lib/features";
+import { canSpeak, useFeatures } from "@/lib/features";
 import { speakLearning } from "@/lib/speech";
 import {
   listSentences,
@@ -49,7 +49,9 @@ export default function PracticeScreen() {
   const audio = useApiAudio();
   const features = useFeatures();
   const [speaking, setSpeaking] = useState(false);
-  const showFurigana = useProfile().profile?.show_furigana ?? true;
+  const { profile } = useProfile();
+  const showFurigana = profile?.show_furigana ?? true;
+  const micAvailable = canSpeak(features, profile?.target_language ?? "ja");
 
   useEffect(() => {
     listSentences()
@@ -125,15 +127,15 @@ export default function PracticeScreen() {
         </Pressable>
       </View>
 
-      {!features.speech_input ? (
+      {!micAvailable ? (
         <View style={styles.card}>
           <Text style={styles.meaning}>
             Listen to the model reading and repeat it aloud. Scored speaking practice needs
-            speech recognition, which is switched off on this server.
+            speech recognition, which this server does not offer for this language.
           </Text>
         </View>
       ) : null}
-      {features.speech_input ? (
+      {micAvailable ? (
       <RecordButton
         recording={recorder.isRecording}
         busy={busy || recorder.isBusy}

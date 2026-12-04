@@ -118,6 +118,15 @@ def test_FR_AR_03_asr_language_follows_the_pack_where_the_service_offers_it():
     assert engines.asr_language("K1") == "ja"  # Korean speech input not offered yet (L-27)
 
 
+def test_FR_VOICE_01_hosted_asr_languages_add_korean_and_english(settings):
+    settings.VOICE_ASR_LANGUAGES = ["ja", "zh", "ko", "en"]
+    assert engines.asr_language("K1") == "ko"
+    assert engines.asr_language("A2") == "en"
+    assert engines.asr_language_of("ko") == "ko"
+    assert engines.asr_language_of("") == "ja"
+    assert engines.asr_language_of("xx") == "ja"  # unknown code: the default
+
+
 def test_FR_VOICE_01_service_error_during_transcription(service):
     _, replies = service
     replies["health"] = FakeResponse(200, payload={"model": "m"})

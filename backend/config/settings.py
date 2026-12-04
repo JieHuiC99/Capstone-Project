@@ -196,19 +196,26 @@ VOICE_SERVER_TTS_ENABLED = env.bool("VOICE_SERVER_TTS_ENABLED", default=False)
 VOICE_DECODER = env("VOICE_DECODER", default="voice.engines.ServiceDecoder")
 VOICE_ASR = env("VOICE_ASR", default="voice.engines.ServiceASR")
 VOICE_ASR_URL = env("VOICE_ASR_URL", default="http://127.0.0.1:8002")
-# Whisper languages the ASR service accepts per request (services/asr LANGUAGES; L-27).
-VOICE_ASR_LANGUAGES = ["ja", "zh"]
+# Whisper languages the ASR engine accepts per request (services/asr LANGUAGES; L-27). The
+# hosted demo's Groq Whisper also takes Korean and English (VOICE_ASR_LANGUAGES=ja,zh,ko,en).
+VOICE_ASR_LANGUAGES = env.list("VOICE_ASR_LANGUAGES", default=["ja", "zh"])
 VOICE_TTS = env("VOICE_TTS", default="voice.engines.PiperTTS")
 # Camera AR (ADR-016, FR-AR-01..03): off by default. The detector is the local service
 # services/vision (WebAssembly, localhost only); frames are never stored (NFR-PRIV-02).
 VISION_AR_ENABLED = env.bool("VISION_AR_ENABLED", default=False)
 VISION_URL = env("VISION_URL", default="http://127.0.0.1:8003")
 VISION_DETECTOR = env("VISION_DETECTOR", default="ar.engines.ServiceDetector")
+# Hosted demo (ADR-025): ar.engines.GroqVisionDetector sends each frame once to this model.
+GROQ_VISION_MODEL = env("GROQ_VISION_MODEL", default="qwen/qwen3.8-27b")
+# True: label the camera view about once a second. False (hosted demo): label only when the
+# learner taps Scan, because each frame costs about 2,000 of Groq's 7,000 tokens a minute.
+AR_LIVE_LABELS = env.bool("AR_LIVE_LABELS", default=True)
 AR_MAX_FRAME_BYTES = env.int("AR_MAX_FRAME_BYTES", default=500_000)
 AR_MIN_SCORE = env.float("AR_MIN_SCORE", default=0.4)  # tag threshold (photo spike, ADR-016)
 AR_RATE = env("AR_RATE", default="90/min")  # per-user frame limit (~1 fps plus slack)
 AR_SEEN_SECONDS = 30  # a hunt "found" counts only if the object was detected this recently
-AR_SAY_LANGUAGES = ["ja", "zh"]  # Say it to catch it (FR-AR-03): packs with speech input
+# Say it to catch it (FR-AR-03): packs whose speech the ASR engine can transcribe.
+AR_SAY_LANGUAGES = env.list("AR_SAY_LANGUAGES", default=["ja", "zh"])
 # Live rooms (FR-LIVE-01..04, ADR-020): off by default. Django stores everything; the
 # localhost realtime service (services/realtime) only fans messages out.
 LIVE_ROOMS_ENABLED = env.bool("LIVE_ROOMS_ENABLED", default=False)

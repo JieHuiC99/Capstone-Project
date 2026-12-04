@@ -391,3 +391,28 @@ def test_FR_VOICE_06_unknown_mode_is_rejected(client_for, sentences, fake_asr):
         format="multipart",
     )
     assert response.status_code == 400
+
+
+@pytest.mark.parametrize(
+    ("language", "level", "allowed", "heard_as"),
+    [
+        ("zh", "H1", ["ja", "zh"], "zh"),
+        ("ko", "K1", ["ja", "zh", "ko", "en"], "ko"),  # hosted demo (Groq Whisper)
+        ("en", "A1", ["ja", "zh", "ko", "en"], "en"),
+        ("ko", "K1", ["ja", "zh"], "ja"),  # laptop service: Korean not offered (L-27)
+    ],
+)
+def test_FR_VOICE_01_spoken_turn_is_heard_in_the_conversations_language(
+    client_for, fake_asr, settings, language, level, allowed, heard_as
+):
+    settings.VOICE_ASR_LANGUAGES = allowed
+    client = client_for(uuid.uuid4())
+    client.patch("/api/me/", {"target_language": language, "level": level}, format="json")
+    cid = start_chat(client)
+
+    response = client.post(
+        f"/api/conversations/{cid}/voice/", {"audio": recording()}, format="multipart"
+    )
+
+    assert response.status_code == 201, response.data
+    assert fake_asr.languages[-1] == heard_as

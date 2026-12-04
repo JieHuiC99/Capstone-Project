@@ -74,6 +74,10 @@ def features(request):
             # Camera AR (ADR-016) and the languages whose Say it mode can score speech.
             "ar": settings.VISION_AR_ENABLED,
             "ar_say_languages": settings.AR_SAY_LANGUAGES if settings.VOICE_ASR_ENABLED else [],
+            # False on the hosted demo: tags come only when the learner taps Scan (ADR-025).
+            "ar_live_labels": settings.AR_LIVE_LABELS,
+            # Languages whose speech can be transcribed (the microphone is hidden for others).
+            "speech_languages": settings.VOICE_ASR_LANGUAGES if settings.VOICE_ASR_ENABLED else [],
             # Live rooms (FR-LIVE-01, ADR-020) and Lotl's silence hint delay.
             "live_rooms": settings.LIVE_ROOMS_ENABLED,
             "live_hint_seconds": settings.LIVE_HINT_SECONDS,

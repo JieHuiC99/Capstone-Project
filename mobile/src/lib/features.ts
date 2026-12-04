@@ -10,6 +10,8 @@ export type Features = {
   free_text_scoring: string;
   ar: boolean; // camera AR (ADR-016): the server runs the object detector
   ar_say_languages: string[]; // languages whose "Say it" mode can score speech
+  ar_live_labels?: boolean; // false (hosted demo): label only when the learner taps Scan (ADR-025)
+  speech_languages?: string[]; // languages the server can transcribe (missing: all)
   live_rooms: boolean; // live rooms for two people (ADR-020)
   live_hint_seconds: number;
 };
@@ -24,6 +26,11 @@ const OFF: Features = {
   live_rooms: false,
   live_hint_seconds: 20,
 };
+
+/** Whether the microphone can be offered for `language` (older servers send no list). */
+export function canSpeak(features: Features, language: string): boolean {
+  return features.speech_input && (features.speech_languages?.includes(language) ?? true);
+}
 
 let cached: Promise<Features> | null = null;
 

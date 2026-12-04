@@ -1,0 +1,17 @@
+metric,value
+engine,ar.engines.GroqVisionDetector
+model,qwen/qwen3.8-27b
+photos,10
+labelled_photos,7
+detect_hit_rate,0.857
+identify_top3_hit_rate,0.857
+photos_with_wrong_detect_tag,3
+empty_photos_with_any_detect_tag,1
+detect_ms_p50,1181.5
+detect_ms_max,2990
+identify_ms_p50,1036.0
+identify_ms_max,2249
+tokens_per_call_approx,2200
+errors,1
+frame,"640px long side JPEG q60, like the phone's 640x480 AR frames"
+date,2026-12-04

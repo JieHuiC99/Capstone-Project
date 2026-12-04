@@ -27,6 +27,7 @@ import {
   identifyFrame,
   sayIt,
   sendHuntResult,
+  SNAPSHOT_OPTIONS,
   STATUS_TEXT,
   tagLabel,
   type ArStatus,
@@ -101,10 +102,15 @@ export default function ArScreen() {
       </Backdrop>
     );
   }
-  return <ArCamera sayAvailable={features.speech_input && features.ar_say_languages.includes(language)} />;
+  return (
+    <ArCamera
+      sayAvailable={features.speech_input && features.ar_say_languages.includes(language)}
+      live={features.ar_live_labels ?? true}
+    />
+  );
 }
 
-function ArCamera({ sayAvailable }: { sayAvailable: boolean }) {
+function ArCamera({ sayAvailable, live }: { sayAvailable: boolean; live: boolean }) {
   const focused = useIsFocused();
   const camera = useRef<CameraView>(null);
   const [ready, setReady] = useState(false);
@@ -158,7 +164,18 @@ function ArCamera({ sayAvailable }: { sayAvailable: boolean }) {
     },
     [mode],
   );
-  const loop = useArLoop(camera, active, onResult);
+  const loop = useArLoop(camera, active, onResult, live);
+  // Tap-to-scan (hosted demo): one Scan labels everything in view; tags stay until the next one.
+  const scanButton = live ? null : (
+    <Button
+      title={loop.scanning ? "Scanning…" : "Scan"}
+      icon="pricetags-outline"
+      variant="secondary"
+      onPress={loop.scan}
+      loading={loop.scanning}
+      disabled={!ready || busy}
+    />
+  );
 
   // Hunt: load targets on entering the mode; send each outcome once.
   useEffect(() => {
@@ -209,7 +226,7 @@ function ArCamera({ sayAvailable }: { sayAvailable: boolean }) {
     setIdentifying(true);
     setNotice(LOTL_LINES.thinking);
     try {
-      const picture = await camera.current?.takePictureAsync({ quality: 0.5, shutterSound: false });
+      const picture = await camera.current?.takePictureAsync(SNAPSHOT_OPTIONS);
       if (!picture) throw new Error("The camera is not ready yet.");
       const image = frame ? { width: frame.width, height: frame.height } : null;
       const result = await identifyFrame(picture.uri, cropFor(point, image, view));
@@ -359,15 +376,20 @@ function ArCamera({ sayAvailable }: { sayAvailable: boolean }) {
                 <Text style={styles.help}>
                   {tags.length
                     ? "Tap a word for details. Tap anything else to ask Lotl."
-                    : "Point at something, then tap it or press What's this?"}
+                    : live
+                      ? "Point at something, then tap it or press What's this?"
+                      : "Press Scan to label what you see, or tap one thing to ask Lotl."}
                 </Text>
-                <Button
-                  title={identifying ? "Looking…" : "What's this?"}
-                  icon="scan-outline"
-                  onPress={() => void identifyAt(null)}
-                  loading={identifying}
-                  disabled={!ready}
-                />
+                <View style={styles.actions}>
+                  {scanButton}
+                  <Button
+                    title={identifying ? "Looking…" : "What's this?"}
+                    icon="scan-outline"
+                    onPress={() => void identifyAt(null)}
+                    loading={identifying}
+                    disabled={!ready}
+                  />
+                </View>
               </>
             ) : null}
 
@@ -405,7 +427,14 @@ function ArCamera({ sayAvailable }: { sayAvailable: boolean }) {
               </Text>
             ) : null}
 
-            {mode === "say" && !sayItem ? <Text style={styles.help}>Tap a hidden tag, then say the word.</Text> : null}
+            {mode === "say" && !sayItem ? (
+              <>
+                <Text style={styles.help}>
+                  {live ? "Tap a hidden tag, then say the word." : "Press Scan, tap a hidden tag, then say the word."}
+                </Text>
+                {scanButton}
+              </>
+            ) : null}
             {mode === "say" && sayItem ? (
               <>
                 {sayResult ? (

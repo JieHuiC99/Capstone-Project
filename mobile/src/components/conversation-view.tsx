@@ -34,7 +34,7 @@ import {
   type PartnerMessage,
   type Token,
 } from "@/lib/chat";
-import { useFeatures } from "@/lib/features";
+import { canSpeak, useFeatures } from "@/lib/features";
 import { LOTL_LINES } from "@/lib/lotl-lines";
 import { speakLearning } from "@/lib/speech";
 import { replyAudioPath, reportTiming, speakTurn } from "@/lib/voice";
@@ -83,8 +83,11 @@ export function ConversationView({ conversation, onChange, header, footer, place
     }
   });
   const audio = useApiAudio();
-  const showFurigana = useProfile().profile?.show_furigana ?? true;
+  const { profile } = useProfile();
+  const showFurigana = profile?.show_furigana ?? true;
   const features = useFeatures();
+  // The microphone only for languages the server can transcribe.
+  const micAvailable = canSpeak(features, profile?.target_language ?? "ja");
 
   /** FR-VOICE-01/02: tap to record, tap to send; the spoken reply plays automatically. */
   async function toggleSpeech() {
@@ -202,7 +205,7 @@ export function ConversationView({ conversation, onChange, header, footer, place
         {header}
         {footer ?? (
           <View style={styles.inputRow}>
-            {features.speech_input ? (
+            {micAvailable ? (
               <RecordButton
                 compact
                 recording={recorder.isRecording}
