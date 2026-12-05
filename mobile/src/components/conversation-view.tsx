@@ -1,6 +1,6 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { LinearGradient } from "expo-linear-gradient";
-import { Fragment, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   FlatList,
   KeyboardAvoidingView,
@@ -41,7 +41,7 @@ import {
 } from "@/lib/chat";
 import { canSpeak, useFeatures } from "@/lib/features";
 import { replyPlaceholder, spaceAfter } from "@/lib/partner-text";
-import { LANGUAGE_NAMES, speakLearning } from "@/lib/speech";
+import { LANGUAGE_NAMES, speakLearning, stopSpeaking } from "@/lib/speech";
 import { addWordPrompt, levelTag } from "@/lib/turn-feedback";
 import { replyAudioPath, reportTiming, speakTurn } from "@/lib/voice";
 import { useProfile } from "@/providers/profile-provider";
@@ -54,6 +54,11 @@ type Props = {
   /** Shown instead of the input once the conversation has finished. */
   footer?: ReactNode;
   placeholder?: string;
+  /**
+   * Speaking practice (FR-VOICE-07): a large microphone instead of the text box (typing stays
+   * one tap away), and Lotl reads its opening question and every reply aloud.
+   */
+  voiceFirst?: boolean;
 };
 
 /**
@@ -61,8 +66,10 @@ type Props = {
  * Learner messages show grammar feedback (FR-CHAT-02); partner messages have
  * tappable words (FR-CHAT-03) and a report action (FR-CHAT-04).
  */
-export function ConversationView({ conversation, onChange, header, footer, placeholder }: Props) {
+export function ConversationView({ conversation, onChange, header, footer, placeholder, voiceFirst = false }: Props) {
   const insets = useSafeAreaInsets();
+  const [typing, setTyping] = useState(false);
+  const spokeOpener = useRef<number | null>(null);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -137,9 +144,21 @@ export function ConversationView({ conversation, onChange, header, footer, place
   const micAvailable = canSpeak(features, profile?.target_language ?? "ja");
 
   /** FR-VOICE-01/02: tap to record, tap to send; the spoken reply plays automatically. */
+  // FR-VOICE-07: Lotl's opening question is read aloud as soon as the practice opens.
+  useEffect(() => {
+    const [first] = conversation.transcript;
+    if (!voiceFirst || spokeOpener.current === conversation.id) return;
+    if (conversation.transcript.length !== 1 || first?.role !== "assistant") return;
+    spokeOpener.current = conversation.id;
+    void speakReply(first.text);
+    // speakReply only depends on the language name, which is fixed for this screen.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [voiceFirst, conversation.id, conversation.transcript]);
+
   async function toggleSpeech() {
     setError(null);
     setNotice(null);
+    if (!recorder.isRecording) void stopSpeaking(); // don't record Lotl's own voice
     try {
       await recorder.toggle();
     } catch (e) {
@@ -159,6 +178,10 @@ export function ConversationView({ conversation, onChange, header, footer, place
       pending.current = null;
       setDraft("");
       onChange(result.conversation);
+      if (voiceFirst) {
+        const reply = result.messages[result.messages.length - 1];
+        if (reply?.role === "assistant") void speakReply(reply.text);
+      }
     } catch (e) {
       if (isTimeout(e)) {
         if (await recoverTurn(turnId)) setDraft("");
@@ -274,7 +297,21 @@ export function ConversationView({ conversation, onChange, header, footer, place
         {notice ? <Text style={styles.notice}>{notice}</Text> : null}
         <ErrorMessage message={error ?? recorder.error} />
         {header}
-        {footer ?? (
+        {footer ??
+          (voiceFirst && micAvailable && !typing ? (
+            <View style={styles.voiceFooter}>
+              <RecordButton
+                recording={recorder.isRecording}
+                busy={recorder.isBusy || (sending && !recorder.isRecording)}
+                seconds={recorder.seconds}
+                level={recorder.level}
+                onPress={() => void toggleSpeech()}
+              />
+              <Pressable accessibilityRole="button" onPress={() => setTyping(true)} hitSlop={8}>
+                <Text style={styles.switchMode}>Type instead</Text>
+              </Pressable>
+            </View>
+          ) : (
           <View style={styles.inputRow}>
             {micAvailable ? (
               <RecordButton
@@ -309,7 +346,12 @@ export function ConversationView({ conversation, onChange, header, footer, place
               </LinearGradient>
             </PressableScale>
           </View>
-        )}
+          ))}
+        {voiceFirst && micAvailable && typing && !footer ? (
+          <Pressable accessibilityRole="button" onPress={() => setTyping(false)} hitSlop={8}>
+            <Text style={styles.switchMode}>Speak instead</Text>
+          </Pressable>
+        ) : null}
       </View>
     </KeyboardAvoidingView>
     <ActionSheet
@@ -408,6 +450,7 @@ function PartnerBubble({
             : message.text}
         </Text>
         )}
+        {message.translation ? <Text style={styles.translation}>{message.translation}</Text> : null}
       </View>
       <View style={styles.partnerMeta}>
         <Pressable
@@ -543,6 +586,9 @@ const styles = StyleSheet.create({
   },
   practisingText: { fontSize: 12, color: palette.turquoiseDeep, fontFamily: fonts.bold, flexShrink: 1 },
   notice: { fontSize: 13, color: palette.turquoiseDeep, fontFamily: fonts.semibold },
+  voiceFooter: { alignItems: "center", gap: 4 },
+  switchMode: { fontFamily: fonts.bold, fontSize: 14, color: palette.roseDeep, textAlign: "center", paddingVertical: 4 },
+  translation: { fontFamily: fonts.medium, fontSize: 13, lineHeight: 18, color: palette.muted, marginTop: 4 },
   inputRow: { flexDirection: "row", gap: 8, alignItems: "flex-end", width: "100%", maxWidth: 720, alignSelf: "center" },
   input: {
     flex: 1,

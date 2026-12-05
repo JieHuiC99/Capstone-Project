@@ -109,6 +109,7 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: "Home" }} />
         <Stack.Screen name="chat" options={{ title: "Conversation" }} />
         <Stack.Screen name="practice" options={{ title: "Speaking practice" }} />
+        <Stack.Screen name="read-aloud" options={{ title: "Read aloud" }} />
         <Stack.Screen name="listening" options={{ title: "Listening" }} />
         <Stack.Screen name="weak-points" options={{ title: "Weak points" }} />
         <Stack.Screen name="summary/[id]" options={{ title: "Summary" }} />

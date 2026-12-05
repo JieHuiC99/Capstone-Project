@@ -8,6 +8,7 @@ from core.languages.learner import learner_levels
 from core.mixins import UserScopedQuerysetMixin
 
 from . import report as session_report
+from . import voice_practice
 from .conversation import ConversationFinished, take_turn, turn_index
 from .llm import DialogueUnavailable
 from .models import AIReport, Conversation, Scenario
@@ -30,6 +31,9 @@ RECENT_CONVERSATIONS = 20
 
 class ConversationListCreateView(UserScopedQuerysetMixin, generics.GenericAPIView):
     """GET the learner's recent conversations; POST starts a free chat (FR-CHAT-01).
+
+    POST {"mode": "voice"} starts a spoken practice conversation that opens with Lotl's
+    question (FR-VOICE-07).
 
     POST {"resume": true} reopens the learner's most recent free chat (200) and only
     creates one (201) if there is none, so opening the Chat screen does not pile up
@@ -56,8 +60,11 @@ class ConversationListCreateView(UserScopedQuerysetMixin, generics.GenericAPIVie
             )
             if latest is not None:
                 return Response(ConversationSerializer(latest).data)
+        transcript = []
+        if mode == Conversation.Mode.VOICE:
+            transcript = [voice_practice.opening_entry(profile.target_language)]
         conversation = Conversation.objects.create(
-            user=profile, mode=mode, language=profile.target_language
+            user=profile, mode=mode, language=profile.target_language, transcript=transcript
         )
         return Response(ConversationSerializer(conversation).data, status=status.HTTP_201_CREATED)
 

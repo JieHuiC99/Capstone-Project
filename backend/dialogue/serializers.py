@@ -46,7 +46,10 @@ class ConversationSummarySerializer(serializers.ModelSerializer):
 
 
 class ConversationCreateSerializer(serializers.Serializer):
-    mode = serializers.ChoiceField(choices=[Conversation.Mode.CHAT], default=Conversation.Mode.CHAT)
+    # voice: Speaking practice (FR-VOICE-07), Lotl speaks first and the learner answers aloud.
+    mode = serializers.ChoiceField(
+        choices=[Conversation.Mode.CHAT, Conversation.Mode.VOICE], default=Conversation.Mode.CHAT
+    )
     # True: return the learner's latest free chat instead of starting a new one.
     resume = serializers.BooleanField(default=False)
 

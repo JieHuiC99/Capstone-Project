@@ -64,7 +64,7 @@ export const EXPLORE: FeatureTile[] = [
   {
     key: "speak",
     title: "Speaking practice",
-    line: "Read a sentence aloud and see which sounds to fix.",
+    line: "Talk with Lotl out loud. Lotl asks, you answer.",
     icon: "mic",
     href: "/practice",
     colors: ["#0E7C72", "#2EC4B6"],

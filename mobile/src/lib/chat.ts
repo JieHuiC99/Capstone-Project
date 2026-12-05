@@ -69,6 +69,8 @@ export type PartnerMessage = {
   filter: string;
   tokens?: Token[];
   created_at: string;
+  /** FR-VOICE-07: the English (Malay for the English course) of an authored opening question. */
+  translation?: string;
   /** FR-CHAT-05: weak words the partner was asked to reuse, and those it used. */
   targets?: string[];
   targets_used?: string[];
@@ -121,6 +123,13 @@ export const startChat = ({ fresh = false }: { fresh?: boolean } = {}) =>
   apiFetch<Conversation>("/api/conversations/", {
     method: "POST",
     body: JSON.stringify({ mode: "chat", resume: !fresh }),
+  });
+
+/** FR-VOICE-07: a new spoken practice conversation; Lotl's question is already in it. */
+export const startVoicePractice = () =>
+  apiFetch<Conversation>("/api/conversations/", {
+    method: "POST",
+    body: JSON.stringify({ mode: "voice" }),
   });
 
 export const getConversation = (id: number) =>

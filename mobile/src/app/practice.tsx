@@ -1,226 +1,101 @@
-import { useEffect, useRef, useState } from "react";
-import { useProfile } from "@/providers/profile-provider";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { router, Stack, type Href } from "expo-router";
+import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { CountUp, FadeUp, ProgressRing } from "@/components/motion";
-import { HighlightedSentence } from "@/components/highlighted-sentence";
-import { RecordButton } from "@/components/record-button";
-import { VoiceNotice } from "@/components/voice-notice";
-import { Lotl } from "@/components/lotl";
-import { Body, Button, CenteredLoading, ErrorMessage, Eyebrow, Screen } from "@/components/ui";
-import { fonts, palette, shadows, type } from "@/theme";
-import { useApiAudio } from "@/hooks/use-api-audio";
-import { useVoiceRecorder } from "@/hooks/use-voice-recorder";
+import { ConversationView } from "@/components/conversation-view";
+import { Button, CenteredLoading, ErrorMessage, Screen } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
-import { LOTL_LINES } from "@/lib/lotl-lines";
+import { startVoicePractice, type Conversation } from "@/lib/chat";
 import { canSpeak, useFeatures } from "@/lib/features";
-import { speakLearning } from "@/lib/speech";
-import {
-  listSentences,
-  practise,
-  reportTiming,
-  sentenceAudioPath,
-  type PracticeResult,
-  type PracticeSentence,
-} from "@/lib/voice";
+import { stopSpeaking } from "@/lib/speech";
+import { useProfile } from "@/providers/profile-provider";
+import { fonts, palette } from "@/theme";
 
-/** Read a sentence aloud and get a pronunciation score (FR-VOICE-01, 03, 04). */
+/**
+ * Speaking practice (FR-VOICE-07): a spoken conversation with Lotl. Lotl asks a question at the
+ * learner's level and says it aloud; the learner answers into the microphone; each answer gets
+ * grammar feedback and a reply that Lotl also says aloud. Reading set sentences aloud lives in
+ * Read aloud (FR-VOICE-03/04).
+ */
 export default function PracticeScreen() {
-  const [sentences, setSentences] = useState<PracticeSentence[] | null>(null);
-  const [index, setIndex] = useState(0);
-  const [result, setResult] = useState<PracticeResult | null>(null);
+  const [conversation, setConversation] = useState<Conversation | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const sentenceId = useRef<number | null>(null);
-  const recorder = useVoiceRecorder(async (take) => {
-    // Called after Stop (or the 15 s limit): upload and score (FR-VOICE-01/03).
-    if (sentenceId.current === null) return;
-    setBusy(true);
-    try {
-      const scored = await practise(sentenceId.current, take.uri);
-      setResult(scored);
-      void reportTiming(scored.attempt.id, Date.now() - take.stoppedAt).catch(() => undefined);
-    } catch (e) {
-      setError(errorMessage(e));
-    } finally {
-      setBusy(false);
-    }
-  });
-  const audio = useApiAudio();
+  const [attempt, setAttempt] = useState(0);
   const features = useFeatures();
-  const [speaking, setSpeaking] = useState(false);
-  const { profile } = useProfile();
-  const showFurigana = profile?.show_furigana ?? true;
-  const micAvailable = canSpeak(features, profile?.target_language ?? "ja");
+  const language = useProfile().profile?.target_language ?? "ja";
 
   useEffect(() => {
-    listSentences()
-      .then(setSentences)
-      .catch((e) => setError(errorMessage(e)));
-  }, []);
+    let active = true;
+    setError(null);
+    setConversation(null);
+    startVoicePractice()
+      .then((created) => active && setConversation(created))
+      .catch((e) => active && setError(errorMessage(e)));
+    return () => {
+      active = false;
+      void stopSpeaking();
+    };
+  }, [attempt]);
 
-  if (!sentences) {
-    return error ? (
-      <Screen>
-        <ErrorMessage message={error} />
-      </Screen>
-    ) : (
-      <CenteredLoading />
-    );
-  }
-  const sentence = sentences[index];
-  if (!sentence) {
+  if (error) {
     return (
       <Screen>
-        <Body>No practice sentences are available yet.</Body>
+        <ErrorMessage message={error} />
+        <Button title="Try again" onPress={() => setAttempt((n) => n + 1)} />
       </Screen>
     );
   }
-
-  async function toggle() {
-    setError(null);
-    if (!recorder.isRecording) setResult(null);
-    sentenceId.current = sentence.id;
-    try {
-      await recorder.toggle();
-    } catch (e) {
-      setError(errorMessage(e));
-    }
-  }
-
-  function next(step: number) {
-    setResult(null);
-    setError(null);
-    setIndex((i) => (i + step + sentences!.length) % sentences!.length);
-  }
+  if (!conversation) return <CenteredLoading label="Lotl is thinking of a question…" />;
 
   return (
-    <Screen>
-      <VoiceNotice />
-      <Eyebrow>Speaking</Eyebrow>
-      <Text style={type.h1}>Speaking practice</Text>
-      <Body>
-        Sentence {index + 1} of {sentences.length}. Listen, then read it aloud.
-      </Body>
-
-      <View style={styles.card}>
-        {result ? (
-          <HighlightedSentence words={result.words} furigana={showFurigana} />
-        ) : (
-          <Text style={styles.sentence}>{sentence.text}</Text>
-        )}
-        <Text style={styles.meaning}>{sentence.meaning}</Text>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => {
-            if (features.server_speech) {
-              void audio.play(sentenceAudioPath(sentence.id));
-            } else {
-              setSpeaking(true);
-              void speakLearning(sentence.text, () => setSpeaking(false));
-            }
-          }}
-        >
-          <Text style={styles.link}>
-            {audio.playing || speaking ? "Playing…" : "▶ Listen to a model reading"}
-          </Text>
-        </Pressable>
-      </View>
-
-      {!micAvailable ? (
-        <View style={styles.card}>
-          <Text style={styles.meaning}>
-            Listen to the model reading and repeat it aloud. Scored speaking practice needs
-            speech recognition, which this server does not offer for this language.
-          </Text>
-        </View>
-      ) : null}
-      {micAvailable ? (
-      <RecordButton
-        recording={recorder.isRecording}
-        busy={busy || recorder.isBusy}
-        seconds={recorder.seconds}
-        level={recorder.level}
-        onPress={() => void toggle()}
+    <>
+      <Stack.Screen
+        options={{
+          headerRight: () => (
+            <View style={styles.headerActions}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="See a summary of this practice"
+                onPress={() => router.push(`/summary/${conversation.id}` as Href)}
+                hitSlop={8}
+                style={styles.headerButton}
+              >
+                <Ionicons name="stats-chart-outline" size={20} color={palette.roseDeep} />
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="New question"
+                onPress={() => setAttempt((n) => n + 1)}
+                hitSlop={8}
+                style={styles.headerButton}
+              >
+                <Ionicons name="refresh" size={20} color={palette.roseDeep} />
+              </Pressable>
+            </View>
+          ),
+        }}
       />
-      ) : null}
-      <ErrorMessage message={error ?? recorder.error} />
-
-      {result ? (
-        <FadeUp style={[styles.card, styles.resultRow]}>
-          <ProgressRing
-            value={result.score / 100}
-            size={96}
-            stroke={10}
-            color={result.score >= 80 ? palette.turquoise : result.score >= 50 ? palette.rose : palette.danger}
-          >
-            <CountUp value={result.score} style={styles.score} />
-          </ProgressRing>
-          <View style={{ flex: 1, gap: 6 }}>
-          {/* Lotl: confused if nothing was recognised, proud for a strong score, else encouraging. */}
-          {!result.transcript.trim() ? (
-            <Lotl emotion="confused" size="sm" say={LOTL_LINES.didNotCatch} style={styles.lotl} />
+      <ConversationView
+        conversation={conversation}
+        onChange={setConversation}
+        voiceFirst
+        header={
+          canSpeak(features, language) ? (
+            <Text style={styles.tip}>Answer Lotl out loud. Tap the mic, speak, then tap again.</Text>
           ) : (
-            <Lotl
-              emotion={result.score >= 80 ? "proud" : "encouraging"}
-              size="sm"
-              decorative
-              style={styles.lotl}
-            />
-          )}
-          <Text style={styles.heard}>We heard: {result.transcript}</Text>
-          {result.words.some((w) => !w.ok) ? (
-            <Text style={styles.meaning}>Words in red were not recognised as expected.</Text>
-          ) : (
-            <Text style={styles.meaning}>Every word was recognised. Well done!</Text>
-          )}
-          {result.extra ? (
-            <Text style={styles.meaning}>Extra sounds heard: {result.extra}</Text>
-          ) : null}
-          <Text style={styles.note}>
-            The score compares what the speech recogniser heard with the sentence, sound by sound. It
-            is a guide, not an exact pronunciation measure.
-          </Text>
-          </View>
-        </FadeUp>
-      ) : null}
-
-      <View style={styles.row}>
-        <View style={styles.flex}>
-          <Button title="Previous" variant="secondary" onPress={() => next(-1)} />
-        </View>
-        <View style={styles.flex}>
-          <Button title="Next sentence" variant="secondary" onPress={() => next(1)} />
-        </View>
-      </View>
-    </Screen>
+            <Text style={styles.tip}>
+              Speaking isn&apos;t available for this language on this server, so type your answer.
+            </Text>
+          )
+        }
+      />
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  lotl: { alignSelf: "flex-start" },
-  card: {
-    backgroundColor: palette.paper,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: palette.line,
-    padding: 18,
-    gap: 8,
-    ...shadows.card,
-  },
-  resultRow: { flexDirection: "row", alignItems: "center", gap: 16 },
-  sentence: { fontSize: 26, color: palette.ink, fontWeight: "700" },
-  meaning: { fontSize: 15, color: palette.muted, fontFamily: fonts.regular },
-  link: { color: palette.roseDeep, fontSize: 15, fontFamily: fonts.bold },
-  score: { fontSize: 28, fontFamily: fonts.black, color: palette.ink },
-  heard: { fontSize: 17, color: palette.ink, fontFamily: fonts.semibold },
-  note: { fontSize: 12, color: palette.muted, fontFamily: fonts.regular },
-  words: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-end" },
-  word: { alignItems: "center", marginRight: 2 },
-  reading: { fontSize: 11, color: palette.muted },
-  wrong: { color: palette.danger },
-  wrongKana: { textDecorationLine: "underline", fontWeight: "700" },
-  hidden: { opacity: 0 },
-  row: { flexDirection: "row", gap: 10 },
-  flex: { flex: 1 },
+  headerActions: { flexDirection: "row", gap: 6, alignItems: "center" },
+  headerButton: { padding: 6 },
+  tip: { fontFamily: fonts.medium, fontSize: 13, color: palette.muted, textAlign: "center" },
 });
