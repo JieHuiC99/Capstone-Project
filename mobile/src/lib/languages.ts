@@ -1,5 +1,5 @@
 import { apiFetch } from "./api";
-import type { LanguageCode } from "./profile";
+import type { LanguageCode, Profile } from "./profile";
 
 /** A language the app can teach (GET /api/languages/, ADR-011). */
 export type LanguageInfo = {
@@ -108,12 +108,29 @@ export const ALPHABET: Record<
 };
 
 /**
- * The reading aid the "show readings" switch controls: furigana over kanji (Japanese) and
- * pinyin over characters (Chinese). Hangul and English have none, so the switch is hidden.
+ * Reading aids per course (FR-UI-01), each saved separately (5 Dec feedback):
+ * - Japanese: furigana over kanji (`show_furigana`) and a romaji line under replies;
+ * - Chinese: pinyin over characters;
+ * - Korean: a romaja (Revised Romanization) line under replies;
+ * - English: none.
  */
-export const READING_AID: Record<LanguageCode, { label: string; body: string } | null> = {
-  ja: { label: "Show furigana", body: "Readings above kanji in conversations and practice." },
-  zh: { label: "Show pinyin", body: "Pinyin above characters in conversations and practice." },
-  ko: null,
+export const ROMANIZATION: Record<LanguageCode, { label: string; body: string } | null> = {
+  ja: { label: "Show romaji", body: "Japanese in Latin letters under Lotl's replies." },
+  ko: { label: "Show romanization", body: "Korean in Latin letters (romaja) under Lotl's replies." },
+  zh: { label: "Show pinyin", body: "Pinyin above the characters in conversations and practice." },
   en: null,
 };
+
+/** Whether readings go over the words: furigana (Japanese) or pinyin (Chinese). */
+export function showReadings(profile: Pick<Profile, "target_language" | "show_furigana" | "romanization"> | null | undefined): boolean {
+  if (!profile) return true;
+  if (profile.target_language === "ja") return profile.show_furigana;
+  if (profile.target_language === "zh") return profile.romanization?.zh ?? profile.show_furigana;
+  return false;
+}
+
+/** Whether a romaji / romaja line is shown under replies (Japanese and Korean). */
+export function showRomanLine(profile: Pick<Profile, "target_language" | "romanization"> | null | undefined): boolean {
+  const code = profile?.target_language;
+  return (code === "ja" || code === "ko") && Boolean(profile?.romanization?.[code]);
+}

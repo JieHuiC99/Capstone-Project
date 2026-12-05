@@ -14,6 +14,7 @@ import { speakLearning } from "@/lib/speech";
 import { listSentences, practise, shadowSeconds, type PracticeResult, type PracticeSentence } from "@/lib/voice";
 import { useProfile } from "@/providers/profile-provider";
 import { fonts, palette, type } from "@/theme";
+import { showReadings } from "@/lib/languages";
 
 const ROUNDS = 3;
 
@@ -23,7 +24,7 @@ const ROUNDS = 3;
  * per sentence, each scored with the same word-level feedback as speaking practice.
  */
 export default function ShadowingScreen() {
-  const showFurigana = useProfile().profile?.show_furigana ?? true;
+  const showFurigana = showReadings(useProfile().profile);
   const [sentences, setSentences] = useState<PracticeSentence[] | null>(null);
   const [index, setIndex] = useState(0);
   const [rounds, setRounds] = useState<PracticeResult[]>([]);

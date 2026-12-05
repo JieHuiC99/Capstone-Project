@@ -4,7 +4,7 @@ Each token carries its dictionary form and reading so the app can add the
 word to the learner's flashcards with one tap.
 """
 
-from core import japanese
+from core import japanese, romanize
 
 # Parts of speech worth turning into a flashcard.
 ADDABLE_POS = {"名詞", "代名詞", "動詞", "形容詞", "形状詞", "副詞", "連体詞", "感動詞"}
@@ -32,6 +32,10 @@ def tokens(text: str) -> list[dict]:
                 # Reading of the dictionary form (for flashcards) and of the surface (furigana).
                 "reading": _reading(token.base, japanese.dictionary_reading(token.base)),
                 "surface_reading": _reading(token.surface, token.reading),
+                # Romaji of the word as written, for learners who switch it on (FR-UI-01).
+                "romanized": romanize.ja(
+                    token.reading or token.surface, particle=token.pos == "助詞"
+                ),
                 "pos": token.pos,
                 "addable": token.pos in ADDABLE_POS and token.pos2 != "数詞",
                 "space": next_start > token.end,

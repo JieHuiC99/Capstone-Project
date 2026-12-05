@@ -11,7 +11,7 @@ import { speakLearning, SPEECH_RATES, setSpeechRate, speechRate } from "@/lib/sp
 import { listen, listSentences, type ListeningResult, type PracticeSentence } from "@/lib/voice";
 import { useProfile } from "@/providers/profile-provider";
 import { fonts, palette, radius, type } from "@/theme";
-import { LISTEN_PLACEHOLDER, WRITE_IN } from "@/lib/languages";
+import { LISTEN_PLACEHOLDER, showReadings, WRITE_IN } from "@/lib/languages";
 
 /** FR-VOICE-05: hear a sentence in the phone's Japanese voice, type it, get a score. */
 export default function ListeningScreen() {
@@ -25,7 +25,7 @@ export default function ListeningScreen() {
   const [rate, setRate] = useState(0.9);
   const [showMeaning, setShowMeaning] = useState(false);
   const { profile } = useProfile();
-  const furigana = profile?.show_furigana ?? true;
+  const furigana = showReadings(profile);
   const language = profile?.target_language ?? "ja";
 
   useEffect(() => {

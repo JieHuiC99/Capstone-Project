@@ -5,6 +5,8 @@ from core import languages
 
 from .models import Profile
 
+ROMANIZED = ("ja", "ko", "zh")  # romaji, romaja and pinyin; English needs none
+
 
 class ProfileSerializer(serializers.ModelSerializer):
     # The email comes from the verified token; Supabase Auth owns it (ADR-001).
@@ -27,6 +29,7 @@ class ProfileSerializer(serializers.ModelSerializer):
             "studied_languages",
             "desired_retention",
             "show_furigana",
+            "romanization",
             "reminder_enabled",
             "reminder_time",
             "study_kana",
@@ -48,6 +51,18 @@ class ProfileSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
+
+    def validate_romanization(self, value):
+        """Only the courses with a romanization, each switched on or off (FR-UI-01)."""
+        if not isinstance(value, dict) or not all(
+            key in ROMANIZED and isinstance(on, bool) for key, on in value.items()
+        ):
+            raise serializers.ValidationError(
+                'Use {"ja": true/false, "ko": true/false, "zh": true/false}.'
+            )
+        merged = dict(getattr(self.instance, "romanization", None) or {})
+        merged.update(value)
+        return merged
 
     def validate(self, attrs):
         """A level must belong to the target language (ADR-011).

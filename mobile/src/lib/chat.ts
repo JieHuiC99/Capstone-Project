@@ -20,6 +20,8 @@ export type Token = {
   base: string;
   reading: string; // reading of the dictionary form (used for flashcards)
   surface_reading?: string; // reading of the word as written (used for furigana)
+  /** Romaji (Japanese) or romaja (Korean) of the word as written, for the romanization line. */
+  romanized?: string;
   pos: string;
   addable: boolean;
   space: boolean;

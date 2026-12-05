@@ -16,6 +16,8 @@ export type Profile = {
   studied_languages: LanguageCode[];
   desired_retention: number;
   show_furigana: boolean; // FR-UI-01
+  /** FR-UI-01 per course: romaji (ja) / romaja (ko) line, pinyin over characters (zh). */
+  romanization?: Romanization;
   reminder_enabled: boolean; // FR-FSRS-04
   reminder_time: string | null; // "HH:MM:SS", device local time
   study_kana: boolean; // FR-CONT-02: learn hiragana/katakana first
@@ -29,12 +31,15 @@ export type Profile = {
   updated_at: string;
 };
 
+export type Romanization = Partial<Record<"ja" | "ko" | "zh", boolean>>;
+
 export type ProfileChanges = Partial<{
   display_name: string;
   level: Level;
   target_language: LanguageCode;
   desired_retention: number;
   show_furigana: boolean;
+  romanization: Romanization;
   reminder_enabled: boolean;
   reminder_time: string | null;
   study_kana: boolean;

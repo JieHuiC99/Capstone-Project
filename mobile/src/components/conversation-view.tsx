@@ -40,11 +40,12 @@ import {
   type Token,
 } from "@/lib/chat";
 import { canSpeak, useFeatures } from "@/lib/features";
-import { replyPlaceholder, spaceAfter } from "@/lib/partner-text";
+import { replyPlaceholder, romanizedLine, spaceAfter } from "@/lib/partner-text";
 import { LANGUAGE_NAMES, speakLearning, stopSpeaking } from "@/lib/speech";
 import { addWordPrompt, levelTag } from "@/lib/turn-feedback";
 import { replyAudioPath, reportTiming, speakTurn } from "@/lib/voice";
 import { useProfile } from "@/providers/profile-provider";
+import { showReadings, showRomanLine } from "@/lib/languages";
 
 type Props = {
   conversation: Conversation;
@@ -137,7 +138,8 @@ export function ConversationView({ conversation, onChange, header, footer, place
   });
   const audio = useApiAudio();
   const { profile } = useProfile();
-  const showFurigana = profile?.show_furigana ?? true;
+  const showFurigana = showReadings(profile);
+  const showRoman = showRomanLine(profile);
   const languageName = LANGUAGE_NAMES[profile?.target_language ?? "ja"] ?? "this language";
   const features = useFeatures();
   // The microphone only for languages the server can transcribe.
@@ -272,6 +274,7 @@ export function ConversationView({ conversation, onChange, header, footer, place
               <PartnerBubble
                 message={item}
                 furigana={showFurigana}
+                roman={showRoman}
                 onWord={confirmAddWord}
                 onReport={() => confirmReport(index)}
                 onListen={() => void speakReply(item.text)}
@@ -408,6 +411,7 @@ function LearnerBubble({
 function PartnerBubble({
   message,
   furigana,
+  roman,
   onWord,
   onReport,
   onListen,
@@ -415,6 +419,8 @@ function PartnerBubble({
 }: {
   message: PartnerMessage;
   furigana: boolean;
+  /** FR-UI-01: show the reply in romaji / romaja under the text. */
+  roman: boolean;
   onWord: (token: Token) => void;
   onReport: () => void;
   onListen: () => void;
@@ -450,6 +456,9 @@ function PartnerBubble({
             : message.text}
         </Text>
         )}
+        {roman && romanizedLine(message.tokens) ? (
+          <Text style={styles.roman}>{romanizedLine(message.tokens)}</Text>
+        ) : null}
         {message.translation ? <Text style={styles.translation}>{message.translation}</Text> : null}
       </View>
       <View style={styles.partnerMeta}>
@@ -588,6 +597,7 @@ const styles = StyleSheet.create({
   notice: { fontSize: 13, color: palette.turquoiseDeep, fontFamily: fonts.semibold },
   voiceFooter: { alignItems: "center", gap: 4 },
   switchMode: { fontFamily: fonts.bold, fontSize: 14, color: palette.roseDeep, textAlign: "center", paddingVertical: 4 },
+  roman: { fontFamily: fonts.semibold, fontSize: 14, lineHeight: 19, color: palette.turquoiseDeep, marginTop: 4 },
   translation: { fontFamily: fonts.medium, fontSize: 13, lineHeight: 18, color: palette.muted, marginTop: 4 },
   inputRow: { flexDirection: "row", gap: 8, alignItems: "flex-end", width: "100%", maxWidth: 720, alignSelf: "center" },
   input: {

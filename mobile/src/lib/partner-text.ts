@@ -42,3 +42,23 @@ const PRAISE: Record<LanguageCode, string> = {
 
 /** A short "well done" in the language being practised (end of a role-play). */
 export const praise = (language: string | undefined) => PRAISE[(language ?? "ja") as LanguageCode] ?? PRAISE.ja;
+
+const ROMAN_PUNCT: Record<string, string> = { "。": ".", "、": ",", "！": "!", "？": "?", "!": "!", "?": "?", ".": ".", ",": "," };
+
+/**
+ * The reply in Latin letters (FR-UI-01): word by word, punctuation attached to the word before
+ * it, e.g. "kyou wa nani o shimashita ka?". Empty when the tokens carry no romanization.
+ */
+export function romanizedLine(tokens: { surface: string; romanized?: string }[] | undefined): string {
+  if (!tokens?.some((t) => t.romanized)) return "";
+  let line = "";
+  for (const token of tokens) {
+    const roman = token.romanized ?? token.surface;
+    const trimmed = roman.trim();
+    if (!trimmed) continue;
+    const punct = ROMAN_PUNCT[trimmed] ?? (/^[.,!?]+$/.test(trimmed) ? trimmed : null);
+    if (punct) line += punct;
+    else line += (line ? " " : "") + trimmed;
+  }
+  return line.charAt(0).toUpperCase() + line.slice(1);
+}

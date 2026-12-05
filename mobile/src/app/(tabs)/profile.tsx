@@ -18,7 +18,7 @@ import {
 } from "@/components/ui";
 import { fonts, palette, type } from "@/theme";
 import { ApiError, errorMessage } from "@/lib/api";
-import { ALPHABET, getLanguages, READING_AID, SPEED_SAMPLE, type LanguageInfo } from "@/lib/languages";
+import { ALPHABET, getLanguages, ROMANIZATION, SPEED_SAMPLE, type LanguageInfo } from "@/lib/languages";
 import { LEVELS_BY_LANGUAGE, type LanguageCode, type Level } from "@/lib/profile";
 import { supabase } from "@/lib/supabase";
 import { requestReminderPermission } from "@/lib/reminders";
@@ -44,13 +44,21 @@ const RETENTION_OPTIONS = [
 export default function ProfileScreen() {
   const { profile, update } = useProfile();
   const course = profile?.target_language ?? "ja";
-  const readingAid = READING_AID[course];
+  const roman = ROMANIZATION[course];
   const [name, setName] = useState(profile?.display_name ?? "");
   const [level, setLevel] = useState<Level | undefined>(profile?.level || undefined);
   const [retention, setRetention] = useState(profile?.desired_retention ?? 0.9);
   // Switching language (here or on Home) brings back that language's level (FR-LANG-05).
   useEffect(() => setLevel(profile?.level || undefined), [profile?.target_language, profile?.level]);
   const [furigana, setFurigana] = useState(profile?.show_furigana ?? true);
+  // FR-UI-01: the romanization switch belongs to the course shown (romaji, romaja or pinyin).
+  const romanDefault = course === "zh" ? (profile?.show_furigana ?? true) : false;
+  const [romanOn, setRomanOn] = useState(profile?.romanization?.[course as "ja"] ?? romanDefault);
+  useEffect(
+    () => setRomanOn(profile?.romanization?.[course as "ja"] ?? romanDefault),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [course, profile?.romanization],
+  );
   const [studyKana, setStudyKana] = useState(profile?.study_kana ?? false);
   const [fromMistakes, setFromMistakes] = useState(profile?.mistakes_to_reviews ?? true);
   const [tutor, setTutor] = useState(profile?.role === "tutor");
@@ -137,6 +145,7 @@ export default function ProfileScreen() {
         level,
         desired_retention: retention,
         show_furigana: furigana,
+        ...(roman ? { romanization: { [course]: romanOn } } : {}),
         study_kana: studyKana,
         mistakes_to_reviews: fromMistakes,
         role: tutor ? "tutor" : "learner",
@@ -258,18 +267,22 @@ export default function ProfileScreen() {
               {...switchProps}
             />
           </View>
-          {readingAid ? (
+          {course === "ja" ? (
             <View style={styles.switchRow}>
               <View style={{ flex: 1 }}>
-                <Text style={type.bodyStrong}>{readingAid.label}</Text>
-                <Text style={[type.body, { fontSize: 13 }]}>{readingAid.body}</Text>
+                <Text style={type.bodyStrong}>Show furigana</Text>
+                <Text style={[type.body, { fontSize: 13 }]}>Readings above kanji in conversations and practice.</Text>
               </View>
-              <Switch
-                value={furigana}
-                onValueChange={setFurigana}
-                accessibilityLabel={readingAid.label}
-                {...switchProps}
-              />
+              <Switch value={furigana} onValueChange={setFurigana} accessibilityLabel="Show furigana" {...switchProps} />
+            </View>
+          ) : null}
+          {roman ? (
+            <View style={styles.switchRow}>
+              <View style={{ flex: 1 }}>
+                <Text style={type.bodyStrong}>{roman.label}</Text>
+                <Text style={[type.body, { fontSize: 13 }]}>{roman.body}</Text>
+              </View>
+              <Switch value={romanOn} onValueChange={setRomanOn} accessibilityLabel={roman.label} {...switchProps} />
             </View>
           ) : null}
           <View style={styles.switchRow}>

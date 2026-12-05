@@ -279,3 +279,22 @@
   - "New" badges removed from the Look & label and Read & mine tiles and from the Home feature tile
 - **Texts follow the course language:** placeholders in listening and mock-test answers and in the tutor word list; Profile ("Start with Hangul letters / pinyin sounds", "Show furigana / pinyin", hidden for Korean and English; the voice line names the course language); alphabet screen titles, lesson praise and the Home "Start with…" card; the readiness note names JLPT, TOPIK, HSK or a CEFR exam.
 - **Tests:** backend 829 passed, 5 skipped; app 320 passed (53 suites); `tsc` clean; ruff clean.
+
+## 5 Dec 2026: speaking features from the walkthrough
+- **Mic level (FR-VOICE-01):** the record button's ring and bars now follow the microphone's loudness instead of pulsing on a timer:
+  - Android: expo-audio metering in dBFS
+  - web: RMS of the captured samples
+  - after 2.5 s with nothing heard, the label says "Can't hear you"
+- **Speaking practice is a conversation (FR-VOICE-07, requirements v0.23):**
+  - `POST /api/conversations/ {"mode": "voice"}` starts with an authored question from Lotl in the course language, with its English
+  - the app reads the question aloud, offers a large microphone (typing is one tap away) and reads every reply aloud
+  - answers go through the normal chat turn (speech recognition, grammar feedback, level check)
+  - the Japanese, Chinese and English openers pass the level checker at N5 / HSK 1 / A1; one Japanese opener used 週末 (not N5) and was replaced after the test caught it
+  - the sentence-reading screen moved to "Read aloud", so FR-VOICE-03/04 and the CER evaluation are unchanged
+- **Romaji / pinyin / romaja (FR-UI-01):**
+  - new `profile.romanization` per course (migration `accounts/0010`)
+  - Japanese: furigana and a romaji line (Hepburn, from the kana reading)
+  - Korean: a romaja line (Revised Romanization with linking, nasalisation and ㄹ rules)
+  - Chinese: the pinyin above characters now has its own switch
+  - limitation L-72
+- **Not yet checked in the browser:** the local server uses the shared database, which gets the new column only on the next Render deploy; the mic level needs a real microphone.

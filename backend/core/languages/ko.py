@@ -15,6 +15,8 @@ Pure Python, no external analyser (Smart App Control, ADR-006):
 import re
 from functools import cache
 
+from core import romanize
+
 from . import LanguagePack, content, register
 from .common import HAN, HANGUL, KANA, LATIN_WORD, Word, normalise, unit_feedback
 
@@ -90,6 +92,7 @@ def tokens(text: str) -> list[dict]:
                 "base": stem,
                 "reading": stem,
                 "surface_reading": word,
+                "romanized": romanize.ko(word),
                 "pos": "noun" if stem in nouns() else "word",
                 "addable": bool(HANGUL.search(word)),
                 "space": next_start > start + len(word),

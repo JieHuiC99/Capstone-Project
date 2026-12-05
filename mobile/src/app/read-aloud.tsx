@@ -23,6 +23,7 @@ import {
   type PracticeResult,
   type PracticeSentence,
 } from "@/lib/voice";
+import { showReadings } from "@/lib/languages";
 
 /** Read a sentence aloud and get a pronunciation score (FR-VOICE-01, 03, 04). */
 export default function ReadAloudScreen() {
@@ -50,7 +51,7 @@ export default function ReadAloudScreen() {
   const features = useFeatures();
   const [speaking, setSpeaking] = useState(false);
   const { profile } = useProfile();
-  const showFurigana = profile?.show_furigana ?? true;
+  const showFurigana = showReadings(profile);
   const micAvailable = canSpeak(features, profile?.target_language ?? "ja");
 
   useEffect(() => {
