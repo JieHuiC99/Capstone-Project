@@ -110,6 +110,7 @@ export function DrillSheet({ npc, drill, language, onClose, landscape = false }:
               recording={recorder.isRecording}
               busy={recorder.isBusy || busy}
               seconds={recorder.seconds}
+              level={recorder.level}
               onPress={() => void recorder.toggle()}
             />
           </View>

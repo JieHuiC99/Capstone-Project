@@ -139,6 +139,7 @@ export default function ShadowingScreen() {
           recording={recorder.isRecording}
           busy={phase === "scoring" || recorder.isBusy || phase === "listening"}
           seconds={recorder.seconds}
+          level={recorder.level}
           onPress={() => void recorder.toggle()}
         />
       )}

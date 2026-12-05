@@ -140,6 +140,7 @@ export default function PracticeScreen() {
         recording={recorder.isRecording}
         busy={busy || recorder.isBusy}
         seconds={recorder.seconds}
+        level={recorder.level}
         onPress={() => void toggle()}
       />
       ) : null}

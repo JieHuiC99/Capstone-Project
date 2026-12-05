@@ -282,6 +282,7 @@ export function ConversationView({ conversation, onChange, header, footer, place
                 recording={recorder.isRecording}
                 busy={recorder.isBusy || (sending && !recorder.isRecording)}
                 seconds={recorder.seconds}
+                level={recorder.level}
                 onPress={() => void toggleSpeech()}
               />
             ) : null}

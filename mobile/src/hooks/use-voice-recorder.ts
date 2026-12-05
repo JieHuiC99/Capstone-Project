@@ -6,8 +6,10 @@ import {
 } from "expo-audio";
 import { useEffect, useRef, useState } from "react";
 
+import { levelFromDb, smoothLevel } from "@/lib/mic-level";
+
 /** AAC in MPEG-4 (the only good-quality Android option, ADR-005), mono to halve the upload. */
-const OPTIONS = { ...RecordingPresets.HIGH_QUALITY, numberOfChannels: 1 };
+const OPTIONS = { ...RecordingPresets.HIGH_QUALITY, numberOfChannels: 1, isMeteringEnabled: true };
 export const MAX_SECONDS = 15; // the server rejects longer recordings
 export const STOP_TIMEOUT_MS = 5_000;
 
@@ -56,6 +58,7 @@ export function useVoiceRecorder(onTake: (take: Take) => Promise<void>) {
   const recorder = useAudioRecorder(OPTIONS);
   const [phase, setPhase] = useState<RecorderPhase>("idle");
   const [seconds, setSeconds] = useState(0);
+  const [level, setLevel] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const phaseRef = useRef<RecorderPhase>("idle");
   const onTakeRef = useRef(onTake);
@@ -76,6 +79,7 @@ export function useVoiceRecorder(onTake: (take: Take) => Promise<void>) {
   function stopTicker() {
     if (ticker.current) clearInterval(ticker.current);
     ticker.current = null;
+    setLevel(0);
   }
 
   function fail(message: string, cause?: unknown) {
@@ -104,8 +108,15 @@ export function useVoiceRecorder(onTake: (take: Take) => Promise<void>) {
     ticker.current = setInterval(() => {
       const elapsed = Math.floor((Date.now() - startedAt.current) / 1000);
       setSeconds(elapsed);
+      let db: number | undefined;
+      try {
+        db = recorder.getStatus().metering; // dBFS, present because metering is enabled
+      } catch {
+        db = undefined;
+      }
+      setLevel((previous) => smoothLevel(previous, levelFromDb(db)));
       if (elapsed >= MAX_SECONDS) void finish();
-    }, 250);
+    }, 100);
   }
 
   async function finish() {
@@ -165,6 +176,8 @@ export function useVoiceRecorder(onTake: (take: Take) => Promise<void>) {
     /** Starting the microphone, stopping it, or handling the take (upload, score, reply). */
     isBusy: phase === "starting" || phase === "stopping",
     seconds,
+    /** Loudness of the microphone, 0..1, while recording (drives the record button). */
+    level,
     error,
   };
 }

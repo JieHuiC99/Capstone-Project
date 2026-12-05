@@ -71,6 +71,7 @@ export function SayItAgain({ conversationId, message }: { conversationId: number
           recording={recorder.isRecording}
           busy={recorder.isBusy}
           seconds={recorder.seconds}
+          level={recorder.level}
           onPress={() => void toggle()}
         />
       </View>

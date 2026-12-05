@@ -544,6 +544,7 @@ function Conversation({ room, onEnded }: { room: RoomState; onEnded: () => void 
                 recording={recorder.isRecording}
                 busy={recorder.isBusy || voiceBusy}
                 seconds={recorder.seconds}
+                level={recorder.level}
                 onPress={() => void recorder.toggle()}
               />
             ) : null}

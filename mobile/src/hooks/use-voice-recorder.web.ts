@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
+import { levelFromSamples, smoothLevel } from "@/lib/mic-level";
 import { concatChunks, downsample, encodeWav16, TARGET_RATE } from "@/lib/wav";
 
 /**
@@ -35,6 +36,8 @@ type Session = {
   context: AudioContext;
   node: AudioWorkletNode;
   chunks: Float32Array[];
+  /** Loudness of the latest block, 0..1. */
+  loudness: { current: number };
 };
 
 function describe(error: unknown): string {
@@ -65,12 +68,16 @@ async function openMicrophone(): Promise<Session> {
   }
   const node = new AudioWorkletNode(context, "lotl-capture");
   const chunks: Float32Array[] = [];
-  node.port.onmessage = (event: MessageEvent<Float32Array>) => chunks.push(event.data);
+  const loudness = { current: 0 };
+  node.port.onmessage = (event: MessageEvent<Float32Array>) => {
+    chunks.push(event.data);
+    loudness.current = Math.max(loudness.current, levelFromSamples(event.data));
+  };
   const silent = context.createGain(); // keeps the graph running without playing the microphone
   silent.gain.value = 0;
   context.createMediaStreamSource(stream).connect(node);
   node.connect(silent).connect(context.destination);
-  return { stream, context, node, chunks };
+  return { stream, context, node, chunks, loudness };
 }
 
 async function closeMicrophone(session: Session): Promise<string> {
@@ -88,6 +95,7 @@ async function closeMicrophone(session: Session): Promise<string> {
 export function useVoiceRecorder(onTake: (take: Take) => Promise<void>) {
   const [phase, setPhase] = useState<RecorderPhase>("idle");
   const [seconds, setSeconds] = useState(0);
+  const [level, setLevel] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const phaseRef = useRef<RecorderPhase>("idle");
   const onTakeRef = useRef(onTake);
@@ -118,6 +126,7 @@ export function useVoiceRecorder(onTake: (take: Take) => Promise<void>) {
   function stopTicker() {
     if (ticker.current) clearInterval(ticker.current);
     ticker.current = null;
+    setLevel(0);
   }
 
   function fail(message: string, cause?: unknown) {
@@ -149,8 +158,13 @@ export function useVoiceRecorder(onTake: (take: Take) => Promise<void>) {
     ticker.current = setInterval(() => {
       const elapsed = Math.floor((Date.now() - startedAt.current) / 1000);
       setSeconds(elapsed);
+      const loudness = session.current?.loudness;
+      // The loudest block since the last tick, so short syllables still move the meter.
+      const now = loudness?.current ?? 0;
+      if (loudness) loudness.current = 0;
+      setLevel((previous) => smoothLevel(previous, now));
       if (elapsed >= MAX_SECONDS) void finish();
-    }, 250);
+    }, 100);
   }
 
   async function finish() {
@@ -194,6 +208,8 @@ export function useVoiceRecorder(onTake: (take: Take) => Promise<void>) {
     isRecording: phase === "recording",
     isBusy: phase === "starting" || phase === "stopping",
     seconds,
+    /** Loudness of the microphone, 0..1, while recording (drives the record button). */
+    level,
     error,
   };
 }
