@@ -1,6 +1,9 @@
 # ADR-021: 3D world rendering (Lotl's World)
 
 - **Status:** Proposed (Phase 1 spike; on-phone measurements pending)
+- **Update 5 Dec 2026:** the Phase 1 spike (station plaza, `/world-spike`, frame and device
+  helpers) was removed to keep the app focused; only the 3D café used by roleplay remains. The
+  spike code stays in git history (up to bca914b).
 - **Date:** 2026-11-27
 - **Deciders:** Developer (no separate supervisor sign-off, requirements v0.18)
 - **Related requirements:** FR-WORLD-01..07, FR-WORLD-08 (Could), NFR-PERF-06 (drafts, requested
