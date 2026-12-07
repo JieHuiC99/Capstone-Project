@@ -59,6 +59,18 @@ jobs:
       - name: Django system check
         run: python manage.py check
 
+      - name: No missing migrations
+        run: python manage.py makemigrations --check --dry-run
+
+      - name: Deploy script parses
+        run: bash -n ../deploy/render/start.sh
+
+      # Supabase's Data API roles, so the RLS hardening revokes their grants here too (NFR-SEC-03).
+      - name: Create the Supabase API roles
+        run: >-
+          PGPASSWORD=postgres psql -h localhost -U postgres -d capstone_test
+          -c "CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN;"
+
       - name: Tests (pytest)
         run: pytest
 

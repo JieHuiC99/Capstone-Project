@@ -20,6 +20,8 @@ concurrency:
 
 jobs:
   publish:
+    # Only main is deployed: it is the branch CI checks before anything is pushed.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
