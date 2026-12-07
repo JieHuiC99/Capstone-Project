@@ -31,6 +31,7 @@ export default function ReadAloudScreen() {
   const [index, setIndex] = useState(0);
   const [result, setResult] = useState<PracticeResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [retry, setRetry] = useState(0); // "Try again" loads the screen again
   const [busy, setBusy] = useState(false);
   const sentenceId = useRef<number | null>(null);
   const recorder = useVoiceRecorder(async (take) => {
@@ -58,12 +59,12 @@ export default function ReadAloudScreen() {
     listSentences()
       .then(setSentences)
       .catch((e) => setError(errorMessage(e)));
-  }, []);
+  }, [retry]);
 
   if (!sentences) {
     return error ? (
       <Screen>
-        <ErrorMessage message={error} />
+        <ErrorMessage message={error} onRetry={() => { setError(null); setRetry((n) => n + 1); }} />
       </Screen>
     ) : (
       <CenteredLoading />
@@ -99,7 +100,7 @@ export default function ReadAloudScreen() {
     <Screen>
       <VoiceNotice />
       <Eyebrow>Speaking</Eyebrow>
-      <Text style={type.h1}>Speaking practice</Text>
+      <Text style={type.h1}>Read aloud</Text>
       <Body>
         Sentence {index + 1} of {sentences.length}. Listen, then read it aloud.
       </Body>
@@ -128,7 +129,7 @@ export default function ReadAloudScreen() {
         </Pressable>
       </View>
 
-      {!micAvailable ? (
+      {features.loaded && !micAvailable ? (
         <View style={styles.card}>
           <Text style={styles.meaning}>
             Listen to the model reading and repeat it aloud. Scored speaking practice needs

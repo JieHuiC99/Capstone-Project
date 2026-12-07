@@ -64,10 +64,11 @@ export async function apiFetch<T>(path: string, options: ApiRequestInit = {}): P
     if (controller.signal.aborted) {
       throw new ApiError(0, TIMEOUT_MESSAGE);
     }
-    throw new ApiError(
-      0,
-      `Cannot reach the server at ${config.apiBaseUrl}. Check that the backend is running and the phone is on the same network.`,
-    );
+    // The hosted site (https) needs only an internet connection; the laptop setup needs the LAN.
+    const hint = config.apiBaseUrl.startsWith("https")
+      ? "Check your internet connection and try again."
+      : "Check that the backend is running and the phone is on the same network.";
+    throw new ApiError(0, `Cannot reach the server at ${config.apiBaseUrl}. ${hint}`);
   } finally {
     clearTimeout(timer);
   }

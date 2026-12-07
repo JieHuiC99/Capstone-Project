@@ -41,6 +41,7 @@ export default function ProgressScreen() {
   const [model, setModel] = useState<LearnerModel | null>(null);
   const [heat, setHeat] = useState<Heatmap | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [retry, setRetry] = useState(0); // "Try again" loads the screen again
   const layout = useLayout();
   const language = useProfile().profile?.target_language ?? "ja";
   const [segment, setSegment] = useState<Segment>(lastSegment);
@@ -60,13 +61,13 @@ export default function ProgressScreen() {
       getHeatmap()
         .then(setHeat)
         .catch(() => setHeat(null));
-    }, []),
+    }, [retry]),
   );
 
   if (!stats) {
     return error ? (
       <Screen safeTop>
-        <ErrorMessage message={error} />
+        <ErrorMessage message={error} onRetry={() => { setError(null); setRetry((n) => n + 1); }} />
       </Screen>
     ) : (
       <ProgressSkeleton />

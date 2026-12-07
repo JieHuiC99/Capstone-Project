@@ -148,7 +148,7 @@ export function useVoiceRecorder(onTake: (take: Take) => Promise<void>) {
       );
     }
     try {
-      console.log(`[voice] recorded ${uri.split(":")[0] || "path"} file, uploading`);
+      if (__DEV__) console.log(`[voice] recorded ${uri.split(":")[0] || "path"} file, uploading`);
       await onTakeRef.current({ uri: fileUri(uri), stoppedAt });
     } catch (e) {
       // Screens show their own upload errors; this only catches the unexpected.

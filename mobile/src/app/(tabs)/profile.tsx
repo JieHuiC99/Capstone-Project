@@ -248,7 +248,7 @@ export default function ProfileScreen() {
             <View style={{ flex: 1 }}>
               <Text style={type.bodyStrong}>I am a tutor</Text>
               <Text style={[type.body, { fontSize: 13 }]}>
-                Adds a tutor dashboard: link learners with their invite code and list yourself for lessons.
+                Adds a tutor dashboard: link learners with their invite code and send them word lists.
               </Text>
             </View>
             <Switch value={tutor} onValueChange={setTutor} accessibilityLabel="I am a tutor" {...switchProps} />

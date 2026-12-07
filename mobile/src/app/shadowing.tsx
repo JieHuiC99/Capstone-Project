@@ -9,6 +9,7 @@ import { Body, Button, Card, CenteredLoading, ErrorMessage, Eyebrow, Screen } fr
 import { VoiceNotice } from "@/components/voice-notice";
 import { useVoiceRecorder } from "@/hooks/use-voice-recorder";
 import { errorMessage } from "@/lib/api";
+import { canSpeak, useFeatures } from "@/lib/features";
 import { LOTL_LINES } from "@/lib/lotl-lines";
 import { speakLearning } from "@/lib/speech";
 import { listSentences, practise, shadowSeconds, type PracticeResult, type PracticeSentence } from "@/lib/voice";
@@ -24,12 +25,17 @@ const ROUNDS = 3;
  * per sentence, each scored with the same word-level feedback as speaking practice.
  */
 export default function ShadowingScreen() {
-  const showFurigana = showReadings(useProfile().profile);
+  const { profile } = useProfile();
+  const showFurigana = showReadings(profile);
+  // Scored rounds need speech recognition for this language on this server (like Read aloud).
+  const features = useFeatures();
+  const micAvailable = canSpeak(features, profile?.target_language ?? "ja");
   const [sentences, setSentences] = useState<PracticeSentence[] | null>(null);
   const [index, setIndex] = useState(0);
   const [rounds, setRounds] = useState<PracticeResult[]>([]);
   const [phase, setPhase] = useState<"idle" | "listening" | "repeating" | "scoring">("idle");
   const [error, setError] = useState<string | null>(null);
+  const [retry, setRetry] = useState(0); // "Try again" loads the screen again
   const sentence = sentences?.[index];
   const sentenceId = useRef<number | null>(null);
   const stopTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -54,7 +60,7 @@ export default function ShadowingScreen() {
     return () => {
       if (stopTimer.current) clearTimeout(stopTimer.current);
     };
-  }, []);
+  }, [retry]);
 
   useEffect(() => {
     sentenceId.current = sentence?.id ?? null;
@@ -75,7 +81,7 @@ export default function ShadowingScreen() {
   if (!sentences) {
     return error ? (
       <Screen>
-        <ErrorMessage message={error} />
+        <ErrorMessage message={error} onRetry={() => { setError(null); setRetry((n) => n + 1); }} />
       </Screen>
     ) : (
       <CenteredLoading label="Loading sentences…" />
@@ -133,7 +139,15 @@ export default function ShadowingScreen() {
         <Lotl emotion="happy" size="sm" say={LOTL_LINES.listenFirst} decorative />
       ) : null}
 
-      {done ? null : phase === "idle" ? (
+      {features.loaded && !micAvailable ? (
+        <Card style={{ gap: 8 }}>
+          <Body>
+            Listen and repeat aloud straight after the voice. Scored rounds need speech recognition,
+            which this server does not offer for this language.
+          </Body>
+          <Button title="Listen" icon="volume-high" variant="secondary" onPress={() => sentence && void speakLearning(sentence.text)} />
+        </Card>
+      ) : done ? null : phase === "idle" ? (
         <Button title={rounds.length ? "Next round" : "Start round 1"} icon="play" onPress={startRound} />
       ) : (
         <RecordButton

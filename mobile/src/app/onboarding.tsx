@@ -5,33 +5,40 @@ import { Lotl } from "@/components/lotl";
 import { FadeUp } from "@/components/motion";
 import { Body, Button, Card, ChoiceGroup, ErrorMessage, Eyebrow, Field, Screen } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
-import { LEVELS_BY_LANGUAGE, type Level } from "@/lib/profile";
+import { ALPHABET } from "@/lib/languages";
+import { LEVELS_BY_LANGUAGE, type LanguageCode, type Level } from "@/lib/profile";
 import { useProfile } from "@/providers/profile-provider";
 import { type } from "@/theme";
 
 const LEVEL_ICON = ["leaf-outline", "flower-outline"] as const; // first and second level
 
-const KANA_OPTIONS = [
-  {
-    value: "yes" as const,
-    label: "Yes, I can read hiragana",
-    description: "Start with N5 words straight away.",
-    icon: "checkmark-circle-outline" as const,
-  },
-  {
-    value: "no" as const,
-    label: "Not yet: start me with kana",
-    description: "Learn hiragana and katakana first, then words.",
-    glyph: "あ",
-  },
-];
+/** Japanese keeps its own wording; Korean and Mandarin ask about Hangul and pinyin. */
+function alphabetOptions(language: LanguageCode) {
+  const { title, name, glyph } = ALPHABET[language];
+  return [
+    {
+      value: "yes" as const,
+      label: language === "ja" ? "Yes, I can read hiragana" : `Yes, I can read ${title}`,
+      description: "Start with words straight away.",
+      icon: "checkmark-circle-outline" as const,
+    },
+    {
+      value: "no" as const,
+      label: `Not yet: start me with ${name}`,
+      description:
+        language === "ja" ? "Learn hiragana and katakana first, then words." : `Learn the ${name} first, then words.`,
+      glyph,
+    },
+  ];
+}
 
-/** FR-AUTH-03: first-run onboarding asks for the level (and, for beginners, kana first). */
+/** FR-AUTH-03: first-run onboarding asks for the level (and, for beginners, the alphabet first). */
 export default function OnboardingScreen() {
   const { profile, update } = useProfile();
   const [level, setLevel] = useState<Level | undefined>(undefined);
   const language = profile?.target_language ?? "ja";
   const levels = LEVELS_BY_LANGUAGE[language];
+  const asksAlphabet = language !== "en"; // English has no alphabet lessons
   const [readsKana, setReadsKana] = useState<"yes" | "no" | undefined>(undefined);
   const [name, setName] = useState(profile?.display_name ?? "");
   const [error, setError] = useState<string | null>(null);
@@ -40,8 +47,8 @@ export default function OnboardingScreen() {
   async function save() {
     setError(null);
     if (!level) return setError("Choose your level to continue.");
-    if (language === "ja" && !readsKana) {
-      return setError("Tell us whether you can read hiragana yet.");
+    if (asksAlphabet && !readsKana) {
+      return setError(`Tell us whether you can read ${language === "ja" ? "hiragana" : ALPHABET[language].title} yet.`);
     }
     setBusy(true);
     try {
@@ -71,12 +78,12 @@ export default function OnboardingScreen() {
         value={level}
         onChange={setLevel}
       />
-      {language === "ja" ? (
+      {asksAlphabet ? (
         <>
           <FadeUp index={3}>
-            <Text style={type.h2}>Can you read hiragana yet?</Text>
+            <Text style={type.h2}>Can you read {language === "ja" ? "hiragana" : ALPHABET[language].title} yet?</Text>
           </FadeUp>
-          <ChoiceGroup options={KANA_OPTIONS} value={readsKana} onChange={setReadsKana} />
+          <ChoiceGroup options={alphabetOptions(language)} value={readsKana} onChange={setReadsKana} />
         </>
       ) : null}
       <FadeUp index={5}>

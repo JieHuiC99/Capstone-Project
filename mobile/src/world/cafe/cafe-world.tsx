@@ -139,7 +139,7 @@ export function CafeWorld({ slug, partnerTurns, completed, conversation, onError
 
   const onFirstFrame = useCallback(() => {
     setLoaded(true);
-    console.log(`[cafe] first frame after ${Math.round(performance.now() - mountedAt.current)} ms`);
+    if (__DEV__) console.log(`[cafe] first frame after ${Math.round(performance.now() - mountedAt.current)} ms`);
   }, []);
 
   const onTap = useCallback(

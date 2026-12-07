@@ -22,6 +22,7 @@ export default function LiveStartScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
+  const [retry, setRetry] = useState(0); // "Try again" when the topics did not load
 
   useEffect(() => {
     listTopics()
@@ -31,7 +32,7 @@ export default function LiveStartScreen() {
         if (first) setChoice({ kind: "topic", slug: first.slug });
       })
       .catch((e) => setError(errorMessage(e)));
-  }, []);
+  }, [retry]);
 
   async function open() {
     setBusy(true);
@@ -81,7 +82,10 @@ export default function LiveStartScreen() {
           go quiet, and private tips; it never joins the conversation.
         </Body>
       </FadeUp>
-      <ErrorMessage message={error} />
+      <ErrorMessage
+        message={error}
+        onRetry={topics ? undefined : () => { setError(null); setRetry((n) => n + 1); }}
+      />
 
       <Card style={{ gap: 10 }}>
         <Text style={type.h2}>Start a room</Text>
@@ -116,7 +120,7 @@ export default function LiveStartScreen() {
             ) : null}
           </>
         ) : (
-          <Body>Loading topics…</Body>
+          <Body>{error ? "The topics did not load." : "Loading topics…"}</Body>
         )}
         <Button title="Open a room" icon="radio-outline" onPress={() => void open()} loading={busy} disabled={!topics} />
       </Card>

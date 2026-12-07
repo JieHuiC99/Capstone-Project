@@ -31,8 +31,6 @@ export const myAssignments = () =>
 export const acceptAssignment = (id: number) =>
   apiFetch<{ added: number; already: boolean }>(`/api/assignments/${id}/accept/`, { method: "POST" });
 
-// directory and bookings (no payments)
-
 // tutor side
 export const joinWithCode = (code: string) =>
   apiFetch<TutorLink>("/api/tutor/join/", { method: "POST", body: JSON.stringify({ code }) });

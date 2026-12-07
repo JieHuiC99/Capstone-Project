@@ -23,18 +23,19 @@ export default function CertTestScreen() {
   const [attempt, setAttempt] = useState<CertAttempt | null>(null);
   const [answers, setAnswers] = useState<Record<string, number | string>>({});
   const [error, setError] = useState<string | null>(null);
+  const [retry, setRetry] = useState(0); // "Try again" loads the screen again
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     getTest(Number(id))
       .then(setAttempt)
       .catch((e) => setError(errorMessage(e)));
-  }, [id]);
+  }, [id, retry]);
 
   if (!attempt) {
     return error ? (
       <Screen>
-        <ErrorMessage message={error} />
+        <ErrorMessage message={error} onRetry={() => { setError(null); setRetry((n) => n + 1); }} />
       </Screen>
     ) : (
       <CenteredLoading />

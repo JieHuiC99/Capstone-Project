@@ -25,19 +25,20 @@ type WeakPoints = {
 export default function WeakPointsScreen() {
   const [data, setData] = useState<WeakPoints | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [retry, setRetry] = useState(0); // "Try again" loads the screen again
 
   useFocusEffect(
     useCallback(() => {
       apiFetch<WeakPoints>("/api/weak-points/")
         .then(setData)
         .catch((e) => setError(errorMessage(e)));
-    }, []),
+    }, [retry]),
   );
 
   if (!data) {
     return error ? (
       <Screen>
-        <ErrorMessage message={error} />
+        <ErrorMessage message={error} onRetry={() => { setError(null); setRetry((n) => n + 1); }} />
       </Screen>
     ) : (
       <CenteredLoading label="Looking at your mistakes…" />

@@ -56,6 +56,7 @@ export default function KanaLessonScreen() {
   const [lessons, setLessons] = useState<KanaLesson[] | null>(null);
   const [all, setAll] = useState<Kana[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [retry, setRetry] = useState(0); // "Try again" loads the screen again
   const [step, setStep] = useState<LessonStep>("meet");
   const [score, setScore] = useState({ right: 0, total: 0 });
 
@@ -66,7 +67,7 @@ export default function KanaLessonScreen() {
         setAll(k);
       })
       .catch((e) => setError(errorMessage(e)));
-  }, []);
+  }, [retry]);
 
   const lesson = lessons?.find((l) => l.id === id);
   const kana = useMemo(() => {
@@ -83,7 +84,7 @@ export default function KanaLessonScreen() {
   if (error) {
     return (
       <Screen>
-        <ErrorMessage message={error} />
+        <ErrorMessage message={error} onRetry={() => { setError(null); setRetry((n) => n + 1); }} />
       </Screen>
     );
   }

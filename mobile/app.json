@@ -52,7 +52,7 @@
         {
           "cameraPermission": "Allow Lotl to use the camera to label objects with words. Photos are never saved.",
           "recordAudioAndroid": false,
-          "barcodeScannerEnabled": false
+          "barcodeScannerEnabled": true
         }
       ],
       "expo-notifications",

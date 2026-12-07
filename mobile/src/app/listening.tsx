@@ -20,6 +20,7 @@ export default function ListeningScreen() {
   const [answer, setAnswer] = useState("");
   const [result, setResult] = useState<ListeningResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [retry, setRetry] = useState(0); // "Try again" loads the screen again
   const [busy, setBusy] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [rate, setRate] = useState(0.9);
@@ -33,12 +34,12 @@ export default function ListeningScreen() {
     listSentences()
       .then(setSentences)
       .catch((e) => setError(errorMessage(e)));
-  }, []);
+  }, [retry]);
 
   if (!sentences) {
     return error ? (
       <Screen>
-        <ErrorMessage message={error} />
+        <ErrorMessage message={error} onRetry={() => { setError(null); setRetry((n) => n + 1); }} />
       </Screen>
     ) : (
       <CenteredLoading label="Loading sentences…" />

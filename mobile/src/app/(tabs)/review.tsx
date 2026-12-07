@@ -12,7 +12,7 @@ import Animated, {
 
 import { Lotl } from "@/components/lotl";
 import { LOTL_LINES } from "@/lib/lotl-lines";
-import { JapaneseVoiceNotice, VoiceNotice } from "@/components/voice-notice";
+import { VoiceNotice } from "@/components/voice-notice";
 import { AnimatedBar, Confetti, FadeUp, PressableScale } from "@/components/motion";
 import {
   Body,
@@ -48,7 +48,7 @@ import {
 import { tap } from "@/lib/haptics";
 import { reviewKeyAction } from "@/lib/review-keys";
 import { useLayout } from "@/hooks/use-layout";
-import { speakJapanese, speakLearning } from "@/lib/speech";
+import { speakLearning } from "@/lib/speech";
 import { fonts, palette, radius, shadows, type } from "@/theme";
 
 /** FR-FSRS-01/02: review due flashcards and rate each one. */
@@ -263,7 +263,7 @@ export default function ReviewScreen() {
         <Lotl emotion="proud" size="sm" say={LOTL_LINES.onARoll} decorative style={styles.lotl} />
       ) : null}
 
-      {card.kana ? <JapaneseVoiceNotice /> : <VoiceNotice />}
+      <VoiceNotice />
 
       <FlipCard key={`${card.id}-${index}`} card={card} revealed={revealed} onReveal={() => setRevealed(true)} />
 
@@ -510,7 +510,7 @@ function FlipCard({
         <PressableScale
           accessibilityRole="button"
           accessibilityLabel="Listen"
-          onPress={() => void (kana ? speakJapanese(say) : speakLearning(say))}
+          onPress={() => void speakLearning(say)}
           style={styles.listen}
         >
           <Ionicons name="volume-high" size={18} color={palette.roseDeep} />

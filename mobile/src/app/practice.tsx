@@ -81,7 +81,7 @@ export default function PracticeScreen() {
         onChange={setConversation}
         voiceFirst
         header={
-          canSpeak(features, language) ? (
+          !features.loaded ? null : canSpeak(features, language) ? (
             <Text style={styles.tip}>Answer Lotl out loud. Tap the mic, speak, then tap again.</Text>
           ) : (
             <Text style={styles.tip}>

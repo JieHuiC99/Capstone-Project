@@ -121,7 +121,7 @@ export default function HomeScreen() {
       {profile.role === "tutor" ? (
         <PressCard onPress={() => router.push("/tutor-dashboard" as Href)} accessibilityLabel="Open the tutor dashboard">
           <Text style={type.h3}>Tutor dashboard</Text>
-          <Text style={type.micro}>Your linked learners, lesson requests and directory profile.</Text>
+          <Text style={type.micro}>Your linked learners: their shared progress, and word lists to send them.</Text>
         </PressCard>
       ) : null}
       {fromTutor ? (

@@ -189,7 +189,7 @@ export default function LearnScreen() {
       <FadeUp>
         {wide ? <Eyebrow>Learn</Eyebrow> : null}
         <Text style={wide ? type.mega : type.h2}>What would you like to practise?</Text>
-        <Body>Everything works by text; conversation and roleplay also work by voice.</Body>
+        <Body>Everything works by text; conversation, speaking practice and roleplay also work by voice.</Body>
       </FadeUp>
       {!wide && present.length > 1 ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.jump}>

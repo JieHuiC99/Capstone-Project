@@ -21,17 +21,18 @@ export default function SessionSummaryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [report, setReport] = useState<SessionReport | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [retry, setRetry] = useState(0); // "Try again" loads the screen again
 
   useEffect(() => {
     getSessionReport(Number(id))
       .then(setReport)
       .catch((e) => setError(errorMessage(e)));
-  }, [id]);
+  }, [id, retry]);
 
   if (!report) {
     return error ? (
       <Screen>
-        <ErrorMessage message={error} />
+        <ErrorMessage message={error} onRetry={() => { setError(null); setRetry((n) => n + 1); }} />
       </Screen>
     ) : (
       <CenteredLoading label="Putting your summary together…" />

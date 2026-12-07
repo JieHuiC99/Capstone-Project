@@ -47,6 +47,7 @@ const GROUPS: { key: Kana["group"]; title: string }[] = [
 export default function KanaScreen() {
   const [all, setAll] = useState<Kana[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [retry, setRetry] = useState(0); // "Try again" loads the screen again
   const [chosenScript, setScript] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode>("chart");
   const [selected, setSelected] = useState<Kana | null>(null);
@@ -61,7 +62,7 @@ export default function KanaScreen() {
           setLessons(l);
         })
         .catch((e) => setError(errorMessage(e)));
-    }, []),
+    }, [retry]),
   );
 
   const scripts = useMemo(() => [...new Set((all ?? []).map((k) => k.script))], [all]);
@@ -72,7 +73,7 @@ export default function KanaScreen() {
   if (!all) {
     return error ? (
       <Screen>
-        <ErrorMessage message={error} />
+        <ErrorMessage message={error} onRetry={() => { setError(null); setRetry((n) => n + 1); }} />
       </Screen>
     ) : (
       <CenteredLoading label="Loading the alphabet…" />
@@ -111,7 +112,7 @@ export default function KanaScreen() {
       {mode === "chart" ? (
         <>
           {selected ? <Detail kana={selected} /> : null}
-          {GROUPS.map((group, gi) => (
+          {GROUPS.filter((group) => kana.some((k) => k.group === group.key)).map((group, gi) => (
             <ChartGroup
               key={`${script}-${group.key}`}
               title={group.title}
@@ -278,7 +279,8 @@ function ChartGroup({
 
 function Quiz({ kana }: { kana: Kana[] }) {
   const course = useProfile().profile?.target_language ?? "ja";
-  const groups = GROUPS.map((g) => g.key);
+  // Only the groups this alphabet has (Hangul and Pinyin have no voiced or combined sets).
+  const groups = GROUPS.map((g) => g.key).filter((g) => kana.some((k) => k.group === g));
   const [chosen, setChosen] = useState<Kana["group"][]>(["basic"]);
   const [questions, setQuestions] = useState<QuizQuestion[] | null>(null);
   const [step, setStep] = useState(0);

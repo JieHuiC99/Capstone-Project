@@ -14,6 +14,8 @@ export type Features = {
   speech_languages?: string[]; // languages the server can transcribe (missing: all)
   live_rooms: boolean; // live rooms for two people (ADR-020)
   live_hint_seconds: number;
+  /** False until the server answered: screens wait before saying something is unavailable. */
+  loaded?: boolean;
 };
 
 const OFF: Features = {
@@ -33,18 +35,21 @@ export function canSpeak(features: Features, language: string): boolean {
 }
 
 let cached: Promise<Features> | null = null;
+let known: Features | null = null; // the last answer, so later screens start with it
 
 /** Fetched once per app run; anything unknown counts as switched off. */
 export function getFeatures(): Promise<Features> {
-  cached ??= apiFetch<Features>("/api/features/").catch(() => {
-    cached = null; // retry next time
-    return OFF;
-  });
+  cached ??= apiFetch<Features>("/api/features/")
+    .then((f) => (known = { ...f, loaded: true }))
+    .catch(() => {
+      cached = null; // retry next time
+      return { ...OFF, loaded: true };
+    });
   return cached;
 }
 
 export function useFeatures(): Features {
-  const [features, setFeatures] = useState<Features>(OFF);
+  const [features, setFeatures] = useState<Features>(known ?? OFF);
   useEffect(() => {
     let active = true;
     void getFeatures().then((f) => active && setFeatures(f));

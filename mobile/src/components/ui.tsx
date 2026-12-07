@@ -349,14 +349,16 @@ export function LinkText({ title, onPress }: { title: string; onPress: () => voi
   );
 }
 
-export function ErrorMessage({ message }: { message?: string | null }) {
+/** An error line; with `onRetry`, a "Try again" button (e.g. after a cold-start timeout). */
+export function ErrorMessage({ message, onRetry }: { message?: string | null; onRetry?: () => void }) {
   if (!message) return null;
   return (
     <FadeUp>
-      <View style={styles.errorBox}>
+      <View style={[styles.errorBox, onRetry ? { gap: 10 } : null]}>
         <Text accessibilityRole="alert" style={styles.errorMessage}>
           {message}
         </Text>
+        {onRetry ? <Button title="Try again" icon="refresh" variant="secondary" onPress={onRetry} /> : null}
       </View>
     </FadeUp>
   );

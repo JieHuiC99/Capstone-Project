@@ -19,14 +19,15 @@ export default function LiveSummaryScreen() {
   const [saved, setSaved] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [retry, setRetry] = useState(0); // "Try again" loads the screen again
 
   useEffect(() => {
     getSummary(id)
       .then(setSummary)
       .catch((e) => setError(errorMessage(e)));
-  }, [id]);
+  }, [id, retry]);
 
-  if (!summary) return error ? <Screen><ErrorMessage message={error} /></Screen> : <CenteredLoading label="Writing your summary…" />;
+  if (!summary) return error ? <Screen><ErrorMessage message={error} onRetry={() => { setError(null); setRetry((n) => n + 1); }} /></Screen> : <CenteredLoading label="Writing your summary…" />;
 
   const toggle = (word: string) => {
     const next = new Set(chosen);
