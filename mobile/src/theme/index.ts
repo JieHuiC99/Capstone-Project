@@ -43,6 +43,8 @@ export const palette = {
   barStart: "#A8325A",
   barEnd: "#B83A62",
   barInk: "#FFE3EC",
+  // The laptop page canvas under the top bar (ADR-026): a neutral, faintly warm grey.
+  canvas: "#F6F4F7",
 };
 
 /** Backwards-compatible names used across the app (src/components/ui.tsx re-exports these). */

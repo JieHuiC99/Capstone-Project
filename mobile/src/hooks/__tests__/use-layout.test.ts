@@ -11,9 +11,9 @@ describe("NFR_USAB_01 responsive layout breakpoints", () => {
     expect(layoutFor(800)).toMatchObject({ wide: false, columns: 2 });
   });
 
-  test("a laptop window gets the sidebar; columns use the width left after it", () => {
+  test("a laptop window gets the top bar; columns use the capped content width", () => {
     expect(layoutFor(WIDE_MIN)).toMatchObject({ wide: true, columns: 2 });
-    expect(layoutFor(1280)).toMatchObject({ wide: true, columns: 2 }); // 1032 px of content
-    expect(layoutFor(1440)).toMatchObject({ wide: true, columns: 3 }); // 1192 px of content
+    expect(layoutFor(1280)).toMatchObject({ wide: true, columns: 3 }); // 1180 px of content (capped)
+    expect(layoutFor(1440)).toMatchObject({ wide: true, columns: 3 }); // capped at 1180 px
   });
 });

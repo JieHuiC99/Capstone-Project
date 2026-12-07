@@ -18,6 +18,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Wordmark } from "@/components/brand";
 import { Lotl, type LotlEmotion } from "@/components/lotl";
+import { WebFooter } from "@/components/web-footer";
 import { FadeUp, PressableScale } from "@/components/motion";
 import { tap } from "@/lib/haptics";
 import { useLayout, WIDE_CONTENT_WIDTH } from "@/hooks/use-layout";
@@ -73,8 +74,12 @@ export function Screen({
     paddingBottom: 40 + (inTabs ? 0 : insets.bottom),
     ...(safeTop && !layout.wide ? { paddingTop: 20 + insets.top } : null),
   };
+  // Laptop tab pages (ADR-026, 7 Dec reference): a calm grey canvas under the top bar, white
+  // cards, and the link footer at the end of the page.
+  const laptopPage = inTabs && layout.wide;
+  const Surface = laptopPage ? CanvasSurface : Backdrop;
   return (
-    <Backdrop>
+    <Surface>
       {inTabs && !layout.wide ? (
         // Phone tab screens: a pink glow behind the header, fading into the wash (ADR-026).
         <LinearGradient pointerEvents="none" colors={gradients.top} style={styles.topGlow} />
@@ -82,13 +87,23 @@ export function Screen({
       <ScrollView
         ref={scrollRef}
         style={styles.screen}
-        contentContainerStyle={[styles.screenContent, edges, roomy && styles.screenContentWide]}
+        contentContainerStyle={[
+          styles.screenContent,
+          edges,
+          (roomy || laptopPage) && styles.screenContentWide,
+          laptopPage && styles.screenContentLaptop,
+        ]}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={[styles.column, roomy && styles.columnWide]}>{children}</View>
+        <View style={[styles.column, (roomy || laptopPage) && styles.columnWide]}>{children}</View>
+        {laptopPage ? <WebFooter /> : null}
       </ScrollView>
-    </Backdrop>
+    </Surface>
   );
+}
+
+function CanvasSurface({ children }: PropsWithChildren) {
+  return <View style={{ flex: 1, backgroundColor: palette.canvas }}>{children}</View>;
 }
 
 /**
@@ -478,6 +493,8 @@ const styles = StyleSheet.create({
   screenContent: { padding: 20, paddingBottom: 40, alignItems: "center" },
   column: { width: "100%", maxWidth: MAX_CONTENT_WIDTH, gap: 16 },
   screenContentWide: { paddingHorizontal: 36, paddingTop: 32 },
+  // The footer runs edge to edge: no side or bottom padding around it.
+  screenContentLaptop: { paddingHorizontal: 0, paddingBottom: 0 },
   columnWide: { maxWidth: WIDE_CONTENT_WIDTH, gap: 22 },
   title: { ...type.h1 },
   body: { ...type.body },

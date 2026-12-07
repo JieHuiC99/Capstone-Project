@@ -1,6 +1,6 @@
 import { Tabs } from "expo-router/js-tabs";
 
-import { AnimatedTabBar, SideNav, type TabSpec } from "@/components/tab-bar";
+import { AnimatedTabBar, TopNav, type TabSpec } from "@/components/tab-bar";
 import { InTabsContext } from "@/components/ui";
 import { useLayout } from "@/hooks/use-layout";
 import { fonts, palette } from "@/theme";
@@ -15,7 +15,8 @@ const TABS: (TabSpec & { header: string })[] = [
 
 /**
  * The five main areas of the app, with a floating animated tab bar (ADR-009). On a laptop-wide
- * window the tabs become a left sidebar and the page titles move into the pages (4 Dec).
+ * window the tabs become a magenta top navigation bar (ADR-026, 7 Dec) and the page titles move
+ * into the pages.
  */
 export default function TabsLayout() {
   const { wide } = useLayout();
@@ -23,8 +24,8 @@ export default function TabsLayout() {
     <InTabsContext.Provider value>
       <Tabs
         screenOptions={{
-          tabBarPosition: wide ? "left" : "bottom",
-          headerShown: false, // phones: each tab draws its own PageHeader; laptops: the sidebar
+          tabBarPosition: wide ? "top" : "bottom",
+          headerShown: false, // phones: each tab draws its own PageHeader; laptops: the top bar
           headerTitleAlign: "center",
           headerShadowVisible: false,
           headerStyle: { backgroundColor: palette.wash },
@@ -34,7 +35,7 @@ export default function TabsLayout() {
         tabBar={({ state, navigateToTab }) => {
           // SDK 58 tab bar API: match routes by name, navigate by route key.
           const activeName = state.routes[state.index]?.name;
-          const Bar = wide ? SideNav : AnimatedTabBar;
+          const Bar = wide ? TopNav : AnimatedTabBar;
           return (
             <Bar
               tabs={TABS}
