@@ -143,6 +143,12 @@ def test_FR_CHAT_07_english_is_report_only():
     assert level.check("I went to the shop and bought some apples.", "A1", EN).ok
 
 
+def test_FR_CHAT_07_english_allowed_phrases_never_cut_a_word_in_two():
+    # "hi" and "ok" are allowed interjections; "this" and "book" must stay whole words.
+    assert level.check("I like this book.", "A1", EN).ok
+    assert level.check("Hi! Ok, I like this book.", "A1", EN).ok
+
+
 def _authored_lines():
     files = [*(Path(settings.BASE_DIR) / "dialogue/data/scenarios").glob("*.json")]
     files += [*CONTENT.glob("*/scenarios/*.json")]

@@ -19,6 +19,7 @@ script in this folder.
 | Target-word compliance and recall after exposure (observational) | FR-CHAT-05 | `results/target_words.csv` (`target_words.py`) |
 | FSRS vs Leitner retention, paired per learner, workload, calibration gap | NFR-EVAL-02 | `results/fsrs_vs_leitner_arms.csv`, `results/fsrs_vs_leitner_summary.csv` (`fsrs_vs_leitner.py`; only once `EVAL_SCHEDULER_SPLIT` is on, after approval) |
 | Level control ablation: out-of-level, not-Japanese, retry and fallback rates (Wilson 95% CI), latency, paired exact McNemar; checker precision/recall vs a human rater; blind A/B preference | NFR-EVAL-03 | `results/level_ablation.csv`, `results/level_ablation_pairs.csv`, `results/level_checker_audit.csv`, `results/level_ab.csv` (`level_ablation.py`; prompts in `data/level_prompts.jsonl` from `training/build_dataset.py`, pilot set `data/level_prompts_pilot.jsonl`) |
+| Level compliance of live AI replies: ok / retried / fallback / reported / off per language and level, model in-level at first try (Wilson 95% CI), share shown in level (see docs/level-control.md) | FR-CHAT-07 | `results/level_compliance.csv` (`level_compliance.py`, from the stored conversation verdicts; counts only) |
 
 ## Rules
 

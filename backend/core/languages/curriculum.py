@@ -395,7 +395,10 @@ def analyse(code: str, text: str) -> Analysis | None:
     if cur is None or code not in ANALYSERS:
         return None
     for phrase in cur.allow_phrases:  # set phrases (もう一度) are allowed whole
-        text = text.replace(phrase, "　" if code == "ja" else " ")
+        if code == "en":  # whole words only: "hi" must not cut "this" in two
+            text = re.sub(rf"\b{re.escape(phrase)}\b", " ", text, flags=re.IGNORECASE)
+        else:
+            text = text.replace(phrase, "　" if code == "ja" else " ")
     return ANALYSERS[code](text, cur)
 
 
