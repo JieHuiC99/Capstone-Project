@@ -1,11 +1,9 @@
-"""Tutor API (FR-TUTOR-01..03, ADR-015).
+"""Tutor API (FR-TUTOR-01/02, ADR-015).
 
 Authorisation rule: a tutor sees a learner's data only through an *active* link the learner
 created, and only the scopes the learner switched on. Anything else is a 404, the same as a
-missing object (ADR-001). No payment is ever taken; bookings are requests.
+missing object (ADR-001).
 """
-
-from decimal import Decimal
 
 from django.db import transaction
 from django.http import Http404
@@ -18,7 +16,7 @@ from accounts.models import Profile
 from core import languages
 from learning.models import Card, Item
 
-from .models import DEFAULT_SCOPES, Assignment, BookingRequest, TutorLink, TutorProfile
+from .models import DEFAULT_SCOPES, Assignment, TutorLink
 
 SCOPES = tuple(DEFAULT_SCOPES)
 MAX_WORDS = 50
@@ -32,8 +30,7 @@ def _profile(request) -> Profile:
 def _name(profile: Profile | None) -> str:
     if profile is None:
         return ""
-    tutor = getattr(profile, "tutor_profile", None)
-    return (tutor.display_name if tutor else profile.display_name) or "Your tutor"
+    return profile.display_name or "Your tutor"
 
 
 def _link_payload(link: TutorLink, viewer: str) -> dict:
@@ -108,7 +105,7 @@ class AssignmentsView(APIView):
             Assignment.objects.filter(
                 link__learner_id=request.user.id, link__revoked_at__isnull=True
             )
-            .select_related("link__tutor__tutor_profile")
+            .select_related("link__tutor")
             .order_by("-created_at")[:20]
         )
         return Response(
@@ -311,153 +308,3 @@ class AssignView(APIView):
             link=link, title=form.validated_data["title"], words=form.validated_data["words"]
         )
         return Response({"id": assignment.pk, "title": assignment.title}, status=201)
-
-
-# --- directory and bookings (no payments) ---------------------------------------------------
-def _tutor_payload(t: TutorProfile) -> dict:
-    return {
-        "id": t.pk,
-        "name": t.display_name,
-        "languages": t.languages,
-        "levels": t.levels,
-        "rate_myr": str(t.rate_myr),
-        "bio": t.bio,
-        "availability": t.availability,
-        "is_demo": t.is_demo,
-    }
-
-
-class DirectoryView(APIView):
-    """GET listed tutors, optionally for one language (demo profiles are marked)."""
-
-    def get(self, request):
-        tutors = TutorProfile.objects.filter(listed=True).order_by("is_demo", "display_name")
-        language = request.query_params.get("language")
-        rows = [t for t in tutors if not language or language in (t.languages or [])]
-        return Response({"tutors": [_tutor_payload(t) for t in rows]})
-
-
-class TutorProfileInput(serializers.ModelSerializer):
-    class Meta:
-        model = TutorProfile
-        fields = [
-            "display_name",
-            "languages",
-            "levels",
-            "rate_myr",
-            "bio",
-            "availability",
-            "listed",
-        ]
-
-    def validate_languages(self, value):
-        if not isinstance(value, list) or any(not languages.is_available(c) for c in value):
-            raise serializers.ValidationError("Use language codes such as ja, ko, zh, en.")
-        return value
-
-    def validate_rate_myr(self, value):
-        if not Decimal("0") <= value <= Decimal("1000"):
-            raise serializers.ValidationError("Choose a rate from 0 to 1000 MYR.")
-        return value
-
-
-class OwnTutorProfileView(APIView):
-    """GET or PUT the tutor's own directory profile."""
-
-    def get(self, request):
-        tutor = _tutor(request)
-        profile = TutorProfile.objects.filter(user=tutor).first()
-        return Response(_tutor_payload(profile) if profile else None)
-
-    def put(self, request):
-        tutor = _tutor(request)
-        existing = TutorProfile.objects.filter(user=tutor).first()
-        form = TutorProfileInput(existing, data=request.data, partial=existing is not None)
-        form.is_valid(raise_exception=True)
-        saved = form.save(user=tutor, is_demo=False)
-        return Response(_tutor_payload(saved))
-
-
-class BookingInput(serializers.Serializer):
-    tutor = serializers.IntegerField(min_value=1)
-    slot = serializers.CharField(max_length=80)
-    minutes = serializers.ChoiceField(choices=[30, 45, 60, 90])
-    message = serializers.CharField(max_length=500, required=False, allow_blank=True, default="")
-    share_report = serializers.BooleanField(default=False)
-
-
-def _booking_payload(b: BookingRequest) -> dict:
-    fee = (b.tutor.rate_myr * Decimal(b.minutes) / Decimal(60)).quantize(Decimal("0.01"))
-    return {
-        "id": b.pk,
-        "tutor": _tutor_payload(b.tutor),
-        "learner": b.learner.display_name or "Learner",
-        "slot": b.slot,
-        "minutes": b.minutes,
-        "fee_myr": str(fee),  # shown only; no payment is taken (demo)
-        "message": b.message,
-        "share_report": b.share_report,
-        "status": b.status,
-        "created_at": b.created_at,
-    }
-
-
-class BookingsView(APIView):
-    """GET the caller's bookings (as learner, and as tutor if they are one); POST a request."""
-
-    def get(self, request):
-        mine = BookingRequest.objects.filter(learner_id=request.user.id).select_related("tutor")
-        incoming = BookingRequest.objects.filter(tutor__user_id=request.user.id).select_related(
-            "tutor", "learner"
-        )
-        return Response(
-            {
-                "requested": [_booking_payload(b) for b in mine.order_by("-created_at")[:30]],
-                "incoming": [_booking_payload(b) for b in incoming.order_by("-created_at")[:30]],
-            }
-        )
-
-    def post(self, request):
-        form = BookingInput(data=request.data)
-        form.is_valid(raise_exception=True)
-        data = form.validated_data
-        tutor = TutorProfile.objects.filter(pk=data["tutor"], listed=True).first()
-        if tutor is None:
-            raise Http404
-        if tutor.user_id == request.user.id:
-            return Response({"detail": "You can't book yourself.", "code": "self"}, status=400)
-        booking = BookingRequest.objects.create(
-            learner=_profile(request),
-            tutor=tutor,
-            slot=data["slot"],
-            minutes=data["minutes"],
-            message=data["message"],
-            share_report=data["share_report"],
-            # Demo tutors can't answer, so their requests are accepted at once for the demo.
-            status=BookingRequest.Status.ACCEPTED
-            if tutor.is_demo
-            else BookingRequest.Status.REQUESTED,
-        )
-        return Response(_booking_payload(booking), status=201)
-
-
-class RespondInput(serializers.Serializer):
-    accept = serializers.BooleanField()
-
-
-class RespondView(APIView):
-    """POST: the tutor accepts or declines a request made to them."""
-
-    def post(self, request, pk: int):
-        form = RespondInput(data=request.data)
-        form.is_valid(raise_exception=True)
-        booking = BookingRequest.objects.filter(pk=pk, tutor__user_id=request.user.id).first()
-        if booking is None:
-            raise Http404
-        booking.status = (
-            BookingRequest.Status.ACCEPTED
-            if form.validated_data["accept"]
-            else BookingRequest.Status.DECLINED
-        )
-        booking.save(update_fields=["status"])
-        return Response(_booking_payload(booking))

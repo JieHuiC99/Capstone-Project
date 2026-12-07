@@ -91,7 +91,7 @@ const ACTIVITIES: Activity[] = [
     group: "explore",
     minutes: 3,
     title: "Tutors",
-    description: "Share your progress with a tutor, get word lists, or request a lesson (demo, no payment).",
+    description: "Share your progress with your tutor and add the word lists they send.",
     icon: "people-outline",
     colors: [palette.turquoiseDeep, palette.lotlCoral],
   },

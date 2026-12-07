@@ -10,13 +10,8 @@ import {
   assignWords,
   joinWithCode,
   learnerSummary,
-  myBookings,
   myLearners,
-  ownTutorProfile,
   parseWordList,
-  respondBooking,
-  saveTutorProfile,
-  type Booking,
   type LearnerSummary,
   type TutorLink,
 } from "@/lib/tutoring";
@@ -26,11 +21,10 @@ import type { LanguageCode } from "@/lib/profile";
 
 const pct = (v: number | null | undefined) => (v == null ? "–" : `${Math.round(v * 100)}%`);
 
-/** FR-TUTOR-02/03: a tutor's view: linked learners (only what they share), requests, profile. */
+/** FR-TUTOR-02: a tutor's view of linked learners (only what they share) and word lists. */
 export default function TutorDashboard() {
   const features = useFeatures();
   const [learners, setLearners] = useState<TutorLink[]>([]);
-  const [incoming, setIncoming] = useState<Booking[]>([]);
   const [code, setCode] = useState("");
   const [open, setOpen] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -38,9 +32,6 @@ export default function TutorDashboard() {
   const load = useCallback(() => {
     setError(null);
     myLearners().then(setLearners).catch((e) => setError(errorMessage(e)));
-    myBookings()
-      .then((b) => setIncoming(b.incoming))
-      .catch(() => setIncoming([]));
   }, []);
   useFocusEffect(load);
 
@@ -97,30 +88,6 @@ export default function TutorDashboard() {
         </Card>
       ))}
 
-      {incoming.length ? (
-        <>
-          <Text style={styles.section}>Lesson requests</Text>
-          {incoming.map((b) => (
-            <Card key={b.id} style={{ gap: 6 }}>
-              <Text style={styles.name}>{b.learner}</Text>
-              <Text style={type.micro}>
-                {b.slot} · {b.minutes} min · RM {b.fee_myr} (no payment in this prototype){b.share_report ? " · shares progress" : ""}
-              </Text>
-              {b.message ? <Body>{b.message}</Body> : null}
-              {b.status === "requested" ? (
-                <View style={styles.row}>
-                  <Button title="Accept" onPress={() => void respondBooking(b.id, true).then(load)} />
-                  <Button title="Decline" variant="secondary" onPress={() => void respondBooking(b.id, false).then(load)} />
-                </View>
-              ) : (
-                <Text style={styles.status}>{b.status}</Text>
-              )}
-            </Card>
-          ))}
-        </>
-      ) : null}
-
-      <DirectoryProfile />
     </Screen>
   );
 }
@@ -204,69 +171,12 @@ function LearnerDetail({ id }: { id: number }) {
   );
 }
 
-function DirectoryProfile() {
-  const [name, setName] = useState("");
-  const [languages, setLanguages] = useState("");
-  const [levels, setLevels] = useState("");
-  const [rate, setRate] = useState("");
-  const [bio, setBio] = useState("");
-  const [saved, setSaved] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  useFocusEffect(
-    useCallback(() => {
-      ownTutorProfile()
-        .then((p) => {
-          if (!p) return;
-          setName(p.name);
-          setLanguages(p.languages.join(" "));
-          setLevels(p.levels.join(" "));
-          setRate(p.rate_myr);
-          setBio(p.bio);
-        })
-        .catch(() => undefined);
-    }, []),
-  );
-
-  async function save() {
-    setError(null);
-    setSaved(false);
-    try {
-      await saveTutorProfile({
-        display_name: name,
-        languages: languages.split(/[\s,]+/).filter(Boolean),
-        levels: levels.split(/[\s,]+/).filter(Boolean),
-        rate_myr: rate,
-        bio,
-      });
-      setSaved(true);
-    } catch (e) {
-      setError(errorMessage(e));
-    }
-  }
-
-  return (
-    <Card style={{ gap: 8 }}>
-      <Text style={styles.section}>Your directory profile</Text>
-      <Field label="Name shown to learners" value={name} onChangeText={setName} />
-      <Field label="Languages (ja ko zh en)" value={languages} onChangeText={setLanguages} autoCapitalize="none" />
-      <Field label="Levels (e.g. N5 N4)" value={levels} onChangeText={setLevels} autoCapitalize="characters" />
-      <Field label="Rate per hour (MYR, shown only)" value={rate} onChangeText={setRate} keyboardType="decimal-pad" />
-      <Field label="About you" value={bio} onChangeText={setBio} />
-      <ErrorMessage message={error} />
-      {saved ? <Text style={styles.ok}>Saved. Learners can now find you.</Text> : null}
-      <Button title="Save profile" onPress={save} />
-    </Card>
-  );
-}
-
 const styles = StyleSheet.create({
   joinRow: { flexDirection: "row", alignItems: "flex-end", gap: 10 },
   row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 10 },
   section: { fontFamily: fonts.bold, fontSize: 17, color: palette.ink },
   name: { fontFamily: fonts.bold, fontSize: 16, color: palette.ink },
   label: { fontFamily: fonts.semibold, color: palette.ink },
-  status: { fontFamily: fonts.bold, color: palette.roseDeep, textTransform: "capitalize" },
   ok: { fontFamily: fonts.semibold, color: palette.success },
   words: {
     minHeight: 90,

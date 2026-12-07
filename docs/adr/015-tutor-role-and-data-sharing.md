@@ -1,6 +1,9 @@
 # ADR-015: A tutor role with consented data sharing, and a booking demo without payments
 
 - **Status:** Accepted by the developer on 2026-11-13. Supervisor and ethics review pending (Q14).
+- **Update 5 Dec 2026:** the booking demo and the tutor directory (FR-TUTOR-03) were removed:
+  fictional tutors and an unpaid booking flow made the prototype look unfinished and lay outside the
+  proposal. The tutor role and consented sharing (FR-TUTOR-01/02) are unchanged.
 - **Date:** 2026-11-13
 - **Deciders:** Developer
 - **Related requirements:** FR-TUTOR-01..03; NFR-SEC-01, NFR-PRIV-01, NFR-COST-01

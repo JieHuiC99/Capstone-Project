@@ -17,9 +17,4 @@ urlpatterns = [
     path("tutor/learners/", views.TutorLearnersView.as_view(), name="tutor-learners"),
     path("tutor/learners/<int:pk>/", views.LearnerSummaryView.as_view(), name="tutor-learner"),
     path("tutor/learners/<int:pk>/assign/", views.AssignView.as_view(), name="tutor-assign"),
-    path("tutor/profile/", views.OwnTutorProfileView.as_view(), name="tutor-profile"),
-    # directory and bookings, no payments (FR-TUTOR-03)
-    path("tutors/", views.DirectoryView.as_view(), name="tutors"),
-    path("bookings/", views.BookingsView.as_view(), name="bookings"),
-    path("bookings/<int:pk>/respond/", views.RespondView.as_view(), name="booking-respond"),
 ]

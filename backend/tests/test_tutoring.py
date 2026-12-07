@@ -1,13 +1,12 @@
-"""Tutors without payments (FR-TUTOR-01..03; Could, DRAFT; ADR-015)."""
+"""Tutors who follow a learner's progress (FR-TUTOR-01/02; Could; ADR-015)."""
 
 import uuid
 
 import pytest
-from django.core.management import call_command
 
 from accounts.models import Profile
 from learning.models import Card
-from tutoring.models import BookingRequest, TutorProfile
+from tutoring.models import TutorLink
 
 pytestmark = pytest.mark.django_db
 
@@ -127,79 +126,14 @@ def test_FR_TUTOR_02_someone_else_cannot_accept_an_assignment(client_for):
     assert other.post(f"/api/assignments/{assignment_id}/accept/").status_code == 404
 
 
-# --- FR-TUTOR-03 directory and bookings, no payments ------------------------------------------
-def test_FR_TUTOR_03_demo_tutors_are_seeded_and_marked(client_for):
-    call_command("seed_tutors")
-    call_command("seed_tutors")  # idempotent
-    assert TutorProfile.objects.filter(is_demo=True).count() == 6
-    client, _ = learner(client_for)
-    korean = client.get("/api/tutors/", {"language": "ko"}).data["tutors"]
-    assert [t["name"] for t in korean] == ["Demo tutor Min-ji"] and korean[0]["is_demo"] is True
-
-
-def test_FR_TUTOR_03_booking_shows_a_fee_but_takes_no_payment(client_for):
-    call_command("seed_tutors")
-    client, _ = learner(client_for)
-    aiko = next(
-        t
-        for t in client.get("/api/tutors/", {"language": "ja"}).data["tutors"]
-        if "Aiko" in t["name"]
-    )
-    booked = client.post(
-        "/api/bookings/",
-        {"tutor": aiko["id"], "slot": "Sat 10:00", "minutes": 90, "share_report": True},
-        format="json",
-    )
-    assert booked.status_code == 201
-    assert booked.data["fee_myr"] == "90.00"  # 60 MYR/h × 1.5 h, display only
-    assert booked.data["status"] == "accepted"  # demo tutors accept at once
-    assert "card" not in str(booked.data).lower()  # no payment details anywhere
-
-
-def test_FR_TUTOR_03_real_tutor_profile_and_responding_to_requests(client_for):
-    teacher, teacher_id = tutor(client_for)
-    profile = teacher.put(
-        "/api/tutor/profile/",
-        {
-            "display_name": "Ms Tan",
-            "languages": ["ja"],
-            "levels": ["N5"],
-            "rate_myr": "50.00",
-            "bio": "Hi",
-        },
-        format="json",
-    )
-    assert profile.status_code == 200 and profile.data["is_demo"] is False
-    student, _ = learner(client_for)
-    booking = student.post(
-        "/api/bookings/",
-        {"tutor": profile.data["id"], "slot": "Mon 19:00", "minutes": 60},
-        format="json",
-    ).data
-    assert booking["status"] == "requested"
-    incoming = teacher.get("/api/bookings/").data["incoming"]
-    assert [b["id"] for b in incoming] == [booking["id"]]
-    assert (
-        student.post(
-            f"/api/bookings/{booking['id']}/respond/", {"accept": True}, format="json"
-        ).status_code
-        == 404
-    )
-    answered = teacher.post(
-        f"/api/bookings/{booking['id']}/respond/", {"accept": False}, format="json"
-    )
-    assert answered.data["status"] == "declined"
-    bad = teacher.put("/api/tutor/profile/", {"languages": ["xx"]}, format="json")
-    assert bad.status_code == 400
-
-
-def test_FR_TUTOR_03_deleting_the_learner_removes_links_and_bookings(client_for):
-    call_command("seed_tutors")
-    student, _, link_id, student_id, _ = linked(client_for)
-    aiko = TutorProfile.objects.get(display_name="Demo tutor Aiko")
-    student.post("/api/bookings/", {"tutor": aiko.pk, "slot": "Sun", "minutes": 30}, format="json")
+# --- privacy ----------------------------------------------------------------------------------
+def test_FR_TUTOR_01_deleting_the_learner_removes_their_tutor_links(client_for):
+    _, _, link_id, student_id, _ = linked(client_for)
     Profile.objects.filter(user_id=student_id).delete()
-    assert not BookingRequest.objects.filter(learner_id=student_id).exists()
-    from tutoring.models import TutorLink
-
     assert not TutorLink.objects.filter(pk=link_id).exists()
+
+
+def test_FR_TUTOR_03_directory_and_bookings_are_gone(client_for):
+    client, _ = learner(client_for)
+    assert client.get("/api/tutors/").status_code == 404
+    assert client.get("/api/bookings/").status_code == 404

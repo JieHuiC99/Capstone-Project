@@ -1,10 +1,10 @@
-"""Tutors without payments (FR-TUTOR-01..03, ADR-015).
+"""Tutors who follow a learner's progress (FR-TUTOR-01/02, ADR-015).
 
 * A learner invites a tutor with a one-time code and chooses what the tutor may see
   (scopes). The learner can change the scopes or revoke the link at any time.
 * A tutor can assign a word list; the learner decides whether to add it.
-* A directory of tutor profiles (demo profiles are clearly marked) and booking requests.
-  There is no payment: the booking flow shows a demo notice and takes no money.
+* The tutor directory and lesson bookings (FR-TUTOR-03) were removed on 5 Dec 2026: payments
+  and finding tutors are outside the project's scope; tutors are invited by code.
 """
 
 import secrets
@@ -67,47 +67,3 @@ class Assignment(models.Model):
 
     def __str__(self) -> str:
         return f"Assignment {self.pk}: {self.title}"
-
-
-class TutorProfile(models.Model):
-    user = models.OneToOneField(
-        Profile, on_delete=models.CASCADE, related_name="tutor_profile", db_column="user_id"
-    )
-    display_name = models.CharField(max_length=60)
-    languages = models.JSONField(default=list)  # e.g. ["ja", "en"]
-    levels = models.JSONField(default=list)  # e.g. ["N5", "N4"]
-    rate_myr = models.DecimalField(max_digits=7, decimal_places=2)  # per hour, display only
-    bio = models.CharField(max_length=500, blank=True)
-    availability = models.CharField(max_length=200, blank=True)
-    is_demo = models.BooleanField(default=False)  # fictional profile for the prototype
-    listed = models.BooleanField(default=True)
-
-    class Meta:
-        db_table = "tutor_profiles"
-
-    def __str__(self) -> str:
-        return self.display_name
-
-
-class BookingRequest(models.Model):
-    class Status(models.TextChoices):
-        REQUESTED = "requested", "Requested"
-        ACCEPTED = "accepted", "Accepted"
-        DECLINED = "declined", "Declined"
-
-    learner = models.ForeignKey(
-        Profile, on_delete=models.CASCADE, related_name="bookings", db_column="learner_id"
-    )
-    tutor = models.ForeignKey(TutorProfile, on_delete=models.CASCADE, related_name="bookings")
-    slot = models.CharField(max_length=80)  # the learner's proposed time, as text
-    minutes = models.PositiveSmallIntegerField(default=60)
-    message = models.CharField(max_length=500, blank=True)
-    share_report = models.BooleanField(default=False)
-    status = models.CharField(max_length=10, choices=Status.choices, default=Status.REQUESTED)
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        db_table = "tutor_bookings"
-
-    def __str__(self) -> str:
-        return f"Booking {self.pk} ({self.status})"
