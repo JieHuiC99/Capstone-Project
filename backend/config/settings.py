@@ -212,6 +212,7 @@ GROQ_VISION_MODEL = env("GROQ_VISION_MODEL", default="qwen/qwen3.8-27b")
 AR_LIVE_LABELS = env.bool("AR_LIVE_LABELS", default=True)
 AR_MAX_FRAME_BYTES = env.int("AR_MAX_FRAME_BYTES", default=500_000)
 AR_MIN_SCORE = env.float("AR_MIN_SCORE", default=0.4)  # tag threshold (photo spike, ADR-016)
+TURN_RATE = env("TURN_RATE", default="30/min")  # per-user model turns (core/throttling.py)
 AR_RATE = env("AR_RATE", default="90/min")  # per-user frame limit (~1 fps plus slack)
 AR_SEEN_SECONDS = 30  # a hunt "found" counts only if the object was detected this recently
 # Say it to catch it (FR-AR-03): packs whose speech the ASR engine can transcribe.

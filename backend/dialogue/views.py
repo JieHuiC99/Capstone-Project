@@ -6,6 +6,7 @@ from accounts.models import Profile
 from core import languages
 from core.languages.learner import learner_levels
 from core.mixins import UserScopedQuerysetMixin
+from core.throttling import TurnRateThrottle
 
 from . import report as session_report
 from . import voice_practice
@@ -78,6 +79,7 @@ class MessageView(UserScopedQuerysetMixin, generics.GenericAPIView):
     """POST a learner message; returns feedback and the partner's reply."""
 
     queryset = Conversation.objects.select_related("user", "scenario")
+    throttle_classes = [TurnRateThrottle]
 
     def post(self, request, pk):
         conversation = self.get_object()

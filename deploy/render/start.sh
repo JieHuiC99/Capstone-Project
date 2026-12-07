@@ -13,6 +13,10 @@ APP="$(pwd)"
 : "${DATABASE_URL:?add DATABASE_URL (Supabase session pooler, sslmode=require) in the Render dashboard}"
 : "${SUPABASE_URL:?add SUPABASE_URL in the Render dashboard}"
 : "${GROQ_API_KEY:?add GROQ_API_KEY in the Render dashboard}"
+# Only account deletion needs it (FR-PRIV-01), so warn instead of stopping the whole demo.
+if [ -z "${SUPABASE_SECRET_KEY:-}" ]; then
+  echo "Warning: SUPABASE_SECRET_KEY is not set; deleting an account will fail." >&2
+fi
 
 # Decoder only: uploads (phone m4a, browser WAV) -> 16 kHz samples. Whisper here stays unloaded.
 (cd services/asr && exec node server.mjs 8002) &
@@ -77,6 +81,7 @@ relay_pid=$!
 
 # Watch only the long-running services. The content loader above is a one-off job: it must
 # not count as "a part stopped" when it finishes (that caused a restart loop on 3 Dec).
-wait -n "$asr_pid" "$realtime_pid" "$django_pid" "$relay_pid"
+# "|| true": under set -e a failed child would otherwise end the script before the message.
+wait -n "$asr_pid" "$realtime_pid" "$django_pid" "$relay_pid" || true
 echo "A part of the demo stopped; exiting so Render restarts the service." >&2
 exit 1

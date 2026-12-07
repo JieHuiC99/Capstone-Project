@@ -9,9 +9,10 @@
 /api/stats/   progress dashboard figures (dashboard)
 /api/ar/      camera AR: look & label, Lotl's hunt, say it (ar, ADR-016)
 /api/live/    live rooms for two learners (live, ADR-020)
-/admin/       Django admin, developer only
+/admin/       Django admin, only with DEBUG on (local development; never on the hosted demo)
 """
 
+from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
 
@@ -30,5 +31,7 @@ urlpatterns = [
     path("api/", include("tutoring.urls")),
     path("api/", include("ar.urls")),
     path("api/", include("live.urls")),
-    path("admin/", admin.site.urls),
+    # The hosted relay forwards /admin to Django: no public login page in production.
 ]
+if settings.DEBUG:
+    urlpatterns.append(path("admin/", admin.site.urls))

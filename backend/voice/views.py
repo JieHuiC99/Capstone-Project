@@ -8,6 +8,7 @@ from rest_framework.views import APIView
 from accounts.models import Profile
 from core.languages import levels_of
 from core.mixins import UserScopedQuerysetMixin
+from core.throttling import TurnRateThrottle
 from dialogue.conversation import ConversationFinished, find_turn, turn_index
 from dialogue.llm import DialogueUnavailable
 from dialogue.models import Conversation
@@ -94,6 +95,8 @@ class SentenceAudioView(APIView):
 class PracticeView(APIView):
     """POST a recording of a practice sentence; returns transcript, score and highlights."""
 
+    throttle_classes = [TurnRateThrottle]
+
     def post(self, request):
         if off := feature_off(settings.VOICE_ASR_ENABLED):
             return off
@@ -167,6 +170,7 @@ class ConversationVoiceView(UserScopedQuerysetMixin, generics.GenericAPIView):
     """POST a spoken message to a chat or roleplay; returns the turn plus the reply audio id."""
 
     queryset = Conversation.objects.select_related("user", "scenario")
+    throttle_classes = [TurnRateThrottle]
 
     def post(self, request, pk):
         if off := feature_off(settings.VOICE_ASR_ENABLED):
@@ -223,6 +227,8 @@ class ConversationRepeatView(UserScopedQuerysetMixin, generics.GenericAPIView):
     own messages, its corrected form or its more natural wording; the score and highlighted
     words are the same as in speaking practice.
     """
+
+    throttle_classes = [TurnRateThrottle]
 
     queryset = Conversation.objects.select_related("user")
 

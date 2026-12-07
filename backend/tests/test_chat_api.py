@@ -158,3 +158,18 @@ def test_NFR_SEC_01_other_learners_conversation_is_not_found(client_for):
 def test_NFR_SEC_01_chat_requires_token(api_client):
     assert api_client.get(LIST_URL).status_code == 401
     assert api_client.post(LIST_URL, {}, format="json").status_code == 401
+
+
+@pytest.mark.django_db
+def test_NFR_SEC_01_model_turns_are_rate_limited_per_learner(client_for, settings):
+    from django.core.cache import cache
+
+    settings.TURN_RATE = "2/min"
+    cache.clear()
+    client = client_for(uuid.uuid4())
+    url = "/api/conversations/999999/messages/"
+    codes = [client.post(url, {"text": "はい"}, format="json").status_code for _ in range(3)]
+    assert codes == [404, 404, 429]  # the limit applies before any model is called
+    other = client_for(uuid.uuid4())  # another learner is not affected
+    assert other.post(url, {"text": "はい"}).status_code == 404
+    cache.clear()

@@ -82,3 +82,6 @@ lotl-jlpt-lora*.zip
 
 # Tatoeba exports (FR-CONT example sentences): downloaded, never committed; only chosen sentences go into content/
 backend/data/tatoeba/
+
+# Downloaded asset archives (3D kits): never committed
+*.zip

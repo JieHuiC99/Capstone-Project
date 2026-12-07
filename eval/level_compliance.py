@@ -38,17 +38,20 @@ def wilson(successes: int, n: int, z: float = 1.96) -> tuple[float | None, float
     return round(centre - half, 3), round(centre + half, 3)
 
 
-def summarise(replies: list[tuple[str, str, str, int]]) -> list[dict]:
-    """replies: (language, level, level_check, words still above the level) per AI reply."""
-    groups: dict[tuple[str, str], Counter] = defaultdict(Counter)
-    for language, level, verdict, left in replies:
-        counts = groups[(language, level)]
+def summarise(replies: list[tuple]) -> list[dict]:
+    """replies: (language, level, level_check, words still above the level[, model]) per reply.
+
+    Grouped by model too, so the laptop (local model) and the hosted demo (Groq) stay apart.
+    """
+    groups: dict[tuple[str, str, str], Counter] = defaultdict(Counter)
+    for language, level, verdict, left, *rest in replies:
+        counts = groups[(language, level, rest[0] if rest else "")]
         counts[verdict] += 1
         counts["n"] += 1
         if verdict == "reported" and left == 0:
             counts["reported_clean"] += 1
     rows = []
-    for (language, level), c in sorted(groups.items()):
+    for (language, level, model), c in sorted(groups.items()):
         n = c["n"]
         # What the model wrote by itself, before any retry or replacement.
         first_try = c["ok"] + c["reported_clean"]
@@ -60,6 +63,7 @@ def summarise(replies: list[tuple[str, str, str, int]]) -> list[dict]:
             {
                 "language": language,
                 "level": level,
+                "model": model,
                 "replies": n,
                 **{o: c[o] for o in OUTCOMES},
                 "model_in_level_first_try": round(first_try / judged, 3) if judged else "",
@@ -91,11 +95,12 @@ def main():
             if m.get("role") == "assistant" and m.get("level_check"):
                 left = len(m.get("out_of_level") or [])
                 level = m.get("level") or ""
-                replies.append((conversation.language, level, m["level_check"], left))
+                model = m.get("model") or ""
+                replies.append((conversation.language, level, m["level_check"], left, model))
     rows = summarise(replies)
     RESULTS.mkdir(parents=True, exist_ok=True)
     out = RESULTS / "level_compliance.csv"
-    fields = ["language", "level", "replies", *OUTCOMES, "model_in_level_first_try",
+    fields = ["language", "level", "model", "replies", *OUTCOMES, "model_in_level_first_try",
               "first_try_ci95", "shown_in_level"]  # fmt: skip
     with out.open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=fields)
