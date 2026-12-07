@@ -298,3 +298,23 @@
   - Chinese: the pinyin above characters now has its own switch
   - limitation L-72
 - **Not yet checked in the browser:** the local server uses the shared database, which gets the new column only on the next Render deploy; the mic level needs a real microphone.
+
+## 5–6 Dec 2026: content, level-control evidence and a focused product
+
+- **Example sentences (FR-CONT-04, requirements v0.23):**
+  - Tatoeba per-language exports downloaded into the git-ignored `backend/data/tatoeba/` (CC BY 2.0 FR)
+  - `build_examples` keeps one sentence per word: it must contain the word and pass the level checker (not Korean, L-51); translated, polite and complete sentences are preferred
+  - coverage: Japanese 1,241 of 1,381 words (N5 and N4), Korean 155/157, Mandarin 166/176, English 179/185
+  - `seed_examples` stores them on every hosted start; the review card shows the sentence with its English and reads it aloud
+  - limitation L-73
+- **Supervisor question "how do we know the AI follows each certificate and level?":** answered in `docs/level-control.md`
+  - not trained per certificate; every reply is checked word by word against the published lists, retried, then replaced by an authored line
+  - English is report-only and Korean is not checked
+  - `eval/level_compliance.py` counts the stored verdicts per language, level and model; on 5 Dec the database held 2 checked replies, too few to report
+- **Bug found while testing:** English allowed phrases were removed with a plain replace, so "hi" split "this" and "ok" split "book" and ordinary English replies were reported out of level; fixed with word boundaries and a regression test
+- **JLPT N4 cards (FR-CONT-01):** a learner at N4 got no new cards because only N5 words were seeded; `seed_n4` adds 660 N4 cards (the checker's 668 N4 entries minus words already at N5 and duplicate spellings)
+- **Dashboard:** the alphabet skill also counts Hangul and Pinyin lessons (was Japanese only)
+- **Scope trimmed:**
+  - the 3D world spike (station plaza, `/world-spike`) removed; the café stays (ADR-021)
+  - the tutor directory, demo tutors and bookings removed, FR-TUTOR-03 Won't (migration `tutoring/0002`, ADR-015, L-38); sharing and word lists unchanged
+- **Updated rubric read** (`CP2 Rubrics_Update_2026.pdf`): report 50 %, presentation 40 % with V&V 12 %; the plan now prioritises device verification, measured evaluation and the report evidence over new features

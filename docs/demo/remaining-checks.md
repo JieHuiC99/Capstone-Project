@@ -1,11 +1,12 @@
-# Remaining checks before submission (3 Dec 2026)
+# Remaining checks before submission (7 Dec 2026)
 
-Every feature in `requirements.md` v0.18 is built and covered by automated tests (777 backend and
-224 app tests pass). What is left is **verification on a real device** and **evaluation**. The
+Every feature in `requirements.md` v0.23 is built and covered by automated tests (880 backend and
+323 app tests). What is left is **verification on a real device** and **evaluation**. The
 pass/fail table is in [test-cases.md](../test-cases.md); record each result there (actual result,
-Pass/Fail, date).
+Pass/Fail, date). The phone-only cases are gathered on one page:
+[device-checklist.md](device-checklist.md).
 
-Of 72 manual test cases, 3 have passed, 4 partly passed and 1 failed and was fixed (10 Nov run). The
+Of 83 manual test cases, 3 have passed, 4 partly passed and 1 failed and was fixed (10 Nov run). The
 order below puts the protected core and the demo path first.
 
 **Where to test:** the hosted demo (`https://lotl-demo.onrender.com` in Chrome or Edge, and the
@@ -22,7 +23,11 @@ APK once built). Use the laptop setup only where marked.
 | [ ] | TC-CHAT-02 | Grammar card for 難しいでした | |
 | [ ] | TC-CHAT-03 | Add a word from a reply to flashcards | |
 | [ ] | TC-VOICE-03 | Speak to the AI; reply appears and is spoken | Core voice requirement; note the time |
-| [ ] | TC-VOICE-01, TC-VOICE-02 | Speaking practice score and wrong-word highlight | |
+| [ ] | TC-VOICE-01, TC-VOICE-02 | Read aloud: score and wrong-word highlight | |
+| [ ] | TC-VOICE-07, TC-VOICE-08 | Speaking practice: Lotl asks aloud, you answer by voice; "Say it again" | New 5 Dec |
+| [ ] | TC-CONT-04, TC-UI-01 | Example sentence on a card; romaji / romaja / pinyin switch | New 5 Dec |
+| [ ] | TC-CHAT-09 to TC-CHAT-12 | Mistake cards, level tag, session report, slow network | |
+| [ ] | TC-UI-06, TC-UI-07 | Laptop and phone layout sweep | |
 | [ ] | TC-VOICE-04 | Microphone denied: clear message, no crash | |
 | [ ] | TC-RP-01, TC-RP-02 | Café roleplay to the end; small talk redirected | RP-01 failed on 10 Nov and was fixed: re-test |
 | [ ] | TC-CERT-01, TC-CERT-02 | Mock test scored; kana-only answer accepted | |

@@ -1,7 +1,7 @@
 # ADR-003: Where the voice pipeline's models run
 
-- **Status:** Accepted by the developer on 2026-11-06. Supervisor review is
-  still pending (requirements Q11). Learner-speech CER from the developer's
+- **Status:** Accepted by the developer on 2026-11-06. No separate supervisor
+  sign-off is needed (requirements v0.18 baseline; Q11 closed). Learner-speech CER from the developer's
   recordings is still to be measured (see Verification).
 - **Date:** 2026-10-28 (proposed); 2026-11-06 (accepted)
 - **Deciders:** Developer; supervisor review pending (requirements Q3, Q4)

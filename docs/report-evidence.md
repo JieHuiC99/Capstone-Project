@@ -3,7 +3,7 @@
 A map from the project's objectives and requirements to the evidence that supports them, the
 results available so far, and the deviations from the CP1 proposal. It is a **source for writing
 the report**, not report text. Every number here comes from a file in the repository, named
-alongside it. Status as of 8 Nov 2026 (main after Sprint 6 and the code review).
+alongside it. Status as of 7 Dec 2026 (sections 1, 2, 4 refreshed; section 3 holds the results measured so far; the full rewrite against the CP2 report template is still to do).
 
 Legend: ✅ evidence exists · 🟡 partly (laptop or synthetic only) · ⏳ waiting on developer, phone or UAT
 
@@ -11,7 +11,7 @@ Legend: ✅ evidence exists · 🟡 partly (laptop or synthetic only) · ⏳ wai
 
 | Objective | What shows it is met | Status |
 |---|---|---|
-| O2 Build the app (modules 1–6) | All FRs implemented; 251 backend tests and 35 mobile tests named after requirement IDs; CI on every push (`.github/workflows/ci.yml`); [traceability.md](traceability.md) | ✅ (device tests ⏳) |
+| O2 Build the app (modules 1–6) | All agreed FRs implemented (requirements v0.23); 880 backend tests and 323 app tests named after requirement IDs; CI on every push (`.github/workflows/ci.yml`); [traceability.md](traceability.md) | ✅ (device tests ⏳) |
 | O3 Evaluate usability | SUS via `eval/sus_summary.py`, UAT pack in [uat/](uat/) | ⏳ UAT |
 | O3 Evaluate ASR accuracy (CER) | `eval/asr_cer.py` (same decode + ASR path as the app; kana CER as in `backend/voice/kana.py`) | 🟡 synthetic only; ⏳ recordings |
 | O3 Evaluate latency | `eval/voice_latency.py` (per stage, p50/p90, from `voice_attempts`); `eval/api_latency.py` | 🟡 laptop only; ⏳ phone |
@@ -33,6 +33,10 @@ per group.
 | Certification (FR-CERT-01/02) | Scoring, answer-key secrecy, input bounds | TC-CERT-01/02; `cert_similarity.py` |
 | Dashboard (FR-DASH-01/02) | Figures equal an independent recomputation from the review logs | TC-DASH-01 |
 | Privacy (FR-PRIV-01, NFR-PRIV-01) | Account deletion removes all rows; old token → 401; uploads not stored; reply audio purged | TC-PRIV-01/02 |
+| Content (FR-CONT-01..04) | Provenance on every item; N4 and example seeding idempotent; letter cards never show a sentence | TC-KANA-01..03, TC-CONT-04 |
+| Languages (FR-LANG-01..04) | Per-language packs: tokens, level checks, readings, romanization | TC-LANG-01..04, TC-VOICE-06 |
+| Level control (FR-CHAT-06..08) | Word-by-word checker against JLPT / HSK 3.0 / CEFR-J lists, retry and fallback (stubbed model) | TC-CHAT-06/10; `level_compliance.py`, `level_ablation.py`; [level-control.md](level-control.md) |
+| Camera AR, live rooms, tutors (FR-AR, FR-LIVE, FR-TUTOR-01/02) | Engine, rate-limit, consent and isolation tests | TC-AR-*, TC-LIVE-*, TC-PRIV-04 |
 | Security (NFR-SEC-01..03) | Forged, expired, wrong-audience and wrong-issuer tokens → 401; cross-user → 404 on every resource; RLS check (PostgreSQL, CI) | `security_scan.py` (0 findings, 39 commits + bundle); TC-SEC-01..03 |
 
 ## 3. Results available now (laptop: i5-1240P, 7.7 GB RAM, no NVIDIA GPU)
@@ -107,11 +111,11 @@ Each row needs the proposal section it changes, the reason with evidence, and a 
 
 | # | Proposal | Implemented | Reason and evidence | Record | Literature hook |
 |---|---|---|---|---|---|
-| D1 | Coqui XTTS-v2 primary TTS | Piper (ja_JP medium) | XTTS 22–31 s per sentence on CPU vs Piper 0.25–0.8 s; budget ≤ 5 s | ADR-003, L-01, L-08 | Piper/VITS model card *(source to find)*; XTTS weights are CPML, not MPL (L-08) |
+| D1 | Coqui XTTS-v2 primary TTS | Piper (ja_JP medium) on the laptop; since ADR-006 replies are spoken by the phone's own voice by default (server voice is an option) | XTTS 22–31 s per sentence on CPU vs Piper 0.25–0.8 s; budget ≤ 5 s; the device voice adds no server time and works for all four languages | ADR-003, L-01, L-08 | Piper/VITS model card *(source to find)*; XTTS weights are CPML, not MPL (L-08) |
 | D2 | HF Transformers dialogue model | Qwen2.5-1.5B via Ollama (llama.cpp, 4-bit) | 1.5B quantised 1.5 s vs 0.5B fp32 6.3 s | ADR-003 | Quantisation / llama.cpp *(source to find)*; Qwen2.5 model card |
 | D3 | faster-whisper option | Whisper base via Transformers | CTranslate2 blocked by Smart App Control | ADR-003, L-13 | Radford et al. (2023) |
 | D4 | LanguageTool grammar cross-check (4.4.3, Table 4.2) | Curated N5/N4 rules + labelled LLM suggestions | LanguageTool caught 1/10; rules 8/10 (dev set) | ADR-004, L-03, L-16 | Rule-based vs neural grammatical error correction for learners *(source to find)* |
-| D5 | Managed speech API fallback | None: all local | Zero cost and no usage caps (NFR-COST-01); privacy | ADR-003, Q4 | — |
+| D5 | Managed speech API fallback | Laptop: none, all local. Hosted evaluator demo: Groq free tier for chat, speech and vision | The laptop cannot be online for examiners; Groq is free but capped (1,000 requests a day), so the demo has per-learner rate limits | ADR-003, ADR-023, L-65 | — |
 | D6 | (not specified) recording format | AAC on phone + bundled FFmpeg decode | Android records only AAC/AMR/WebM; same CER as WAV | ADR-005 | — |
 | D7 | `progress` table | Derived by queries | Avoids duplicated, inconsistent state | data-model change 10, Q9 | — |
 | D8 | Pronunciation feedback (2.5.7) | Recognition-based kana alignment (word/mora highlight) | No acoustic phoneme model within scope | L-18, Q6 | Feng et al. (2021) on ASR and non-native speech |
@@ -122,7 +126,7 @@ Each row needs the proposal section it changes, the reason with evidence, and a 
 
 ## 5. Limitations for the discussion chapter
 
-All are in [limitations.md](limitations.md). Grouped for writing:
+All are in [limitations.md](limitations.md) (L-01 to L-74; the grouping below was written on 8 Nov and covers L-01 to L-24, so read the later entries there: languages L-26 to L-31, level control L-51 to L-53, hosted demo L-64 to L-68, content L-72 and L-73). Grouped for writing:
 
 - **Hardware and runtime:**
   - L-01 CPU only;

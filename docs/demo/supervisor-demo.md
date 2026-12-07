@@ -1,5 +1,10 @@
 # Supervisor demo, Friday 13 Nov 2026
 
+> **Historical record (13 Nov 2026).** Superseded by [final-demo-script.md](final-demo-script.md).
+> Since then: the consent screen is off by default (v0.21), sentence reading moved to Learn → Read
+> aloud and Speaking practice became a spoken conversation (FR-VOICE-07), and furigana is one of the
+> per-course reading aids (FR-UI-01).
+
 A 10-minute walk-through of the working prototype on an Android phone (Expo Go), then questions.
 Everything runs on the laptop and phone, at zero cost, with nothing Smart App Control can block
 (ADR-006, ADR-008).

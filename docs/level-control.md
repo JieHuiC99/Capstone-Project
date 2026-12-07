@@ -80,10 +80,11 @@ are approximations. This is a limitation of every JLPT tool, not only Lotl.
 | Human audit | `eval/level_ablation.py audit` / `audit-score` | Checker precision and recall against a human rater |
 
 `level_compliance.py` reads only verdicts and counts from the database, never message
-text. The demo and the UAT sessions run on the hosted app, which shares the database, so
-the script can be run after them. On 5 Dec 2026 the database held only 2 checked replies,
-both Japanese N5 and both replaced by the fallback. That is too few for a conclusion, so
-the figures will be reported after UAT.
+text. The laptop setup (used for the UAT, with the local model) and the hosted demo (used by
+examiners, with Groq) write to the same database, and every stored reply names its model, so the
+script can be run after the demo and after the UAT and the two setups reported apart. On 5 Dec
+2026 the database held only 2 checked replies, both Japanese N5 and both replaced by the
+fallback. That is too few for a conclusion, so the figures will be reported after the UAT.
 
 **Two numbers to quote:**
 

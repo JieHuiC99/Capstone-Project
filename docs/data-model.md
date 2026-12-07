@@ -212,3 +212,16 @@ New tables are in the public schema, so `core/security.py` enables RLS on them a
 The host is SET NULL rather than CASCADE, so deleting the host's account keeps the partner's own
 messages; the host's messages, membership and summary go with their profile (NFR-PRIV-03). Rooms
 older than `LIVE_RETENTION_DAYS` (30) are deleted by `manage.py purge_live`.
+
+## Additions on 5 Dec 2026 (FR-VOICE-07/08, FR-UI-01, FR-CONT-04)
+
+| Table | Column / change | Purpose |
+|---|---|---|
+| `profiles` | `romanization` JSON {ja, ko, zh: bool} (migration `accounts/0010`) | FR-UI-01: romaji, romaja and pinyin switch per course |
+| `conversations` | mode `voice` | FR-VOICE-07: Speaking practice as a spoken conversation that Lotl opens |
+| `voice_attempts` | kind `repeat` | FR-VOICE-08: "Say it again" on a sentence of the conversation |
+| `items` | `content.example`, `content.example_en`, `content.example_id` (data only, no migration) | FR-CONT-04: Tatoeba example sentence and its id for attribution; letter items keep their own example *word* object under `example` |
+| `items` | level `N4` vocabulary rows (data only) | FR-CONT-01: JLPT N4 cards (`seed_n4`) |
+| `tutor_profiles`, `tutor_bookings` | dropped (migration `tutoring/0002`) | FR-TUTOR-03 moved to Won't |
+
+The review source `world` stays in the enum, reserved; nothing writes it since the 3D spike was removed.

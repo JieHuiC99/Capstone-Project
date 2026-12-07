@@ -56,9 +56,10 @@ docs/      Requirements, traceability, test cases, data model, ADRs, sprint note
   `lotl-jlpt` (made once with `training/jlpt_lora.ipynb`, ADR-019) replaces it for Japanese
   as soon as `ollama create lotl-jlpt -f Modelfile` has installed it
 
-> The Python virtual environment lives **outside** the repository, at
-> `%USERPROFILE%\.venvs\capstone-project`, so that environment files are never
-> synced or committed.
+> The Python virtual environments live **outside** the repository, under `%USERPROFILE%\.venvs\`,
+> so that environment files are never synced or committed: `capstone-core` (signed interpreter,
+> pure-Python core API, used below) and, optionally, `capstone-project` for the voice and
+> evaluation extras.
 
 ## Backend setup
 
@@ -237,8 +238,9 @@ inbound rule from its installation, as does Expo, which also runs on Node.
    ```powershell
    .\scripts\demo.ps1
    ```
-   It warms up the model, prepares the database, and opens three windows: the API
-   (127.0.0.1:8001), the relay (Wi-Fi port 8000) and Expo with the **QR code**.
+   It warms up the model, prepares the database, and opens a window for each part: the speech and
+   vision services (when switched on), the API (127.0.0.1:8001), the relay (Wi-Fi port 8000) and
+   Expo with the **QR code**.
 3. Scan the QR code with Expo Go. On the phone's browser,
    `http://<laptop IP>:8000/api/health/` should return `{"status": "ok", ...}`.
 
@@ -261,7 +263,8 @@ What differs on the hosted demo:
   minute. What's this?, the hunt and Say it work as on the laptop.
 - **Speech input** covers Japanese, Mandarin, Korean and English (Groq Whisper); the laptop's
   service covers Japanese and Mandarin.
-- **All four courses** and the demo tutor directory are loaded at start-up.
+- **All four courses** are loaded at start-up, then the JLPT N4 words and the example sentences
+  (`seed_n4`, `seed_examples`; both skip what is already there).
 - Replies are spoken by the phone's or browser's own voice (no Piper).
 
 **Build the APK** (from `mobile/`, after creating a free Expo account):
@@ -335,9 +338,18 @@ npx expo export --platform web      # static build in mobile/dist
 # serve mobile/dist with any static server bound to 127.0.0.1, e.g. python -m http.server --bind 127.0.0.1 8081 -d dist
 ```
 
-Set `EXPO_PUBLIC_API_BASE_URL=http://localhost:8000` (or the relay address) before exporting. Layout
-is centred at ≤ 680 px on wide screens. Speaking practice in a browser needs microphone access, which
-browsers allow only on `localhost` or HTTPS, so use it on the laptop itself; phones use the app.
+Set `EXPO_PUBLIC_API_BASE_URL=http://localhost:8000` (or the relay address) before exporting. On wide
+screens the app uses a sidebar layout (`docs/hci-review.md`). The microphone in a browser needs
+`localhost` or HTTPS: it works on the laptop itself and on the hosted demo (HTTPS); phones can also use
+the app.
+
+## Content builders (developer only)
+
+- `python manage.py build_examples ja ko zh en` picks one Tatoeba example sentence per word from the
+  exports in the git-ignored `backend/data/tatoeba/` and writes `backend/content/<code>/examples.json`
+  (sources and licence in each `SOURCES.md`). Only the chosen sentences are committed.
+- `python manage.py seed_examples` copies them onto the cards; `seed_n4` adds the JLPT N4 words. Both
+  are idempotent and run on every hosted start and in `scripts/demo.ps1`.
 
 ## Documentation
 
@@ -350,6 +362,10 @@ browsers allow only on `localhost` or HTTPS, so use it on the laptop itself; pho
 | [docs/adr/](docs/adr/) | Architecture decision records |
 | [docs/limitations.md](docs/limitations.md) | Running log of known limitations |
 | [docs/sprint-notes/](docs/sprint-notes/) | Dated weekly record of work and decisions |
+| [docs/level-control.md](docs/level-control.md) | How AI replies are kept at the learner's certificate level, its limits and evidence |
+| [docs/report-evidence.md](docs/report-evidence.md) | Map from objectives and requirements to evidence, results and deviations |
+| [docs/demo/](docs/demo/) | Demo script, checklists (including the phone checklist) and remaining checks |
+| [docs/uat/](docs/uat/) | UAT pack: information sheet, consent form, session script, questionnaire |
 
 ## Data protection
 
