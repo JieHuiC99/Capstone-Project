@@ -123,7 +123,14 @@ export const sendVoiceTurn = (id: number, attemptId: number, clientMsgId: string
     body: JSON.stringify({ attempt_id: attemptId, client_msg_id: clientMsgId }),
   });
 
-/** The realtime endpoint behind the relay: same host as the API (ADR-020). */
-export function liveSocketUrl(apiBaseUrl: string = config.apiBaseUrl): string {
-  return `${apiBaseUrl.replace(/^http/, "ws").replace(/\/+$/, "")}/live/ws`;
+/**
+ * The realtime endpoint behind the relay: the same host as the API (ADR-020), unless the build
+ * names another one (EXPO_PUBLIC_LIVE_WS_URL: the Vercel front end, ADR-027).
+ */
+export function liveSocketUrl(
+  apiBaseUrl: string = config.apiBaseUrl,
+  socketBase: string = config.liveSocketBase,
+): string {
+  const base = socketBase || apiBaseUrl;
+  return `${base.replace(/^http/, "ws").replace(/\/+$/, "")}/live/ws`;
 }

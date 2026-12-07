@@ -32,3 +32,4 @@ sign-off.
 | [023](023-hosted-demo-cloud-engines.md) | Hosted evaluator demo on Render with cloud engines (Groq) | Proposed (in use) |
 | [024](024-android-apk-and-always-on-demo.md) | Android APK and an always-on hosted demo | Proposed (in use) |
 | [025](025-hosted-ar-cloud-vision.md) | Camera AR on the hosted demo with a cloud vision model | Accepted |
+| [027](027-vercel-web-front-end.md) | Web app served from Vercel, backend kept on Render | Accepted |

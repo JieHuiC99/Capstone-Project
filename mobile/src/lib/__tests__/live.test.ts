@@ -70,6 +70,10 @@ describe("FR_LIVE_01 room codes", () => {
   test("the socket URL is the relay's /live/ws on the API host", () => {
     expect(liveSocketUrl()).toBe("ws://192.168.0.101:8000/live/ws");
     expect(liveSocketUrl("https://api.test/")).toBe("wss://api.test/live/ws");
+    // ADR-027: the Vercel front end names the socket host explicitly.
+    expect(liveSocketUrl("https://lotl.vercel.app", "wss://lotl-demo.onrender.com/")).toBe(
+      "wss://lotl-demo.onrender.com/live/ws",
+    );
   });
 });
 

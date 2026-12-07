@@ -250,7 +250,8 @@ nothing in the project should listen on the network except Node.
 ## Share with evaluators: hosted demo and Android app (ADR-023, ADR-024)
 
 The main route needs no laptop:
-- **Web:** `https://lotl-demo.onrender.com` in any browser (Chrome or Edge for the microphone).
+- **Web:** `https://lotl-demo.onrender.com` in any browser (Chrome or Edge for the microphone). The
+  web app is also served from Vercel (ADR-027): the page opens at once, and `/api` is forwarded to Render.
 - **Android:** install the Lotl APK once and open it from the home screen. No Expo Go or QR code.
   It talks to the same hosted server.
 

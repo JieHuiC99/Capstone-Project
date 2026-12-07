@@ -1,0 +1,25 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci --no-audit --no-fund",
+  "buildCommand": "npx expo export --platform web --output-dir dist",
+  "outputDirectory": "dist",
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://lotl-demo.onrender.com/api/:path*" },
+    { "source": "/card/:id", "destination": "/card/[id].html" },
+    { "source": "/cert/:id", "destination": "/cert/[id].html" },
+    { "source": "/kana-lesson/:id", "destination": "/kana-lesson/[id].html" },
+    { "source": "/live/summary/:id", "destination": "/live/summary/[id].html" },
+    { "source": "/live/:id", "destination": "/live/[id].html" },
+    { "source": "/paper/:id", "destination": "/paper/[id].html" },
+    { "source": "/roleplay/:id", "destination": "/roleplay/[id].html" },
+    { "source": "/summary/:id", "destination": "/summary/[id].html" }
+  ],
+  "headers": [
+    {
+      "source": "/_expo/static/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    }
+  ]
+}
