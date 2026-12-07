@@ -47,23 +47,22 @@ const GROUPS: { key: Kana["group"]; title: string }[] = [
 export default function KanaScreen() {
   const [all, setAll] = useState<Kana[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [retry, setRetry] = useState(0); // "Try again" loads the screen again
   const [chosenScript, setScript] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode>("chart");
   const [selected, setSelected] = useState<Kana | null>(null);
   const [lessons, setLessons] = useState<KanaLesson[] | null>(null);
 
   // Reload on every visit, so a finished lesson shows straight away.
-  useFocusEffect(
-    useCallback(() => {
-      Promise.all([getKana(), getLessons()])
-        .then(([k, l]) => {
-          setAll(k);
-          setLessons(l);
-        })
-        .catch((e) => setError(errorMessage(e)));
-    }, [retry]),
-  );
+  // Also called by "Try again": expo-router's useFocusEffect does not re-run while focused.
+  const load = useCallback(() => {
+    Promise.all([getKana(), getLessons()])
+      .then(([k, l]) => {
+        setAll(k);
+        setLessons(l);
+      })
+      .catch((e) => setError(errorMessage(e)));
+  }, []);
+  useFocusEffect(load);
 
   const scripts = useMemo(() => [...new Set((all ?? []).map((k) => k.script))], [all]);
   const script = chosenScript && scripts.includes(chosenScript) ? chosenScript : (scripts[0] ?? "hiragana");
@@ -73,7 +72,7 @@ export default function KanaScreen() {
   if (!all) {
     return error ? (
       <Screen>
-        <ErrorMessage message={error} onRetry={() => { setError(null); setRetry((n) => n + 1); }} />
+        <ErrorMessage message={error} onRetry={() => { setError(null); load(); }} />
       </Screen>
     ) : (
       <CenteredLoading label="Loading the alphabet…" />
