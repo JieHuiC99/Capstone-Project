@@ -61,7 +61,7 @@ function TabButton({
         <Ionicons
           name={active ? tab.iconActive : tab.icon}
           size={23}
-          color={active ? palette.rose : palette.muted}
+          color={active ? palette.rose : palette.barInk}
         />
       </Animated.View>
       <Text style={[styles.label, active && styles.labelActive]} numberOfLines={1}>
@@ -88,14 +88,23 @@ export function AnimatedTabBar({ tabs, activeIndex, onSelect }: Props) {
 
   return (
     <View style={[styles.outer, { paddingBottom: Math.max(insets.bottom, 10) }]}>
+      {/* A soft pink fade under the bar, so content glides beneath it (ADR-026). */}
+      <LinearGradient pointerEvents="none" colors={gradients.bottom} style={styles.fade} />
       <View
         style={[styles.bar, shadows.lift]}
         onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width - 12)}
         accessibilityRole="tablist"
       >
+        <LinearGradient
+          pointerEvents="none"
+          colors={gradients.bar}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.barFill}
+        />
         {width > 0 ? (
           <Animated.View style={[styles.pill, { width: slot - 8 }, pill]} pointerEvents="none">
-            <LinearGradient colors={["#FFE3EC", "#FFF1E6"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.pillFill} />
+            <View style={styles.pillFill} />
           </Animated.View>
         ) : null}
         {tabs.map((tab, index) => (
@@ -244,29 +253,27 @@ const side = StyleSheet.create({
 });
 
 const styles = StyleSheet.create({
-  outer: { paddingHorizontal: 12, paddingTop: 6, backgroundColor: "transparent", alignItems: "center" },
+  outer: { paddingHorizontal: 12, paddingTop: 18, backgroundColor: "transparent", alignItems: "center" },
+  fade: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
   bar: {
     flexDirection: "row",
     width: "100%",
     maxWidth: MAX_CONTENT_WIDTH,
-    backgroundColor: palette.paper,
-    borderRadius: 26,
-    borderWidth: 1,
-    borderColor: palette.line,
+    borderRadius: 28,
     padding: 6,
+    overflow: "hidden",
   },
+  barFill: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
   pill: {
     position: "absolute",
     top: 6,
     bottom: 6,
     left: 10,
-    borderRadius: 20,
+    borderRadius: 22,
     overflow: "hidden",
-    borderWidth: 1,
-    borderColor: "#FFD0DE",
   },
-  pillFill: { flex: 1 },
+  pillFill: { flex: 1, backgroundColor: palette.paper },
   tab: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 7, gap: 2 },
-  label: { fontFamily: fonts.semibold, fontSize: 11, color: palette.muted },
-  labelActive: { color: palette.roseDeep },
+  label: { fontFamily: fonts.semibold, fontSize: 11.5, color: palette.barInk },
+  labelActive: { color: palette.roseDeep, fontFamily: fonts.bold },
 });

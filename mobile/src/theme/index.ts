@@ -39,6 +39,10 @@ export const palette = {
   warn: "#A85C08",
   warnSoft: "#FFF4E6",
   warnLine: "#F3D7AE",
+  // The tab bar (ADR-026): a deep rose gradient; inactive labels in barInk (>= 4.57:1 across it).
+  barStart: "#A8325A",
+  barEnd: "#B83A62",
+  barInk: "#FFE3EC",
 };
 
 /** Backwards-compatible names used across the app (src/components/ui.tsx re-exports these). */
@@ -65,29 +69,40 @@ export const gradients = {
   primary: [palette.rose, "#C9466F"] as const, // white text >= 4.58:1 across the gradient
   hero: [palette.lotlCoral, palette.lotlPink, palette.lotlCream] as const,
   accent: [palette.turquoise, palette.turquoiseLight] as const,
+  /** The pink glow at the top of phone screens (ADR-026); ink text stays >= 9:1 on it. */
+  top: ["#F4A6BE", "#FAD0DD", "rgba(255,247,249,0)"] as const,
+  /** The floating tab bar. */
+  bar: [palette.barStart, palette.barEnd] as const,
+  /** A soft pink fade behind the tab bar, so content glides under it. */
+  bottom: ["rgba(255,247,249,0)", "rgba(250,208,221,0.85)"] as const,
 };
 
-export const radius = { card: 18, panel: 22, field: 12, chip: 10, pill: 999 };
+export const radius = { card: 22, panel: 26, field: 14, chip: 12, pill: 999 };
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28 };
 
-/** Figtree weights are separate font files: pick the family, not fontWeight (Android). */
+/**
+ * Urbanist (Google Fonts, OFL; ADR-026): a geometric sans for a calm, modern dashboard look. Its
+ * weights are separate font files: pick the family, not fontWeight (Android).
+ */
 export const fonts = {
-  regular: "Figtree_400Regular",
-  medium: "Figtree_500Medium",
-  semibold: "Figtree_600SemiBold",
-  bold: "Figtree_700Bold",
-  black: "Figtree_800ExtraBold",
+  regular: "Urbanist_400Regular",
+  medium: "Urbanist_500Medium",
+  semibold: "Urbanist_600SemiBold",
+  bold: "Urbanist_700Bold",
+  black: "Urbanist_800ExtraBold",
   /** The Lotl wordmark only. Swap in the custom Lotl font here once it exists (load it in app/_layout). */
-  brand: "Figtree_800ExtraBold",
+  brand: "Urbanist_800ExtraBold",
 };
 
 export const type = {
-  mega: { fontFamily: fonts.black, fontSize: 34, lineHeight: 38, letterSpacing: -0.8, color: palette.ink },
-  h1: { fontFamily: fonts.black, fontSize: 26, lineHeight: 31, letterSpacing: -0.5, color: palette.ink },
-  h2: { fontFamily: fonts.bold, fontSize: 19, lineHeight: 24, letterSpacing: -0.2, color: palette.ink },
-  h3: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 21, color: palette.ink },
-  body: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 22, color: palette.muted },
-  bodyStrong: { fontFamily: fonts.semibold, fontSize: 15, lineHeight: 22, color: palette.ink },
+  // Urbanist runs a little small and light: sizes are one step up from the Figtree scale, and
+  // large headings use bold with tight tracking, as in a modern dashboard.
+  mega: { fontFamily: fonts.bold, fontSize: 38, lineHeight: 44, letterSpacing: -1.1, color: palette.ink },
+  h1: { fontFamily: fonts.bold, fontSize: 28, lineHeight: 34, letterSpacing: -0.7, color: palette.ink },
+  h2: { fontFamily: fonts.bold, fontSize: 20, lineHeight: 26, letterSpacing: -0.3, color: palette.ink },
+  h3: { fontFamily: fonts.bold, fontSize: 17, lineHeight: 22, letterSpacing: -0.1, color: palette.ink },
+  body: { fontFamily: fonts.medium, fontSize: 15.5, lineHeight: 23, color: palette.muted },
+  bodyStrong: { fontFamily: fonts.semibold, fontSize: 15.5, lineHeight: 23, color: palette.ink },
   eyebrow: {
     fontFamily: fonts.black,
     fontSize: 11,
@@ -95,7 +110,7 @@ export const type = {
     textTransform: "uppercase",
     color: palette.rose,
   },
-  micro: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 17, color: palette.muted },
+  micro: { fontFamily: fonts.semibold, fontSize: 12.5, lineHeight: 17, color: palette.muted },
   button: { fontFamily: fonts.bold, fontSize: 16, letterSpacing: 0.1 },
 } satisfies Record<string, TextStyle>;
 
@@ -113,8 +128,9 @@ function shadow(y: number, blur: number, opacity: number, color = "#5A1F38"): Vi
 }
 
 export const shadows = {
-  card: shadow(8, 24, 0.07),
-  lift: shadow(14, 34, 0.12),
+  // Wide, faint shadows: cards float on the wash instead of sitting on it (ADR-026).
+  card: shadow(10, 30, 0.06),
+  lift: shadow(16, 40, 0.11),
   /** KenaScam's chunky offset block, for highlight cards. */
   stamp: Platform.select<ViewStyle>({
     web: { boxShadow: `4px 4px 0 0 ${palette.ink}` } as ViewStyle,

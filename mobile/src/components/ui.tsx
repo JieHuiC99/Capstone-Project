@@ -12,6 +12,7 @@ import {
   type StyleProp,
   type TextInputProps,
   type ViewStyle,
+  Platform,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -74,6 +75,10 @@ export function Screen({
   };
   return (
     <Backdrop>
+      {inTabs && !layout.wide ? (
+        // Phone tab screens: a pink glow behind the header, fading into the wash (ADR-026).
+        <LinearGradient pointerEvents="none" colors={gradients.top} style={styles.topGlow} />
+      ) : null}
       <ScrollView
         ref={scrollRef}
         style={styles.screen}
@@ -453,6 +458,7 @@ export function EmptyState({
 }
 
 const styles = StyleSheet.create({
+  topGlow: { position: "absolute", top: 0, left: 0, right: 0, height: 300 },
   screen: { flex: 1 },
   pageHeader: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 48 },
   pageTitle: { fontFamily: fonts.black, fontSize: 22, color: palette.ink },
@@ -475,13 +481,15 @@ const styles = StyleSheet.create({
   columnWide: { maxWidth: WIDE_CONTENT_WIDTH, gap: 22 },
   title: { ...type.h1 },
   body: { ...type.body },
+  // A soft, slightly frosted surface (ADR-026): near-white over the pink wash, a hairline edge.
   card: {
-    backgroundColor: palette.paper,
+    backgroundColor: "rgba(255,255,255,0.9)",
     borderRadius: radius.card,
     borderWidth: 1,
-    borderColor: palette.line,
-    padding: 16,
+    borderColor: "rgba(242,220,227,0.8)",
+    padding: 18,
     gap: 10,
+    ...Platform.select({ web: { backdropFilter: "blur(14px)" } as object, default: {} }),
   },
   cardStamp: { borderWidth: 2, borderColor: palette.ink },
   chip: {

@@ -5,11 +5,12 @@ import { LinearGradient } from "expo-linear-gradient";
 import { StyleSheet, Text, View } from "react-native";
 
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { HAS_HERO_3D, Hero3D } from "@/components/hero-3d";
 import { Lotl } from "@/components/lotl";
 import { BadgeMedal } from "@/components/badge-medal";
-import { Confetti, CountUp, FadeUp, FloatingBlob, ProgressRing } from "@/components/motion";
+import { Confetti, FadeUp, FloatingBlob, ProgressRing } from "@/components/motion";
 import { EXPLORE, FeatureTiles, visibleTiles } from "@/components/feature-tiles";
-import { Button, Card, Chip, Eyebrow, Grid, PageHeader, PressCard, Screen, StatTile } from "@/components/ui";
+import { Card, Chip, Eyebrow, PageHeader, PressCard, Screen } from "@/components/ui";
 import { useLayout } from "@/hooks/use-layout";
 import { useFeatures } from "@/lib/features";
 import { cacheQueue, syncPending } from "@/lib/offline";
@@ -80,41 +81,13 @@ export default function HomeScreen() {
 
   const cjk = profile.target_language === "ja" || profile.target_language === "zh";
   const sep = cjk ? "、" : ", ";
-  const name = profile.display_name ? `${sep}${profile.display_name}` : "";
   const reviewedThisWeek = stats?.reviews_per_day.reduce((sum, d) => sum + d.count, 0) ?? null;
   const recall = stats?.retention.rate;
   const today = stats?.today;
   const progress = today ? goalProgress(today) : 0;
-  const talked = today ? today.conversation_turns + today.practice_attempts : 0;
   const away =
     !!stats &&
     cameBack(stats.reviews_per_day, stats.today.reviews, stats.reviews_per_day.at(-1)?.date ?? "", stats.cards.review + stats.cards.relearning > 0);
-
-  const greeting = (
-    <FadeUp style={styles.greeting}>
-      {/* minWidth: the text keeps room for whole words; Lotl and its bubble never shrink. */}
-      <View style={styles.greetingText}>
-        <Eyebrow>{levelLabel(profile.level)}</Eyebrow>
-        <Text style={wide ? type.mega : type.h1}>
-          {GREETING[profile.target_language] ?? GREETING.ja}
-          {name}!
-        </Text>
-        {stats ? (
-          <View style={styles.chips}>
-            <Chip icon="flame-outline" label={`${stats.streak}-day streak`} tone="sun" />
-            {today?.goal_met ? <Chip icon="checkmark-circle-outline" label="Goal met" tone="turquoise" /> : null}
-          </View>
-        ) : null}
-      </View>
-      {/* Lotl reflects the day: celebrating a goal or badge, glad you're back, or just hello. */}
-      <Lotl
-        emotion={today?.goal_met || fresh.length ? "excited" : away ? "sad" : "happy"}
-        say={away ? LOTL_LINES.welcomeBack : wide ? "What shall we try today?" : undefined}
-        size={wide ? "lg" : "md"}
-        decorative={!away && !wide}
-      />
-    </FadeUp>
-  );
 
   const tutorCards = (
     <>
@@ -149,27 +122,6 @@ export default function HomeScreen() {
     </FadeUp>
   ) : null;
 
-  // FR-UI-02: daily goal ring
-  const goal = (
-    <FadeUp index={1}>
-      <Card stamp style={styles.goal}>
-        <FloatingBlob size={150} style={{ right: -40, top: -50 }} />
-        <ProgressRing value={progress} size={112} stroke={12} color={palette.rose} track={palette.roseSoft}>
-          <CountUp value={Math.round(progress * 100)} suffix="%" style={styles.ringValue} />
-          <Text style={type.micro}>today</Text>
-        </ProgressRing>
-        <View style={{ flex: 1, gap: 8 }}>
-          <Text style={type.h2}>Daily goal</Text>
-          <GoalLine
-            done={(today?.reviews ?? 0) >= (today?.goal.reviews ?? 10)}
-            text={`${Math.min(today?.reviews ?? 0, today?.goal.reviews ?? 10)}/${today?.goal.reviews ?? 10} reviews`}
-          />
-          <GoalLine done={talked >= 1} text={talked >= 1 ? "Spoke or chatted" : "1 chat or speaking try"} />
-        </View>
-      </Card>
-    </FadeUp>
-  );
-
   const kana =
     profile.study_kana && profile.target_language !== "en" ? (
       <FadeUp index={2}>
@@ -189,34 +141,6 @@ export default function HomeScreen() {
       </FadeUp>
     ) : null;
 
-  const due = (
-    <FadeUp index={3}>
-      <Card style={styles.due}>
-        <View style={{ flex: 1 }}>
-          <Text style={type.micro}>Flashcards due now</Text>
-          {dueCount === null ? <Text style={styles.dueValue}>–</Text> : <CountUp value={dueCount} style={styles.dueValue} />}
-        </View>
-        <View style={{ flex: 1.3 }}>
-          <Button title={dueCount ? "Start review" : "Check flashcards"} onPress={() => router.navigate("/review")} />
-        </View>
-      </Card>
-    </FadeUp>
-  );
-
-  const statTiles = (
-    <FadeUp index={4} style={styles.tiles}>
-      <StatTile label="Reviews this week">
-        {reviewedThisWeek === null ? <Text style={styles.tileValue}>–</Text> : <CountUp value={reviewedThisWeek} style={styles.tileValue} />}
-      </StatTile>
-      <StatTile label="Measured recall">
-        {recall == null ? <Text style={styles.tileValue}>–</Text> : <CountUp value={Math.round(recall * 100)} suffix="%" style={styles.tileValue} />}
-      </StatTile>
-      <StatTile label="Readiness">
-        {stats?.readiness.value == null ? <Text style={styles.tileValue}>–</Text> : <CountUp value={stats.readiness.value} style={styles.tileValue} />}
-      </StatTile>
-    </FadeUp>
-  );
-
   // Headline features as inviting tiles (4 Dec feedback: make features more interesting to explore).
   const explore = (
     <>
@@ -230,31 +154,8 @@ export default function HomeScreen() {
     </>
   );
 
-  if (wide) {
-    // Laptop layout: greeting band, then "today" on the left and progress on the right.
-    return (
-      <Screen wide>
-        {/* The language chips get their own row: beside the greeting they took half its width. */}
-        <LanguageSwitcher />
-        {greeting}
-        {tutorCards}
-        {freshBadge}
-        <Grid columns={2} gap={20}>
-          <View style={styles.stack}>
-            {due}
-            {kana}
-          </View>
-          <View style={styles.stack}>
-            {goal}
-            {statTiles}
-          </View>
-        </Grid>
-        {explore}
-      </Screen>
-    );
-  }
-
-  // Phone hero: greeting, Lotl and the one main action (Fitts's law: big, low, first).
+  // The hero, at every width: greeting, Lotl and the one main action (Fitts's law: big, low,
+  // first). On a wide web window Lotl stands in front of the 3D globe (ADR-026).
   const hasDue = (dueCount ?? 0) > 0;
   const hero = (
     <FadeUp>
@@ -275,7 +176,15 @@ export default function HomeScreen() {
               {away ? LOTL_LINES.welcomeBack : hasDue ? `${dueCount} cards are ready for you.` : "All caught up. Fancy a chat?"}
             </Text>
           </View>
-          <Lotl emotion={today?.goal_met || fresh.length ? "excited" : away ? "sad" : "happy"} size={narrow ? "sm" : "md"} decorative />
+          {wide && HAS_HERO_3D ? (
+            <View style={styles.hero3d}>
+              <Hero3D height={230}>
+                <Lotl emotion={today?.goal_met || fresh.length ? "excited" : away ? "sad" : "happy"} size="sm" decorative />
+              </Hero3D>
+            </View>
+          ) : (
+            <Lotl emotion={today?.goal_met || fresh.length ? "excited" : away ? "sad" : "happy"} size={narrow ? "sm" : "md"} decorative />
+          )}
         </View>
         <PressCard
           onPress={() => (hasDue ? router.navigate("/review") : router.push("/chat"))}
@@ -306,12 +215,23 @@ export default function HomeScreen() {
     </FadeUp>
   );
 
+  const streak = stats ? <Chip icon="flame-outline" label={`${stats.streak}-day streak`} tone="sun" /> : null;
+
+  // One layout at every width (7 Dec feedback): the laptop shows the same hero and summary as
+  // the phone; only the header differs, because the laptop has the sidebar.
   return (
-    <Screen>
-      <PageHeader
-        right={stats ? <Chip icon="flame-outline" label={`${stats.streak}-day streak`} tone="sun" /> : null}
-      />
-      <LanguageSwitcher />
+    <Screen wide>
+      <PageHeader right={streak} />
+      {wide ? (
+        <View style={styles.wideTop}>
+          <View style={{ flex: 1 }}>
+            <LanguageSwitcher />
+          </View>
+          {streak}
+        </View>
+      ) : (
+        <LanguageSwitcher />
+      )}
       {hero}
       {tutorCards}
       {freshBadge}
@@ -335,34 +255,12 @@ function Mini({ label, value }: { label: string; value: string }) {
   );
 }
 
-function GoalLine({ done, text }: { done: boolean; text: string }) {
-  return (
-    <View style={styles.goalLine}>
-      <Ionicons
-        name={done ? "checkmark-circle" : "ellipse-outline"}
-        size={18}
-        color={done ? palette.success : palette.muted}
-      />
-      <Text style={[type.body, done && { color: palette.ink }]}>{text}</Text>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  greeting: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 12 },
-  greetingText: { flex: 1, minWidth: 240, gap: 4 },
+  hero3d: { width: 360, height: 230, marginVertical: -24 },
+  wideTop: { flexDirection: "row", alignItems: "center", gap: 12 },
   fresh: { flexDirection: "row", alignItems: "center", gap: 12 },
-  chips: { flexDirection: "row", gap: 8, marginTop: 4, flexWrap: "wrap" },
-  goal: { flexDirection: "row", alignItems: "center", gap: 16, overflow: "hidden" },
-  ringValue: { fontFamily: fonts.black, fontSize: 24, color: palette.ink },
-  goalLine: { flexDirection: "row", alignItems: "center", gap: 6 },
   row: { flexDirection: "row", alignItems: "center", gap: 14 },
   kanaGlyph: { fontSize: 38, color: palette.ink, fontWeight: "700", width: 48, textAlign: "center" },
-  due: { flexDirection: "row", alignItems: "center", gap: 12 },
-  dueValue: { fontFamily: fonts.black, fontSize: 40, color: palette.ink },
-  tiles: { flexDirection: "row", gap: 10, flexWrap: "wrap" },
-  tileValue: { fontFamily: fonts.black, fontSize: 24, color: palette.ink },
-  stack: { gap: 16 },
   hero: { borderRadius: radius.panel, padding: 18, gap: 16, overflow: "hidden", ...shadows.lift },
   heroTop: { flexDirection: "row", alignItems: "center", gap: 8 },
   heroLine: { fontFamily: fonts.medium, fontSize: 15, color: palette.ink, opacity: 0.8 },

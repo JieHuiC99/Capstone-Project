@@ -82,7 +82,6 @@ export function AuthLayout({ title, subtitle, footer, onBack, say = "Hi! Ready t
                 </FadeUp>
               ))}
             </View>
-            <Text style={styles.small}>Japanese, Korean, Mandarin and English · free and open source</Text>
           </View>
         </LinearGradient>
         <Backdrop style={styles.formSide}>
@@ -140,7 +139,6 @@ const styles = StyleSheet.create({
   },
   promiseTitle: { fontFamily: fonts.bold, fontSize: 16, color: palette.ink },
   promiseLine: { fontFamily: fonts.regular, fontSize: 14, color: palette.ink, opacity: 0.75 },
-  small: { fontFamily: fonts.medium, fontSize: 12, color: palette.ink, opacity: 0.6 },
   formSide: { flex: 1 },
   formScroll: { flexGrow: 1, justifyContent: "center", alignItems: "center", padding: 40, gap: 18 },
   hero: {
