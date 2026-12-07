@@ -71,7 +71,7 @@ def badges(user_id, tz: tzinfo) -> list[dict]:
             "earned": progress >= target,
         }
 
-    return [
+    all_badges = [
         badge(
             "first-steps", "First steps", "Review 10 flashcards.", "footsteps-outline", reviews, 10
         ),
@@ -136,3 +136,6 @@ def badges(user_id, tz: tzinfo) -> list[dict]:
             "test-taker", "Test taker", "Complete a mock test.", "document-text-outline", mocks, 1
         ),
     ]
+    # A goal with nothing to count (no hiragana lessons in the Korean course) is left out:
+    # 0 of 0 must not count as earned.
+    return [b for b in all_badges if b["target"] > 0]

@@ -101,3 +101,10 @@ def test_NFR_SEC_01_badges_count_only_the_callers_data(client_for):
     response = client_for(uuid.uuid4()).get("/api/stats/?days=7")
     first = next(b for b in response.data["badges"] if b["id"] == "first-steps")
     assert first["earned"] is False and first["progress"] == 0
+
+
+def test_FR_UI_05_no_free_kana_badges_in_a_course_without_kana():
+    korean = Profile.objects.create(user_id=uuid.uuid4(), level="K1", target_language="ko")
+    result = by_id(korean)
+    assert "hiragana-hero" not in result and "katakana-hero" not in result
+    assert not any(b["earned"] for b in result.values())
