@@ -258,3 +258,17 @@ def test_FR_LANG_02_korean_review_queue_has_only_korean_cards(client_for, korean
     cards = queue["cards"] if isinstance(queue, dict) else queue
     assert cards, "new Korean words are introduced"
     assert all(ko.HANGUL.search(c["expression"]) and c["level"] in ("K1", "K2") for c in cards)
+
+
+@pytest.mark.django_db
+def test_FR_DASH_03_hangul_lessons_count_in_the_alphabet_skill(client_for, korean):
+    from datetime import UTC
+
+    from dashboard.learner_model import learner_model
+
+    user_id = uuid.uuid4()
+    client = korean_client(client_for, user_id)
+    first = client.get("/api/kana/lessons/").data["lessons"][0]
+    client.post(f"/api/kana/lessons/{first['id']}/complete/")
+    alphabet = learner_model(user_id, UTC)["skills"]["alphabet"]
+    assert alphabet["n"] == 1 and alphabet["value"] > 0

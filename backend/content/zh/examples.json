@@ -1,0 +1,1002 @@
+{
+ "source": "Tatoeba (https://tatoeba.org), sentences and translations by Tatoeba contributors; each example keeps its sentence id",
+ "licence": "CC BY 2.0 FR",
+ "examples": {
+  "我|wǒ": {
+   "text": "我不是医生",
+   "id": 5321363,
+   "en": "I'm not a doctor.",
+   "en_id": 1194034
+  },
+  "你|nǐ": {
+   "text": "我不喜欢你",
+   "id": 13142074,
+   "en": "I don't like you.",
+   "en_id": 836846
+  },
+  "他|tā": {
+   "text": "他在买苹果",
+   "id": 2200432,
+   "en": "He's buying apples.",
+   "en_id": 2210396
+  },
+  "她|tā": {
+   "text": "她有很多钱。",
+   "id": 408237,
+   "en": "She has a lot of money.",
+   "en_id": 311527
+  },
+  "我们|wǒmen": {
+   "text": "我们是同学。",
+   "id": 333784,
+   "en": "We're classmates.",
+   "en_id": 247946
+  },
+  "这|zhè": {
+   "text": "这是我的书。",
+   "id": 334383,
+   "en": "This is my book.",
+   "en_id": 463306
+  },
+  "那|nà": {
+   "text": "那是我的猫。",
+   "id": 471765,
+   "en": "That's my cat.",
+   "en_id": 471758
+  },
+  "谁|shéi": {
+   "text": "这个人是谁？",
+   "id": 488780,
+   "en": "Who is this person?",
+   "en_id": 488778
+  },
+  "什么|shénme": {
+   "text": "你做了什么？",
+   "id": 333012,
+   "en": "What did you make?",
+   "en_id": 24693
+  },
+  "哪儿|nǎr": {
+   "text": "你住在哪儿？",
+   "id": 391063,
+   "en": "Where do you live?",
+   "en_id": 370708
+  },
+  "人|rén": {
+   "text": "我是中国人。",
+   "id": 335137,
+   "en": "I am Chinese.",
+   "en_id": 335138
+  },
+  "朋友|péngyou": {
+   "text": "她朋友很少。",
+   "id": 3478455,
+   "en": "She has few friends.",
+   "en_id": 451212
+  },
+  "老师|lǎoshī": {
+   "text": "谁是你老师？",
+   "id": 787631,
+   "en": "Who is your teacher?",
+   "en_id": 17660
+  },
+  "学生|xuésheng": {
+   "text": "你是学生吗？",
+   "id": 352933,
+   "en": "Are you a student?",
+   "en_id": 69521
+  },
+  "同学|tóngxué": {
+   "text": "我们是同学。",
+   "id": 333784,
+   "en": "We're classmates.",
+   "en_id": 247946
+  },
+  "医生|yīshēng": {
+   "text": "我不是医生",
+   "id": 5321363,
+   "en": "I'm not a doctor.",
+   "en_id": 1194034
+  },
+  "爸爸|bàba": {
+   "text": "我爸爸很忙。",
+   "id": 332500,
+   "en": "My father is busy.",
+   "en_id": 251731
+  },
+  "妈妈|māma": {
+   "text": "你是我妈妈。",
+   "id": 1342264,
+   "en": "You are my mother.",
+   "en_id": 1097988
+  },
+  "儿子|érzi": {
+   "text": "他有三个儿子。",
+   "id": 430977,
+   "en": "He has three sons.",
+   "en_id": 430778
+  },
+  "女儿|nǚ'ér": {
+   "text": "她是我女儿。",
+   "id": 1428124,
+   "en": "She's my daughter.",
+   "en_id": 724401
+  },
+  "家|jiā": {
+   "text": "你们在家吗",
+   "id": 5584074,
+   "en": "Are you home?",
+   "en_id": 1126543
+  },
+  "学校|xuéxiào": {
+   "text": "我喜欢去学校",
+   "id": 922225,
+   "en": "I like to go to school.",
+   "en_id": 922269
+  },
+  "医院|yīyuàn": {
+   "text": "我去了医院。",
+   "id": 2662232,
+   "en": "I went to the hospital.",
+   "en_id": 2661742
+  },
+  "饭店|fàndiàn": {
+   "text": "我要去饭店。",
+   "id": 1120765,
+   "en": "I'm going to the restaurant.",
+   "en_id": 1120766
+  },
+  "商店|shāngdiàn": {
+   "text": "他去了商店。",
+   "id": 785849,
+   "en": "He went to the store.",
+   "en_id": 485111
+  },
+  "中国|Zhōngguó": {
+   "text": "我是中国人。",
+   "id": 335137,
+   "en": "I am Chinese.",
+   "en_id": 335138
+  },
+  "汉语|Hànyǔ": {
+   "text": "他学习汉语。",
+   "id": 335139,
+   "en": "He studies Chinese.",
+   "en_id": 288241
+  },
+  "字|zì": {
+   "text": "字、字⋯⋯",
+   "id": 12278333,
+   "en": "Words, words...",
+   "en_id": 1493540
+  },
+  "书|shū": {
+   "text": "你有几本书?",
+   "id": 333472,
+   "en": "How many books do you have?",
+   "en_id": 16254
+  },
+  "桌子|zhuōzi": {
+   "text": "书在桌子上。",
+   "id": 2345989,
+   "en": "The book is on the table.",
+   "en_id": 2163151
+  },
+  "椅子|yǐzi": {
+   "text": "猫在椅子上睡觉。",
+   "id": 2827154,
+   "en": "The cat sleeps on the chair.",
+   "en_id": 2827060
+  },
+  "电脑|diànnǎo": {
+   "text": "我想玩电脑。",
+   "id": 669406,
+   "en": "I want to play on the computer.",
+   "en_id": 837407
+  },
+  "电视|diànshì": {
+   "text": "他在看电视。",
+   "id": 347031,
+   "en": "He is watching TV.",
+   "en_id": 288039
+  },
+  "电影|diànyǐng": {
+   "text": "我去看电影。",
+   "id": 7771886,
+   "en": "I'm going to the cinema.",
+   "en_id": 1055075
+  },
+  "衣服|yīfu": {
+   "text": "我买了些衣服。",
+   "id": 846455,
+   "en": "I have bought some clothes.",
+   "en_id": 8590678
+  },
+  "杯子|bēizi": {
+   "text": "杯子里有水。",
+   "id": 10961067,
+   "en": "There is water in the glass.",
+   "en_id": 11252828
+  },
+  "钱|qián": {
+   "text": "这要多少钱？",
+   "id": 335904,
+   "en": "How much will it cost?",
+   "en_id": 37619
+  },
+  "水|shuǐ": {
+   "text": "他要了水喝。",
+   "id": 875375,
+   "en": "He asked for a drink of water.",
+   "en_id": 300196
+  },
+  "茶|chá": {
+   "text": "你喝茶了吗？",
+   "id": 3378195,
+   "en": "Have you drank tea?",
+   "en_id": 3378196
+  },
+  "米饭|mǐfàn": {
+   "text": "我在吃米饭。",
+   "id": 334506,
+   "en": "I am eating rice.",
+   "en_id": 334464
+  },
+  "菜|cài": {
+   "text": "他是我的菜!",
+   "id": 817282,
+   "en": "He is my type!",
+   "en_id": 284379
+  },
+  "水果|shuǐguǒ": {
+   "text": "我喜欢水果。",
+   "id": 4105310,
+   "en": "I like fruit.",
+   "en_id": 1121362
+  },
+  "苹果|píngguǒ": {
+   "text": "他在买苹果",
+   "id": 2200432,
+   "en": "He's buying apples.",
+   "en_id": 2210396
+  },
+  "猫|māo": {
+   "text": "那是我的猫。",
+   "id": 471765,
+   "en": "That's my cat.",
+   "en_id": 471758
+  },
+  "狗|gǒu": {
+   "text": "这是我的狗。",
+   "id": 340502,
+   "en": "This is my dog.",
+   "en_id": 67056
+  },
+  "出租车|chūzūchē": {
+   "text": "出租车到了。",
+   "id": 346457,
+   "en": "The taxi has arrived.",
+   "en_id": 40974
+  },
+  "飞机|fēijī": {
+   "text": "那飞机真大！",
+   "id": 1399602,
+   "en": "How huge that airship is!",
+   "en_id": 67847
+  },
+  "天气|tiānqì": {
+   "text": "天气怎么样？",
+   "id": 3078820,
+   "en": "What is the weather like?",
+   "en_id": 5205265
+  },
+  "今天|jīntiān": {
+   "text": "今天我回家",
+   "id": 7776600,
+   "en": "Today I'm going home.",
+   "en_id": 7775995
+  },
+  "明天|míngtiān": {
+   "text": "明天要下雪。",
+   "id": 385108,
+   "en": "It will snow tomorrow.",
+   "en_id": 425699
+  },
+  "昨天|zuótiān": {
+   "text": "我昨天很忙。",
+   "id": 344850,
+   "en": "I was busy yesterday.",
+   "en_id": 257809
+  },
+  "上午|shàngwǔ": {
+   "text": "今天上午下雨。",
+   "id": 6092453,
+   "en": "It will rain this morning.",
+   "en_id": 7834036
+  },
+  "中午|zhōngwǔ": {
+   "text": "今天中午你在家吗？",
+   "id": 10961182,
+   "en": "Will you be at home at midday today?",
+   "en_id": 13731442
+  },
+  "下午|xiàwǔ": {
+   "text": "下午我不在家。",
+   "id": 423411,
+   "en": "I'll be absent from home in the afternoon.",
+   "en_id": 240077
+  },
+  "年|nián": {
+   "text": "我认识她两年了。",
+   "id": 333348,
+   "en": "I have known her for two years.",
+   "en_id": 261328
+  },
+  "月|yuè": {
+   "text": "是十月三日。",
+   "id": 398978,
+   "en": "It's the third of October.",
+   "en_id": 73449
+  },
+  "日|rì": {
+   "text": "是十月三日。",
+   "id": 398978,
+   "en": "It's the third of October.",
+   "en_id": 73449
+  },
+  "星期|xīngqī": {
+   "text": "今天星期几？",
+   "id": 385098,
+   "en": "What day is it today?",
+   "en_id": 476431
+  },
+  "点|diǎn": {
+   "text": "今天有点冷。",
+   "id": 336045,
+   "en": "It's a little cold today.",
+   "en_id": 387411
+  },
+  "分钟|fēnzhōng": {
+   "text": "休息10分钟",
+   "id": 1948456,
+   "en": "Let's take a 10-minute break.",
+   "en_id": 61583
+  },
+  "现在|xiànzài": {
+   "text": "这里，现在。",
+   "id": 818934,
+   "en": "Here and now.",
+   "en_id": 3527401
+  },
+  "时候|shíhou": {
+   "text": "你什么时候去？",
+   "id": 4477000,
+   "en": "When are you going?",
+   "en_id": 1886666
+  },
+  "名字|míngzi": {
+   "text": "你叫什么名字？",
+   "id": 346883,
+   "en": "What is your name?",
+   "en_id": 70623
+  },
+  "一|yī": {
+   "text": "这是一本书。",
+   "id": 336921,
+   "en": "This is a book.",
+   "en_id": 55399
+  },
+  "二|èr": {
+   "text": "我十二岁了。",
+   "id": 9959852,
+   "en": "I'm twelve years old.",
+   "en_id": 2069119
+  },
+  "三|sān": {
+   "text": "是十月三日。",
+   "id": 398978,
+   "en": "It's the third of October.",
+   "en_id": 73449
+  },
+  "四|sì": {
+   "text": "你有四只狗。",
+   "id": 558665,
+   "en": "You have four dogs.",
+   "en_id": 70262
+  },
+  "五|wǔ": {
+   "text": "我二十五岁了。",
+   "id": 2292923,
+   "en": "I'm twenty-five.",
+   "en_id": 2296636
+  },
+  "六|liù": {
+   "text": "昨天星期六。",
+   "id": 6486900,
+   "en": "Yesterday was Saturday.",
+   "en_id": 5579558
+  },
+  "七|qī": {
+   "text": "她七点起床。",
+   "id": 743100,
+   "en": "She gets up at seven.",
+   "en_id": 743104
+  },
+  "八|bā": {
+   "text": "我有八个哥哥。",
+   "id": 8806670,
+   "en": "I have eight brothers.",
+   "en_id": 2775712
+  },
+  "九|jiǔ": {
+   "text": "他说九点了。",
+   "id": 812214,
+   "en": "He said that it was nine o'clock.",
+   "en_id": 288667
+  },
+  "十|shí": {
+   "text": "是十月三日。",
+   "id": 398978,
+   "en": "It's the third of October.",
+   "en_id": 73449
+  },
+  "两|liǎng": {
+   "text": "他有两只猫。",
+   "id": 482305,
+   "en": "He has two cats.",
+   "en_id": 758521
+  },
+  "几|jǐ": {
+   "text": "你有几本书?",
+   "id": 333472,
+   "en": "How many books do you have?",
+   "en_id": 16254
+  },
+  "多少|duōshao": {
+   "text": "这要多少钱？",
+   "id": 335904,
+   "en": "How much will it cost?",
+   "en_id": 37619
+  },
+  "个|gè": {
+   "text": "他是个好人。",
+   "id": 363983,
+   "en": "He's a good person.",
+   "en_id": 2368
+  },
+  "本|běn": {
+   "text": "你有几本书?",
+   "id": 333472,
+   "en": "How many books do you have?",
+   "en_id": 16254
+  },
+  "块|kuài": {
+   "text": "这个几块？",
+   "id": 10052320,
+   "en": "How much is this?",
+   "en_id": 925040
+  },
+  "岁|suì": {
+   "text": "你十岁了吗？",
+   "id": 516981,
+   "en": "Are you ten years old?",
+   "en_id": 69226
+  },
+  "是|shì": {
+   "text": "我不是医生",
+   "id": 5321363,
+   "en": "I'm not a doctor.",
+   "en_id": 1194034
+  },
+  "有|yǒu": {
+   "text": "你有几本书?",
+   "id": 333472,
+   "en": "How many books do you have?",
+   "en_id": 16254
+  },
+  "在|zài": {
+   "text": "他在买苹果",
+   "id": 2200432,
+   "en": "He's buying apples.",
+   "en_id": 2210396
+  },
+  "叫|jiào": {
+   "text": "你去叫他来。",
+   "id": 419984,
+   "en": "Tell him to come.",
+   "en_id": 8264656
+  },
+  "去|qù": {
+   "text": "你去叫他来。",
+   "id": 419984,
+   "en": "Tell him to come.",
+   "en_id": 8264656
+  },
+  "来|lái": {
+   "text": "他会回来的。",
+   "id": 346717,
+   "en": "He will come back.",
+   "en_id": 304209
+  },
+  "回|huí": {
+   "text": "今天我回家",
+   "id": 7776600,
+   "en": "Today I'm going home.",
+   "en_id": 7775995
+  },
+  "看|kàn": {
+   "text": "他在看电视。",
+   "id": 347031,
+   "en": "He is watching TV.",
+   "en_id": 288039
+  },
+  "听|tīng": {
+   "text": "你们在听吗？",
+   "id": 775985,
+   "en": "Are you listening?",
+   "en_id": 775986
+  },
+  "说|shuō": {
+   "text": "你在说我吗？",
+   "id": 337972,
+   "en": "Are you referring to me?",
+   "en_id": 1499
+  },
+  "读|dú": {
+   "text": "他在读大学。",
+   "id": 348014,
+   "en": "He is in college.",
+   "en_id": 387501
+  },
+  "写|xiě": {
+   "text": "我写了这本书。",
+   "id": 392244,
+   "en": "I wrote this book.",
+   "en_id": 321315
+  },
+  "吃|chī": {
+   "text": "我在吃米饭。",
+   "id": 334506,
+   "en": "I am eating rice.",
+   "en_id": 334464
+  },
+  "喝|hē": {
+   "text": "给我点喝的。",
+   "id": 347092,
+   "en": "Give me something to drink.",
+   "en_id": 25185
+  },
+  "买|mǎi": {
+   "text": "他在买苹果",
+   "id": 2200432,
+   "en": "He's buying apples.",
+   "en_id": 2210396
+  },
+  "做|zuò": {
+   "text": "做你想做的。",
+   "id": 332734,
+   "en": "Do whatever you want.",
+   "en_id": 70894
+  },
+  "开|kāi": {
+   "text": "他正在开会。",
+   "id": 710768,
+   "en": "He is in conference.",
+   "en_id": 710769
+  },
+  "坐|zuò": {
+   "text": "坐出租车吧。",
+   "id": 9501478,
+   "en": "Let's take a cab.",
+   "en_id": 7737722
+  },
+  "住|zhù": {
+   "text": "你住在哪里？",
+   "id": 136401,
+   "en": "Where do you live?",
+   "en_id": 370708
+  },
+  "学习|xuéxí": {
+   "text": "他学习汉语。",
+   "id": 335139,
+   "en": "He studies Chinese.",
+   "en_id": 288241
+  },
+  "工作|gōngzuò": {
+   "text": "我在找工作。",
+   "id": 406364,
+   "en": "I'm looking for a job.",
+   "en_id": 245454
+  },
+  "睡觉|shuìjiào": {
+   "text": "他在睡觉吗?",
+   "id": 672103,
+   "en": "Is he sleeping?",
+   "en_id": 299819
+  },
+  "打电话|dǎ diànhuà": {
+   "text": "打电话回家！",
+   "id": 5092540,
+   "en": "Call home!",
+   "en_id": 1730009
+  },
+  "喜欢|xǐhuan": {
+   "text": "我不喜欢你",
+   "id": 13142074,
+   "en": "I don't like you.",
+   "en_id": 836846
+  },
+  "想|xiǎng": {
+   "text": "做你想做的。",
+   "id": 332734,
+   "en": "Do whatever you want.",
+   "en_id": 70894
+  },
+  "会|huì": {
+   "text": "他会回来的。",
+   "id": 346717,
+   "en": "He will come back.",
+   "en_id": 304209
+  },
+  "能|néng": {
+   "text": "我明天能来。",
+   "id": 421382,
+   "en": "I can come tomorrow.",
+   "en_id": 421381
+  },
+  "认识|rènshi": {
+   "text": "你认识他吗?",
+   "id": 431556,
+   "en": "Do you know him?",
+   "en_id": 69003
+  },
+  "爱|ài": {
+   "text": "我爱上了你。",
+   "id": 762029,
+   "en": "I fell in love with you.",
+   "en_id": 762039
+  },
+  "好|hǎo": {
+   "text": "他是个好人。",
+   "id": 363983,
+   "en": "He's a good person.",
+   "en_id": 2368
+  },
+  "大|dà": {
+   "text": "大家早上好。",
+   "id": 399028,
+   "en": "Good morning, everybody.",
+   "en_id": 22122
+  },
+  "小|xiǎo": {
+   "text": "这本书很小。",
+   "id": 340144,
+   "en": "This book is very small.",
+   "en_id": 57014
+  },
+  "多|duō": {
+   "text": "你想太多了。",
+   "id": 361716,
+   "en": "I think you worry too much.",
+   "en_id": 241022
+  },
+  "少|shǎo": {
+   "text": "她朋友很少。",
+   "id": 3478455,
+   "en": "She has few friends.",
+   "en_id": 451212
+  },
+  "冷|lěng": {
+   "text": "今天有点冷。",
+   "id": 336045,
+   "en": "It's a little cold today.",
+   "en_id": 387411
+  },
+  "热|rè": {
+   "text": "我觉得很热。",
+   "id": 489080,
+   "en": "I am hot.",
+   "en_id": 436375
+  },
+  "高兴|gāoxìng": {
+   "text": "认识你很高兴",
+   "id": 1105591,
+   "en": "Very happy to meet you.",
+   "en_id": 1159691
+  },
+  "漂亮|piàoliang": {
+   "text": "她非常漂亮。",
+   "id": 408845,
+   "en": "She's very beautiful.",
+   "en_id": 311506
+  },
+  "很|hěn": {
+   "text": "我爸爸很忙。",
+   "id": 332500,
+   "en": "My father is busy.",
+   "en_id": 251731
+  },
+  "太|tài": {
+   "text": "你想太多了。",
+   "id": 361716,
+   "en": "I think you worry too much.",
+   "en_id": 241022
+  },
+  "都|dōu": {
+   "text": "我都知道了。",
+   "id": 1017109,
+   "en": "I know everything.",
+   "en_id": 392308
+  },
+  "不|bù": {
+   "text": "我不是医生",
+   "id": 5321363,
+   "en": "I'm not a doctor.",
+   "en_id": 1194034
+  },
+  "和|hé": {
+   "text": "我和他认识。",
+   "id": 8888035,
+   "en": "I am acquainted with him.",
+   "en_id": 260219
+  },
+  "的|de": {
+   "text": "做你想做的。",
+   "id": 332734,
+   "en": "Do whatever you want.",
+   "en_id": 70894
+  },
+  "了|le": {
+   "text": "我买了苹果",
+   "id": 14133793,
+   "en": "I bought apples.",
+   "en_id": 13708214
+  },
+  "吗|ma": {
+   "text": "你们在家吗",
+   "id": 5584074,
+   "en": "Are you home?",
+   "en_id": 1126543
+  },
+  "呢|ne": {
+   "text": "在吃什么呢？",
+   "id": 4879262,
+   "en": "What are you eating?",
+   "en_id": 1097919
+  },
+  "你好|nǐ hǎo": {
+   "text": "你好，怎么样？",
+   "id": 392248,
+   "en": "Good day, how are you?",
+   "en_id": 415678
+  },
+  "谢谢|xièxie": {
+   "text": "很好，谢谢。",
+   "id": 707194,
+   "en": "Fine, thanks.",
+   "en_id": 707195
+  },
+  "不客气|bú kèqi": {
+   "text": "不客气",
+   "id": 1513716,
+   "en": "Don't mention it.",
+   "en_id": 63874
+  },
+  "对不起|duìbuqǐ": {
+   "text": "你对不起我。",
+   "id": 3084458,
+   "en": "You do me wrong.",
+   "en_id": 16077
+  },
+  "没关系|méi guānxi": {
+   "text": "不，没关系。",
+   "id": 10961070,
+   "en": "No, there's no problem.",
+   "en_id": 13949862
+  },
+  "再见|zàijiàn": {
+   "text": "很高兴再见到您。",
+   "id": 794188,
+   "en": "I'm glad to see you back.",
+   "en_id": 2441
+  },
+  "请|qǐng": {
+   "text": "请早点回家。",
+   "id": 754013,
+   "en": "Come home early.",
+   "en_id": 274012
+  },
+  "妻子|qīzi": {
+   "text": "她是我妻子。",
+   "id": 1325183,
+   "en": "She's my wife.",
+   "en_id": 1325177
+  },
+  "丈夫|zhàngfu": {
+   "text": "他是我丈夫。",
+   "id": 13260802,
+   "en": "He is my husband.",
+   "en_id": 3534048
+  },
+  "孩子|háizi": {
+   "text": "做个好孩子！",
+   "id": 1651500,
+   "en": "Be a good child!",
+   "en_id": 1663512
+  },
+  "公司|gōngsī": {
+   "text": "那是公司的钱。",
+   "id": 11698268,
+   "en": "That's company money.",
+   "en_id": 12136697
+  },
+  "房间|fángjiān": {
+   "text": "跟我进房间。",
+   "id": 444694,
+   "en": "Follow me into the room.",
+   "en_id": 453006
+  },
+  "手机|shǒujī": {
+   "text": "您有手机吗？",
+   "id": 745160,
+   "en": "Do you have a cellphone?",
+   "en_id": 535419
+  },
+  "鸡蛋|jīdàn": {
+   "text": "鸡蛋也卖完了。",
+   "id": 431115,
+   "en": "We're also out of eggs.",
+   "en_id": 431114
+  },
+  "牛奶|niúnǎi": {
+   "text": "我喝了牛奶。",
+   "id": 770691,
+   "en": "I drank milk.",
+   "en_id": 806340
+  },
+  "鱼|yú": {
+   "text": "大鱼吃小鱼。",
+   "id": 464946,
+   "en": "Big fish eat little fish.",
+   "en_id": 7772868
+  },
+  "路|lù": {
+   "text": "让我走自己的路。",
+   "id": 1490473,
+   "en": "Let me go my own way.",
+   "en_id": 249908
+  },
+  "颜色|yánsè": {
+   "text": "你的车什么颜色？",
+   "id": 9961391,
+   "en": "What colour is your car?",
+   "en_id": 5308255
+  },
+  "生日|shēngrì": {
+   "text": "我不想过生日。",
+   "id": 382449,
+   "en": "I don't want to celebrate my birthday.",
+   "en_id": 1032538
+  },
+  "时间|shíjiān": {
+   "text": "我时间不多。",
+   "id": 813630,
+   "en": "I don't have much time.",
+   "en_id": 67690
+  },
+  "旅游|lǚyóu": {
+   "text": "他很喜欢旅游。",
+   "id": 745218,
+   "en": "He loves taking trips.",
+   "en_id": 391907
+  },
+  "运动|yùndòng": {
+   "text": "我每天运动一小时。",
+   "id": 1064541,
+   "en": "I exercise for 1 hour every day.",
+   "en_id": 7785503
+  },
+  "跑步|pǎobù": {
+   "text": "我喜欢跑步。",
+   "id": 363979,
+   "en": "I like to run.",
+   "en_id": 259193
+  },
+  "游泳|yóuyǒng": {
+   "text": "他不会游泳。",
+   "id": 406690,
+   "en": "He doesn't know how to swim.",
+   "en_id": 510265
+  },
+  "唱歌|chànggē": {
+   "text": "我喜欢唱歌。",
+   "id": 357940,
+   "en": "I like to sing.",
+   "en_id": 256531
+  },
+  "跳舞|tiàowǔ": {
+   "text": "他们在跳舞。",
+   "id": 2200402,
+   "en": "They are dancing.",
+   "en_id": 5296417
+  },
+  "等|děng": {
+   "text": "在楼下等我",
+   "id": 5973401,
+   "en": "Wait for me downstairs.",
+   "en_id": 3735982
+  },
+  "找|zhǎo": {
+   "text": "我在找工作。",
+   "id": 406364,
+   "en": "I'm looking for a job.",
+   "en_id": 245454
+  },
+  "懂|dǒng": {
+   "text": "我想我懂了。",
+   "id": 335167,
+   "en": "I think I understand.",
+   "en_id": 320004
+  },
+  "贵|guì": {
+   "text": "火车票贵吗？",
+   "id": 2202352,
+   "en": "Are the train tickets expensive?",
+   "en_id": 2202351
+  },
+  "便宜|piányi": {
+   "text": "这个很便宜。",
+   "id": 1216079,
+   "en": "This is cheap.",
+   "en_id": 2053999
+  },
+  "忙|máng": {
+   "text": "我爸爸很忙。",
+   "id": 332500,
+   "en": "My father is busy.",
+   "en_id": 251731
+  },
+  "累|lèi": {
+   "text": "你们不累吗？",
+   "id": 717164,
+   "en": "Are you not tired?",
+   "en_id": 9602
+  },
+  "快|kuài": {
+   "text": "他说话很快。",
+   "id": 336110,
+   "en": "He is speaking quickly.",
+   "en_id": 2799233
+  },
+  "慢|màn": {
+   "text": "他慢慢地走。",
+   "id": 512111,
+   "en": "He walks slowly.",
+   "en_id": 293207
+  },
+  "远|yuǎn": {
+   "text": "离这里不远。",
+   "id": 398388,
+   "en": "It's not far from here to there.",
+   "en_id": 398384
+  },
+  "近|jìn": {
+   "text": "他年近六十。",
+   "id": 429446,
+   "en": "He is close to sixty.",
+   "en_id": 288618
+  },
+  "非常|fēicháng": {
+   "text": "她非常漂亮。",
+   "id": 408845,
+   "en": "She's very beautiful.",
+   "en_id": 311506
+  },
+  "真|zhēn": {
+   "text": "这不是真的。",
+   "id": 409219,
+   "en": "This is not true.",
+   "en_id": 370573
+  }
+ }
+}

@@ -50,26 +50,24 @@ django_pid=$!
     python manage.py "$seed" || echo "seed $seed failed"
   done
 fi
-# The other language packs (Korean, Mandarin, English) and the demo tutor directory, each
-# only while missing, then the camera words for every language. Camera words (kind object)
+# The other language packs (Korean, Mandarin, English), each only while missing, then the camera words for every language. Camera words (kind object)
 # do not count as a course, as in /api/languages/ (they made every pack look loaded, 4 Dec).
 missing="$(python manage.py shell -v0 -c "
 from core.languages import levels_of
 from learning.models import Item
-from tutoring.models import TutorProfile
 course = Item.objects.filter(added_by__isnull=True).exclude(kind=Item.Kind.OBJECT)
 gone = [c for c in ('ko', 'zh', 'en') if not course.filter(level__in=levels_of(c)).exists()]
-print(' '.join(gone + ([] if TutorProfile.objects.filter(is_demo=True).exists() else ['tutors'])))
-" 2>/dev/null || echo "ko zh en tutors")"
+print(' '.join(gone))
+" 2>/dev/null || echo "ko zh en")"
 for code in $missing; do
-  if [ "$code" = tutors ]; then
-    python manage.py seed_tutors || echo "seed_tutors failed"
-  else
-    echo "Loading the $code language pack..."
-    python manage.py seed_language "$code" || echo "seed_language $code failed"
-  fi
+  echo "Loading the $code language pack..."
+  python manage.py seed_language "$code" || echo "seed_language $code failed"
 done
-if [ -n "$missing" ]; then python manage.py seed_ar_words || echo "seed_ar_words failed"; fi) &
+if [ -n "$missing" ]; then python manage.py seed_ar_words || echo "seed_ar_words failed"; fi
+# JLPT N4 words (5 Dec) and Tatoeba example sentences: both skip what is already there, so
+# they run on every start. N4 first, so its words get their examples too.
+python manage.py seed_n4 || echo "seed_n4 failed"
+python manage.py seed_examples || echo "seed_examples failed") &
 
 # The one public port.
 export RELAY_HOST=0.0.0.0 RELAY_WEB_ROOT="${APP}/mobile/dist" \

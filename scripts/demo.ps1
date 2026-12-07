@@ -248,6 +248,7 @@ Push-Location (Join-Path $repo "backend")
 $env:DJANGO_ALLOWED_HOSTS = "localhost,127.0.0.1,$ip"
 & $py manage.py migrate -v0
 & $py manage.py seed_n5
+& $py manage.py seed_n4
 & $py manage.py seed_kana
 & $py manage.py seed_scenarios
 & $py manage.py seed_practice_sentences

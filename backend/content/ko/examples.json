@@ -1,0 +1,934 @@
+{
+ "source": "Tatoeba (https://tatoeba.org), sentences and translations by Tatoeba contributors; each example keeps its sentence id",
+ "licence": "CC BY 2.0 FR",
+ "examples": {
+  "학생|haksaeng": {
+   "text": "저는 학생이 아닙니다.",
+   "id": 2812855,
+   "en": "I am not a student.",
+   "en_id": 1354298
+  },
+  "선생님|seonsaengnim": {
+   "text": "선생님, 안녕하세요.",
+   "id": 13259057,
+   "en": "Hello teacher!",
+   "en_id": 8866026
+  },
+  "학교|hakgyo": {
+   "text": "학교에 갑니다.",
+   "id": 8700737,
+   "en": "I go to school.",
+   "en_id": 472089
+  },
+  "친구|chingu": {
+   "text": "친구는 많을수록 좋아요.",
+   "id": 8804470,
+   "en": "The more friends you have, the better.",
+   "en_id": 8804476
+  },
+  "가족|gajok": {
+   "text": "우리 가족은 대가족이다.",
+   "id": 11105184,
+   "en": "I have a big family.",
+   "en_id": 2575791
+  },
+  "어머니|eomeoni": {
+   "text": "어머니를 사랑해요?",
+   "id": 13258732,
+   "en": "Do you love your mother?",
+   "en_id": 3982160
+  },
+  "아버지|abeoji": {
+   "text": "아버지를 만나러 왔어요.",
+   "id": 13112041,
+   "en": "I came to see my father.",
+   "en_id": 13112032
+  },
+  "동생|dongsaeng": {
+   "text": "내 동생은 교수야.",
+   "id": 8396640,
+   "en": "My brother is a professor.",
+   "en_id": 873456
+  },
+  "사람|saram": {
+   "text": "그 사람 바쁜가요?",
+   "id": 11105273,
+   "en": "Is he busy?",
+   "en_id": 303692
+  },
+  "이름|ireum": {
+   "text": "이름이 뭐예요?",
+   "id": 8119519,
+   "en": "What is your name?",
+   "en_id": 70623
+  },
+  "나라|nara": {
+   "text": "저 나라를 좋아해?",
+   "id": 8533856,
+   "en": "Do you like that country?",
+   "en_id": 8533416
+  },
+  "한국|hanguk": {
+   "text": "한국 사람입니다.",
+   "id": 8119522,
+   "en": "I am Korean.",
+   "en_id": 1098215
+  },
+  "한국어|hangugeo": {
+   "text": "한국어를 해요.",
+   "id": 13174496,
+   "en": "I speak Korean.",
+   "en_id": 3221182
+  },
+  "영어|yeongeo": {
+   "text": "영어 좋아해요?",
+   "id": 5383163,
+   "en": "Do you like English?",
+   "en_id": 69663
+  },
+  "일본|ilbon": {
+   "text": "일본에서 왔어요.",
+   "id": 13231140,
+   "en": "I'm from Japan.",
+   "en_id": 4736922
+  },
+  "중국|jungguk": {
+   "text": "중국에 가고 싶었어요",
+   "id": 961953,
+   "en": "I wanted to go to China.",
+   "en_id": 961954
+  },
+  "말레이시아|malleisia": {
+   "text": "언제 말레이시아로 돌아갈까요?",
+   "id": 11071728
+  },
+  "집|jip": {
+   "text": "집 있어요?",
+   "id": 8396631,
+   "en": "Do you have a house?",
+   "en_id": 2647714
+  },
+  "방|bang": {
+   "text": "방 있어요?",
+   "id": 13243084,
+   "en": "Do you have a room?",
+   "en_id": 9457399
+  },
+  "회사|hoesa": {
+   "text": "나는 이 회사의 주인이다.",
+   "id": 11110674,
+   "en": "I'm the owner of this company.",
+   "en_id": 6260477
+  },
+  "병원|byeongwon": {
+   "text": "병원으로 데려다 주세요.",
+   "id": 4965198,
+   "en": "Please take me to the hospital.",
+   "en_id": 318384
+  },
+  "은행|eunhaeng": {
+   "text": "은행 해요?",
+   "id": 4965174,
+   "en": "Is the bank open?",
+   "en_id": 18432
+  },
+  "식당|sikdang": {
+   "text": "식당 가고 있었어요.",
+   "id": 13997733,
+   "en": "I was going to the restaurant.",
+   "en_id": 13389317
+  },
+  "가게|gage": {
+   "text": "가게에 갔어요?",
+   "id": 4784155,
+   "en": "Did you go to the shop?",
+   "en_id": 4784145
+  },
+  "시장|sijang": {
+   "text": "시장에 들어갑니다.",
+   "id": 8648054,
+   "en": "I go into the market.",
+   "en_id": 8850233
+  },
+  "도서관|doseogwan": {
+   "text": "친구는 도서관에 공부하러 와요",
+   "id": 961612,
+   "en": "Friends come back to the library to study.",
+   "en_id": 961729
+  },
+  "공원|gongwon": {
+   "text": "난 공원에 가요.",
+   "id": 1211897,
+   "en": "I go to the park.",
+   "en_id": 257353
+  },
+  "역|yeok": {
+   "text": "역에 어떻게 가요?",
+   "id": 13139633,
+   "en": "How do I get to the train station?",
+   "en_id": 1655633
+  },
+  "화장실|hwajangsil": {
+   "text": "화장실에 가도 됩니까?",
+   "id": 13162967,
+   "en": "May I go to the toilet?",
+   "en_id": 517394
+  },
+  "물|mul": {
+   "text": "물 주세요.",
+   "id": 12212429,
+   "en": "Water, please.",
+   "en_id": 2132096
+  },
+  "커피|keopi": {
+   "text": "커피 주세요.",
+   "id": 12212615,
+   "en": "Coffee, please.",
+   "en_id": 1907148
+  },
+  "차|cha": {
+   "text": "차 주세요.",
+   "id": 11104725,
+   "en": "Tea, please.",
+   "en_id": 1362032
+  },
+  "우유|uyu": {
+   "text": "우유는 냉장고에 있어요.",
+   "id": 13169610,
+   "en": "The milk is in the fridge.",
+   "en_id": 2333078
+  },
+  "주스|juseu": {
+   "text": "사과 주스 두 잔 주세요.",
+   "id": 2834027,
+   "en": "Two glasses of apple juice, please.",
+   "en_id": 2833972
+  },
+  "밥|bap": {
+   "text": "밥 먹었어요?",
+   "id": 13218448,
+   "en": "Have you eaten?",
+   "en_id": 953286
+  },
+  "빵|ppang": {
+   "text": "우리 빵을 먹어요.",
+   "id": 13163571,
+   "en": "We eat bread.",
+   "en_id": 6144423
+  },
+  "사과|sagwa": {
+   "text": "사과 좋아요?",
+   "id": 8584448,
+   "en": "How do you like them apples?",
+   "en_id": 1395684
+  },
+  "김치|gimchi": {
+   "text": "모두들 김치~ 하세요.",
+   "id": 11105939,
+   "en": "Everyone, say cheese.",
+   "en_id": 1877594
+  },
+  "고기|gogi": {
+   "text": "고기 주세요.",
+   "id": 11104709,
+   "en": "Meat, please.",
+   "en_id": 281018
+  },
+  "케이크|keikeu": {
+   "text": "어머니가 케이크를 만들고 계세요.",
+   "id": 961998,
+   "en": "Mom is making a cake.",
+   "en_id": 961999
+  },
+  "책|chaek": {
+   "text": "책을 읽고 싶었어요",
+   "id": 961943,
+   "en": "I wanted to read a book.",
+   "en_id": 961945
+  },
+  "가방|gabang": {
+   "text": "가방이 가득합니다.",
+   "id": 2478242,
+   "en": "The bag is full.",
+   "en_id": 2478232
+  },
+  "의자|uija": {
+   "text": "코트는 의자에 있어.",
+   "id": 8533918,
+   "en": "The coat is on the chair.",
+   "en_id": 8533227
+  },
+  "전화|jeonhwa": {
+   "text": "전화 주세요.",
+   "id": 13191971,
+   "en": "Please call me.",
+   "en_id": 2249769
+  },
+  "시계|sigye": {
+   "text": "시계를 보세요.",
+   "id": 6304353,
+   "en": "Look at the clock.",
+   "en_id": 3734177
+  },
+  "컴퓨터|keompyuteo": {
+   "text": "컴퓨터가 있어요.",
+   "id": 13170801,
+   "en": "I have a computer.",
+   "en_id": 253848
+  },
+  "돈|don": {
+   "text": "돈이 없어요.",
+   "id": 13121244,
+   "en": "I have no money.",
+   "en_id": 433613
+  },
+  "카드|kadeu": {
+   "text": "카드 돼요?",
+   "id": 3752924,
+   "en": "Does my card work here?",
+   "en_id": 3953831
+  },
+  "현금|hyeongeum": {
+   "text": "현금으로 낼게요.",
+   "id": 13183798,
+   "en": "I'll pay in cash.",
+   "en_id": 13183799
+  },
+  "옷|ot": {
+   "text": "그는 흰 옷을 입고 있다.",
+   "id": 8739163,
+   "en": "She is dressed in white.",
+   "en_id": 316164
+  },
+  "신발|sinbal": {
+   "text": "그 신발은 너무 비싼 것 같아요.",
+   "id": 4948562,
+   "en": "I find those shoes too expensive.",
+   "en_id": 2786025
+  },
+  "오늘|oneul": {
+   "text": "오늘 바쁘신가요?",
+   "id": 11106446,
+   "en": "Are you busy today?",
+   "en_id": 242434
+  },
+  "내일|naeil": {
+   "text": "내일 전화하세요",
+   "id": 5951778,
+   "en": "Call me tomorrow.",
+   "en_id": 1493515
+  },
+  "어제|eoje": {
+   "text": "어제 뭐 했어요?",
+   "id": 13198998,
+   "en": "What did you do yesterday?",
+   "en_id": 70131
+  },
+  "아침|achim": {
+   "text": "매일 아침 6시에 일어나요.",
+   "id": 13164925,
+   "en": "I get up at six every morning.",
+   "en_id": 261797
+  },
+  "점심|jeomsim": {
+   "text": "배고픈데 점심 먹으러 갈까요?",
+   "id": 13147212,
+   "en": "I'm hungry. Shall we go have lunch?",
+   "en_id": 13147214
+  },
+  "저녁|jeonyeok": {
+   "text": "저녁은 뭘 만들까요?",
+   "id": 962005,
+   "en": "I wonder what I should make for dinner.",
+   "en_id": 962006
+  },
+  "시간|sigan": {
+   "text": "시간이 참 빨라요.",
+   "id": 11104694,
+   "en": "Time flies.",
+   "en_id": 263886
+  },
+  "주말|jumal": {
+   "text": "주말 잘 보내세요!",
+   "id": 13140222,
+   "en": "Have a good weekend!",
+   "en_id": 30070
+  },
+  "월요일|woryoil": {
+   "text": "매주 월요일에 쓰레기 수거가 있습니다.",
+   "id": 13161190,
+   "en": "They collect our garbage every Monday.",
+   "en_id": 322359
+  },
+  "일요일|iryoil": {
+   "text": "일요일에 문을 엽니까?",
+   "id": 13150750,
+   "en": "Is it open on Sundays?",
+   "en_id": 9722284
+  },
+  "날씨|nalssi": {
+   "text": "날씨가 추워요.",
+   "id": 13252699,
+   "en": "The weather is cold.",
+   "en_id": 1766684
+  },
+  "비|bi": {
+   "text": "비가 와요.",
+   "id": 5568820,
+   "en": "It's raining.",
+   "en_id": 456237
+  },
+  "눈|nun": {
+   "text": "눈이 와요.",
+   "id": 5568718,
+   "en": "It's snowing.",
+   "en_id": 448963
+  },
+  "영화|yeonghwa": {
+   "text": "영화를 좋아해요.",
+   "id": 13231358,
+   "en": "I love movies.",
+   "en_id": 521657
+  },
+  "음악|eumak": {
+   "text": "음악을 들어요.",
+   "id": 13252658,
+   "en": "I listen to music.",
+   "en_id": 25404
+  },
+  "노래|norae": {
+   "text": "노래를 불러 주세요.",
+   "id": 13168132,
+   "en": "Please sing a song.",
+   "en_id": 27828
+  },
+  "운동|undong": {
+   "text": "운동을 잘 못해요.",
+   "id": 13254288,
+   "en": "I am not good at sports.",
+   "en_id": 254032
+  },
+  "여행|yeohaeng": {
+   "text": "저는 여행을 좋아해요!",
+   "id": 8119542,
+   "en": "I like travel!",
+   "en_id": 8850115
+  },
+  "공부|gongbu": {
+   "text": "공부 시작 할까요?",
+   "id": 3329440,
+   "en": "Shall we start studying?",
+   "en_id": 3329441
+  },
+  "버스|beoseu": {
+   "text": "버스가 다니나요?",
+   "id": 4948549,
+   "en": "Is there a bus service?",
+   "en_id": 35337
+  },
+  "지하철|jihacheol": {
+   "text": "그들은 지하철을 타고 갔어요.",
+   "id": 13252178,
+   "en": "They went by subway.",
+   "en_id": 613111
+  },
+  "택시|taeksi": {
+   "text": "택시를 부르세요.",
+   "id": 13256537,
+   "en": "Call a taxi.",
+   "en_id": 9770427
+  },
+  "길|gil": {
+   "text": "그는 길을 건넜습니다.",
+   "id": 13115735,
+   "en": "He crossed the street.",
+   "en_id": 302067
+  },
+  "왼쪽|oenjjok": {
+   "text": "왼쪽으로 돌아주세요.",
+   "id": 13152276,
+   "en": "Please turn to the left.",
+   "en_id": 6355637
+  },
+  "오른쪽|oreunjjok": {
+   "text": "오른쪽으로 돌아주세요.",
+   "id": 13152294,
+   "en": "Please turn to the right.",
+   "en_id": 6354980
+  },
+  "앞|ap": {
+   "text": "앞으로 쭉 가세요.",
+   "id": 11597207,
+   "en": "Go straight.",
+   "en_id": 6619660
+  },
+  "뒤|dwi": {
+   "text": "뒤에 봐봐!",
+   "id": 11104689,
+   "en": "Look back!",
+   "en_id": 240166
+  },
+  "하나|hana": {
+   "text": "하나 가져가세요.",
+   "id": 11106062,
+   "en": "Please take one.",
+   "en_id": 264857
+  },
+  "둘|dul": {
+   "text": "둘 중 하나를 선택하세요.",
+   "id": 1535365,
+   "en": "Choose either one or the other.",
+   "en_id": 72931
+  },
+  "셋|set": {
+   "text": "나는 딸이 셋 있다.",
+   "id": 11105878,
+   "en": "I have three daughters.",
+   "en_id": 4499834
+  },
+  "넷|net": {
+   "text": "하나, 둘, 셋, 넷, 다섯.",
+   "id": 12993391,
+   "en": "One, two, three, four, five.",
+   "en_id": 12993387
+  },
+  "가다|gada": {
+   "text": "가까운가요?",
+   "id": 5951671,
+   "en": "Is it near here?",
+   "en_id": 3768330
+  },
+  "오다|oda": {
+   "text": "빨리 오세요!",
+   "id": 4963184,
+   "en": "Come quickly!",
+   "en_id": 2111929
+  },
+  "먹다|meokda": {
+   "text": "밥 먹었어요?",
+   "id": 13218448,
+   "en": "Have you eaten?",
+   "en_id": 953286
+  },
+  "마시다|masida": {
+   "text": "마시고 싶어요.",
+   "id": 4440445,
+   "en": "I want to drink it.",
+   "en_id": 4573415
+  },
+  "보다|boda": {
+   "text": "위를 보세요.",
+   "id": 11104700,
+   "en": "See above.",
+   "en_id": 273621
+  },
+  "하다|hada": {
+   "text": "숙제 하세요",
+   "id": 5951786,
+   "en": "Do your homework.",
+   "en_id": 266698
+  },
+  "자다|jada": {
+   "text": "자야겠어요.",
+   "id": 5377,
+   "en": "I have to go to bed.",
+   "en_id": 1395
+  },
+  "읽다|ikda": {
+   "text": "책을 읽고 싶었어요",
+   "id": 961943,
+   "en": "I wanted to read a book.",
+   "en_id": 961945
+  },
+  "쓰다|sseuda": {
+   "text": "이걸 쓰실 겁니까?",
+   "id": 6295639,
+   "en": "Are you going to use this?",
+   "en_id": 6169118
+  },
+  "듣다|deutda": {
+   "text": "음악을 듣습니다.",
+   "id": 13252653,
+   "en": "I listen to music.",
+   "en_id": 25404
+  },
+  "말하다|malhada": {
+   "text": "영어로 말하세요!",
+   "id": 13180092,
+   "en": "Speak English.",
+   "en_id": 10801903
+  },
+  "사다|sada": {
+   "text": "사랑합니다.",
+   "id": 2730507,
+   "en": "I love you.",
+   "en_id": 1434
+  },
+  "만나다|mannada": {
+   "text": "화요일에 만나요.",
+   "id": 961661,
+   "en": "Let's meet on Tuesday.",
+   "en_id": 961663
+  },
+  "좋아하다|joahada": {
+   "text": "좋아하세요?",
+   "id": 13220230,
+   "en": "Do you like it?",
+   "en_id": 433500
+  },
+  "공부하다|gongbuhada": {
+   "text": "공부하고 계십니까?",
+   "id": 8624533,
+   "en": "Are you studying?",
+   "en_id": 68954
+  },
+  "일하다|ilhada": {
+   "text": "일하고 싶어요.",
+   "id": 7347559,
+   "en": "I want to work.",
+   "en_id": 2011298
+  },
+  "있다|itda": {
+   "text": "집 있어요?",
+   "id": 8396631,
+   "en": "Do you have a house?",
+   "en_id": 2647714
+  },
+  "없다|eopda": {
+   "text": "돈이 없어요.",
+   "id": 13121244,
+   "en": "I have no money.",
+   "en_id": 433613
+  },
+  "좋다|jota": {
+   "text": "좋아합니까?",
+   "id": 13220228,
+   "en": "Do you like it?",
+   "en_id": 433500
+  },
+  "나쁘다|nappeuda": {
+   "text": "나쁘지 않네.",
+   "id": 8386254,
+   "en": "Not bad.",
+   "en_id": 28607
+  },
+  "크다|keuda": {
+   "text": "크림은 우크라이나입니다!",
+   "id": 13164504,
+   "en": "Crimea is Ukraine!",
+   "en_id": 4941109
+  },
+  "작다|jakda": {
+   "text": "제 집은 작고 좁습니다.",
+   "id": 13167624,
+   "en": "My house is small and cramped.",
+   "en_id": 10930403
+  },
+  "많다|manta": {
+   "text": "나는 물이 많아요.",
+   "id": 1535593,
+   "en": "I have a lot of discharge.",
+   "en_id": 64817
+  },
+  "맛있다|masitda": {
+   "text": "맛있게 드세요!",
+   "id": 3213663,
+   "en": "Have a good meal!",
+   "en_id": 3954047
+  },
+  "비싸다|bissada": {
+   "text": "너무 비싸요.",
+   "id": 13130059,
+   "en": "It's too expensive.",
+   "en_id": 276955
+  },
+  "싸다|ssada": {
+   "text": "싸면 사요.",
+   "id": 13115862,
+   "en": "If it's cheap, I'll buy it.",
+   "en_id": 12306558
+  },
+  "덥다|deopda": {
+   "text": "너무 덥습니다!",
+   "id": 13170289,
+   "en": "It's too hot.",
+   "en_id": 267106
+  },
+  "춥다|chupda": {
+   "text": "날씨가 춥습니다.",
+   "id": 13252698,
+   "en": "The weather is cold.",
+   "en_id": 1766684
+  },
+  "재미있다|jaemiitda": {
+   "text": "주말 재미있게 보냈어요?",
+   "id": 13198859,
+   "en": "Did you have a good weekend?",
+   "en_id": 21296
+  },
+  "바쁘다|bappeuda": {
+   "text": "오늘 바쁘신가요?",
+   "id": 11106446,
+   "en": "Are you busy today?",
+   "en_id": 242434
+  },
+  "예쁘다|yeppeuda": {
+   "text": "그녀는 정말 예쁘다.",
+   "id": 11106341,
+   "en": "She is very pretty.",
+   "en_id": 311741
+  },
+  "안녕하세요|annyeonghaseyo": {
+   "text": "안녕하세요.",
+   "id": 392055,
+   "en": "Hello!",
+   "en_id": 373330
+  },
+  "감사합니다|gamsahamnida": {
+   "text": "감사합니다!",
+   "id": 1531876,
+   "en": "Thank you!",
+   "en_id": 374827
+  },
+  "죄송합니다|joesonghamnida": {
+   "text": "죄송합니다",
+   "id": 10378764,
+   "en": "Sorry...",
+   "en_id": 39996
+  },
+  "네|ne": {
+   "text": "네. 그 남자와 키스했어요.",
+   "id": 11106056,
+   "en": "Yes, I kissed him.",
+   "en_id": 2260408
+  },
+  "아니요|aniyo": {
+   "text": "아니요",
+   "id": 5951680,
+   "en": "No.",
+   "en_id": 477061
+  },
+  "주세요|juseyo": {
+   "text": "차 주세요.",
+   "id": 11104725,
+   "en": "Tea, please.",
+   "en_id": 1362032
+  },
+  "얼마예요|eolmayeyo": {
+   "text": "이게 얼마예요?",
+   "id": 8119502,
+   "en": "How much is this?",
+   "en_id": 925040
+  },
+  "어디|eodi": {
+   "text": "어디에 가요?",
+   "id": 1084668,
+   "en": "Where are you going to?",
+   "en_id": 371443
+  },
+  "누구|nugu": {
+   "text": "누구 집에 있어요?",
+   "id": 11106807,
+   "en": "Is anybody home?",
+   "en_id": 276298
+  },
+  "무엇|mueot": {
+   "text": "무엇을 원하세요?",
+   "id": 1797737,
+   "en": "What do you want?",
+   "en_id": 1622
+  },
+  "언제|eonje": {
+   "text": "언제 도착했어요?",
+   "id": 13168100,
+   "en": "When did you arrive?",
+   "en_id": 66331
+  },
+  "저|jeo": {
+   "text": "저도 그래요.",
+   "id": 13166601,
+   "en": "Me too.",
+   "en_id": 1124471
+  },
+  "우리|uri": {
+   "text": "우리를 보세요.",
+   "id": 11107050,
+   "en": "Look at us.",
+   "en_id": 2249552
+  },
+  "경찰서|gyeongchalseo": {
+   "text": "경찰서는 어디있어요?",
+   "id": 6589570,
+   "en": "Where is the police station?",
+   "en_id": 238250
+  },
+  "우체국|ucheguk": {
+   "text": "실례합니다만, 우체국을 찾고 있습니다.",
+   "id": 914559,
+   "en": "Excuse me, but I'm looking for the post office.",
+   "en_id": 990357
+  },
+  "약국|yakguk": {
+   "text": "이 근처에 약국 있어요?",
+   "id": 4965205,
+   "en": "Is there a pharmacy nearby?",
+   "en_id": 1078081
+  },
+  "선물|seonmul": {
+   "text": "생일 선물로 뭐를 원하세요?",
+   "id": 13185539,
+   "en": "What birthday present do you want?",
+   "en_id": 6465871
+  },
+  "생일|saengil": {
+   "text": "생일이 언제예요?",
+   "id": 8119559,
+   "en": "When is your birthday?",
+   "en_id": 16997
+  },
+  "취미|chwimi": {
+   "text": "취미가 뭡니까?",
+   "id": 6963567,
+   "en": "What is your hobby?",
+   "en_id": 6616325
+  },
+  "계절|gyejeol": {
+   "text": "수국 꽃이 피는 계절이 왔어요.",
+   "id": 13107695,
+   "en": "Hydrangea blooming season arrived.",
+   "en_id": 10224556
+  },
+  "봄|bom": {
+   "text": "가을보다 봄이 좋아요.",
+   "id": 5383180,
+   "en": "I prefer spring to autumn.",
+   "en_id": 258495
+  },
+  "여름|yeoreum": {
+   "text": "여름에 돈 많이 벌었어요.",
+   "id": 2658156,
+   "en": "I made a lot of money during the summer.",
+   "en_id": 7999743
+  },
+  "가을|gaeul": {
+   "text": "가을이 왔어요.",
+   "id": 5383176,
+   "en": "Autumn is here.",
+   "en_id": 266339
+  },
+  "겨울|gyeoul": {
+   "text": "겨울 방학은 언제 시작하나요?",
+   "id": 6596973,
+   "en": "When does your winter vacation begin?",
+   "en_id": 4662524
+  },
+  "기분|gibun": {
+   "text": "기분이 어떠십니까?",
+   "id": 11105144,
+   "en": "How do you feel?",
+   "en_id": 25724
+  },
+  "감기|gamgi": {
+   "text": "감기에 걸렸어요?",
+   "id": 8692889,
+   "en": "Did you catch a cold?",
+   "en_id": 8861359
+  },
+  "약속|yaksok": {
+   "text": "메리는 약속을 취소했다.",
+   "id": 11106904,
+   "en": "Mary canceled her appointment.",
+   "en_id": 6427393
+  },
+  "문제|munje": {
+   "text": "문제 없어요!",
+   "id": 13189523,
+   "en": "No problem!",
+   "en_id": 413611
+  },
+  "배우다|baeuda": {
+   "text": "한국어를 배우고 싶어요.",
+   "id": 961720,
+   "en": "I want to learn Korean.",
+   "en_id": 961721
+  },
+  "가르치다|gareuchida": {
+   "text": "선생이 할 일은 가르치는 것이다.",
+   "id": 11104619,
+   "en": "The teacher's work is teaching.",
+   "en_id": 3615924
+  },
+  "기다리다|gidarida": {
+   "text": "기다리세요",
+   "id": 5951782,
+   "en": "Wait for me!",
+   "en_id": 464316
+  },
+  "도와주다|dowajuda": {
+   "text": "도와주세요!",
+   "id": 8119506,
+   "en": "Please help!",
+   "en_id": 1627352
+  },
+  "타다|tada": {
+   "text": "커피좀 타오겠습니다.",
+   "id": 1756110,
+   "en": "I'll make some coffee.",
+   "en_id": 986436
+  },
+  "걷다|geotda": {
+   "text": "내가 톰을 세게 걷어찼어.",
+   "id": 8403224,
+   "en": "I kicked Tom hard.",
+   "en_id": 8398938
+  },
+  "일어나다|ireonada": {
+   "text": "매일 아침 6시에 일어나요.",
+   "id": 13164925,
+   "en": "I get up at six every morning.",
+   "en_id": 261797
+  },
+  "쉬다|swida": {
+   "text": "이건 쉬워요.",
+   "id": 869112,
+   "en": "This is easy.",
+   "en_id": 869088
+  },
+  "빠르다|ppareuda": {
+   "text": "더 빠르게",
+   "id": 13118388,
+   "en": "Faster.",
+   "en_id": 13051267
+  },
+  "느리다|neurida": {
+   "text": "조금만 더 느리게 말씀해 주시겠어요?",
+   "id": 11105227,
+   "en": "Could you please speak a little slower?",
+   "en_id": 670503
+  },
+  "멀다|meolda": {
+   "text": "얼마나 멀어요?",
+   "id": 5951672,
+   "en": "How far is it?",
+   "en_id": 436123
+  },
+  "쉽다|swipda": {
+   "text": "쉽지 않아요.",
+   "id": 13216832,
+   "en": "It's not easy.",
+   "en_id": 2249117
+  },
+  "어렵다|eoryeopda": {
+   "text": "영어는 어렵지 않아요.",
+   "id": 6305030,
+   "en": "English isn't difficult.",
+   "en_id": 6728430
+  },
+  "조용하다|joyonghada": {
+   "text": "우리 아파트는 조용하고 깨끗해요",
+   "id": 961587,
+   "en": "My apartment is quiet and clean.",
+   "en_id": 961723
+  }
+ }
+}

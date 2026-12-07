@@ -7,6 +7,9 @@ export { answerDuration, MAX_ANSWER_MS } from "./answer-time";
 export type Rating = 1 | 2 | 3 | 4;
 
 export type ReviewCard = {
+  /** FR-CONT-04: an example sentence from Tatoeba and its English, when one was found. */
+  example?: string;
+  example_en?: string;
   id: number;
   expression: string;
   reading: string;

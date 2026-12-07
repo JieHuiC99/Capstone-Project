@@ -21,15 +21,28 @@ class CardSerializer(serializers.ModelSerializer):
     preview = serializers.SerializerMethodField()
     # FR-FSRS-13 / FR-READ-01: the context sentence of a mined word (cloze cards).
     sentence = serializers.CharField(source="item.content.sentence", read_only=True, default="")
+    # FR-CONT-04: an example sentence from Tatoeba with its English (seed_examples).
+    # Letter cards keep an example *word* object under the same key, so only text counts.
+    example = serializers.SerializerMethodField()
+    example_en = serializers.SerializerMethodField()
 
     class Meta:
         model = Card
         fields = [
             "id", "expression", "reading", "meaning", "level", "kind", "kana", "mistake",
             "state", "due", "last_review", "preview", "tags", "lapses", "suspended",
-            "template", "sentence",
+            "template", "sentence", "example", "example_en",
         ]  # fmt: skip
         read_only_fields = fields
+
+    def get_example(self, card: Card) -> str:
+        value = card.item.content.get("example")
+        return value if isinstance(value, str) else ""
+
+    def get_example_en(self, card: Card) -> str:
+        if not isinstance(card.item.content.get("example"), str):
+            return ""
+        return card.item.content.get("example_en") or ""
 
     def get_mistake(self, card: Card) -> dict | None:
         return _mistake(card)

@@ -57,6 +57,7 @@ class Command(BaseCommand):
             level=profile.level, added_by__isnull=True, kind=Item.Kind.VOCAB
         ).exists():
             call_command("seed_n5")
+            call_command("seed_n4")
         if ReviewLog.objects.filter(user=profile).exists():
             raise CommandError("This account already has reviews; use a fresh demo account.")
 

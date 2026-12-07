@@ -14,6 +14,19 @@ not needed for a list this small.
 There are no alphabet lessons, because English uses the Latin alphabet that the app's own
 interface is written in.
 
+## Example sentences: `examples.json` (FR-CONT-04)
+
+- **Source:** Tatoeba (https://tatoeba.org), sentences. Written by Tatoeba
+  contributors and downloaded 5 Dec 2026 from https://downloads.tatoeba.org/exports/per_language/.
+- **Licence:** CC BY 2.0 FR (https://creativecommons.org/licenses/by/2.0/fr/). Attribution: each
+  example keeps its Tatoeba sentence id (`id`, and `en_id` for the translation), so
+  `https://tatoeba.org/sentences/show/<id>` names the sentence and its author.
+- **Processing:** `python manage.py build_examples en` (developer only) keeps one sentence per
+  word. The sentence must contain the word and pass the level checker at the word's level
+  (except Korean, L-51). Translated, polite and complete sentences are preferred, then the
+  shortest. Only the chosen sentences are committed; the downloads stay in the git-ignored
+  `backend/data/tatoeba/`. `seed_examples` copies them onto the cards.
+
 ## Limitations
 - The CEFR levels are the developer's judgement and were not checked against a published
   list.

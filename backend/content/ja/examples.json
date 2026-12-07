@@ -1,0 +1,7448 @@
+{
+ "source": "Tatoeba (https://tatoeba.org), sentences and translations by Tatoeba contributors; each example keeps its sentence id",
+ "licence": "CC BY 2.0 FR",
+ "examples": {
+  "ああ|ああ": {
+   "text": "ああ、そうですか。",
+   "id": 11029487,
+   "en": "Oh, is that so...",
+   "en_id": 11040285
+  },
+  "会う|あう": {
+   "text": "お会いしたいです。",
+   "id": 161785,
+   "en": "I want to see you.",
+   "en_id": 257078
+  },
+  "青|あお": {
+   "text": "私の好きな色は青です。",
+   "id": 10901835,
+   "en": "My favorite color is blue.",
+   "en_id": 4486526
+  },
+  "青い|あおい": {
+   "text": "海は青いです。",
+   "id": 2397000,
+   "en": "The sea is blue.",
+   "en_id": 2396999
+  },
+  "赤|あか": {
+   "text": "初めての車は赤でした。",
+   "id": 8576106,
+   "en": "My first car was red.",
+   "en_id": 7258063
+  },
+  "赤い|あかい": {
+   "text": "トムの帽子は赤いです。",
+   "id": 7728369,
+   "en": "Tom's hat is red.",
+   "en_id": 6358431
+  },
+  "明るい|あかるい": {
+   "text": "私は明るい色が好きです。",
+   "id": 1820284,
+   "en": "I like light colors.",
+   "en_id": 261911
+  },
+  "秋|あき": {
+   "text": "秋が好きです。",
+   "id": 11910301,
+   "en": "I like autumn.",
+   "en_id": 10724903
+  },
+  "開く|あく": {
+   "text": "ドアが開きます。",
+   "id": 8888550,
+   "en": "The door opens.",
+   "en_id": 9234970
+  },
+  "開ける|あける": {
+   "text": "ドアを開けます。",
+   "id": 8888551,
+   "en": "I open the door.",
+   "en_id": 2665074
+  },
+  "上げる|あげる": {
+   "text": "文章力を上げたいです。",
+   "id": 11257869,
+   "en": "I want to be stronger at writing.",
+   "en_id": 11257969
+  },
+  "朝|あさ": {
+   "text": "朝の八時です。",
+   "id": 126233,
+   "en": "It's eight o'clock in the morning.",
+   "en_id": 277759
+  },
+  "明後日|あさって": {
+   "text": "明後日は火曜日です。",
+   "id": 11171012,
+   "en": "The day after tomorrow is Tuesday.",
+   "en_id": 6179319
+  },
+  "明日|あした": {
+   "text": "明日たちます。",
+   "id": 80597,
+   "en": "I start tomorrow.",
+   "en_id": 323120
+  },
+  "あそこ|あそこ": {
+   "text": "あそこに先生がいます。",
+   "id": 10954021,
+   "en": "The teacher is over there.",
+   "en_id": 10954016
+  },
+  "遊ぶ|あそぶ": {
+   "text": "遊びましょう。",
+   "id": 79198,
+   "en": "Let's play.",
+   "en_id": 324520
+  },
+  "暖かい|あたたかい": {
+   "text": "暖かい日でした。",
+   "id": 127305,
+   "en": "It was a warm day.",
+   "en_id": 276784
+  },
+  "頭|あたま": {
+   "text": "頭が痛いです。",
+   "id": 842643,
+   "en": "I have a headache.",
+   "en_id": 1712
+  },
+  "新しい|あたらしい": {
+   "text": "それは新しいです。",
+   "id": 205062,
+   "en": "It's new.",
+   "en_id": 42304
+  },
+  "あちら|あちら": {
+   "text": "あちらの方は奥さんですか？",
+   "id": 8845003,
+   "en": "Is that your wife?",
+   "en_id": 3737771
+  },
+  "暑い|あつい": {
+   "text": "外は暑いです。",
+   "id": 10191415,
+   "en": "It's hot outside.",
+   "en_id": 9741408
+  },
+  "熱い|あつい": {
+   "text": "右目が熱い感じです。",
+   "id": 189896,
+   "en": "My right eye feels hot.",
+   "en_id": 27052
+  },
+  "厚い|あつい": {
+   "text": "それは４ｃｍの厚さです。",
+   "id": 205578,
+   "en": "It is four centimeters thick.",
+   "en_id": 42823
+  },
+  "あっち|あっち": {
+   "text": "あっちの本は私のです。",
+   "id": 229647,
+   "en": "Those books are mine.",
+   "en_id": 41972
+  },
+  "後|あと": {
+   "text": "晴れ後曇りでした。",
+   "id": 142999,
+   "en": "It was sunny, then cloudy.",
+   "en_id": 271569
+  },
+  "あなた|あなた": {
+   "text": "あなたですか？",
+   "id": 1001616,
+   "en": "Is it you?",
+   "en_id": 1259560
+  },
+  "兄|あに": {
+   "text": "トムは私の兄です。",
+   "id": 2305869,
+   "en": "Tom is my older brother.",
+   "en_id": 1495832
+  },
+  "姉|あね": {
+   "text": "姉と弟がいます。",
+   "id": 11047968,
+   "en": "I have a sister and a brother.",
+   "en_id": 2358815
+  },
+  "アパート|アパート": {
+   "text": "アパートを借りたいです。",
+   "id": 9808965,
+   "en": "I want to rent an apartment.",
+   "en_id": 9808966
+  },
+  "あの|あの": {
+   "text": "あの人は誰ですか。",
+   "id": 230709,
+   "en": "Who is that man?",
+   "en_id": 67951
+  },
+  "浴びる|あびる": {
+   "text": "シャワーを浴びました。",
+   "id": 8534157,
+   "en": "I took a shower.",
+   "en_id": 3126551
+  },
+  "危ない|あぶない": {
+   "text": "夜は暗いので、危ないです。",
+   "id": 10901839,
+   "en": "It's dark at night, so it's dangerous.",
+   "en_id": 10901840
+  },
+  "甘い|あまい": {
+   "text": "甘い物好きですか。",
+   "id": 236743,
+   "en": "Do you care for sweets?",
+   "en_id": 21005
+  },
+  "余り|あまり": {
+   "text": "余り楽しくなかったな。",
+   "id": 78957,
+   "en": "I didn't enjoy it very much.",
+   "en_id": 324759
+  },
+  "雨|あめ": {
+   "text": "明日は雨です。",
+   "id": 13879046,
+   "en": "It will rain tomorrow.",
+   "en_id": 1345228
+  },
+  "飴|あめ": {
+   "text": "これ、誰の飴？",
+   "id": 9446913,
+   "en": "Whose candy is this?",
+   "en_id": 6273794
+  },
+  "洗う|あらう": {
+   "text": "手は洗いました。",
+   "id": 11574873,
+   "en": "I washed my hands.",
+   "en_id": 2206395
+  },
+  "在る|ある": {
+   "text": "駅はここから約３マイルのところに在ります。",
+   "id": 188899,
+   "en": "The station is about three miles from here.",
+   "en_id": 26046
+  },
+  "有る|ある": {
+   "text": "１日に何便有りますか。",
+   "id": 235697,
+   "en": "How many cruises are there each day?",
+   "en_id": 73076
+  },
+  "歩く|あるく": {
+   "text": "歩いてきました。",
+   "id": 1937752,
+   "en": "I came on foot.",
+   "en_id": 1937753
+  },
+  "あれ|あれ": {
+   "text": "あれは木です。",
+   "id": 3174112,
+   "en": "That's a tree.",
+   "en_id": 1098425
+  },
+  "いいえ|いいえ": {
+   "text": "いいえ、違います。",
+   "id": 10914816,
+   "en": "No, that's wrong.",
+   "en_id": 10914819
+  },
+  "言う|いう": {
+   "text": "アランと言います。",
+   "id": 10097943,
+   "en": "My name's Alan.",
+   "en_id": 6607774
+  },
+  "家|いえ": {
+   "text": "家は寒いです。",
+   "id": 983615,
+   "en": "The house is cold.",
+   "en_id": 587949
+  },
+  "いかが|いかが": {
+   "text": "一服いかがですか。",
+   "id": 190070,
+   "en": "How about a smoke?",
+   "en_id": 27226
+  },
+  "行く|いく; ゆく": {
+   "text": "毎年行きます。",
+   "id": 81243,
+   "en": "I go every year.",
+   "en_id": 322472
+  },
+  "いくつ|いくつ": {
+   "text": "いくつですか？",
+   "id": 12890016,
+   "en": "How old are you?",
+   "en_id": 436243
+  },
+  "いくら|いくら": {
+   "text": "いくらですか？",
+   "id": 5332,
+   "en": "How much is it?",
+   "en_id": 2418
+  },
+  "池|いけ": {
+   "text": "公園に大きな池があります。",
+   "id": 10918353,
+   "en": "The park has a large pond.",
+   "en_id": 10918357
+  },
+  "医者|いしゃ": {
+   "text": "父は医者です。",
+   "id": 84640,
+   "en": "My father is a doctor.",
+   "en_id": 251657
+  },
+  "椅子|いす": {
+   "text": "椅子の下にいます。",
+   "id": 402216,
+   "en": "It is under the chair.",
+   "en_id": 28185
+  },
+  "忙しい|いそがしい": {
+   "text": "忙しいんですか？",
+   "id": 4144701,
+   "en": "Are you busy?",
+   "en_id": 68948
+  },
+  "痛い|いたい": {
+   "text": "目が痛いです。",
+   "id": 79989,
+   "en": "My eyes are sore.",
+   "en_id": 323728
+  },
+  "一|いち": {
+   "text": "四月一日です。",
+   "id": 168964,
+   "en": "It's April first.",
+   "en_id": 245523
+  },
+  "一番|いちばん": {
+   "text": "私が一番上です。",
+   "id": 10655749,
+   "en": "I'm the first-born.",
+   "en_id": 10624876
+  },
+  "いつ|いつ": {
+   "text": "いつ出かけますか。",
+   "id": 228646,
+   "en": "When will you leave?",
+   "en_id": 66004
+  },
+  "一緒|いっしょ": {
+   "text": "ご一緒します。",
+   "id": 1180313,
+   "en": "I will accompany you.",
+   "en_id": 252723
+  },
+  "いつも|いつも": {
+   "text": "いつもそうでした。",
+   "id": 536775,
+   "en": "It's always been like that.",
+   "en_id": 532812
+  },
+  "犬|いぬ": {
+   "text": "これは犬です。",
+   "id": 218428,
+   "en": "This is a dog.",
+   "en_id": 55738
+  },
+  "今|いま": {
+   "text": "私は今暇です。",
+   "id": 157040,
+   "en": "I'm free now.",
+   "en_id": 257494
+  },
+  "意味|いみ": {
+   "text": "意味は分かります。",
+   "id": 191036,
+   "en": "I'm catching on.",
+   "en_id": 28197
+  },
+  "妹|いもうと": {
+   "text": "これは妹の物です。",
+   "id": 10179156,
+   "en": "This is my sister's.",
+   "en_id": 9966245
+  },
+  "嫌|いや": {
+   "text": "私は、気が強い女が嫌なんです。",
+   "id": 74541,
+   "en": "I hate strong-minded women.",
+   "en_id": 329178
+  },
+  "入口|いりぐち": {
+   "text": "ここは入口ではありません。",
+   "id": 2988140,
+   "en": "This is not the entrance.",
+   "en_id": 3054462
+  },
+  "居る|いる": {
+   "text": "私は一日中家に居ました。",
+   "id": 158435,
+   "en": "I stayed home all day.",
+   "en_id": 256094
+  },
+  "要る|いる": {
+   "text": "これ要ります？",
+   "id": 11041810,
+   "en": "Do you need this?",
+   "en_id": 11041809
+  },
+  "入れる|いれる": {
+   "text": "砂糖は入れますか。",
+   "id": 170877,
+   "en": "Would you like some sugar?",
+   "en_id": 243603
+  },
+  "色|いろ": {
+   "text": "何色が好きですか？",
+   "id": 7704441,
+   "en": "What's your favorite color?",
+   "en_id": 906731
+  },
+  "色々|いろいろ": {
+   "text": "お話したいことが色々あります。",
+   "id": 226513,
+   "en": "I have a lot of things to tell you.",
+   "en_id": 63858
+  },
+  "上|うえ": {
+   "text": "私が一番上です。",
+   "id": 10655749,
+   "en": "I'm the first-born.",
+   "en_id": 10624876
+  },
+  "後ろ|うしろ": {
+   "text": "家の後ろに庭があります。",
+   "id": 187042,
+   "en": "There is a garden at the back of my house.",
+   "en_id": 24178
+  },
+  "薄い|うすい": {
+   "text": "この薄い本は私のです。",
+   "id": 220205,
+   "en": "This thin book is mine.",
+   "en_id": 57524
+  },
+  "歌|うた": {
+   "text": "歌を書きます。",
+   "id": 13894077,
+   "en": "I write songs.",
+   "en_id": 7956597
+  },
+  "歌う|うたう": {
+   "text": "鳥は歌います。",
+   "id": 125799,
+   "en": "Birds sing.",
+   "en_id": 278174
+  },
+  "うち|うち": {
+   "text": "うちにいます。",
+   "id": 404045,
+   "en": "I am at home.",
+   "en_id": 29049
+  },
+  "生まれる|うまれる": {
+   "text": "ここで生まれました。",
+   "id": 11619174,
+   "en": "I was born here.",
+   "en_id": 1887918
+  },
+  "海|うみ": {
+   "text": "海は青いです。",
+   "id": 2397000,
+   "en": "The sea is blue.",
+   "en_id": 2396999
+  },
+  "売る|うる": {
+   "text": "売りものです。",
+   "id": 3496766,
+   "en": "It's for sale.",
+   "en_id": 2249078
+  },
+  "うるさい|うるさい": {
+   "text": "隣の部屋がうるさいのです。",
+   "id": 77761,
+   "en": "It's noisy next door.",
+   "en_id": 325957
+  },
+  "上着|うわぎ": {
+   "text": "上着を脱いでもいいですか。",
+   "id": 146204,
+   "en": "May I take off my coat?",
+   "en_id": 268357
+  },
+  "絵|え": {
+   "text": "妹は絵が上手です。",
+   "id": 10901736,
+   "en": "My younger sister is good at drawing.",
+   "en_id": 10901737
+  },
+  "映画|えいが": {
+   "text": "映画を見ました。",
+   "id": 10901497,
+   "en": "I watched a movie.",
+   "en_id": 3822215
+  },
+  "英語|えいご": {
+   "text": "英語の先生です。",
+   "id": 947657,
+   "en": "I am an English teacher.",
+   "en_id": 2811861
+  },
+  "ええ|ええ": {
+   "text": "ええ、好きです。",
+   "id": 10901729,
+   "en": "Yes, I like it.",
+   "en_id": 3060360
+  },
+  "駅|えき": {
+   "text": "駅は右側です。",
+   "id": 11726744,
+   "en": "The station is on the right.",
+   "en_id": 9698918
+  },
+  "エレベーター|エレベーター": {
+   "text": "エレベーターはどこですか。",
+   "id": 227886,
+   "en": "Where is the elevator?",
+   "en_id": 65239
+  },
+  "鉛筆|えんぴつ": {
+   "text": "これは鉛筆です。",
+   "id": 218488,
+   "en": "This is a pencil.",
+   "en_id": 55799
+  },
+  "美味しい|おいしい": {
+   "text": "美味しいです。",
+   "id": 12890061,
+   "en": "It's delicious!",
+   "en_id": 456207
+  },
+  "多い|おおい": {
+   "text": "山の多い国です。",
+   "id": 11263452,
+   "en": "It's a very mountainous country.",
+   "en_id": 10600105
+  },
+  "大きい|おおきい": {
+   "text": "私の家は大きいです。",
+   "id": 163956,
+   "en": "My house is big.",
+   "en_id": 250554
+  },
+  "大きな|おおきな": {
+   "text": "大きな花は黄色いです。",
+   "id": 10944252,
+   "en": "The big flower is yellow.",
+   "en_id": 10565508
+  },
+  "大勢|おおぜい": {
+   "text": "私の家族は大勢です。",
+   "id": 163924,
+   "en": "My family is a large one.",
+   "en_id": 250059
+  },
+  "お母さん|おかあさん": {
+   "text": "トムのお母さんですか？",
+   "id": 8769331,
+   "en": "Are you Tom's mother?",
+   "en_id": 3678262
+  },
+  "お菓子|おかし": {
+   "text": "このお菓子は甘いです。",
+   "id": 11038989,
+   "en": "This candy is sweet.",
+   "en_id": 12010852
+  },
+  "お金|おかね": {
+   "text": "お金は結構です。",
+   "id": 2265681,
+   "en": "I do not want any money.",
+   "en_id": 64600
+  },
+  "起きる|おきる": {
+   "text": "７時に起きました。",
+   "id": 234982,
+   "en": "I got up at seven.",
+   "en_id": 72360
+  },
+  "置く|おく": {
+   "text": "ご飯は置いてますか。",
+   "id": 217029,
+   "en": "Do you have rice?",
+   "en_id": 54336
+  },
+  "奥さん|おくさん": {
+   "text": "あちらの方は奥さんですか？",
+   "id": 8845003,
+   "en": "Is that your wife?",
+   "en_id": 3737771
+  },
+  "おじいさん|おじいさん": {
+   "text": "おじいさんのお名前は何でした？",
+   "id": 11875886,
+   "en": "What was your grandfather's name?",
+   "en_id": 11134156
+  },
+  "教える|おしえる": {
+   "text": "道を教えます。",
+   "id": 123566,
+   "en": "I'll show you the way.",
+   "en_id": 280431
+  },
+  "押す|おす": {
+   "text": "ボタンを押します。",
+   "id": 10733638,
+   "en": "Press the button.",
+   "en_id": 4496213
+  },
+  "遅い|おそい": {
+   "text": "遅くなります。",
+   "id": 2465471,
+   "en": "I'll be late.",
+   "en_id": 2247674
+  },
+  "お茶|おちゃ": {
+   "text": "お茶は好きですか？",
+   "id": 7668761,
+   "en": "Do you like tea?",
+   "en_id": 1098230
+  },
+  "お父さん|おとうさん": {
+   "text": "お父さんは台所ですか。",
+   "id": 226715,
+   "en": "Is Father in the kitchen?",
+   "en_id": 64058
+  },
+  "弟|おとうと": {
+   "text": "弟もそうです。",
+   "id": 125417,
+   "en": "And so does my brother.",
+   "en_id": 278575
+  },
+  "男|おとこ": {
+   "text": "私たちは男です。",
+   "id": 166725,
+   "en": "We are men.",
+   "en_id": 388869
+  },
+  "男の子|おとこのこ": {
+   "text": "私は男の子です。",
+   "id": 155141,
+   "en": "I am a boy.",
+   "en_id": 453328
+  },
+  "一昨日|おととい": {
+   "text": "一昨日成田に着きました。",
+   "id": 190602,
+   "en": "I arrived at Narita the day before yesterday.",
+   "en_id": 27762
+  },
+  "大人|おとな": {
+   "text": "大人２枚ください。",
+   "id": 137485,
+   "en": "Two adults, please.",
+   "en_id": 275751
+  },
+  "お腹|おなか": {
+   "text": "お腹が痛いです。",
+   "id": 10008425,
+   "en": "My stomach hurts.",
+   "en_id": 28159
+  },
+  "同じ|おなじ": {
+   "text": "同じクラスなんです。",
+   "id": 11569775,
+   "en": "They're classmates.",
+   "en_id": 9058292
+  },
+  "おばあさん|おばあさん": {
+   "text": "おばあさんはバスから降りた。",
+   "id": 227592,
+   "en": "The old lady got down from the bus.",
+   "en_id": 64945
+  },
+  "覚える|おぼえる": {
+   "text": "覚えていません。",
+   "id": 550250,
+   "en": "I can't remember.",
+   "en_id": 550246
+  },
+  "おまわりさん|おまわりさん": {
+   "text": "すみません、おまわりさん。ここはどこですか。",
+   "id": 214211,
+   "en": "Excuse me, officer, where are we now?",
+   "en_id": 51502
+  },
+  "重い|おもい": {
+   "text": "頭が重いのです。",
+   "id": 123870,
+   "en": "My head feels heavy.",
+   "en_id": 280124
+  },
+  "面白い|おもしろい": {
+   "text": "とても面白いです。",
+   "id": 2064477,
+   "en": "It's very interesting.",
+   "en_id": 1853743
+  },
+  "泳ぐ|およぐ": {
+   "text": "私は毎日泳ぎます。",
+   "id": 152717,
+   "en": "I swim every day.",
+   "en_id": 261832
+  },
+  "降りる|おりる": {
+   "text": "ここで降ります。",
+   "id": 224558,
+   "en": "I'll get off here.",
+   "en_id": 61892
+  },
+  "音楽|おんがく": {
+   "text": "音楽を聴きます。",
+   "id": 188262,
+   "en": "I listen to music.",
+   "en_id": 25404
+  },
+  "女|おんな": {
+   "text": "女の人は奇麗です。",
+   "id": 753154,
+   "en": "The woman is beautiful.",
+   "en_id": 752469
+  },
+  "女の子|おんなのこ": {
+   "text": "アンは小さな女の子です。",
+   "id": 229481,
+   "en": "Ann is a little girl.",
+   "en_id": 66840
+  },
+  "外国|がいこく": {
+   "text": "来年外国へ行きます。",
+   "id": 152388,
+   "en": "I will go abroad next year.",
+   "en_id": 262162
+  },
+  "会社|かいしゃ": {
+   "text": "私は会社員です。",
+   "id": 157955,
+   "en": "I am an office worker.",
+   "en_id": 256575
+  },
+  "階段|かいだん": {
+   "text": "トイレは、階段の後ろです。",
+   "id": 11953118,
+   "en": "The toilet is behind the staircase.",
+   "en_id": 6317782
+  },
+  "買い物|かいもの": {
+   "text": "毎朝買い物をします。",
+   "id": 1478780,
+   "en": "I go shopping every morning.",
+   "en_id": 3075828
+  },
+  "買う|かう": {
+   "text": "昨日買いました。",
+   "id": 169840,
+   "en": "I bought it yesterday.",
+   "en_id": 244646
+  },
+  "返す|かえす": {
+   "text": "本を返してください。",
+   "id": 11741689,
+   "en": "Please give me back my book.",
+   "en_id": 11716742
+  },
+  "帰る|かえる": {
+   "text": "来週帰ります。",
+   "id": 1879941,
+   "en": "I'm coming back next week.",
+   "en_id": 1934661
+  },
+  "顔|かお": {
+   "text": "顔がほてります。",
+   "id": 183648,
+   "en": "My cheeks burn.",
+   "en_id": 20770
+  },
+  "かかる|かかる": {
+   "text": "３ドルかかります。",
+   "id": 10023892,
+   "en": "It costs three dollars.",
+   "en_id": 5130956
+  },
+  "鍵|かぎ": {
+   "text": "私は鍵師です。",
+   "id": 11257741,
+   "en": "I'm a locksmith.",
+   "en_id": 10457108
+  },
+  "書く|かく": {
+   "text": "歌を書きます。",
+   "id": 13894077,
+   "en": "I write songs.",
+   "en_id": 7956597
+  },
+  "学生|がくせい": {
+   "text": "私は学生です。",
+   "id": 157843,
+   "en": "I am a student.",
+   "en_id": 252287
+  },
+  "掛ける|かける": {
+   "text": "お掛けください。",
+   "id": 227366,
+   "en": "Please take your seat.",
+   "en_id": 64719
+  },
+  "かける|かける": {
+   "text": "あとでかけ直します。",
+   "id": 234316,
+   "en": "I'll call again later.",
+   "en_id": 32616
+  },
+  "傘|かさ": {
+   "text": "傘をさしました。",
+   "id": 169469,
+   "en": "I put up my umbrella.",
+   "en_id": 245017
+  },
+  "貸す|かす": {
+   "text": "塩貸してください。",
+   "id": 8468334,
+   "en": "Please pass over the salt.",
+   "en_id": 8735606
+  },
+  "風|かぜ": {
+   "text": "風の強い日です。",
+   "id": 84021,
+   "en": "It's a windy day.",
+   "en_id": 319696
+  },
+  "風邪|かぜ": {
+   "text": "軽い風邪です。",
+   "id": 176053,
+   "en": "It's only a slight cold.",
+   "en_id": 238411
+  },
+  "方|かた": {
+   "text": "日本の方ですか？",
+   "id": 2412133,
+   "en": "Are you Japanese?",
+   "en_id": 515572
+  },
+  "家族|かぞく": {
+   "text": "家族は４人です。",
+   "id": 186941,
+   "en": "We are a family of four.",
+   "en_id": 24078
+  },
+  "学校|がっこう": {
+   "text": "学校に行きます。",
+   "id": 6828224,
+   "en": "I'm going to school.",
+   "en_id": 3315771
+  },
+  "カップ|カップ": {
+   "text": "どのカップがあなたのですか。",
+   "id": 4659052,
+   "en": "Which cup is yours?",
+   "en_id": 1554393
+  },
+  "家庭|かてい": {
+   "text": "ジョンは家庭より仕事第一です。",
+   "id": 215334,
+   "en": "John puts his career before his family.",
+   "en_id": 52634
+  },
+  "角|かど": {
+   "text": "角に銀行があります。",
+   "id": 1561542,
+   "en": "There's a bank on the corner.",
+   "en_id": 680338
+  },
+  "かばん|かばん": {
+   "text": "私のかばんです。",
+   "id": 164225,
+   "en": "This is my bag.",
+   "en_id": 55628
+  },
+  "花瓶|かびん": {
+   "text": "花瓶に花を生けました。",
+   "id": 10185238,
+   "en": "I put the flowers in the vase.",
+   "en_id": 9038004
+  },
+  "かぶる|かぶる": {
+   "text": "猫をかぶっている。",
+   "id": 121923,
+   "en": "He is hiding his claws.",
+   "en_id": 282080
+  },
+  "紙|かみ": {
+   "text": "紙は水を吸います。",
+   "id": 9785018,
+   "en": "Paper absorbs water.",
+   "en_id": 9044822
+  },
+  "カメラ|カメラ": {
+   "text": "このカメラは安いです。",
+   "id": 828748,
+   "en": "This camera is cheap.",
+   "en_id": 463260
+  },
+  "火曜日|かようび": {
+   "text": "今日は火曜日です。",
+   "id": 11332317,
+   "en": "Today is Tuesday.",
+   "en_id": 3256311
+  },
+  "辛い|からい": {
+   "text": "いいえ、辛くないです。",
+   "id": 10901760,
+   "en": "No, it's not hot.",
+   "en_id": 10901762
+  },
+  "体|からだ": {
+   "text": "体がほてります。",
+   "id": 138019,
+   "en": "I have hot flashes.",
+   "en_id": 275216
+  },
+  "借りる|かりる": {
+   "text": "貴方は、本を借ります。",
+   "id": 182991,
+   "en": "You borrow books.",
+   "en_id": 1044420
+  },
+  "軽い|かるい": {
+   "text": "軽い風邪です。",
+   "id": 176053,
+   "en": "It's only a slight cold.",
+   "en_id": 238411
+  },
+  "カレー|カレー": {
+   "text": "カレーは好きですか？",
+   "id": 10049665,
+   "en": "Do you like curry?",
+   "en_id": 9949920
+  },
+  "カレンダー|カレンダー": {
+   "text": "カレンダーはありますか？",
+   "id": 11348432,
+   "en": "Do you have a calendar?",
+   "en_id": 2474190
+  },
+  "可愛い|かわいい": {
+   "text": "メアリーはその二人のうちで可愛い方です。",
+   "id": 194807,
+   "en": "Mary is the cuter of the two.",
+   "en_id": 31981
+  },
+  "漢字|かんじ": {
+   "text": "漢字を書きます。",
+   "id": 6828180,
+   "en": "I write kanji.",
+   "en_id": 8863372
+  },
+  "木|き": {
+   "text": "それは木です。",
+   "id": 1483561,
+   "en": "That's a tree.",
+   "en_id": 1098425
+  },
+  "黄色|きいろ": {
+   "text": "私は黄色が好きです。",
+   "id": 2739599,
+   "en": "I like yellow.",
+   "en_id": 4650860
+  },
+  "黄色い|きいろい": {
+   "text": "大きな花は黄色いです。",
+   "id": 10944252,
+   "en": "The big flower is yellow.",
+   "en_id": 10565508
+  },
+  "消える|きえる": {
+   "text": "私の車が消えていた。",
+   "id": 163449,
+   "en": "I found my car missing.",
+   "en_id": 251063
+  },
+  "聞く|きく": {
+   "text": "聞いてください。",
+   "id": 8576118,
+   "en": "Keep listening.",
+   "en_id": 911230
+  },
+  "北|きた": {
+   "text": "北岳に登るつもりです。",
+   "id": 82428,
+   "en": "I'm going to climb Mt. Kitadake.",
+   "en_id": 321288
+  },
+  "ギター|ギター": {
+   "text": "ギターが欲しいです。",
+   "id": 226063,
+   "en": "I want a guitar.",
+   "en_id": 63403
+  },
+  "汚い|きたない": {
+   "text": "部屋が汚いので、掃除します。",
+   "id": 10918426,
+   "en": "The room is dirty, so I'll clean it.",
+   "en_id": 10918427
+  },
+  "喫茶店|きっさてん": {
+   "text": "母は喫茶店をしています。",
+   "id": 83011,
+   "en": "Mother has a coffee shop.",
+   "en_id": 320705
+  },
+  "切手|きって": {
+   "text": "封筒に切手をはります。",
+   "id": 10961264,
+   "en": "I will stick a stamp on the envelope.",
+   "en_id": 13693340
+  },
+  "切符|きっぷ": {
+   "text": "切符持ってますか？",
+   "id": 1256367,
+   "en": "Do you have a ticket?",
+   "en_id": 1256377
+  },
+  "昨日|きのう": {
+   "text": "昨日買いました。",
+   "id": 169840,
+   "en": "I bought it yesterday.",
+   "en_id": 244646
+  },
+  "九|きゅう": {
+   "text": "もう九時です。",
+   "id": 1483516,
+   "en": "It is already nine o'clock.",
+   "en_id": 863626
+  },
+  "牛肉|ぎゅうにく": {
+   "text": "牛肉にしてください。",
+   "id": 182303,
+   "en": "Beef, please.",
+   "en_id": 19483
+  },
+  "牛乳|ぎゅうにゅう": {
+   "text": "牛乳をください。",
+   "id": 2106184,
+   "en": "Give me some milk.",
+   "en_id": 267911
+  },
+  "今日|きょう": {
+   "text": "今日は雪です。",
+   "id": 171563,
+   "en": "It's snowy today.",
+   "en_id": 242911
+  },
+  "教室|きょうしつ": {
+   "text": "トムの教室はどこですか。",
+   "id": 200156,
+   "en": "Where is Tom's classroom?",
+   "en_id": 37357
+  },
+  "兄弟|きょうだい": {
+   "text": "兄弟はいません。",
+   "id": 2975999,
+   "en": "I have no siblings.",
+   "en_id": 2609453
+  },
+  "去年|きょねん": {
+   "text": "去年はいい年でした。",
+   "id": 11005193,
+   "en": "Last year was a good one.",
+   "en_id": 11005365
+  },
+  "嫌い|きらい": {
+   "text": "卵は嫌いです。",
+   "id": 78489,
+   "en": "I don't care for eggs.",
+   "en_id": 325226
+  },
+  "切る|きる": {
+   "text": "ナイフで切ります。",
+   "id": 6828177,
+   "en": "I'll cut it with a knife.",
+   "en_id": 9461592
+  },
+  "着る|きる": {
+   "text": "青いものを着てください。",
+   "id": 10937127,
+   "en": "Wear something blue.",
+   "en_id": 10937125
+  },
+  "綺麗|きれい": {
+   "text": "綺麗だと思います。",
+   "id": 10952563,
+   "en": "I think they're pretty.",
+   "en_id": 10952562
+  },
+  "銀行|ぎんこう": {
+   "text": "私は銀行員です。",
+   "id": 3221181,
+   "en": "I'm a bank clerk.",
+   "en_id": 256984
+  },
+  "金曜日|きんようび": {
+   "text": "金曜日はどうですか？",
+   "id": 9776974,
+   "en": "How about Friday?",
+   "en_id": 1358780
+  },
+  "九|く": {
+   "text": "もう九時です。",
+   "id": 1483516,
+   "en": "It is already nine o'clock.",
+   "en_id": 863626
+  },
+  "薬|くすり": {
+   "text": "薬を飲む時間です。",
+   "id": 10798052,
+   "en": "It's time to take your medication.",
+   "en_id": 10279421
+  },
+  "下さい|ください": {
+   "text": "この花を生けて下さいますか。",
+   "id": 222718,
+   "en": "Can you arrange these flowers for me?",
+   "en_id": 60048
+  },
+  "果物|くだもの": {
+   "text": "果物が好きです。",
+   "id": 1634740,
+   "en": "I like fruit.",
+   "en_id": 1121362
+  },
+  "口|くち": {
+   "text": "降り口は左側です。",
+   "id": 438729,
+   "en": "The doors on the left side will open.",
+   "en_id": 438731
+  },
+  "靴|くつ": {
+   "text": "靴がほしいのです。",
+   "id": 179259,
+   "en": "I'd like some shoes.",
+   "en_id": 18116
+  },
+  "靴下|くつした": {
+   "text": "靴下を脱いでください。",
+   "id": 179230,
+   "en": "Take off your socks, please.",
+   "en_id": 18086
+  },
+  "国|くに": {
+   "text": "台湾は国です。",
+   "id": 13187353,
+   "en": "Taiwan is a country.",
+   "en_id": 6620655
+  },
+  "曇り|くもり": {
+   "text": "曇りの日です。",
+   "id": 123255,
+   "en": "It's a cloudy day.",
+   "en_id": 280744
+  },
+  "曇る|くもる": {
+   "text": "曇りの日です。",
+   "id": 123255,
+   "en": "It's a cloudy day.",
+   "en_id": 280744
+  },
+  "暗い|くらい": {
+   "text": "外はもう暗いです。",
+   "id": 1680806,
+   "en": "It's already dark outside.",
+   "en_id": 934262
+  },
+  "クラス|クラス": {
+   "text": "同じクラスなんです。",
+   "id": 11569775,
+   "en": "They're classmates.",
+   "en_id": 9058292
+  },
+  "グラム|グラム": {
+   "text": "卵は一個五十グラムぐらいです。",
+   "id": 10901908,
+   "en": "An egg is about fifty grams.",
+   "en_id": 10901909
+  },
+  "来る|くる": {
+   "text": "来たいですか。",
+   "id": 5765367,
+   "en": "Do you want to go?",
+   "en_id": 379143
+  },
+  "車|くるま": {
+   "text": "これは車です。",
+   "id": 633057,
+   "en": "This is a car.",
+   "en_id": 559012
+  },
+  "黒|くろ": {
+   "text": "あなたの車は、黒ですか？",
+   "id": 10525589,
+   "en": "Is your car black?",
+   "en_id": 2055348
+  },
+  "黒い|くろい": {
+   "text": "黒くないのですか。",
+   "id": 172987,
+   "en": "Isn't it black?",
+   "en_id": 442968
+  },
+  "警官|けいかん": {
+   "text": "警官に知ってることは全部話しました。",
+   "id": 11195690,
+   "en": "I told the policeman everything I knew.",
+   "en_id": 5041631
+  },
+  "今朝|けさ": {
+   "text": "今朝雪が降りました。",
+   "id": 172220,
+   "en": "We had snow this morning.",
+   "en_id": 242255
+  },
+  "消す|けす": {
+   "text": "煙草を消してください。",
+   "id": 188736,
+   "en": "Please put your cigarette out.",
+   "en_id": 25883
+  },
+  "結構|けっこう": {
+   "text": "もう結構です。",
+   "id": 349039,
+   "en": "I don't want any more.",
+   "en_id": 31649
+  },
+  "結婚|けっこん (する)": {
+   "text": "結婚しましょう。",
+   "id": 175768,
+   "en": "Let's get married.",
+   "en_id": 1140074
+  },
+  "月曜日|げつようび": {
+   "text": "今日は月曜日です。",
+   "id": 171638,
+   "en": "It is Monday today.",
+   "en_id": 242836
+  },
+  "玄関|げんかん": {
+   "text": "玄関のカギはどうなっていますか。",
+   "id": 174948,
+   "en": "How does the front-door lock work?",
+   "en_id": 239519
+  },
+  "元気|げんき": {
+   "text": "父は元気です。",
+   "id": 84594,
+   "en": "My father is in good health.",
+   "en_id": 319120
+  },
+  "五|ご": {
+   "text": "夕方の五時です。",
+   "id": 79043,
+   "en": "It's five in the evening.",
+   "en_id": 324673
+  },
+  "公園|こうえん": {
+   "text": "公園で降りました。",
+   "id": 174060,
+   "en": "I got off at the park.",
+   "en_id": 240410
+  },
+  "交差点|こうさてん": {
+   "text": "その交差点を右に曲がってください。",
+   "id": 138734,
+   "en": "Turn right at the crossroad.",
+   "en_id": 6047
+  },
+  "紅茶|こうちゃ": {
+   "text": "紅茶をください。",
+   "id": 8576120,
+   "en": "Tea, please.",
+   "en_id": 1362032
+  },
+  "交番|こうばん": {
+   "text": "向こうの交番で聞いてください。",
+   "id": 173841,
+   "en": "Ask at the police station over there.",
+   "en_id": 1584073
+  },
+  "声|こえ": {
+   "text": "あなたの声が好きです。",
+   "id": 10071286,
+   "en": "I like your voice.",
+   "en_id": 6995653
+  },
+  "コート|コート": {
+   "text": "コートを脱いでください。",
+   "id": 224955,
+   "en": "Take off your coat.",
+   "en_id": 62289
+  },
+  "コーヒー|コーヒー": {
+   "text": "コーヒーください。",
+   "id": 224934,
+   "en": "I'd like to have a coffee.",
+   "en_id": 62269
+  },
+  "ここ|ここ": {
+   "text": "ここで食べます。",
+   "id": 224546,
+   "en": "For here, please.",
+   "en_id": 61881
+  },
+  "午後|ごご": {
+   "text": "午後二時です。",
+   "id": 174380,
+   "en": "It's two o'clock in the afternoon.",
+   "en_id": 240089
+  },
+  "午前|ごぜん": {
+   "text": "午前８時です。",
+   "id": 9755627,
+   "en": "It’s 8:00 am.",
+   "en_id": 9701377
+  },
+  "答える|こたえる": {
+   "text": "これが答えですか？",
+   "id": 10224908,
+   "en": "Is this the answer?",
+   "en_id": 10221421
+  },
+  "こちら|こちら": {
+   "text": "こちらは母です。",
+   "id": 373214,
+   "en": "This is my mother.",
+   "en_id": 413771
+  },
+  "こっち|こっち": {
+   "text": "こっち見ないでください。",
+   "id": 4819329,
+   "en": "Don't look at me.",
+   "en_id": 1845513
+  },
+  "コップ|コップ": {
+   "text": "コップ１杯の水をください。",
+   "id": 224121,
+   "en": "Give me a glass of water, please.",
+   "en_id": 61457
+  },
+  "今年|ことし": {
+   "text": "今年は寒い秋です。",
+   "id": 171327,
+   "en": "We have a cold autumn this year.",
+   "en_id": 243148
+  },
+  "言葉|ことば": {
+   "text": "一番好きな言葉は何ですか。",
+   "id": 5390672,
+   "en": "What's your favourite word?",
+   "en_id": 3945070
+  },
+  "子供|こども": {
+   "text": "子供がいますか。",
+   "id": 1484854,
+   "en": "Do you have a child?",
+   "en_id": 852857
+  },
+  "この|この": {
+   "text": "この傘にします。",
+   "id": 9706471,
+   "en": "I'll take this umbrella.",
+   "en_id": 59189
+  },
+  "御飯|ごはん": {
+   "text": "朝御飯ができています。",
+   "id": 126219,
+   "en": "Breakfast is ready.",
+   "en_id": 277773
+  },
+  "困る|こまる": {
+   "text": "男達は困りました。",
+   "id": 127142,
+   "en": "The men were at a loss.",
+   "en_id": 276947
+  },
+  "これ|これ": {
+   "text": "これは本です。",
+   "id": 218088,
+   "en": "This is a book.",
+   "en_id": 55399
+  },
+  "今月|こんげつ": {
+   "text": "今月は何月ですか？",
+   "id": 11031521,
+   "en": "What is the current month?",
+   "en_id": 9849476
+  },
+  "今週|こんしゅう": {
+   "text": "私は今週お休みです。",
+   "id": 157025,
+   "en": "I am on holiday this week.",
+   "en_id": 252252
+  },
+  "こんな|こんな": {
+   "text": "こんな高い本は買えません。",
+   "id": 11953126,
+   "en": "I can't buy a book this expensive.",
+   "en_id": 41375
+  },
+  "今晩|こんばん": {
+   "text": "友達が今晩来ます。",
+   "id": 79326,
+   "en": "A friend of mine is coming this evening.",
+   "en_id": 324391
+  },
+  "さあ|さあ": {
+   "text": "さあ出かけましょう。",
+   "id": 216872,
+   "en": "Let's be off now.",
+   "en_id": 54179
+  },
+  "財布|さいふ": {
+   "text": "この財布は紙でできているんです。",
+   "id": 221894,
+   "en": "This purse is made of paper.",
+   "en_id": 59221
+  },
+  "魚|さかな": {
+   "text": "魚は好きですか。",
+   "id": 182104,
+   "en": "Do you like fish?",
+   "en_id": 19349
+  },
+  "先|さき": {
+   "text": "私は先に行きます。",
+   "id": 155498,
+   "en": "I will go on ahead.",
+   "en_id": 259040
+  },
+  "咲く|さく": {
+   "text": "花がすぐに咲きます。",
+   "id": 186634,
+   "en": "The flower will come out soon.",
+   "en_id": 23770
+  },
+  "作文|さくぶん": {
+   "text": "この作文を書いた人は誰ですか。名前がありません。",
+   "id": 10986192,
+   "en": "Who is the person who wrote this essay? There is no name.",
+   "en_id": 12623376
+  },
+  "雑誌|ざっし": {
+   "text": "日本の雑誌はありますか。",
+   "id": 122610,
+   "en": "Do you have any Japanese magazines?",
+   "en_id": 281393
+  },
+  "砂糖|さとう": {
+   "text": "砂糖は入れますか。",
+   "id": 170877,
+   "en": "Would you like some sugar?",
+   "en_id": 243603
+  },
+  "寒い|さむい": {
+   "text": "家は寒いです。",
+   "id": 983615,
+   "en": "The house is cold.",
+   "en_id": 587949
+  },
+  "三|さん": {
+   "text": "三時十分です。",
+   "id": 1853758,
+   "en": "It's 3:10.",
+   "en_id": 1866352
+  },
+  "散歩|さんぽ (する)": {
+   "text": "散歩しましょう。",
+   "id": 169327,
+   "en": "Let's take a walk.",
+   "en_id": 245138
+  },
+  "四|し": {
+   "text": "私は四十歳です。",
+   "id": 1046234,
+   "en": "I'm forty years old.",
+   "en_id": 1045540
+  },
+  "塩|しお": {
+   "text": "塩貸してください。",
+   "id": 8468334,
+   "en": "Please pass over the salt.",
+   "en_id": 8735606
+  },
+  "しかし|しかし": {
+   "text": "しかし、今住んでいるのは東京です。",
+   "id": 216321,
+   "en": "But now I live in Tokyo.",
+   "en_id": 53625
+  },
+  "時間|じかん": {
+   "text": "時間をください。",
+   "id": 150556,
+   "en": "Give me time.",
+   "en_id": 264001
+  },
+  "仕事|しごと": {
+   "text": "それが仕事です。",
+   "id": 169172,
+   "en": "It's business.",
+   "en_id": 433519
+  },
+  "辞書|じしょ": {
+   "text": "これは私の辞書です。",
+   "id": 218305,
+   "en": "This is my dictionary.",
+   "en_id": 55618
+  },
+  "静か|しずか": {
+   "text": "今は、静かです。",
+   "id": 9378984,
+   "en": "It's quiet now.",
+   "en_id": 9672892
+  },
+  "下|した": {
+   "text": "椅子の下にいます。",
+   "id": 402216,
+   "en": "It is under the chair.",
+   "en_id": 28185
+  },
+  "七|しち": {
+   "text": "一週間は七日です。",
+   "id": 190567,
+   "en": "There are seven days in a week.",
+   "en_id": 27727
+  },
+  "質問|しつもん": {
+   "text": "良い質問です。",
+   "id": 2350860,
+   "en": "That's a good question.",
+   "en_id": 435750
+  },
+  "自転車|じてんしゃ": {
+   "text": "自転車に乗ります。",
+   "id": 6828228,
+   "en": "I take a bicycle.",
+   "en_id": 7217905
+  },
+  "自動車|じどうしゃ": {
+   "text": "これは私の自動車です。",
+   "id": 4659110,
+   "en": "This is my car.",
+   "en_id": 56205
+  },
+  "死ぬ|しぬ": {
+   "text": "人が大勢死にました。",
+   "id": 10899815,
+   "en": "People died in their masses.",
+   "en_id": 11364590
+  },
+  "自分|じぶん": {
+   "text": "自分でします。",
+   "id": 156296,
+   "en": "I will do it myself.",
+   "en_id": 254816
+  },
+  "閉まる|しまる": {
+   "text": "ドアが閉まります。",
+   "id": 11495308,
+   "en": "The doors are closing.",
+   "en_id": 10652663
+  },
+  "閉める|しめる": {
+   "text": "戸を閉めてください。",
+   "id": 174534,
+   "en": "Close the door, please.",
+   "en_id": 38524
+  },
+  "写真|しゃしん": {
+   "text": "私は写真師です。",
+   "id": 3456486,
+   "en": "I am a photographer.",
+   "en_id": 3319135
+  },
+  "シャツ|シャツ": {
+   "text": "シャツが一枚あります。",
+   "id": 11056517,
+   "en": "There is a shirt here.",
+   "en_id": 13744864
+  },
+  "シャワー|シャワー": {
+   "text": "シャワーはどこですか。",
+   "id": 5066,
+   "en": "Where are the showers?",
+   "en_id": 1663
+  },
+  "十|じゅう": {
+   "text": "三時十分です。",
+   "id": 1853758,
+   "en": "It's 3:10.",
+   "en_id": 1866352
+  },
+  "授業|じゅぎょう": {
+   "text": "初めての授業です。",
+   "id": 12574447,
+   "en": "It's our first lesson.",
+   "en_id": 9855465
+  },
+  "宿題|しゅくだい": {
+   "text": "宿題をやります。",
+   "id": 2204355,
+   "en": "I'll do my homework.",
+   "en_id": 2204358
+  },
+  "上手|じょうず": {
+   "text": "私は歌が上手です。",
+   "id": 2355752,
+   "en": "I can sing well.",
+   "en_id": 501171
+  },
+  "丈夫|じょうぶ": {
+   "text": "良い子でたいへん丈夫なのですよ。",
+   "id": 77877,
+   "en": "He is a good boy, and he is very strong.",
+   "en_id": 325840
+  },
+  "醤油|しょうゆ": {
+   "text": "トム、そこの醤油取って。",
+   "id": 2711862,
+   "en": "Tom, please pass me that soy sauce.",
+   "en_id": 7908439
+  },
+  "食堂|しょくどう": {
+   "text": "食堂はどこですか。",
+   "id": 145793,
+   "en": "Where is the cafeteria?",
+   "en_id": 268769
+  },
+  "知る|しる": {
+   "text": "知りたいです。",
+   "id": 13125631,
+   "en": "I want to know.",
+   "en_id": 961147
+  },
+  "白|しろ": {
+   "text": "黒と白の犬を飼ってるよ。",
+   "id": 10287503,
+   "en": "I have a black and white dog.",
+   "en_id": 257441
+  },
+  "白い|しろい": {
+   "text": "それは白いです。",
+   "id": 204947,
+   "en": "It's white.",
+   "en_id": 42189
+  },
+  "新聞|しんぶん": {
+   "text": "これは新聞です。",
+   "id": 3578411,
+   "en": "This is a newspaper.",
+   "en_id": 3578020
+  },
+  "水曜日|すいようび": {
+   "text": "今日は水曜日です。",
+   "id": 1458037,
+   "en": "Today is Wednesday.",
+   "en_id": 1458036
+  },
+  "吸う|すう": {
+   "text": "煙草を吸いますか。",
+   "id": 188741,
+   "en": "Do you smoke?",
+   "en_id": 506948
+  },
+  "スカート|スカート": {
+   "text": "私のスカートは長すぎます。",
+   "id": 164172,
+   "en": "My skirt is too long.",
+   "en_id": 250338
+  },
+  "好き|すき": {
+   "text": "猫が好きです。",
+   "id": 354378,
+   "en": "I like cats.",
+   "en_id": 354379
+  },
+  "少ない|すくない": {
+   "text": "この国は雨が少ないです。",
+   "id": 10177319,
+   "en": "Rain is scarce in this country.",
+   "en_id": 59252
+  },
+  "少し|すこし": {
+   "text": "水を少しください。",
+   "id": 143706,
+   "en": "Please give me some water.",
+   "en_id": 250149
+  },
+  "涼しい|すずしい": {
+   "text": "秋は涼しいです。",
+   "id": 10901732,
+   "en": "Autumn is cool.",
+   "en_id": 11043569
+  },
+  "ストーブ|ストーブ": {
+   "text": "冬は寒いので、ストーブをつけます。",
+   "id": 10925591,
+   "en": "In the winter it's cold, so we turn on the stove.",
+   "en_id": 10925590
+  },
+  "スプーン|スプーン": {
+   "text": "スプーンがありません。",
+   "id": 214526,
+   "en": "There is a spoon missing.",
+   "en_id": 51818
+  },
+  "スポーツ|スポーツ": {
+   "text": "スポーツが好きです。",
+   "id": 6203890,
+   "en": "I like sports.",
+   "en_id": 435162
+  },
+  "ズボン|ズボン": {
+   "text": "そのズボンは大きすぎます。",
+   "id": 2310258,
+   "en": "Those pants are too big.",
+   "en_id": 2310419
+  },
+  "住む|すむ": {
+   "text": "リオに住んでます。",
+   "id": 10635228,
+   "en": "I live in Rio.",
+   "en_id": 7466889
+  },
+  "する|する": {
+   "text": "大切にします。",
+   "id": 137434,
+   "en": "I'll treasure it.",
+   "en_id": 275802
+  },
+  "座る|すわる": {
+   "text": "座りましょう。",
+   "id": 10330109,
+   "en": "Let's sit down.",
+   "en_id": 2007891
+  },
+  "背|せい": {
+   "text": "父は背が高いです。",
+   "id": 84396,
+   "en": "My father is tall.",
+   "en_id": 319319
+  },
+  "生徒|せいと": {
+   "text": "トムは生徒です。",
+   "id": 199875,
+   "en": "Tom is a student.",
+   "en_id": 37077
+  },
+  "セーター|セーター": {
+   "text": "このセーターは洗っても大丈夫です。",
+   "id": 223605,
+   "en": "This sweater will stand washing.",
+   "en_id": 60941
+  },
+  "石鹸|せっけん": {
+   "text": "石鹸がないです。",
+   "id": 2279253,
+   "en": "There's no soap.",
+   "en_id": 272231
+  },
+  "背広|せびろ": {
+   "text": "私は新しい背広を買った。",
+   "id": 155725,
+   "en": "I bought a new suit of clothes.",
+   "en_id": 258812
+  },
+  "狭い|せまい": {
+   "text": "日本は狭い国です。",
+   "id": 10901739,
+   "en": "Japan is a small country.",
+   "en_id": 10902043
+  },
+  "ゼロ|ゼロ": {
+   "text": "一の前はゼロです。",
+   "id": 904998,
+   "en": "Zero comes before one.",
+   "en_id": 682520
+  },
+  "千|せん": {
+   "text": "全部で三千円です。",
+   "id": 205018,
+   "en": "That's 3000 yen altogether.",
+   "en_id": 42261
+  },
+  "先月|せんげつ": {
+   "text": "先月ボストンに来ました。",
+   "id": 8437823,
+   "en": "I came to Boston last month.",
+   "en_id": 3024359
+  },
+  "先週|せんしゅう": {
+   "text": "先週は雪でした。",
+   "id": 10570974,
+   "en": "It snowed last week.",
+   "en_id": 10570973
+  },
+  "先生|せんせい": {
+   "text": "私も先生です。",
+   "id": 152190,
+   "en": "I am a teacher, too.",
+   "en_id": 262362
+  },
+  "洗濯|せんたく": {
+   "text": "洗濯は私の仕事です。",
+   "id": 141215,
+   "en": "Washing clothes is my work.",
+   "en_id": 273357
+  },
+  "全部|ぜんぶ": {
+   "text": "全部聞いてます。",
+   "id": 11101226,
+   "en": "I'm listening to everything.",
+   "en_id": 12972957
+  },
+  "掃除|そうじ (する)": {
+   "text": "部屋の掃除が終わりました。",
+   "id": 84184,
+   "en": "I have finished cleaning my room.",
+   "en_id": 319531
+  },
+  "そこ|そこ": {
+   "text": "そこは東京です。",
+   "id": 213608,
+   "en": "There is Tokyo.",
+   "en_id": 50895
+  },
+  "そちら|そちら": {
+   "text": "そちらは暑いですか。",
+   "id": 213473,
+   "en": "Is it hot over there?",
+   "en_id": 50759
+  },
+  "そっち|そっち": {
+   "text": "そっちの本は私のです。",
+   "id": 204732,
+   "en": "Those books are mine.",
+   "en_id": 41972
+  },
+  "外|そと": {
+   "text": "外は暑いです。",
+   "id": 10191415,
+   "en": "It's hot outside.",
+   "en_id": 9741408
+  },
+  "その|その": {
+   "text": "その山は緑です。",
+   "id": 963704,
+   "en": "The mountain is green.",
+   "en_id": 963699
+  },
+  "そば|そば": {
+   "text": "駅はホテルのすぐそばです。",
+   "id": 11483521,
+   "en": "The train station is close to the hotel.",
+   "en_id": 7975413
+  },
+  "空|そら": {
+   "text": "空は広いです。",
+   "id": 10901728,
+   "en": "The sky is big.",
+   "en_id": 1487079
+  },
+  "それ|それ": {
+   "text": "それは本です。",
+   "id": 204855,
+   "en": "It is a book.",
+   "en_id": 42097
+  },
+  "それから|それから": {
+   "text": "それから10年が経った。",
+   "id": 2469096,
+   "en": "10 years have passed since then.",
+   "en_id": 2594104
+  },
+  "それでは|それでは": {
+   "text": "それでは私は結構です。",
+   "id": 205753,
+   "en": "That will do me well.",
+   "en_id": 42997
+  },
+  "大学|だいがく": {
+   "text": "大学2年生です。",
+   "id": 11457757,
+   "en": "I'm a sophomore.",
+   "en_id": 5853135
+  },
+  "大使館|たいしかん": {
+   "text": "私は明日大使館へ行きます。",
+   "id": 10903698,
+   "en": "I'll go to the embassy tomorrow.",
+   "en_id": 10903700
+  },
+  "大丈夫|だいじょうぶ": {
+   "text": "大丈夫ですか？",
+   "id": 137493,
+   "en": "Are you all right?",
+   "en_id": 275743
+  },
+  "大好き|だいすき": {
+   "text": "雪が大好きです。",
+   "id": 753490,
+   "en": "I love snow.",
+   "en_id": 740938
+  },
+  "大切|たいせつ": {
+   "text": "大切にします。",
+   "id": 137434,
+   "en": "I'll treasure it.",
+   "en_id": 275802
+  },
+  "台所|だいどころ": {
+   "text": "台所にいます。",
+   "id": 137831,
+   "en": "They are in the kitchen.",
+   "en_id": 275405
+  },
+  "大変|たいへん": {
+   "text": "大変、忙しいです。",
+   "id": 137277,
+   "en": "I'm busy as a bee.",
+   "en_id": 275959
+  },
+  "高い|たかい": {
+   "text": "父は背が高いです。",
+   "id": 84396,
+   "en": "My father is tall.",
+   "en_id": 319319
+  },
+  "沢山|たくさん": {
+   "text": "ドイツでは沢山雨が降りますか？",
+   "id": 5816271,
+   "en": "Does it rain a lot in Germany?",
+   "en_id": 5816272
+  },
+  "タクシー|タクシー": {
+   "text": "タクシーを降りましょう。",
+   "id": 203701,
+   "en": "Let's get out of the taxi.",
+   "en_id": 40939
+  },
+  "出す|だす": {
+   "text": "耳は出しますか。",
+   "id": 150158,
+   "en": "Would you like your ears to show?",
+   "en_id": 264399
+  },
+  "立つ|たつ": {
+   "text": "立ってください。",
+   "id": 10901608,
+   "en": "Please stand up.",
+   "en_id": 2764454
+  },
+  "たて|たて": {
+   "text": "生みたての卵が欲しい。",
+   "id": 142815,
+   "en": "I want some fresh eggs.",
+   "en_id": 271754
+  },
+  "建物|たてもの": {
+   "text": "あの建物は何ですか。",
+   "id": 231066,
+   "en": "What's that building?",
+   "en_id": 68433
+  },
+  "楽しい|たのしい": {
+   "text": "楽しかったですか。",
+   "id": 184159,
+   "en": "Did you have a good time?",
+   "en_id": 21279
+  },
+  "頼む|たのむ": {
+   "text": "料理を頼みすぎました。",
+   "id": 11320560,
+   "en": "We ordered too much food.",
+   "en_id": 1073082
+  },
+  "たばこ|たばこ": {
+   "text": "たばこは吸いますか。",
+   "id": 203425,
+   "en": "Do you smoke?",
+   "en_id": 506948
+  },
+  "多分|たぶん": {
+   "text": "多分そうだよ。",
+   "id": 8823041,
+   "en": "Maybe that's right.",
+   "en_id": 2635124
+  },
+  "食べ物|たべもの": {
+   "text": "これは食べ物です。",
+   "id": 2242433,
+   "en": "This is food.",
+   "en_id": 438605
+  },
+  "食べる|たべる": {
+   "text": "食べましょう。",
+   "id": 9101667,
+   "en": "Let's eat.",
+   "en_id": 1830543
+  },
+  "卵|たまご": {
+   "text": "卵は嫌いです。",
+   "id": 78489,
+   "en": "I don't care for eggs.",
+   "en_id": 325226
+  },
+  "誰|だれ": {
+   "text": "誰の番ですか。",
+   "id": 138737,
+   "en": "Whose turn is it?",
+   "en_id": 435279
+  },
+  "誰か|だれか": {
+   "text": "誰か家にいますか。",
+   "id": 136938,
+   "en": "Is anybody home?",
+   "en_id": 276298
+  },
+  "段々|だんだん": {
+   "text": "段々暗くなっていきます。",
+   "id": 127282,
+   "en": "It's getting darker little by little.",
+   "en_id": 276807
+  },
+  "小さい|ちいさい": {
+   "text": "小さすぎます。",
+   "id": 442055,
+   "en": "It's too small.",
+   "en_id": 267535
+  },
+  "小さな|ちいさな": {
+   "text": "アンは小さな女の子です。",
+   "id": 229481,
+   "en": "Ann is a little girl.",
+   "en_id": 66840
+  },
+  "近い|ちかい": {
+   "text": "一番近い駅はどこですか？",
+   "id": 499933,
+   "en": "Where's the closest train station?",
+   "en_id": 508381
+  },
+  "違う|ちがう": {
+   "text": "毎年、違います。",
+   "id": 12453480,
+   "en": "Every year is different.",
+   "en_id": 7132117
+  },
+  "近く|ちかく": {
+   "text": "駅はすぐ近くです。",
+   "id": 188896,
+   "en": "The station is nearby.",
+   "en_id": 26044
+  },
+  "地下鉄|ちかてつ": {
+   "text": "地下鉄で行きたいのです。",
+   "id": 127016,
+   "en": "I want to get there by subway.",
+   "en_id": 277074
+  },
+  "地図|ちず": {
+   "text": "これは地図です。",
+   "id": 218197,
+   "en": "This is a map.",
+   "en_id": 55509
+  },
+  "父|ちち": {
+   "text": "父は元気です。",
+   "id": 84594,
+   "en": "My father is in good health.",
+   "en_id": 319120
+  },
+  "茶色|ちゃいろ": {
+   "text": "その猫は茶色です。",
+   "id": 982253,
+   "en": "That cat is brown.",
+   "en_id": 982233
+  },
+  "茶碗|ちゃわん": {
+   "text": "テーブルの上に茶碗があります。",
+   "id": 202391,
+   "en": "There is a cup on the table.",
+   "en_id": 39602
+  },
+  "丁度|ちょうど": {
+   "text": "丁度欲しかった物です。",
+   "id": 126274,
+   "en": "This is just what I wanted.",
+   "en_id": 55891
+  },
+  "ちょっと|ちょっと": {
+   "text": "ちょっといいですか。",
+   "id": 202862,
+   "en": "Do you have a minute?",
+   "en_id": 40097
+  },
+  "使う|つかう": {
+   "text": "それを使います。",
+   "id": 159709,
+   "en": "I use it.",
+   "en_id": 254813
+  },
+  "疲れる|つかれる": {
+   "text": "目が疲れました。",
+   "id": 79987,
+   "en": "My eyes are tired.",
+   "en_id": 507513
+  },
+  "次|つぎ": {
+   "text": "春は冬の次です。",
+   "id": 147599,
+   "en": "Spring comes after winter.",
+   "en_id": 266960
+  },
+  "着く|つく": {
+   "text": "何時に着きますか。",
+   "id": 187432,
+   "en": "When do I get there?",
+   "en_id": 24569
+  },
+  "机|つくえ": {
+   "text": "これは机です。",
+   "id": 356396,
+   "en": "This is a desk.",
+   "en_id": 55769
+  },
+  "作る|つくる": {
+   "text": "何を作るんですか。",
+   "id": 199092,
+   "en": "What are you cooking?",
+   "en_id": 445021
+  },
+  "つける|つける": {
+   "text": "気をつけます。",
+   "id": 11041804,
+   "en": "I'll be careful.",
+   "en_id": 1839523
+  },
+  "勤める|つとめる": {
+   "text": "父は銀行に勤めています。",
+   "id": 84602,
+   "en": "My father works for a bank.",
+   "en_id": 251672
+  },
+  "つまらない|つまらない": {
+   "text": "つまらないの？",
+   "id": 8689056,
+   "en": "Are you bored?",
+   "en_id": 1219521
+  },
+  "冷たい|つめたい": {
+   "text": "冷たい水をください。",
+   "id": 351854,
+   "en": "Cold water, please.",
+   "en_id": 362740
+  },
+  "強い|つよい": {
+   "text": "風の強い日です。",
+   "id": 84021,
+   "en": "It's a windy day.",
+   "en_id": 319696
+  },
+  "手|て": {
+   "text": "手は洗いました。",
+   "id": 11574873,
+   "en": "I washed my hands.",
+   "en_id": 2206395
+  },
+  "テープ|テープ": {
+   "text": "私はテープを買います。",
+   "id": 159466,
+   "en": "I buy a tape.",
+   "en_id": 255057
+  },
+  "テープレコーダー|テープレコーダー": {
+   "text": "このテープレコーダーは４万円しました。",
+   "id": 223521,
+   "en": "I paid 40,000 yen for this tape recorder.",
+   "en_id": 29019
+  },
+  "テーブル|テーブル": {
+   "text": "テーブルは緑です。",
+   "id": 2774508,
+   "en": "The table is green.",
+   "en_id": 819041
+  },
+  "出かける|でかける": {
+   "text": "いつ出かけますか。",
+   "id": 228646,
+   "en": "When will you leave?",
+   "en_id": 66004
+  },
+  "手紙|てがみ": {
+   "text": "長い手紙でした。",
+   "id": 12373446,
+   "en": "It was a long letter.",
+   "en_id": 42224
+  },
+  "できる|できる": {
+   "text": "今はできません。",
+   "id": 2242275,
+   "en": "I can't do that now.",
+   "en_id": 1951516
+  },
+  "出口|でぐち": {
+   "text": "出口はどこですか？",
+   "id": 3549611,
+   "en": "Where's the exit?",
+   "en_id": 2270189
+  },
+  "テスト|テスト": {
+   "text": "どんなテストですか。",
+   "id": 199569,
+   "en": "What kind of test is that?",
+   "en_id": 36771
+  },
+  "では|では": {
+   "text": "では誰ですか。",
+   "id": 202135,
+   "en": "Then who?",
+   "en_id": 645434
+  },
+  "デパート|デパート": {
+   "text": "母はデパートへ買い物に行きました。",
+   "id": 83048,
+   "en": "Mother went shopping at the department store.",
+   "en_id": 320668
+  },
+  "でも|でも": {
+   "text": "何でも食べます。",
+   "id": 8534126,
+   "en": "I'll eat anything.",
+   "en_id": 3844661
+  },
+  "出る|でる": {
+   "text": "鼻水が出ます。",
+   "id": 85506,
+   "en": "I have a runny nose.",
+   "en_id": 318207
+  },
+  "テレビ|テレビ": {
+   "text": "弟はテレビを見ます。",
+   "id": 125445,
+   "en": "My brother watches television.",
+   "en_id": 278546
+  },
+  "天気|てんき": {
+   "text": "いい天気です。",
+   "id": 2173966,
+   "en": "It's a nice day.",
+   "en_id": 433659
+  },
+  "電気|でんき": {
+   "text": "電気がつきません。",
+   "id": 124858,
+   "en": "The light doesn't work.",
+   "en_id": 279135
+  },
+  "電車|でんしゃ": {
+   "text": "電車で行きます。",
+   "id": 13115757,
+   "en": "I'll come by train.",
+   "en_id": 3819107
+  },
+  "電話|でんわ": {
+   "text": "また電話します。",
+   "id": 195404,
+   "en": "I'll call him later.",
+   "en_id": 32578
+  },
+  "戸|と": {
+   "text": "戸を閉めてください。",
+   "id": 174534,
+   "en": "Close the door, please.",
+   "en_id": 38524
+  },
+  "ドア|ドア": {
+   "text": "ドアが開きます。",
+   "id": 8888550,
+   "en": "The door opens.",
+   "en_id": 9234970
+  },
+  "トイレ|トイレ": {
+   "text": "ここがトイレです。",
+   "id": 3553339,
+   "en": "This is the bathroom.",
+   "en_id": 2547621
+  },
+  "どう|どう": {
+   "text": "どうしますか。",
+   "id": 536759,
+   "en": "What will you do?",
+   "en_id": 533171
+  },
+  "どうして|どうして": {
+   "text": "どうしてですか？",
+   "id": 778975,
+   "en": "Why?",
+   "en_id": 36419
+  },
+  "どうぞ|どうぞ": {
+   "text": "どうぞ、お座りください。",
+   "id": 10972074,
+   "en": "Here, please have a seat.",
+   "en_id": 54270
+  },
+  "動物|どうぶつ": {
+   "text": "猫は動物です。",
+   "id": 11571587,
+   "en": "Cats are animals.",
+   "en_id": 11566692
+  },
+  "どうも|どうも": {
+   "text": "どうも、川口太郎です。",
+   "id": 201199,
+   "en": "Hi, I'm Taro Kawaguchi.",
+   "en_id": 38405
+  },
+  "十|(〜を) とお": {
+   "text": "三時十分です。",
+   "id": 1853758,
+   "en": "It's 3:10.",
+   "en_id": 1866352
+  },
+  "遠い|とおい": {
+   "text": "街まで遠いですか？",
+   "id": 8692025,
+   "en": "Is it far to town?",
+   "en_id": 3071668
+  },
+  "時々|ときどき": {
+   "text": "曇り時々雨でした。",
+   "id": 123254,
+   "en": "It was cloudy, with occasional rain.",
+   "en_id": 539840
+  },
+  "時計|とけい": {
+   "text": "時計が好きです。",
+   "id": 642471,
+   "en": "I like clocks.",
+   "en_id": 642458
+  },
+  "どこ|どこ": {
+   "text": "どこにいますか？",
+   "id": 5319,
+   "en": "Where are you?",
+   "en_id": 2168
+  },
+  "所|ところ": {
+   "text": "どんな所がお好きですか。",
+   "id": 199407,
+   "en": "What places do you enjoy?",
+   "en_id": 36610
+  },
+  "年|とし": {
+   "text": "私の年は３０歳です。",
+   "id": 3449679,
+   "en": "I am thirty years old.",
+   "en_id": 3388203
+  },
+  "図書館|としょかん": {
+   "text": "これは図書館です。",
+   "id": 13228453,
+   "en": "This is a library.",
+   "en_id": 10998033
+  },
+  "どちら|どちら": {
+   "text": "どちら様ですか。",
+   "id": 200700,
+   "en": "Who is this, please?",
+   "en_id": 37901
+  },
+  "どっち|どっち": {
+   "text": "どっちに行くんですか？",
+   "id": 11256192,
+   "en": "Which way are we going?",
+   "en_id": 7764647
+  },
+  "とても|とても": {
+   "text": "とても好きです。",
+   "id": 200598,
+   "en": "I like it very much.",
+   "en_id": 1647
+  },
+  "どなた|どなた": {
+   "text": "どなたですか。",
+   "id": 13236536,
+   "en": "Who are you?",
+   "en_id": 356200
+  },
+  "隣|となり": {
+   "text": "隣町に住んでいます。",
+   "id": 77744,
+   "en": "He lives in the next town.",
+   "en_id": 325974
+  },
+  "どの|どの": {
+   "text": "どの店がすきですか。",
+   "id": 1188730,
+   "en": "Which is your favorite store?",
+   "en_id": 1188733
+  },
+  "飛ぶ|とぶ": {
+   "text": "鳥は空を飛びます。",
+   "id": 125798,
+   "en": "Birds fly in the sky.",
+   "en_id": 278194
+  },
+  "止まる|とまる": {
+   "text": "トイレの水が止まりません。",
+   "id": 201731,
+   "en": "The toilet won't stop running.",
+   "en_id": 38943
+  },
+  "友達|ともだち": {
+   "text": "トムの友達です。",
+   "id": 11071196,
+   "en": "I'm Tom's friend.",
+   "en_id": 1969238
+  },
+  "土曜日|どようび": {
+   "text": "今日は土曜日です。",
+   "id": 171533,
+   "en": "It's Saturday today.",
+   "en_id": 242943
+  },
+  "鳥|とり": {
+   "text": "鳥は歌います。",
+   "id": 125799,
+   "en": "Birds sing.",
+   "en_id": 278174
+  },
+  "鶏肉|とりにく": {
+   "text": "鶏肉を３ポンド分ください。",
+   "id": 125767,
+   "en": "I'd like three pounds of chicken.",
+   "en_id": 278225
+  },
+  "取る|とる": {
+   "text": "歯型を取ります。",
+   "id": 150938,
+   "en": "I'll take an impression of your teeth.",
+   "en_id": 263618
+  },
+  "撮る|とる": {
+   "text": "何枚撮りですか。",
+   "id": 187300,
+   "en": "How many exposures would you like?",
+   "en_id": 24437
+  },
+  "どれ|どれ": {
+   "text": "どれ位かかりますか。",
+   "id": 199627,
+   "en": "How long does it take?",
+   "en_id": 36829
+  },
+  "どんな|どんな": {
+   "text": "どんな天気ですか。",
+   "id": 199382,
+   "en": "How's the weather?",
+   "en_id": 36584
+  },
+  "ない|ない": {
+   "text": "いらないです。",
+   "id": 1754450,
+   "en": "I don't need it.",
+   "en_id": 318253
+  },
+  "ナイフ|ナイフ": {
+   "text": "ナイフで切ります。",
+   "id": 6828177,
+   "en": "I'll cut it with a knife.",
+   "en_id": 9461592
+  },
+  "中|なか": {
+   "text": "まだ仕事中です。",
+   "id": 9634383,
+   "en": "I'm still at work.",
+   "en_id": 5859520
+  },
+  "長い|ながい": {
+   "text": "長い手紙でした。",
+   "id": 12373446,
+   "en": "It was a long letter.",
+   "en_id": 42224
+  },
+  "鳴く|なく": {
+   "text": "木に鳥が鳴いた。",
+   "id": 1780328,
+   "en": "The bird sang in the tree.",
+   "en_id": 1780327
+  },
+  "無くす|なくす": {
+   "text": "トムは傘を無くしました。",
+   "id": 2097590,
+   "en": "Tom lost his umbrella.",
+   "en_id": 1093242
+  },
+  "なぜ|なぜ": {
+   "text": "なぜ皆猫がすきですか。",
+   "id": 1068918,
+   "en": "Why does everybody love cats?",
+   "en_id": 1068930
+  },
+  "夏|なつ": {
+   "text": "夏は好きですか。",
+   "id": 187202,
+   "en": "Do you like summer?",
+   "en_id": 24339
+  },
+  "夏休み|なつやすみ": {
+   "text": "夏休みはどうですか。",
+   "id": 187171,
+   "en": "How's your summer vacation going?",
+   "en_id": 24308
+  },
+  "七つ|ななつ": {
+   "text": "七つ？",
+   "id": 13535398
+  },
+  "何|なん; なに": {
+   "text": "何にしますか？",
+   "id": 177416,
+   "en": "What are you going to have?",
+   "en_id": 16266
+  },
+  "名前|なまえ": {
+   "text": "名前は何ですか。",
+   "id": 80778,
+   "en": "What is your name?",
+   "en_id": 70623
+  },
+  "習う|ならう": {
+   "text": "私は音楽を習います。",
+   "id": 162293,
+   "en": "I'm learning music.",
+   "en_id": 252221
+  },
+  "並ぶ|ならぶ": {
+   "text": "ここ何で並んでるんですか？",
+   "id": 999139,
+   "en": "What are you lining up for?",
+   "en_id": 66970
+  },
+  "並べる|ならべる": {
+   "text": "大きさ順に本を並べた。",
+   "id": 185694,
+   "en": "We arranged the books according to size.",
+   "en_id": 22826
+  },
+  "なる|なる": {
+   "text": "遅くなります。",
+   "id": 2465471,
+   "en": "I'll be late.",
+   "en_id": 2247674
+  },
+  "二|に": {
+   "text": "午後二時です。",
+   "id": 174380,
+   "en": "It's two o'clock in the afternoon.",
+   "en_id": 240089
+  },
+  "にぎやか|にぎやか": {
+   "text": "ここはとてもにぎやかな所です。",
+   "id": 10901899,
+   "en": "This is a very lively place.",
+   "en_id": 10901900
+  },
+  "肉|にく": {
+   "text": "肉を食べますか。",
+   "id": 629035,
+   "en": "Do you eat meat?",
+   "en_id": 427988
+  },
+  "西|にし": {
+   "text": "私は西に対して東側にいます。",
+   "id": 704732,
+   "en": "I'm to the east of the west.",
+   "en_id": 1501508
+  },
+  "日曜日|にちようび": {
+   "text": "日曜日は暇です。",
+   "id": 1054565,
+   "en": "I'm free on Sunday.",
+   "en_id": 57545
+  },
+  "荷物|にもつ": {
+   "text": "荷物は何個ですか。",
+   "id": 186547,
+   "en": "How many bags do you have?",
+   "en_id": 23683
+  },
+  "ニュース|ニュース": {
+   "text": "ラジオでニュースを聞きます。",
+   "id": 10918358,
+   "en": "I listen to the news on the radio.",
+   "en_id": 10918359
+  },
+  "庭|にわ": {
+   "text": "庭から行きます。",
+   "id": 682930,
+   "en": "I'm coming from the garden.",
+   "en_id": 682687
+  },
+  "脱ぐ|ぬぐ": {
+   "text": "靴を脱いでください。",
+   "id": 4804653,
+   "en": "Please take off your shoes.",
+   "en_id": 18097
+  },
+  "温い|ぬるい": {
+   "text": "ここはちょっと温いですね？",
+   "id": 11320513,
+   "en": "It's a bit warm in here, isn't it?",
+   "en_id": 4747309
+  },
+  "ネクタイ|ネクタイ": {
+   "text": "ネクタイはしません。",
+   "id": 10177604,
+   "en": "I don't wear a tie.",
+   "en_id": 9814581
+  },
+  "猫|ねこ": {
+   "text": "猫が好きです。",
+   "id": 354378,
+   "en": "I like cats.",
+   "en_id": 354379
+  },
+  "寝る|ねる": {
+   "text": "夜は早く寝ます。",
+   "id": 79706,
+   "en": "I go to bed early at night.",
+   "en_id": 324011
+  },
+  "ノート|ノート": {
+   "text": "このノートは黄色です。",
+   "id": 10267551,
+   "en": "This notebook is yellow.",
+   "en_id": 10267550
+  },
+  "登る|のぼる": {
+   "text": "北岳に登るつもりです。",
+   "id": 82428,
+   "en": "I'm going to climb Mt. Kitadake.",
+   "en_id": 321288
+  },
+  "飲み物|のみもの": {
+   "text": "お飲み物は何ですか。",
+   "id": 227403,
+   "en": "What would you like to drink?",
+   "en_id": 24765
+  },
+  "飲む|のむ": {
+   "text": "飲みたいです。",
+   "id": 5069844,
+   "en": "I want to drink it.",
+   "en_id": 4573415
+  },
+  "乗る|のる": {
+   "text": "車に乗ります。",
+   "id": 6828227,
+   "en": "I take a car.",
+   "en_id": 7217904
+  },
+  "歯|は": {
+   "text": "歯が痛いです。",
+   "id": 150973,
+   "en": "I have a toothache.",
+   "en_id": 436653
+  },
+  "パーティー|パーティー": {
+   "text": "パーティーに来ますか。",
+   "id": 198474,
+   "en": "Are you coming to the party?",
+   "en_id": 35665
+  },
+  "はい|はい": {
+   "text": "はい痛いです。",
+   "id": 198310,
+   "en": "Yes, it hurts.",
+   "en_id": 35505
+  },
+  "灰皿|はいざら": {
+   "text": "灰皿を下さい。",
+   "id": 185012,
+   "en": "I need an ashtray.",
+   "en_id": 22144
+  },
+  "入る|はいる": {
+   "text": "お入りください。",
+   "id": 226784,
+   "en": "Come right in.",
+   "en_id": 64133
+  },
+  "葉書|はがき": {
+   "text": "この店に葉書がたくさんある。",
+   "id": 220432,
+   "en": "There are many postcards in this store.",
+   "en_id": 57755
+  },
+  "はく|はく": {
+   "text": "どの靴をはくつもりですか。",
+   "id": 200323,
+   "en": "Which shoes are you going to put on?",
+   "en_id": 37524
+  },
+  "箱|はこ": {
+   "text": "一箱いくらですか？",
+   "id": 2416577,
+   "en": "How much is it per box?",
+   "en_id": 961669
+  },
+  "橋|はし": {
+   "text": "橋まで一緒に行きましょう。",
+   "id": 180110,
+   "en": "I'll go with you as far as the bridge.",
+   "en_id": 18971
+  },
+  "箸|はし": {
+   "text": "私は左手で箸を持ちます。",
+   "id": 10903681,
+   "en": "I hold chopsticks in my left hand.",
+   "en_id": 10903684
+  },
+  "始まる|はじまる": {
+   "text": "映画が始まります。",
+   "id": 189340,
+   "en": "The movie starts.",
+   "en_id": 26488
+  },
+  "初めて|はじめて": {
+   "text": "初めて作りました。",
+   "id": 792512,
+   "en": "I made it for the first time.",
+   "en_id": 792513
+  },
+  "走る|はしる": {
+   "text": "私は走ります。",
+   "id": 155349,
+   "en": "I run.",
+   "en_id": 259190
+  },
+  "バス|バス": {
+   "text": "バスに乗ります。",
+   "id": 6828232,
+   "en": "I take a bus.",
+   "en_id": 7217908
+  },
+  "バター|バター": {
+   "text": "バターを取ってください。",
+   "id": 198004,
+   "en": "Please pass me the butter.",
+   "en_id": 35194
+  },
+  "働く|はたらく": {
+   "text": "今働いています。",
+   "id": 1830241,
+   "en": "I'm working right now.",
+   "en_id": 1831462
+  },
+  "八|はち": {
+   "text": "夜の八時です。",
+   "id": 79715,
+   "en": "It's eight o'clock at night.",
+   "en_id": 324002
+  },
+  "花|はな": {
+   "text": "花は青いです。",
+   "id": 10059828,
+   "en": "The flower is blue.",
+   "en_id": 5316867
+  },
+  "鼻|はな": {
+   "text": "妹は目が大きくて、鼻が高いです。",
+   "id": 10901938,
+   "en": "My younger sister has big eyes and a statuesque nose.",
+   "en_id": 11676382
+  },
+  "話|はなし": {
+   "text": "何の話ですか？",
+   "id": 2774232,
+   "en": "What are you talking about?",
+   "en_id": 2066
+  },
+  "話す|はなす": {
+   "text": "話しましょう。",
+   "id": 13156250,
+   "en": "Let's have a chat.",
+   "en_id": 3008807
+  },
+  "母|はは": {
+   "text": "こちらは母です。",
+   "id": 373214,
+   "en": "This is my mother.",
+   "en_id": 413771
+  },
+  "早い|はやい": {
+   "text": "夜は早く寝ます。",
+   "id": 79706,
+   "en": "I go to bed early at night.",
+   "en_id": 324011
+  },
+  "速い|はやい": {
+   "text": "速く。遅いです。",
+   "id": 5918687,
+   "en": "Hurry up, it's late.",
+   "en_id": 2258699
+  },
+  "春|はる": {
+   "text": "春は冬の次です。",
+   "id": 147599,
+   "en": "Spring comes after winter.",
+   "en_id": 266960
+  },
+  "貼る|はる": {
+   "text": "封筒に切手を貼らなきゃ。",
+   "id": 9306376,
+   "en": "I have to put a stamp on the envelope.",
+   "en_id": 319645
+  },
+  "晴れ|はれ": {
+   "text": "晴れています。",
+   "id": 143013,
+   "en": "It's a nice day.",
+   "en_id": 433659
+  },
+  "晴れる|はれる": {
+   "text": "晴れています。",
+   "id": 143013,
+   "en": "It's a nice day.",
+   "en_id": 433659
+  },
+  "半|はん": {
+   "text": "肉を半㌔ください。",
+   "id": 1490062,
+   "en": "Give me a half-kilo of meat.",
+   "en_id": 1113260
+  },
+  "晩|ばん": {
+   "text": "一晩中働いてました。",
+   "id": 10759961,
+   "en": "We worked all night.",
+   "en_id": 10758553
+  },
+  "パン|パン": {
+   "text": "私はパン屋です。",
+   "id": 159077,
+   "en": "I'm a baker.",
+   "en_id": 255449
+  },
+  "ハンカチ|ハンカチ": {
+   "text": "このハンカチはいくらですか。",
+   "id": 223306,
+   "en": "How much is this handkerchief?",
+   "en_id": 60638
+  },
+  "番号|ばんごう": {
+   "text": "部屋番号は５です。",
+   "id": 3576142,
+   "en": "My room number is 5.",
+   "en_id": 514759
+  },
+  "半分|はんぶん": {
+   "text": "パンを半分食べました。",
+   "id": 10899758,
+   "en": "I ate half the bread.",
+   "en_id": 12455091
+  },
+  "東|ひがし": {
+   "text": "風は東に吹いています。",
+   "id": 84037,
+   "en": "The wind is blowing east.",
+   "en_id": 319679
+  },
+  "引く|ひく": {
+   "text": "電話が引きたいです。",
+   "id": 931827,
+   "en": "I want to have a telephone installed.",
+   "en_id": 279332
+  },
+  "弾く|ひく": {
+   "text": "ギターを弾くのが好きです。",
+   "id": 12483330,
+   "en": "I like playing the guitar.",
+   "en_id": 12483786
+  },
+  "低い|ひくい": {
+   "text": "この山は低いです。",
+   "id": 10901733,
+   "en": "This is a low mountain.",
+   "en_id": 13079658
+  },
+  "飛行機|ひこうき": {
+   "text": "飛行機に乗ります。",
+   "id": 6828226,
+   "en": "I'll ride a plane.",
+   "en_id": 9461593
+  },
+  "左|ひだり": {
+   "text": "左の足が痛いです。",
+   "id": 10263746,
+   "en": "My left foot hurts.",
+   "en_id": 10252170
+  },
+  "人|ひと": {
+   "text": "優しい人です。",
+   "id": 79426,
+   "en": "He is kind.",
+   "en_id": 324290
+  },
+  "一つ|ひとつ": {
+   "text": "貴方達は、一つです。",
+   "id": 182983,
+   "en": "You are the only one.",
+   "en_id": 20104
+  },
+  "一月|ひとつき": {
+   "text": "一月は年の一番目の月です。",
+   "id": 190663,
+   "en": "January is the first month of the year.",
+   "en_id": 27821
+  },
+  "暇|ひま": {
+   "text": "私は今暇です。",
+   "id": 157040,
+   "en": "I'm free now.",
+   "en_id": 257494
+  },
+  "百|ひゃく": {
+   "text": "百セントは一ドルになります。",
+   "id": 519523,
+   "en": "One hundred cents makes one dollar.",
+   "en_id": 73493
+  },
+  "病院|びょういん": {
+   "text": "ここは病院です。",
+   "id": 2604697,
+   "en": "This is a hospital.",
+   "en_id": 61614
+  },
+  "病気|びょうき": {
+   "text": "私は病気です。",
+   "id": 6549720,
+   "en": "I'm sick.",
+   "en_id": 780304
+  },
+  "昼|ひる": {
+   "text": "昼まで寝てました。",
+   "id": 10156125,
+   "en": "I slept until noon.",
+   "en_id": 5860685
+  },
+  "広い|ひろい": {
+   "text": "空は広いです。",
+   "id": 10901728,
+   "en": "The sky is big.",
+   "en_id": 1487079
+  },
+  "フィルム|フィルム": {
+   "text": "カメラにフィルムを入れるのを忘れた。",
+   "id": 226226,
+   "en": "I failed to put film in my camera.",
+   "en_id": 63566
+  },
+  "封筒|ふうとう": {
+   "text": "封筒をください。",
+   "id": 84069,
+   "en": "I need an envelope.",
+   "en_id": 319648
+  },
+  "プール|プール": {
+   "text": "プールはありません。",
+   "id": 5886964,
+   "en": "We don't have a swimming pool.",
+   "en_id": 2542150
+  },
+  "フォーク|フォーク": {
+   "text": "フォークがありません。",
+   "id": 197208,
+   "en": "There is a fork missing.",
+   "en_id": 34390
+  },
+  "吹く|ふく": {
+   "text": "風がまだ強く吹きます。",
+   "id": 74996,
+   "en": "The wind still blows hard.",
+   "en_id": 328723
+  },
+  "服|ふく": {
+   "text": "川で服を洗いました。",
+   "id": 12010587,
+   "en": "We washed our clothes in the river.",
+   "en_id": 6683399
+  },
+  "二つ|ふたつ": {
+   "text": "姉は二つ上です。",
+   "id": 11047983,
+   "en": "My older sister has two years over me.",
+   "en_id": 10528775
+  },
+  "豚肉|ぶたにく": {
+   "text": "フォークで豚肉を食べます。",
+   "id": 6828186,
+   "en": "I eat pork with a fork.",
+   "en_id": 7835014
+  },
+  "太い|ふとい": {
+   "text": "このペンは太いです。",
+   "id": 10901745,
+   "en": "This pen is thick.",
+   "en_id": 12077627
+  },
+  "冬|ふゆ": {
+   "text": "春は冬の次です。",
+   "id": 147599,
+   "en": "Spring comes after winter.",
+   "en_id": 266960
+  },
+  "降る|ふる": {
+   "text": "雪が降っています。",
+   "id": 4975839,
+   "en": "It's snowing.",
+   "en_id": 448963
+  },
+  "古い|ふるい": {
+   "text": "これは古い本です。",
+   "id": 4562504,
+   "en": "This is an old book.",
+   "en_id": 55733
+  },
+  "文章|ぶんしょう": {
+   "text": "文章を書いています。",
+   "id": 13184941,
+   "en": "I am writing a sentence.",
+   "en_id": 3634680
+  },
+  "ページ|ページ": {
+   "text": "200ページあります。",
+   "id": 11017793,
+   "en": "There are two hundred pages.",
+   "en_id": 3090990
+  },
+  "下手|へた": {
+   "text": "英語は下手でした。",
+   "id": 12047429,
+   "en": "I was poor at English.",
+   "en_id": 256185
+  },
+  "ベッド|ベッド": {
+   "text": "静かにベッドに横になってください。",
+   "id": 142508,
+   "en": "Please lie still on the bed.",
+   "en_id": 272062
+  },
+  "ペット|ペット": {
+   "text": "ペットを飼ってますか？",
+   "id": 11052133,
+   "en": "Do you own a pet?",
+   "en_id": 2819349
+  },
+  "部屋|へや": {
+   "text": "私の部屋です。",
+   "id": 13507688,
+   "en": "It's my room.",
+   "en_id": 12200341
+  },
+  "辺|へん": {
+   "text": "この辺だと思います。",
+   "id": 219889,
+   "en": "I think it's around here.",
+   "en_id": 57209
+  },
+  "ペン|ペン": {
+   "text": "これはペンです。",
+   "id": 11600418,
+   "en": "This is a pen.",
+   "en_id": 55842
+  },
+  "勉強|べんきょう (する)": {
+   "text": "勉強が嫌いです。",
+   "id": 537022,
+   "en": "I hate studying.",
+   "en_id": 537021
+  },
+  "便利|べんり": {
+   "text": "大きなかばんは便利です。",
+   "id": 10901804,
+   "en": "A big bag is convenient.",
+   "en_id": 13721479
+  },
+  "帽子|ぼうし": {
+   "text": "帽子をとってください。",
+   "id": 82598,
+   "en": "Please take off your hat.",
+   "en_id": 38456
+  },
+  "ボールペン|ボールペン": {
+   "text": "ボールペンで書いてください。",
+   "id": 196459,
+   "en": "Write with a ballpoint pen.",
+   "en_id": 33637
+  },
+  "外|ほか": {
+   "text": "外は暑いです。",
+   "id": 10191415,
+   "en": "It's hot outside.",
+   "en_id": 9741408
+  },
+  "ポケット|ポケット": {
+   "text": "ポケットに何を持っていますか。",
+   "id": 232398,
+   "en": "What do you have in your pocket?",
+   "en_id": 69768
+  },
+  "欲しい|ほしい": {
+   "text": "水が欲しいです。",
+   "id": 10701484,
+   "en": "I would like some water.",
+   "en_id": 10701257
+  },
+  "ポスト|ポスト": {
+   "text": "ポストはどこにありますか。",
+   "id": 196278,
+   "en": "Where is the mailbox?",
+   "en_id": 33455
+  },
+  "細い|ほそい": {
+   "text": "毎朝走っているので、少し細くなりました。",
+   "id": 10901515
+  },
+  "ボタン|ボタン": {
+   "text": "ボタンを押します。",
+   "id": 10733638,
+   "en": "Press the button.",
+   "en_id": 4496213
+  },
+  "ホテル|ホテル": {
+   "text": "ホテルはどこですか。",
+   "id": 5348327,
+   "en": "Where is the hotel?",
+   "en_id": 2499505
+  },
+  "本|ほん": {
+   "text": "それは本です。",
+   "id": 204855,
+   "en": "It is a book.",
+   "en_id": 42097
+  },
+  "本棚|ほんだな": {
+   "text": "辞書はあそこの本棚にあります。",
+   "id": 10987705,
+   "en": "There's a dictionary on that bookshelf.",
+   "en_id": 12419675
+  },
+  "本当|ほんとう": {
+   "text": "これは本当です。",
+   "id": 2349350,
+   "en": "This is true.",
+   "en_id": 433544
+  },
+  "毎朝|まいあさ": {
+   "text": "私は毎朝散歩します。",
+   "id": 152739,
+   "en": "I take a walk every morning.",
+   "en_id": 261810
+  },
+  "毎月|まいげつ; まいつき": {
+   "text": "私は毎月髪を切ります。",
+   "id": 152762,
+   "en": "I get a haircut every month.",
+   "en_id": 261787
+  },
+  "毎週|まいしゅう": {
+   "text": "毎週日曜日の朝にします。",
+   "id": 81349,
+   "en": "I do it every Sunday morning.",
+   "en_id": 322366
+  },
+  "毎日|まいにち": {
+   "text": "毎日、走ります。",
+   "id": 5289421,
+   "en": "I run every day.",
+   "en_id": 261849
+  },
+  "毎年|まいねん; まいとし": {
+   "text": "毎年行きます。",
+   "id": 81243,
+   "en": "I go every year.",
+   "en_id": 322472
+  },
+  "毎晩|まいばん": {
+   "text": "毎晩ここにいます。",
+   "id": 3555511,
+   "en": "I'm here every night.",
+   "en_id": 1890999
+  },
+  "前|まえ": {
+   "text": "９時５分前です。",
+   "id": 10189295,
+   "en": "It's five minutes to nine.",
+   "en_id": 10189289
+  },
+  "曲る|まがる": {
+   "text": "モーツァルトの曲って好き？",
+   "id": 9778279,
+   "en": "Do you like Mozart's music?",
+   "en_id": 16379
+  },
+  "まずい|まずい": {
+   "text": "あの店は安いですが、まずいです。",
+   "id": 10899495,
+   "en": "That restaurant is cheap, but the food isn't very good.",
+   "en_id": 10901917
+  },
+  "また|また": {
+   "text": "また電話します。",
+   "id": 195404,
+   "en": "I'll call him later.",
+   "en_id": 32578
+  },
+  "まだ|まだ": {
+   "text": "まだ痛いです。",
+   "id": 12462055,
+   "en": "I'm still in pain.",
+   "en_id": 10830068
+  },
+  "町|まち": {
+   "text": "隣町に住んでいます。",
+   "id": 77744,
+   "en": "He lives in the next town.",
+   "en_id": 325974
+  },
+  "待つ|まつ": {
+   "text": "待ってました！",
+   "id": 3357774,
+   "en": "I've been waiting for this!",
+   "en_id": 7911338
+  },
+  "まっすぐ|まっすぐ": {
+   "text": "絵はまっすぐですか。",
+   "id": 184942,
+   "en": "Is the picture straight?",
+   "en_id": 22073
+  },
+  "マッチ|マッチ": {
+   "text": "マッチありますか。",
+   "id": 195351,
+   "en": "Do you have a match?",
+   "en_id": 32525
+  },
+  "窓|まど": {
+   "text": "窓を開けましょう。",
+   "id": 140346,
+   "en": "Let's open the window.",
+   "en_id": 274227
+  },
+  "万|まん": {
+   "text": "１万円以上します。",
+   "id": 235645,
+   "en": "It will cost more than ten thousand yen.",
+   "en_id": 73025
+  },
+  "万年筆|まんねんひつ": {
+   "text": "万年筆を持っていますか。",
+   "id": 81091,
+   "en": "Do you have a fountain pen with you?",
+   "en_id": 322624
+  },
+  "磨く|みがく": {
+   "text": "毎日歯は磨いてます。",
+   "id": 8850476,
+   "en": "I brush my teeth every day.",
+   "en_id": 2038272
+  },
+  "右|みぎ": {
+   "text": "右耳からうみが出ます。",
+   "id": 189909,
+   "en": "Pus is coming out of my right ear.",
+   "en_id": 27065
+  },
+  "短い|みじかい": {
+   "text": "これは短すぎます。",
+   "id": 218199,
+   "en": "This is too short.",
+   "en_id": 55511
+  },
+  "水|みず": {
+   "text": "水をください。",
+   "id": 143718,
+   "en": "Please give me some water.",
+   "en_id": 250149
+  },
+  "店|みせ": {
+   "text": "どの店がすきですか。",
+   "id": 1188730,
+   "en": "Which is your favorite store?",
+   "en_id": 1188733
+  },
+  "見せる|みせる": {
+   "text": "舌を見せてください。",
+   "id": 141924,
+   "en": "Let me see your tongue.",
+   "en_id": 272646
+  },
+  "道|みち": {
+   "text": "道を教えます。",
+   "id": 123566,
+   "en": "I'll show you the way.",
+   "en_id": 280431
+  },
+  "三つ|みっつ": {
+   "text": "これを三つください。",
+   "id": 217647,
+   "en": "I'd like three of these.",
+   "en_id": 54957
+  },
+  "緑|みどり": {
+   "text": "その山は緑です。",
+   "id": 963704,
+   "en": "The mountain is green.",
+   "en_id": 963699
+  },
+  "皆さん|みなさん": {
+   "text": "皆さんお乗りください。",
+   "id": 184989,
+   "en": "All aboard!",
+   "en_id": 22121
+  },
+  "南|みなみ": {
+   "text": "南駅はどこですか？",
+   "id": 2458802,
+   "en": "Where is the South Station?",
+   "en_id": 2592737
+  },
+  "耳|みみ": {
+   "text": "耳は出しますか。",
+   "id": 150158,
+   "en": "Would you like your ears to show?",
+   "en_id": 264399
+  },
+  "見る|みる": {
+   "text": "見てるだけです。",
+   "id": 2413229,
+   "en": "I'm just looking.",
+   "en_id": 499998
+  },
+  "みんな|みんな": {
+   "text": "みんなで行きましょう。",
+   "id": 11016896,
+   "en": "Let's all go together.",
+   "en_id": 2953167
+  },
+  "向こう|むこう": {
+   "text": "病院は駅の向こうです。",
+   "id": 10901769,
+   "en": "The hospital is on the other side of the station.",
+   "en_id": 10901770
+  },
+  "難しい|むずかしい": {
+   "text": "これは難しいです。",
+   "id": 869111,
+   "en": "This is difficult.",
+   "en_id": 869091
+  },
+  "村|むら": {
+   "text": "この村には５０家族います。",
+   "id": 220684,
+   "en": "There are fifty families in this village.",
+   "en_id": 58006
+  },
+  "目|め": {
+   "text": "目が痛いです。",
+   "id": 79989,
+   "en": "My eyes are sore.",
+   "en_id": 323728
+  },
+  "メートル|メートル": {
+   "text": "それは長さ３０メートルです。",
+   "id": 204980,
+   "en": "It is thirty meters in length.",
+   "en_id": 42222
+  },
+  "眼鏡|めがね": {
+   "text": "眼鏡はかけていますか？",
+   "id": 11529832,
+   "en": "Do you wear glasses?",
+   "en_id": 1920431
+  },
+  "もう|もう": {
+   "text": "もう９時です。",
+   "id": 194508,
+   "en": "It's already nine o'clock.",
+   "en_id": 31681
+  },
+  "木曜日|もくようび": {
+   "text": "今日は木曜日です。",
+   "id": 2670479,
+   "en": "Today is Thursday.",
+   "en_id": 1151779
+  },
+  "もしもし|もしもし": {
+   "text": "もしもし、来ていますか。",
+   "id": 193803,
+   "en": "Are you there?",
+   "en_id": 30970
+  },
+  "持つ|もつ": {
+   "text": "持っています。",
+   "id": 5955826,
+   "en": "I have it.",
+   "en_id": 6885128
+  },
+  "もっと|もっと": {
+   "text": "もっとありますか？",
+   "id": 3496706,
+   "en": "Is there more?",
+   "en_id": 2248502
+  },
+  "物|もの": {
+   "text": "甘い物好きですか。",
+   "id": 236743,
+   "en": "Do you care for sweets?",
+   "en_id": 21005
+  },
+  "門|もん": {
+   "text": "家の門の前に猫がいます。",
+   "id": 11003497,
+   "en": "There's a cat in front of the gate.",
+   "en_id": 11003502
+  },
+  "問題|もんだい": {
+   "text": "問題なしです。",
+   "id": 4919254,
+   "en": "I'm OK with that.",
+   "en_id": 2549308
+  },
+  "八百屋|やおや": {
+   "text": "私は時々この八百屋で買い物をします。",
+   "id": 10903729,
+   "en": "I sometimes shop at this produce store.",
+   "en_id": 11356158
+  },
+  "野菜|やさい": {
+   "text": "好きな野菜は何ですか？",
+   "id": 2759288,
+   "en": "What is your favorite vegetable?",
+   "en_id": 2758624
+  },
+  "易しい|やさしい": {
+   "text": "易しい英語で言ってください。",
+   "id": 191031,
+   "en": "Could you say that in plain English?",
+   "en_id": 28191
+  },
+  "安い|やすい": {
+   "text": "安いようでした。",
+   "id": 348125,
+   "en": "It seemed to be cheap.",
+   "en_id": 28501
+  },
+  "休み|やすみ": {
+   "text": "明日は休みます。",
+   "id": 80439,
+   "en": "I'll be absent tomorrow.",
+   "en_id": 323279
+  },
+  "休む|やすむ": {
+   "text": "明日は休みます。",
+   "id": 80439,
+   "en": "I'll be absent tomorrow.",
+   "en_id": 323279
+  },
+  "八つ|やっつ": {
+   "text": "八つの時にエクアドルに行ったよ。",
+   "id": 10798102,
+   "en": "I went to Ecuador when I was eight years old.",
+   "en_id": 869563
+  },
+  "山|やま": {
+   "text": "その山は緑です。",
+   "id": 963704,
+   "en": "The mountain is green.",
+   "en_id": 963699
+  },
+  "やる|やる": {
+   "text": "私がやります。",
+   "id": 433478,
+   "en": "I'll do it.",
+   "en_id": 433474
+  },
+  "夕方|ゆうがた": {
+   "text": "夕方の五時です。",
+   "id": 79043,
+   "en": "It's five in the evening.",
+   "en_id": 324673
+  },
+  "夕飯|ゆうはん": {
+   "text": "夕飯にしましょう。",
+   "id": 10531072,
+   "en": "Let's have dinner.",
+   "en_id": 324604
+  },
+  "昨夜|ゆうべ": {
+   "text": "昨夜私は勉強しました。",
+   "id": 169609,
+   "en": "I studied last night.",
+   "en_id": 244877
+  },
+  "有名|ゆうめい": {
+   "text": "あの家は有名です。",
+   "id": 231166,
+   "en": "That house is famous.",
+   "en_id": 68534
+  },
+  "雪|ゆき": {
+   "text": "今日は雪です。",
+   "id": 171563,
+   "en": "It's snowy today.",
+   "en_id": 242911
+  },
+  "洋服|ようふく": {
+   "text": "デパートで新しい洋服を買いました。",
+   "id": 10899740,
+   "en": "I bought new clothes at the department store.",
+   "en_id": 12589060
+  },
+  "よく|よく": {
+   "text": "よく旅行をしますか。",
+   "id": 192745,
+   "en": "Do you travel a lot?",
+   "en_id": 29911
+  },
+  "横|よこ": {
+   "text": "ちょっと横になります。",
+   "id": 11017671,
+   "en": "I'm just going to lie down for a minute.",
+   "en_id": 2368580
+  },
+  "四つ|よっつ": {
+   "text": "午前中に四つ授業があります。",
+   "id": 6936923,
+   "en": "We have four classes in the morning.",
+   "en_id": 240099
+  },
+  "呼ぶ|よぶ": {
+   "text": "太郎と呼んでください。",
+   "id": 138062,
+   "en": "Please call me Taro.",
+   "en_id": 275173
+  },
+  "読む|よむ": {
+   "text": "私は読みます。",
+   "id": 2000082,
+   "en": "I read.",
+   "en_id": 1349060
+  },
+  "夜|よる": {
+   "text": "夜の八時です。",
+   "id": 79715,
+   "en": "It's eight o'clock at night.",
+   "en_id": 324002
+  },
+  "弱い|よわい": {
+   "text": "朝に弱いんです。",
+   "id": 126241,
+   "en": "I am not a morning person.",
+   "en_id": 277752
+  },
+  "来月|らいげつ": {
+   "text": "来月子供を生みます。",
+   "id": 78674,
+   "en": "She will give birth to a child next month.",
+   "en_id": 507506
+  },
+  "来週|らいしゅう": {
+   "text": "来週帰ります。",
+   "id": 1879941,
+   "en": "I'm coming back next week.",
+   "en_id": 1934661
+  },
+  "来年|らいねん": {
+   "text": "来年外国へ行きます。",
+   "id": 152388,
+   "en": "I will go abroad next year.",
+   "en_id": 262162
+  },
+  "ラジオ|ラジオ": {
+   "text": "ラジオで聞きました。",
+   "id": 158618,
+   "en": "I heard it on the radio.",
+   "en_id": 255910
+  },
+  "りっぱ|りっぱ": {
+   "text": "りっぱな大人になりたいです。",
+   "id": 10901881,
+   "en": "I want to become a handsome adult.",
+   "en_id": 11784152
+  },
+  "留学生|りゅうがくせい": {
+   "text": "留学生の方ですか？",
+   "id": 2412266,
+   "en": "Are you an exchange student?",
+   "en_id": 2412268
+  },
+  "両親|りょうしん": {
+   "text": "ご両親は元気ですか。",
+   "id": 1174885,
+   "en": "How are your parents?",
+   "en_id": 984500
+  },
+  "料理|りょうり": {
+   "text": "母は料理が上手です。",
+   "id": 82837,
+   "en": "My mother cooks well.",
+   "en_id": 320879
+  },
+  "旅行|りょこう": {
+   "text": "旅行が好きです。",
+   "id": 961432,
+   "en": "I love trips.",
+   "en_id": 2311
+  },
+  "零|れい": {
+   "text": "これは「零点」を意味する。",
+   "id": 218687,
+   "en": "This means nil.",
+   "en_id": 56001
+  },
+  "冷蔵庫|れいぞうこ": {
+   "text": "冷蔵庫にバターはありますか。",
+   "id": 77648,
+   "en": "Is there any butter in the refrigerator?",
+   "en_id": 326070
+  },
+  "レコード|レコード": {
+   "text": "これは、私が昨日買ったレコードです。",
+   "id": 218697,
+   "en": "This is the record which I bought yesterday.",
+   "en_id": 56012
+  },
+  "レストラン|レストラン": {
+   "text": "レストランはどこですか？",
+   "id": 5070677,
+   "en": "Where is the restaurant?",
+   "en_id": 2312415
+  },
+  "練習|れんしゅう (する)": {
+   "text": "毎日３時間練習してます。",
+   "id": 10303703,
+   "en": "I practice three hours every day.",
+   "en_id": 9523054
+  },
+  "廊下|ろうか": {
+   "text": "トイレは廊下の左側にあります。",
+   "id": 10984811,
+   "en": "The bathroom is on the left side of the hallway.",
+   "en_id": 11570661
+  },
+  "六|ろく": {
+   "text": "六時半からです。",
+   "id": 11031385,
+   "en": "It starts at 6.30.",
+   "en_id": 10657379
+  },
+  "ワイシャツ|ワイシャツ": {
+   "text": "ワイシャツにボタンをつけて。",
+   "id": 192073,
+   "en": "Would you sew a button on my shirt?",
+   "en_id": 29235
+  },
+  "若い|わかい": {
+   "text": "私が一番若いです。",
+   "id": 10625858,
+   "en": "I'm the youngest.",
+   "en_id": 6537505
+  },
+  "分かる|わかる": {
+   "text": "分かりますか。",
+   "id": 83717,
+   "en": "Do you follow?",
+   "en_id": 319999
+  },
+  "忘れる|わすれる": {
+   "text": "忘れましょう！",
+   "id": 10644041,
+   "en": "Let's forget it!",
+   "en_id": 7283060
+  },
+  "私|わたし": {
+   "text": "私も先生です。",
+   "id": 152190,
+   "en": "I am a teacher, too.",
+   "en_id": 262362
+  },
+  "私|わたくし": {
+   "text": "私も先生です。",
+   "id": 152190,
+   "en": "I am a teacher, too.",
+   "en_id": 262362
+  },
+  "渡す|わたす": {
+   "text": "鍵を渡しました。",
+   "id": 12143021,
+   "en": "I gave him the key.",
+   "en_id": 10808613
+  },
+  "渡る|わたる": {
+   "text": "ここを渡りましょう。",
+   "id": 224241,
+   "en": "Let's cross here.",
+   "en_id": 61576
+  },
+  "悪い|わるい": {
+   "text": "神は悪いです。",
+   "id": 1456807,
+   "en": "God is bad.",
+   "en_id": 1363868
+  },
+  "踏む|ふむ": {
+   "text": "足を踏むつもりはなかったのです。",
+   "id": 139851,
+   "en": "I didn't mean to step on your foot.",
+   "en_id": 274489
+  },
+  "区|く": {
+   "text": "トムは江南区に住んでいます。",
+   "id": 2393520,
+   "en": "Tom lives in Gangnam.",
+   "en_id": 1920276
+  },
+  "盗む|ぬすむ": {
+   "text": "車を盗まれました。",
+   "id": 148939,
+   "en": "I had my car stolen.",
+   "en_id": 258405
+  },
+  "大抵|たいてい": {
+   "text": "夫は大抵８時には仕事に出かけます。",
+   "id": 10050538,
+   "en": "My husband usually leaves for work at 8 o'clock.",
+   "en_id": 251601
+  },
+  "とうとう|とうとう": {
+   "text": "彼はとうとうきませんでした。",
+   "id": 111720,
+   "en": "He didn't come after all.",
+   "en_id": 291963
+  },
+  "ガソリン|ガソリン": {
+   "text": "ガソリンが無くなりつつあります。",
+   "id": 237045,
+   "en": "The gas is running out.",
+   "en_id": 63722
+  },
+  "鳴る|なる": {
+   "text": "電話が鳴っています。",
+   "id": 124729,
+   "en": "I hear the phone.",
+   "en_id": 279265
+  },
+  "しっかり|しっかり": {
+   "text": "しっかりしてください。",
+   "id": 10899501,
+   "en": "Please get control of yourself.",
+   "en_id": 13693664
+  },
+  "生きる|いきる": {
+   "text": "生きるのは危険です。",
+   "id": 4438238,
+   "en": "Living is dangerous.",
+   "en_id": 4515065
+  },
+  "苦い|にがい": {
+   "text": "すごく苦いです。",
+   "id": 11157356,
+   "en": "It's so bitter.",
+   "en_id": 2973508
+  },
+  "沸く|わく": {
+   "text": "お湯が沸き始めた。",
+   "id": 2508369,
+   "en": "The water began to boil.",
+   "en_id": 2268642
+  },
+  "意見|いけん": {
+   "text": "同じ意見です。",
+   "id": 774830,
+   "en": "I agree.",
+   "en_id": 436281
+  },
+  "やはり|やはり": {
+   "text": "気分が悪いけどやはり出かけるつもりです。",
+   "id": 183177,
+   "en": "I'm feeling ill, but I intend to go out anyhow.",
+   "en_id": 20299
+  },
+  "漫画|まんが": {
+   "text": "私は漫画家です。",
+   "id": 3068313,
+   "en": "I'm a cartoonist.",
+   "en_id": 2247882
+  },
+  "ステレオ|ステレオ": {
+   "text": "自分のステレオを持っています。",
+   "id": 149923,
+   "en": "I have my own stereo set.",
+   "en_id": 264635
+  },
+  "医学|いがく": {
+   "text": "彼女は医学生でした。",
+   "id": 91189,
+   "en": "She was a medical student.",
+   "en_id": 312525
+  },
+  "テキスト|テキスト": {
+   "text": "テキストを開いてください。",
+   "id": 13146442,
+   "en": "Open your textbooks.",
+   "en_id": 13146432
+  },
+  "月|つき": {
+   "text": "もう8月です。",
+   "id": 11900738,
+   "en": "It's now August.",
+   "en_id": 10191149
+  },
+  "折る|おる": {
+   "text": "枝を折らないでください。",
+   "id": 168184,
+   "en": "Don't break the branches.",
+   "en_id": 246310
+  },
+  "会|かい": {
+   "text": "会に出席しますか。",
+   "id": 185447,
+   "en": "Are you going to attend the meeting?",
+   "en_id": 22524
+  },
+  "うかがう|うかがう": {
+   "text": "必ずうかがいましょう。",
+   "id": 85486,
+   "en": "I will come by all means.",
+   "en_id": 318227
+  },
+  "聞こえる|きこえる": {
+   "text": "聞こえますか。",
+   "id": 83624,
+   "en": "Can you hear me?",
+   "en_id": 250795
+  },
+  "僕|ぼく": {
+   "text": "僕がやります。",
+   "id": 82393,
+   "en": "I will.",
+   "en_id": 321322
+  },
+  "必ず|かならず": {
+   "text": "必ずやります。",
+   "id": 85476,
+   "en": "I'll do it by all means.",
+   "en_id": 318237
+  },
+  "壊す|こわす": {
+   "text": "窓が壊されました。",
+   "id": 9700569,
+   "en": "A window was broken.",
+   "en_id": 4530144
+  },
+  "怒る|おこる": {
+   "text": "私の母は怒っています。",
+   "id": 603317,
+   "en": "My mother is angry.",
+   "en_id": 602541
+  },
+  "床屋|とこや": {
+   "text": "月に一度、床屋に行きます。",
+   "id": 11178869,
+   "en": "Once a month, I go to the barber.",
+   "en_id": 5172580
+  },
+  "オートバイ|オートバイ": {
+   "text": "オートバイを持っていますか。",
+   "id": 2739153,
+   "en": "Do you have a bike?",
+   "en_id": 2739148
+  },
+  "運動|うんどうする": {
+   "text": "運動してもいいですか？",
+   "id": 189413,
+   "en": "Can I do exercises?",
+   "en_id": 26563
+  },
+  "止む|やむ": {
+   "text": "雨が止んだら行きます。",
+   "id": 12945414,
+   "en": "I will go if the rain stops.",
+   "en_id": 12945411
+  },
+  "もし|もし": {
+   "text": "もし時間があれば来ます。",
+   "id": 193606,
+   "en": "I will come, time permitting.",
+   "en_id": 30773
+  },
+  "表|おもて": {
+   "text": "予定表を見てみましょう。",
+   "id": 79003,
+   "en": "I'll check my schedule.",
+   "en_id": 324713
+  },
+  "大学生|だいがくせい": {
+   "text": "大学生ですか。",
+   "id": 137607,
+   "en": "Are you a college student?",
+   "en_id": 275628
+  },
+  "予習|よしゅう": {
+   "text": "彼は予習した。",
+   "id": 99201,
+   "en": "He prepared his lessons.",
+   "en_id": 304498
+  },
+  "心配|しんぱいする": {
+   "text": "私も心配です。",
+   "id": 9524562,
+   "en": "I'm worried, too.",
+   "en_id": 5579394
+  },
+  "別|べつ": {
+   "text": "別のをください。",
+   "id": 11156616,
+   "en": "Give me a different one.",
+   "en_id": 8152524
+  },
+  "お宅|おたく": {
+   "text": "明日お宅に伺います。",
+   "id": 80618,
+   "en": "I'll pay you a visit at your house tomorrow.",
+   "en_id": 323099
+  },
+  "柔らかい|やわらかい": {
+   "text": "私は柔らかいベッドで眠るのが好きです。",
+   "id": 156011,
+   "en": "I like to sleep on a soft bed.",
+   "en_id": 258525
+  },
+  "拾う|ひろう": {
+   "text": "海岸で拾ったって言ってます。",
+   "id": 11015544,
+   "en": "He says he found it on the beach.",
+   "en_id": 7534740
+  },
+  "気|き": {
+   "text": "気をつけます。",
+   "id": 11041804,
+   "en": "I'll be careful.",
+   "en_id": 1839523
+  },
+  "比べる|くらべる": {
+   "text": "僕と兄を比べないでください。",
+   "id": 82309,
+   "en": "Please don't compare me with my brother.",
+   "en_id": 321406
+  },
+  "ほとんど|ほとんど": {
+   "text": "ほとんど何も知りません。",
+   "id": 196122,
+   "en": "I know almost nothing about it.",
+   "en_id": 33298
+  },
+  "つもり|つもり": {
+   "text": "歌うつもりですか。",
+   "id": 232173,
+   "en": "Are you going to sing?",
+   "en_id": 69542
+  },
+  "郊外|こうがい": {
+   "text": "両親は郊外に住んでます。",
+   "id": 10735547,
+   "en": "My parents live outside the city.",
+   "en_id": 5427680
+  },
+  "だめ|だめ": {
+   "text": "今日はだめです。",
+   "id": 7704604,
+   "en": "It can't be today.",
+   "en_id": 5505854
+  },
+  "売り場|うりば": {
+   "text": "切符売り場はどこですか。",
+   "id": 142076,
+   "en": "Where is the ticket window?",
+   "en_id": 63322
+  },
+  "正月|しょうがつ": {
+   "text": "正月はすぐそこまで来ている。",
+   "id": 142955,
+   "en": "New Year's Day is close at hand.",
+   "en_id": 271613
+  },
+  "規則|きそく": {
+   "text": "私は規則的な生活をしています。",
+   "id": 157724,
+   "en": "I lead a regular life.",
+   "en_id": 256807
+  },
+  "うん|うん": {
+   "text": "うん。行きましょう。",
+   "id": 10159930,
+   "en": "Yes, we can go.",
+   "en_id": 437862
+  },
+  "発音|はつおん": {
+   "text": "あなたの発音はほとんど正しいです。",
+   "id": 233056,
+   "en": "Your pronunciation is more or less correct.",
+   "en_id": 70426
+  },
+  "焼く|やく": {
+   "text": "パンを焼きますか？",
+   "id": 8026857,
+   "en": "Do you bake bread?",
+   "en_id": 8026563
+  },
+  "屋上|おくじょう": {
+   "text": "青空を見たくなったら、屋上に行きます。",
+   "id": 142578,
+   "en": "I go up to the rooftop when I want to see the blue sky.",
+   "en_id": 271992
+  },
+  "失礼|しつれい": {
+   "text": "失礼しました。",
+   "id": 149577,
+   "en": "Excuse my clumsiness.",
+   "en_id": 264979
+  },
+  "ごみ|ごみ": {
+   "text": "この台所で生ごみはどこに捨てますか。",
+   "id": 220673,
+   "en": "Where do you put the garbage in this kitchen?",
+   "en_id": 57995
+  },
+  "アフリカ|アフリカ": {
+   "text": "ナイル川はアフリカにあります。",
+   "id": 11434021,
+   "en": "The Nile is in Africa.",
+   "en_id": 9962326
+  },
+  "点|てん": {
+   "text": "この点ではあなたと同意見です。",
+   "id": 220410,
+   "en": "We agree on this point.",
+   "en_id": 57732
+  },
+  "一生懸命|いっしょうけんめい": {
+   "text": "彼は一生懸命働きました。",
+   "id": 109927,
+   "en": "He worked very hard.",
+   "en_id": 291584
+  },
+  "今度|こんど": {
+   "text": "今度は誰の番ですか。",
+   "id": 172092,
+   "en": "Whose turn is it next?",
+   "en_id": 54805
+  },
+  "機会|きかい": {
+   "text": "またの機会にしましょう。",
+   "id": 195481,
+   "en": "Let's make it some other time.",
+   "en_id": 32655
+  },
+  "建てる|たてる": {
+   "text": "誰が建てたんですか？",
+   "id": 136919,
+   "en": "Who built it?",
+   "en_id": 276317
+  },
+  "複雑|ふくざつ": {
+   "text": "複雑すぎます！",
+   "id": 10287866,
+   "en": "That's too complicated!",
+   "en_id": 8910549
+  },
+  "彼|かれ": {
+   "text": "彼は病気です。",
+   "id": 100585,
+   "en": "He is sick.",
+   "en_id": 371410
+  },
+  "いらっしゃる|いらっしゃる": {
+   "text": "8階にいらっしゃいます。",
+   "id": 11563406,
+   "en": "They're on the eighth floor.",
+   "en_id": 4404012
+  },
+  "布団|ふとん": {
+   "text": "朝になると布団を片づけます。",
+   "id": 126242,
+   "en": "In the morning, we clear the futon.",
+   "en_id": 277750
+  },
+  "大事|だいじ": {
+   "text": "それは一番大事なことです。",
+   "id": 5132397,
+   "en": "That's the most important thing.",
+   "en_id": 5132199
+  },
+  "贈り物|おくりもの": {
+   "text": "贈り物があります。",
+   "id": 1323417,
+   "en": "I have some gifts.",
+   "en_id": 274356
+  },
+  "泥棒|どろぼう": {
+   "text": "泥棒なんかじゃありません。",
+   "id": 11016893,
+   "en": "I'm not a thief.",
+   "en_id": 1836094
+  },
+  "製|せい": {
+   "text": "この車は日本製です。",
+   "id": 221377,
+   "en": "This car is made in Japan.",
+   "en_id": 58703
+  },
+  "注意|ちゅうい": {
+   "text": "ご注意ください。",
+   "id": 11258173,
+   "en": "Please be careful.",
+   "en_id": 2047599
+  },
+  "台風|たいふう": {
+   "text": "台風が来てます。",
+   "id": 10227774,
+   "en": "A typhoon's coming.",
+   "en_id": 6532363
+  },
+  "日|ひ": {
+   "text": "美しい日です。",
+   "id": 85563,
+   "en": "It's a beautiful day.",
+   "en_id": 318150
+  },
+  "軒|けん": {
+   "text": "彼の家は２軒先です。",
+   "id": 117997,
+   "en": "He lives two doors off.",
+   "en_id": 285668
+  },
+  "そう|そう": {
+   "text": "弟もそうです。",
+   "id": 125417,
+   "en": "And so does my brother.",
+   "en_id": 278575
+  },
+  "通る|とおる": {
+   "text": "私は通ります。",
+   "id": 3225603,
+   "en": "I'll pass.",
+   "en_id": 2111776
+  },
+  "過ぎる|すぎる": {
+   "text": "2日過ぎました。",
+   "id": 11814323,
+   "en": "Two days have passed.",
+   "en_id": 10049855
+  },
+  "レポート|レポート": {
+   "text": "君のレポートを読んでおきましょう。",
+   "id": 178479,
+   "en": "I'll study your report.",
+   "en_id": 17331
+  },
+  "葉|は": {
+   "text": "見て！四つ葉！",
+   "id": 10746415,
+   "en": "Look! A four-leafed clover!",
+   "en_id": 3533931
+  },
+  "必要|ひつよう": {
+   "text": "何が必要ですか。",
+   "id": 187898,
+   "en": "What do you need?",
+   "en_id": 464546
+  },
+  "課長|かちょう": {
+   "text": "彼らは彼を課長に選んだ。",
+   "id": 96303,
+   "en": "They chose him to be section head.",
+   "en_id": 10576867
+  },
+  "地震|じしん": {
+   "text": "日本では地震がよく起きます。",
+   "id": 3464963,
+   "en": "We have a lot of earthquakes in Japan.",
+   "en_id": 281288
+  },
+  "止める|やめる": {
+   "text": "車を止めてください。",
+   "id": 12319756,
+   "en": "Please stop the car.",
+   "en_id": 12319755
+  },
+  "ガラス|ガラス": {
+   "text": "窓ガラスが割られました。",
+   "id": 9700570,
+   "en": "A window was broken.",
+   "en_id": 4530144
+  },
+  "学部|がくぶ": {
+   "text": "トムは学部卒だ。",
+   "id": 8619745,
+   "en": "Tom is a college graduate.",
+   "en_id": 3428652
+  },
+  "厳しい|きびしい": {
+   "text": "厳しい冬になるという話です。",
+   "id": 174979,
+   "en": "They say we are going to have a severe winter.",
+   "en_id": 239488
+  },
+  "エスカレーター|エスカレーター": {
+   "text": "エスカレーターはどこですか？",
+   "id": 11286186,
+   "en": "Where is the escalator?",
+   "en_id": 8826845
+  },
+  "人口|じんこう": {
+   "text": "日本の人口は何人ですか。",
+   "id": 122574,
+   "en": "What is the population of Japan?",
+   "en_id": 281429
+  },
+  "絹|きぬ": {
+   "text": "彼女はいつも絹の服を着ている。",
+   "id": 93295,
+   "en": "She is always clothed in silk.",
+   "en_id": 310413
+  },
+  "ちっとも|ちっとも": {
+   "text": "この夏はちっとも雨が降りません。",
+   "id": 222863,
+   "en": "This summer, it hasn't rained at all.",
+   "en_id": 10296455
+  },
+  "深い|ふかい": {
+   "text": "その湖は深いんですか？",
+   "id": 8714269,
+   "en": "Is the lake deep?",
+   "en_id": 3041973
+  },
+  "壊れる|こわれる": {
+   "text": "暖房が壊れています。",
+   "id": 127292,
+   "en": "The heater is broken.",
+   "en_id": 276797
+  },
+  "揺れる|ゆれる": {
+   "text": "地震で家が揺れた。",
+   "id": 11491038,
+   "en": "The earthquake shook the house.",
+   "en_id": 5006697
+  },
+  "できるだけ|できるだけ": {
+   "text": "できるだけ早く来ます。",
+   "id": 202302,
+   "en": "I'll come as soon as I can.",
+   "en_id": 496112
+  },
+  "悲しい|かなしい": {
+   "text": "悲しいですか。",
+   "id": 1959229,
+   "en": "Are you sad?",
+   "en_id": 1755584
+  },
+  "中学校|ちゅうがっこう": {
+   "text": "父は中学校で英語を教えています。",
+   "id": 3050905,
+   "en": "My father is teaching English in middle school.",
+   "en_id": 10194464
+  },
+  "ガス|ガス": {
+   "text": "ガスを止めてください。",
+   "id": 226402,
+   "en": "Please turn off the gas.",
+   "en_id": 63746
+  },
+  "祈る|いのる": {
+   "text": "早くよくなられるように祈っています。",
+   "id": 140573,
+   "en": "I hope you'll get well soon.",
+   "en_id": 70414
+  },
+  "盛ん|さかん": {
+   "text": "彼は盛んにしている。",
+   "id": 103178,
+   "en": "He is still fully active.",
+   "en_id": 300516
+  },
+  "アルバイト|アルバイト": {
+   "text": "何かアルバイトはしていますか。",
+   "id": 188151,
+   "en": "Do you have a part-time job?",
+   "en_id": 70222
+  },
+  "起こす|おこす": {
+   "text": "７時に起こしてください。",
+   "id": 5538581,
+   "en": "Wake me up at seven o'clock.",
+   "en_id": 1160674
+  },
+  "致す|いたす": {
+   "text": "喜んでご招待をお受け致します。",
+   "id": 183545,
+   "en": "I am glad to accept your invitation.",
+   "en_id": 20667
+  },
+  "噛む|かむ": {
+   "text": "噛むと痛いですか。",
+   "id": 226227,
+   "en": "Does it hurt when you chew?",
+   "en_id": 63567
+  },
+  "赤ちゃん|あかちゃん": {
+   "text": "赤ちゃんは寝ています。",
+   "id": 142241,
+   "en": "The baby is sleeping.",
+   "en_id": 272329
+  },
+  "浅い|あさい": {
+   "text": "この池は浅いです。",
+   "id": 10032757,
+   "en": "This pond is shallow.",
+   "en_id": 9176641
+  },
+  "うそ|嘘": {
+   "text": "彼はうそのつけない人です。",
+   "id": 114331,
+   "en": "He is incapable of telling a lie.",
+   "en_id": 289341
+  },
+  "小説|しょうせつ": {
+   "text": "彼の小説は読みません。",
+   "id": 116930,
+   "en": "I do not read his novels.",
+   "en_id": 286737
+  },
+  "親|おや": {
+   "text": "親に電話したいんです。",
+   "id": 122656,
+   "en": "I'd like to call my parents.",
+   "en_id": 281346
+  },
+  "それに|それに": {
+   "text": "それに和解はありません。",
+   "id": 10993922,
+   "en": "There is no compromise on it.",
+   "en_id": 13704080
+  },
+  "西洋|せいよう": {
+   "text": "彼は西洋文化が好きだ。",
+   "id": 103165,
+   "en": "He likes Western culture.",
+   "en_id": 300528
+  },
+  "思う|おもう": {
+   "text": "そう思います。",
+   "id": 213778,
+   "en": "I think so.",
+   "en_id": 254072
+  },
+  "パート|パート": {
+   "text": "姉は、街中の洋服店でパートをしてます。",
+   "id": 11582987,
+   "en": "My sister works part-time at a clothing store downtown.",
+   "en_id": 10817985
+  },
+  "時代|じだい": {
+   "text": "トムは高校時代の1コ上の先輩です。",
+   "id": 2280818,
+   "en": "Tom and I went to the same high school. He was a year ahead of me.",
+   "en_id": 2280809
+  },
+  "申し上げる|もうしあげる": {
+   "text": "皆様にご連絡申し上げます。",
+   "id": 184954,
+   "en": "May I have your attention, please?",
+   "en_id": 22084
+  },
+  "式|しき": {
+   "text": "卒業式が楽しみです。",
+   "id": 11574652,
+   "en": "I'm looking forward to the graduation ceremony.",
+   "en_id": 11576593
+  },
+  "出席|しゅっせきする": {
+   "text": "会に出席しますか。",
+   "id": 185447,
+   "en": "Are you going to attend the meeting?",
+   "en_id": 22524
+  },
+  "迎える|むかえる": {
+   "text": "六時頃車で迎えにきます。",
+   "id": 77235,
+   "en": "I will pick you up around six.",
+   "en_id": 72440
+  },
+  "触る|さわる": {
+   "text": "触ってもいいですか？",
+   "id": 9698661,
+   "en": "Can I touch it?",
+   "en_id": 1832174
+  },
+  "建て|だて": {
+   "text": "誰が建てたんですか？",
+   "id": 136919,
+   "en": "Who built it?",
+   "en_id": 276317
+  },
+  "社長|しゃちょう": {
+   "text": "社長はどこですか。",
+   "id": 149184,
+   "en": "Where's the president?",
+   "en_id": 265374
+  },
+  "捕まえる|つかまえる": {
+   "text": "これは彼が捕まえた魚です。",
+   "id": 218137,
+   "en": "This is the fish he caught.",
+   "en_id": 55451
+  },
+  "季節|きせつ": {
+   "text": "一年で一番いい季節です。",
+   "id": 10690198,
+   "en": "It's the best season of the year.",
+   "en_id": 27383
+  },
+  "寄る|よる": {
+   "text": "時間があったら寄ります。",
+   "id": 150642,
+   "en": "If I have time, I'll drop in.",
+   "en_id": 263915
+  },
+  "決まる|きまる": {
+   "text": "まだ、決まっていません。",
+   "id": 195545,
+   "en": "It hasn't been decided yet.",
+   "en_id": 8523715
+  },
+  "逃げる|にげる": {
+   "text": "逃げる時だと思います。",
+   "id": 5388490,
+   "en": "I think it's time to run.",
+   "en_id": 5756583
+  },
+  "だから|だから": {
+   "text": "だから選ばれると思います。",
+   "id": 203819,
+   "en": "That's why I think I'll be chosen.",
+   "en_id": 1713219
+  },
+  "残念|ざんねん": {
+   "text": "残念に思います。",
+   "id": 169201,
+   "en": "I feel sorry.",
+   "en_id": 245286
+  },
+  "畳|たたみ": {
+   "text": "１０人用の畳の部屋はありますか。",
+   "id": 237458,
+   "en": "Do you have a tatami room for ten people?",
+   "en_id": 73408
+  },
+  "丁寧|ていねい": {
+   "text": "彼に丁寧な返事を書くつもりです。",
+   "id": 118530,
+   "en": "I will write him a civil answer.",
+   "en_id": 285133
+  },
+  "地理|ちり": {
+   "text": "トムは地理の先生です。",
+   "id": 9458362,
+   "en": "Tom is a geography teacher.",
+   "en_id": 9354246
+  },
+  "さっき|さっき": {
+   "text": "私は仕事でさっきつきました。",
+   "id": 156640,
+   "en": "I just flew in on business.",
+   "en_id": 257895
+  },
+  "怖い|こわい": {
+   "text": "蜘蛛が怖いんです。",
+   "id": 1486289,
+   "en": "I'm afraid of spiders.",
+   "en_id": 453111
+  },
+  "包む|つつむ": {
+   "text": "家は火に包まれました。",
+   "id": 187010,
+   "en": "My house was on fire.",
+   "en_id": 24148
+  },
+  "なるべく|なるべく": {
+   "text": "なるべく安いほうがいいです。",
+   "id": 199061,
+   "en": "I would like the least expensive one.",
+   "en_id": 36258
+  },
+  "無理|むり": {
+   "text": "明日は無理です。",
+   "id": 12167760,
+   "en": "We can't do that tomorrow.",
+   "en_id": 9769619
+  },
+  "サンドイッチ|サンドイッチ": {
+   "text": "サンドイッチが好きです。",
+   "id": 11029560,
+   "en": "I like sandwiches.",
+   "en_id": 3135784
+  },
+  "品物|しなもの": {
+   "text": "この品物を箱にいれてもらえますか。",
+   "id": 220092,
+   "en": "Could you put these in a box?",
+   "en_id": 57411
+  },
+  "人形|にんぎょう": {
+   "text": "日本の人形です。",
+   "id": 122581,
+   "en": "This is a Japanese doll.",
+   "en_id": 281422
+  },
+  "利用|りよう": {
+   "text": "学生は図書館を利用できます。",
+   "id": 184237,
+   "en": "Students have access to the library.",
+   "en_id": 21365
+  },
+  "飾る|かざる": {
+   "text": "私たち自身が部屋を飾ったのです。",
+   "id": 164973,
+   "en": "We ourselves decorated the room.",
+   "en_id": 249533
+  },
+  "止める|とめる": {
+   "text": "車を止めてください。",
+   "id": 12319756,
+   "en": "Please stop the car.",
+   "en_id": 12319755
+  },
+  "恥ずかしい|はずかしい": {
+   "text": "恥ずかしいです。",
+   "id": 787190,
+   "en": "I am embarrassed.",
+   "en_id": 786536
+  },
+  "用事|ようじ": {
+   "text": "彼に用事があるのです。",
+   "id": 118474,
+   "en": "I have business with him.",
+   "en_id": 285191
+  },
+  "ビル|ビル": {
+   "text": "ビルは日本にいました。",
+   "id": 197293,
+   "en": "Bill was in Japan.",
+   "en_id": 34475
+  },
+  "頑張る|がんばる": {
+   "text": "頑張ってください。",
+   "id": 3812373,
+   "en": "Please do your best.",
+   "en_id": 2548170
+  },
+  "投げる|なげる": {
+   "text": "犬に石を投げてはいけません。",
+   "id": 175322,
+   "en": "Don't throw a stone at the dog.",
+   "en_id": 239144
+  },
+  "故障|こしょうする": {
+   "text": "電話が故障しています。",
+   "id": 124747,
+   "en": "The phone is out of order.",
+   "en_id": 279247
+  },
+  "力|ちから": {
+   "text": "力が出ません。",
+   "id": 77812,
+   "en": "I feel lethargic.",
+   "en_id": 325906
+  },
+  "受ける|うける": {
+   "text": "私も受けました。",
+   "id": 4757719,
+   "en": "I also got it.",
+   "en_id": 4795801
+  },
+  "気分|きぶん": {
+   "text": "気分が悪いです。",
+   "id": 752231,
+   "en": "I don't feel so good.",
+   "en_id": 750661
+  },
+  "間違える|まちがえる": {
+   "text": "間違えました。",
+   "id": 2312024,
+   "en": "I made a mistake.",
+   "en_id": 433678
+  },
+  "そんな|そんな": {
+   "text": "そんな感じです。",
+   "id": 11574865,
+   "en": "It's like that.",
+   "en_id": 10215623
+  },
+  "星|ほし": {
+   "text": "これは星の本です。",
+   "id": 218240,
+   "en": "This is a book about stars.",
+   "en_id": 55552
+  },
+  "場合|ばあい": {
+   "text": "私の場合は秋が一番好きです。",
+   "id": 163283,
+   "en": "I like autumn most.",
+   "en_id": 251229
+  },
+  "やっと|やっと": {
+   "text": "娘はやっと１５歳です。",
+   "id": 80836,
+   "en": "My daughter is barely fifteen.",
+   "en_id": 322879
+  },
+  "足りる|たりる": {
+   "text": "今手が足りないのです。",
+   "id": 172393,
+   "en": "We are shorthanded now.",
+   "en_id": 242082
+  },
+  "行う|おこなう": {
+   "text": "学校、行ってきます。",
+   "id": 11804162,
+   "en": "I will go to school.",
+   "en_id": 3645248
+  },
+  "ぶどう|ぶどう": {
+   "text": "私たちはぶどうをたくさん手に入れた。",
+   "id": 166220,
+   "en": "We got many grapes.",
+   "en_id": 248284
+  },
+  "無くなる|なくなる": {
+   "text": "ガソリンが無くなりつつあります。",
+   "id": 237045,
+   "en": "The gas is running out.",
+   "en_id": 63722
+  },
+  "準備|じゅんびする": {
+   "text": "準備ができました。",
+   "id": 2148606,
+   "en": "I'm ready.",
+   "en_id": 1891110
+  },
+  "世界|せかい": {
+   "text": "夢は世界一周です。",
+   "id": 9977336,
+   "en": "My dream is to take a round-the-world trip.",
+   "en_id": 322756
+  },
+  "住所|じゅうしょ": {
+   "text": "これが住所です。",
+   "id": 218870,
+   "en": "Here's the address.",
+   "en_id": 56186
+  },
+  "再来月|さらいげつ": {
+   "text": "再来月は１２月だ。",
+   "id": 170805,
+   "en": "The month after next is December.",
+   "en_id": 243675
+  },
+  "林|はやし": {
+   "text": "林の中でいっぱい虫にさされた。",
+   "id": 77793,
+   "en": "I got a lot of insect bites in the woods.",
+   "en_id": 325925
+  },
+  "倍|ばい": {
+   "text": "８は４の２倍です。",
+   "id": 234954,
+   "en": "Eight is two times four.",
+   "en_id": 7918289
+  },
+  "痩せる|やせる": {
+   "text": "あなたは痩せて見えます。",
+   "id": 5348416,
+   "en": "You're looking thin.",
+   "en_id": 2218197
+  },
+  "線|せん": {
+   "text": "いい線いってるよ。",
+   "id": 229339,
+   "en": "I think you're on the right track.",
+   "en_id": 66698
+  },
+  "戦争|せんそう": {
+   "text": "戦争は反対です。",
+   "id": 12132572,
+   "en": "I'm against the war.",
+   "en_id": 762691
+  },
+  "決める|きめる": {
+   "text": "まだ決めていません。",
+   "id": 195449,
+   "en": "I haven't made up my mind yet.",
+   "en_id": 32623
+  },
+  "調べる|しらべる": {
+   "text": "辞書で調べます。",
+   "id": 159702,
+   "en": "I will look it up in the dictionary.",
+   "en_id": 254820
+  },
+  "寝坊|ねぼう": {
+   "text": "彼女は寝坊しました。",
+   "id": 1267535,
+   "en": "She overslept.",
+   "en_id": 1273489
+  },
+  "パパ|パパ": {
+   "text": "パパ、大好き。",
+   "id": 10053039,
+   "en": "I love you, Dad.",
+   "en_id": 5128475
+  },
+  "光る|ひかる": {
+   "text": "星が空に光っています。",
+   "id": 143046,
+   "en": "The stars are shining in the sky.",
+   "en_id": 271522
+  },
+  "夫|おっと": {
+   "text": "彼は私の夫です。",
+   "id": 13260810,
+   "en": "He is my husband.",
+   "en_id": 3534048
+  },
+  "雲|くも": {
+   "text": "空には雲ひとつありません。",
+   "id": 179452,
+   "en": "There's not a cloud in the sky.",
+   "en_id": 507297
+  },
+  "坂|さか": {
+   "text": "それはとても急な坂です。",
+   "id": 8599880,
+   "en": "It's a very steep slope.",
+   "en_id": 7779724
+  },
+  "しまう|しまう": {
+   "text": "吐いてしまいました。",
+   "id": 124616,
+   "en": "I threw up my food.",
+   "en_id": 279378
+  },
+  "飛行場|ひこうじょう": {
+   "text": "彼の飛行機はまだ飛行場に着いていない。",
+   "id": 116305,
+   "en": "His plane has not arrived at the airport yet.",
+   "en_id": 287364
+  },
+  "柔道|じゅうどう": {
+   "text": "柔道を練習しています。",
+   "id": 147995,
+   "en": "I'm practising judo.",
+   "en_id": 400580
+  },
+  "決して|けっして": {
+   "text": "私は決して肉を食べません。",
+   "id": 157342,
+   "en": "I never eat meat.",
+   "en_id": 257191
+  },
+  "事務所|じむしょ": {
+   "text": "事務所にいます。",
+   "id": 3366879,
+   "en": "I'm in my office.",
+   "en_id": 2549320
+  },
+  "連絡|れんらく": {
+   "text": "必ず連絡します。",
+   "id": 1483633,
+   "en": "We'll be in touch.",
+   "en_id": 722238
+  },
+  "小学校|しょうがっこう": {
+   "text": "弟は小学校へ通っています。",
+   "id": 125429,
+   "en": "My little brother goes to an elementary school.",
+   "en_id": 278564
+  },
+  "客|きゃく": {
+   "text": "私たちの客が下で待っています。",
+   "id": 167006,
+   "en": "Our guest is waiting for us downstairs.",
+   "en_id": 247496
+  },
+  "昔|むかし": {
+   "text": "昔からの友達なんです。",
+   "id": 10777123,
+   "en": "We're friends from way back.",
+   "en_id": 248961
+  },
+  "美しい|うつくしい": {
+   "text": "美しい日です。",
+   "id": 85563,
+   "en": "It's a beautiful day.",
+   "en_id": 318150
+  },
+  "捨てる|すてる": {
+   "text": "これは捨てないでください。",
+   "id": 12760080,
+   "en": "Don't throw this away.",
+   "en_id": 6867757
+  },
+  "なさる|なさる": {
+   "text": "何になさいますか。",
+   "id": 187730,
+   "en": "What will you have to eat?",
+   "en_id": 24869
+  },
+  "事|こと": {
+   "text": "書く事がありますか。",
+   "id": 147420,
+   "en": "Do you have anything to write?",
+   "en_id": 267140
+  },
+  "どんどん|どんどん": {
+   "text": "もちろんですとも、どんどんやってください。",
+   "id": 193376,
+   "en": "Sure, go right ahead.",
+   "en_id": 30541
+  },
+  "試合|しあい": {
+   "text": "その試合、見ました？",
+   "id": 177738,
+   "en": "Did you watch the game?",
+   "en_id": 16590
+  },
+  "適当|てきとう": {
+   "text": "適当なときに彼にそれを言いましょう。",
+   "id": 125271,
+   "en": "I will tell it to him at the proper time.",
+   "en_id": 278722
+  },
+  "素晴らしい|すばらしい": {
+   "text": "素晴らしい日です。",
+   "id": 2213971,
+   "en": "It's a beautiful day.",
+   "en_id": 318150
+  },
+  "美術館|びじゅつかん": {
+   "text": "美術館はどこにありますか。",
+   "id": 85546,
+   "en": "Where's the museum?",
+   "en_id": 318167
+  },
+  "文法|ぶんぽう": {
+   "text": "文法が嫌いです。",
+   "id": 9595400,
+   "en": "I hate grammar.",
+   "en_id": 9602161
+  },
+  "終わり|おわり": {
+   "text": "もう終わりです。",
+   "id": 194165,
+   "en": "Time is up.",
+   "en_id": 31334
+  },
+  "壁|かべ": {
+   "text": "壁を塗るつもりです。",
+   "id": 83441,
+   "en": "We're going to paint the wall.",
+   "en_id": 320275
+  },
+  "一度|いちど": {
+   "text": "一度参ります。",
+   "id": 8334895,
+   "en": "We are coming at once.",
+   "en_id": 1826058
+  },
+  "お礼|おれい": {
+   "text": "お礼が言いたいです。",
+   "id": 11851906,
+   "en": "I would like to thank you.",
+   "en_id": 10063469
+  },
+  "親切|しんせつ": {
+   "text": "彼は親切な人です。",
+   "id": 2078734,
+   "en": "He is kind.",
+   "en_id": 324290
+  },
+  "知らせる|しらせる": {
+   "text": "御知らせします。",
+   "id": 174252,
+   "en": "Attention please!",
+   "en_id": 240217
+  },
+  "歯医者|はいしゃ": {
+   "text": "今日歯医者へ行きました。",
+   "id": 171440,
+   "en": "Today I went to the dentist's.",
+   "en_id": 243034
+  },
+  "熱心|ねっしん": {
+   "text": "ケンは熱心な生徒です。",
+   "id": 225113,
+   "en": "Ken is an eager student.",
+   "en_id": 62448
+  },
+  "始める|はじめる": {
+   "text": "始めましょう。",
+   "id": 442923,
+   "en": "Let's begin.",
+   "en_id": 387427
+  },
+  "もらう|もらう": {
+   "text": "これをもらいます。",
+   "id": 217671,
+   "en": "I'll take this one.",
+   "en_id": 54982
+  },
+  "泣く|なく": {
+   "text": "泣きたい気分です。",
+   "id": 182389,
+   "en": "I feel like crying.",
+   "en_id": 19565
+  },
+  "治る|なおる": {
+   "text": "すぐに治りますか。",
+   "id": 214887,
+   "en": "Will I be able to get well soon?",
+   "en_id": 52181
+  },
+  "熱|ねつ": {
+   "text": "熱はありません。",
+   "id": 121892,
+   "en": "I have no fever.",
+   "en_id": 282112
+  },
+  "お祭り|おまつり": {
+   "text": "今年もいつも通りお祭りが行われました。",
+   "id": 8651782,
+   "en": "The festivities were held as usual this year.",
+   "en_id": 8651663
+  },
+  "水道|すいどう": {
+   "text": "水道がでています。",
+   "id": 143652,
+   "en": "The tap is running.",
+   "en_id": 2233
+  },
+  "匂い|におい": {
+   "text": "匂いが酷いです。",
+   "id": 8334901,
+   "en": "The smell is disgusting.",
+   "en_id": 2002568
+  },
+  "ベル|ベル": {
+   "text": "ボタンを押したら、ベルが鳴ったんです。",
+   "id": 11592387,
+   "en": "When I pressed the button, the bell rang.",
+   "en_id": 2474314
+  },
+  "赤ん坊|あかんぼう": {
+   "text": "赤ん坊は歩けますか？",
+   "id": 1681168,
+   "en": "Is the baby able to walk?",
+   "en_id": 45828
+  },
+  "おかしい|おかしい": {
+   "text": "何かおかしいと思います。",
+   "id": 188144,
+   "en": "I feel that something is wrong.",
+   "en_id": 25284
+  },
+  "事故|じこ": {
+   "text": "事故にあいました。",
+   "id": 150868,
+   "en": "I had an accident.",
+   "en_id": 897323
+  },
+  "変|へん": {
+   "text": "彼は時々変です。",
+   "id": 4730,
+   "en": "Sometimes he can be a strange guy.",
+   "en_id": 1303
+  },
+  "辞典|じてん": {
+   "text": "この辞典は全１２巻です。",
+   "id": 10611375,
+   "en": "This dictionary has 12 volumes.",
+   "en_id": 58851
+  },
+  "残る|のこる": {
+   "text": "塩が残っていますか。",
+   "id": 188613,
+   "en": "Is there any salt left?",
+   "en_id": 25758
+  },
+  "立てる|たてる": {
+   "text": "計画を立てました。",
+   "id": 12164667,
+   "en": "I made plans.",
+   "en_id": 2245975
+  },
+  "くれる|くれる": {
+   "text": "案内してくれますか。",
+   "id": 191238,
+   "en": "Show me the way, will you?",
+   "en_id": 28399
+  },
+  "員|いん": {
+   "text": "彼は銀行員です。",
+   "id": 108127,
+   "en": "He is a bank clerk.",
+   "en_id": 295559
+  },
+  "原因|げんいん": {
+   "text": "何が原因ですか。",
+   "id": 187972,
+   "en": "What's the cause?",
+   "en_id": 25111
+  },
+  "驚く|おどろく": {
+   "text": "今朝のニュースには驚きました。",
+   "id": 157003,
+   "en": "I was surprised at the news this morning.",
+   "en_id": 257531
+  },
+  "いただく|頂く": {
+   "text": "これをいただきます。",
+   "id": 11041808,
+   "en": "I'll take this.",
+   "en_id": 6358457
+  },
+  "祖母|そぼ": {
+   "text": "私は祖母が大好きです。",
+   "id": 155382,
+   "en": "I love my grandmother very much.",
+   "en_id": 259156
+  },
+  "場所|ばしょ": {
+   "text": "場所はどこですか。",
+   "id": 146088,
+   "en": "Where did it happen?",
+   "en_id": 628999
+  },
+  "答|こたえ": {
+   "text": "答は簡単でした。",
+   "id": 123931,
+   "en": "It was easy to answer.",
+   "en_id": 280064
+  },
+  "もちろん|もちろん": {
+   "text": "もちろんです。",
+   "id": 787193,
+   "en": "Of course.",
+   "en_id": 433492
+  },
+  "受付|うけつけ": {
+   "text": "受付は二時半からです。",
+   "id": 11394927,
+   "en": "Registration starts at 2:30.",
+   "en_id": 4501675
+  },
+  "内|うち": {
+   "text": "近い内に、また入りますか。",
+   "id": 179891,
+   "en": "Do you think you'll be getting more in soon?",
+   "en_id": 18749
+  },
+  "増える|ふえる": {
+   "text": "彼の家族が一人増えた。",
+   "id": 117945,
+   "en": "There was a new addition to his family.",
+   "en_id": 285719
+  },
+  "または|または": {
+   "text": "一日または二日ください。",
+   "id": 8672817,
+   "en": "Give me a day or two.",
+   "en_id": 3151554
+  },
+  "以下|いか": {
+   "text": "以下は彼の話です。",
+   "id": 191218,
+   "en": "The following is his story.",
+   "en_id": 28378
+  },
+  "選ぶ|えらぶ": {
+   "text": "これを選びます。",
+   "id": 217624,
+   "en": "This is my choice.",
+   "en_id": 54934
+  },
+  "ばかり|ばかり": {
+   "text": "初めてのものばかりです。",
+   "id": 147558,
+   "en": "Everything is so new to me!",
+   "en_id": 267002
+  },
+  "心|こころ": {
+   "text": "心は折れません。",
+   "id": 11792771,
+   "en": "My heart is unbreakable.",
+   "en_id": 10109846
+  },
+  "だす|だす": {
+   "text": "急に太りだしました。",
+   "id": 182447,
+   "en": "I've suddenly started to gain weight.",
+   "en_id": 19620
+  },
+  "サラダ|サラダ": {
+   "text": "サラダを食べますか。",
+   "id": 6828245,
+   "en": "Do you eat salad?",
+   "en_id": 8232161
+  },
+  "届ける|とどける": {
+   "text": "家に届けていただけますか。",
+   "id": 187063,
+   "en": "Can you deliver it to my house?",
+   "en_id": 24200
+  },
+  "景色|けしき": {
+   "text": "これはアルプス山脈の景色です。",
+   "id": 10367088,
+   "en": "This is a view of the Alps.",
+   "en_id": 55969
+  },
+  "確か|たしか": {
+   "text": "それは確かです。",
+   "id": 1484700,
+   "en": "I'm sure of it.",
+   "en_id": 1435919
+  },
+  "ステーキ|ステーキ": {
+   "text": "ステーキは私の好きな料理です。",
+   "id": 214617,
+   "en": "Steak is my favorite dish.",
+   "en_id": 51910
+  },
+  "森|もり": {
+   "text": "私の家の後ろは森です。",
+   "id": 164006,
+   "en": "My house is backed by woods.",
+   "en_id": 250504
+  },
+  "以内|いない": {
+   "text": "３日以内に返事します。",
+   "id": 235270,
+   "en": "I will answer within three days.",
+   "en_id": 72650
+  },
+  "予定|よてい": {
+   "text": "家にいる予定です。",
+   "id": 187119,
+   "en": "I'm just going to stay home.",
+   "en_id": 24256
+  },
+  "オーバー|オーバー": {
+   "text": "あれは私のオーバーです。",
+   "id": 229698,
+   "en": "That is my overcoat.",
+   "en_id": 67059
+  },
+  "乾く|かわく": {
+   "text": "口は乾いていました。",
+   "id": 173924,
+   "en": "My mouth was dry.",
+   "en_id": 240546
+  },
+  "石|いし": {
+   "text": "私は石で家を作ります。",
+   "id": 1585507,
+   "en": "I build houses out of stone.",
+   "en_id": 1585459
+  },
+  "思い出す|おもいだす": {
+   "text": "私はそれを思い出します。",
+   "id": 159708,
+   "en": "It comes to my remembrance.",
+   "en_id": 254814
+  },
+  "踊る|おどる": {
+   "text": "踊ってもらえますか。",
+   "id": 78798,
+   "en": "Would you like to dance?",
+   "en_id": 324918
+  },
+  "細かい|こまかい": {
+   "text": "肉を食べる前に細かく切るべきです。",
+   "id": 122983,
+   "en": "You should cut up your meat before you eat it.",
+   "en_id": 281019
+  },
+  "塗る|ぬる": {
+   "text": "塗ってください。",
+   "id": 5920651,
+   "en": "Paint, please.",
+   "en_id": 9062288
+  },
+  "珍しい|めずらしい": {
+   "text": "何か珍しいことがありますか。",
+   "id": 187919,
+   "en": "What is the news?",
+   "en_id": 25058
+  },
+  "用|よう": {
+   "text": "英語で用が足せますか。",
+   "id": 177443,
+   "en": "Can you conduct your business using English?",
+   "en_id": 13694184
+  },
+  "公務員|こうむいん": {
+   "text": "私は公務員です。",
+   "id": 157173,
+   "en": "I'm a government worker.",
+   "en_id": 257360
+  },
+  "お嬢さん|おじょうさん": {
+   "text": "お嬢さんの結婚式はいつなんですか？",
+   "id": 13292821,
+   "en": "When's your daughter's wedding?",
+   "en_id": 8371741
+  },
+  "用意|ようい": {
+   "text": "車は用意してあります。",
+   "id": 650763,
+   "en": "The car is ready.",
+   "en_id": 46819
+  },
+  "探す|さがす": {
+   "text": "探してください。",
+   "id": 127389,
+   "en": "Could you help me to find it?",
+   "en_id": 276704
+  },
+  "形|かたち": {
+   "text": "これは日本人形です。",
+   "id": 9202317,
+   "en": "This is a Japanese doll.",
+   "en_id": 281422
+  },
+  "運転|うんてんする": {
+   "text": "運転したいです。",
+   "id": 11047978,
+   "en": "I want to drive.",
+   "en_id": 258396
+  },
+  "すっかり|すっかり": {
+   "text": "すっかり忘れてしまいました。",
+   "id": 2782457,
+   "en": "I completely forgot.",
+   "en_id": 2782456
+  },
+  "アナウンサー|アナウンサー": {
+   "text": "あの子のお母さんはアナウンサーです。",
+   "id": 230976,
+   "en": "The mother of that child is an announcer.",
+   "en_id": 68343
+  },
+  "消しゴム|けしゴム": {
+   "text": "消しゴム返してよ。",
+   "id": 10218808,
+   "en": "Give me back my eraser.",
+   "en_id": 9192626
+  },
+  "旅館|りょかん": {
+   "text": "山間の旅館で２泊しました。",
+   "id": 10556969,
+   "en": "I spent 2 nights at a mountain Inn.",
+   "en_id": 10573750
+  },
+  "海岸|かいがん": {
+   "text": "この海岸は、夜は危険です。",
+   "id": 11505765,
+   "en": "This beach is dangerous at night.",
+   "en_id": 3258613
+  },
+  "寂しい|さびしい": {
+   "text": "寂しくなります。",
+   "id": 148721,
+   "en": "I'll miss you.",
+   "en_id": 71632
+  },
+  "火|ひ": {
+   "text": "火は危険です。",
+   "id": 12202886,
+   "en": "Fire is dangerous.",
+   "en_id": 4498706
+  },
+  "育てる|そだてる": {
+   "text": "花を育てるのが好きなんです。",
+   "id": 8866040,
+   "en": "I like to grow flowers.",
+   "en_id": 1762592
+  },
+  "お祝い|おいわい": {
+   "text": "結婚のお祝いに、これをお贈りします。",
+   "id": 175757,
+   "en": "Please accept this gift for the celebration on your wedding.",
+   "en_id": 238708
+  },
+  "乗り物|のりもの": {
+   "text": "乗り物酔いの薬をください。",
+   "id": 146170,
+   "en": "Please give me some airsickness medicine.",
+   "en_id": 268392
+  },
+  "案内|あんないする": {
+   "text": "ご案内します。",
+   "id": 10570941,
+   "en": "I'll guide you.",
+   "en_id": 2247756
+  },
+  "通う|かよう": {
+   "text": "兵庫大学に通っています。",
+   "id": 83619,
+   "en": "I go to Hyogo University.",
+   "en_id": 320097
+  },
+  "連れる|つれる": {
+   "text": "病院へ連れて行ってください。",
+   "id": 85329,
+   "en": "Please take me to the hospital.",
+   "en_id": 318384
+  },
+  "技術|ぎじゅつ": {
+   "text": "あなたはその技術的な問題をいつ片づけたのですか。",
+   "id": 232610,
+   "en": "When did you get through with your engineering problem?",
+   "en_id": 69980
+  },
+  "小鳥|ことり": {
+   "text": "小鳥達は木で楽しげに歌います。",
+   "id": 146910,
+   "en": "Little birds sing merrily in the trees.",
+   "en_id": 267651
+  },
+  "下宿|げしゅく": {
+   "text": "私は下宿しています。",
+   "id": 158182,
+   "en": "I live in a rooming house.",
+   "en_id": 256348
+  },
+  "ジャム|ジャム": {
+   "text": "パンとジャムが欲しいな。",
+   "id": 8703654,
+   "en": "I want bread and jam.",
+   "en_id": 2744953
+  },
+  "招待|しょうたいする": {
+   "text": "友達を招待しました。",
+   "id": 9964508,
+   "en": "I invited my friends.",
+   "en_id": 8761531
+  },
+  "鏡|かがみ": {
+   "text": "鏡はどこですか。",
+   "id": 2117619,
+   "en": "Where's a mirror?",
+   "en_id": 1886605
+  },
+  "はず|はず": {
+   "text": "彼は来るはずでした。",
+   "id": 1119286,
+   "en": "He was supposed to come.",
+   "en_id": 289775
+  },
+  "法律|ほうりつ": {
+   "text": "法律は法律です。",
+   "id": 10624198,
+   "en": "The law is the law.",
+   "en_id": 1666014
+  },
+  "進む|すすむ": {
+   "text": "前に進んでください。",
+   "id": 140994,
+   "en": "Move along, please.",
+   "en_id": 273574
+  },
+  "貿易|ぼうえき": {
+   "text": "ある貿易会社に勤めています。",
+   "id": 229779,
+   "en": "I'm working for a trading firm.",
+   "en_id": 67141
+  },
+  "反対|はんたい": {
+   "text": "私は反対です。",
+   "id": 3583428,
+   "en": "I'm against it.",
+   "en_id": 1356958
+  },
+  "おる|おる": {
+   "text": "楽しみにしております。",
+   "id": 184148,
+   "en": "I'm looking forward to it.",
+   "en_id": 21276
+  },
+  "申す|もうす": {
+   "text": "鈴木と申します。",
+   "id": 77613,
+   "en": "This is Mr Suzuki speaking.",
+   "en_id": 326105
+  },
+  "試験|しけん": {
+   "text": "試験を受けます。",
+   "id": 13155663,
+   "en": "I'm taking an exam.",
+   "en_id": 13155661
+  },
+  "真面目|まじめ": {
+   "text": "真面目では有りません。",
+   "id": 330726,
+   "en": "He's not serious.",
+   "en_id": 415513
+  },
+  "店員|てんいん": {
+   "text": "店員さんは感じのいい方ばかりでした。",
+   "id": 2768806,
+   "en": "All of the shop's staff were pleasant people.",
+   "en_id": 3192923
+  },
+  "泊まる|とまる": {
+   "text": "ホテルに泊まります。",
+   "id": 10953998,
+   "en": "We'll stay at a hotel.",
+   "en_id": 10954046
+  },
+  "よろしい|よろしい": {
+   "text": "よろしいですか。",
+   "id": 192705,
+   "en": "Is this alright?",
+   "en_id": 8595786
+  },
+  "今夜|こんや": {
+   "text": "今夜は暇です。",
+   "id": 171122,
+   "en": "I'm free tonight.",
+   "en_id": 243357
+  },
+  "会話|かいわ": {
+   "text": "この会話帳はとても役に立ちます。",
+   "id": 13203699,
+   "en": "This phrasebook is very useful to me.",
+   "en_id": 5023135
+  },
+  "空気|くうき": {
+   "text": "この辺の空気はきれいです。",
+   "id": 9972217,
+   "en": "The air is pure around here.",
+   "en_id": 61357
+  },
+  "交通|こうつう": {
+   "text": "交通事故がおきました。",
+   "id": 174144,
+   "en": "An accident has happened.",
+   "en_id": 240326
+  },
+  "ワープロ|ワープロ": {
+   "text": "私が欲しいのはワープロです。",
+   "id": 167384,
+   "en": "What I want is a word processor.",
+   "en_id": 247117
+  },
+  "喜ぶ|よろこぶ": {
+   "text": "喜んで来ます。",
+   "id": 4532077,
+   "en": "I will be glad to come.",
+   "en_id": 4531888
+  },
+  "急行|きゅうこう": {
+   "text": "これは急行ですか。",
+   "id": 218451,
+   "en": "Is this an express?",
+   "en_id": 55761
+  },
+  "皆|みな": {
+   "text": "皆はいかがですか？",
+   "id": 1680799,
+   "en": "How is everyone?",
+   "en_id": 22110
+  },
+  "味|あじ": {
+   "text": "味はいかがですか。",
+   "id": 81065,
+   "en": "How about the taste?",
+   "en_id": 322650
+  },
+  "空港|くうこう": {
+   "text": "今空港にいます。",
+   "id": 788209,
+   "en": "I'm at the airport now.",
+   "en_id": 257501
+  },
+  "手袋|てぶくろ": {
+   "text": "手袋が要りますか？",
+   "id": 10701769,
+   "en": "Do you need gloves?",
+   "en_id": 10701316
+  },
+  "校長|こうちょう": {
+   "text": "彼はその高校の校長です。",
+   "id": 112882,
+   "en": "He is the principal of the high school.",
+   "en_id": 290794
+  },
+  "ごちそう|ごちそう": {
+   "text": "次はわたしにごちそうさせてください。",
+   "id": 150208,
+   "en": "Let me treat you next time, then.",
+   "en_id": 264349
+  },
+  "踊り|おどり": {
+   "text": "葵さんは上手に踊ります。",
+   "id": 191507,
+   "en": "Aoi dances well.",
+   "en_id": 28673
+  },
+  "興味|きょうみ": {
+   "text": "全然興味がありません。",
+   "id": 9696151,
+   "en": "I'm not interested at all.",
+   "en_id": 6765587
+  },
+  "引っ越す|ひっこす": {
+   "text": "先月引っ越しました。",
+   "id": 1174266,
+   "en": "I changed my address last month.",
+   "en_id": 259043
+  },
+  "冷房|れいぼう": {
+   "text": "冷房のある部屋が欲しいです。",
+   "id": 1513392,
+   "en": "I would like an air-conditioned room.",
+   "en_id": 455787
+  },
+  "都合|つごう": {
+   "text": "いつ都合がいいですか。",
+   "id": 228624,
+   "en": "So, when is it convenient for you?",
+   "en_id": 65982
+  },
+  "遠慮|えんりょする": {
+   "text": "ご遠慮ください。",
+   "id": 11101245,
+   "en": "Please refrain.",
+   "en_id": 12484094
+  },
+  "亡くなる|なくなる": {
+   "text": "彼は昨日亡くなりました。",
+   "id": 1039293,
+   "en": "He passed away yesterday.",
+   "en_id": 571632
+  },
+  "科学|かがく": {
+   "text": "彼は科学者です。",
+   "id": 109217,
+   "en": "He is a scientist.",
+   "en_id": 294473
+  },
+  "はっきり|はっきり": {
+   "text": "はっきり見えますか？",
+   "id": 13537593,
+   "en": "Can you see it clearly?",
+   "en_id": 13535334
+  },
+  "差し上げる|さしあげる": {
+   "text": "差し上げます。",
+   "id": 10744723,
+   "en": "I will give this to you.",
+   "en_id": 10748960
+  },
+  "気持ち|きもち": {
+   "text": "とても気持ち悪いです。",
+   "id": 9032745,
+   "en": "It's very uncomfortable.",
+   "en_id": 2249380
+  },
+  "祖父|そふ": {
+   "text": "私の祖父です。",
+   "id": 10763900,
+   "en": "This is my grandfather.",
+   "en_id": 1898106
+  },
+  "港|みなと": {
+   "text": "船が港へ向かっています。",
+   "id": 1333433,
+   "en": "The boat is heading toward the harbor.",
+   "en_id": 1333440
+  },
+  "予約|よやく": {
+   "text": "予約はできますか。",
+   "id": 78979,
+   "en": "Could I make a reservation?",
+   "en_id": 324737
+  },
+  "凄い|すごい": {
+   "text": "凄く楽しいです。",
+   "id": 9007630,
+   "en": "It's a lot of fun.",
+   "en_id": 619627
+  },
+  "入学|にゅうがくする": {
+   "text": "入学式は十時から行います。",
+   "id": 122071,
+   "en": "The entrance ceremony will be held at 10 o'clock.",
+   "en_id": 281931
+  },
+  "片付ける|かたづける": {
+   "text": "できるだけ早く片付けます。",
+   "id": 202318,
+   "en": "I'll finish it as quickly as I can.",
+   "en_id": 39530
+  },
+  "写す|うつす": {
+   "text": "答え、写してもいい？",
+   "id": 11871078,
+   "en": "Can I copy your answers?",
+   "en_id": 10110292
+  },
+  "パソコン|パソコン": {
+   "text": "パソコンは持ってます。",
+   "id": 10844858,
+   "en": "I own a computer.",
+   "en_id": 1984328
+  },
+  "部長|ぶちょう": {
+   "text": "彼が私のところの部長です。",
+   "id": 120285,
+   "en": "He is the chief of my department.",
+   "en_id": 283724
+  },
+  "火事|かじ": {
+   "text": "アパートが火事なんです。",
+   "id": 9135956,
+   "en": "The apartment building is on fire.",
+   "en_id": 1258596
+  },
+  "足す|たす": {
+   "text": "九千九百九十九に一を足すと一万です。",
+   "id": 9589141,
+   "en": "Nine thousand nine hundred and ninety-nine plus one is ten thousand.",
+   "en_id": 6200425
+  },
+  "教会|きょうかい": {
+   "text": "あれは教会です。",
+   "id": 1706370,
+   "en": "That's a church.",
+   "en_id": 1706368
+  },
+  "彼ら|かれら": {
+   "text": "彼らは誰ですか。",
+   "id": 96586,
+   "en": "Who are they?",
+   "en_id": 307119
+  },
+  "いっぱい|一杯": {
+   "text": "頭がいっぱいです。",
+   "id": 5068124,
+   "en": "I've been preoccupied.",
+   "en_id": 2359219
+  },
+  "アメリカ|アメリカ": {
+   "text": "彼はアメリカ人です。",
+   "id": 114812,
+   "en": "He is an American.",
+   "en_id": 288859
+  },
+  "男性|だんせい": {
+   "text": "あの男性は誰ですか。",
+   "id": 230584,
+   "en": "Who is that man?",
+   "en_id": 67951
+  },
+  "理由|りゆう": {
+   "text": "理由は分かりません。",
+   "id": 11753081,
+   "en": "I don't know the reason.",
+   "en_id": 8833462
+  },
+  "生産|せいさんする": {
+   "text": "この工場では、玩具を生産しています。",
+   "id": 11284120,
+   "en": "This factory produces toys.",
+   "en_id": 7330619
+  },
+  "着物|きもの": {
+   "text": "着物は着ますか。",
+   "id": 126595,
+   "en": "Do you wear a kimono?",
+   "en_id": 277453
+  },
+  "おもちゃ|おもちゃ": {
+   "text": "あのおもちゃは木製です。",
+   "id": 1035166,
+   "en": "That toy is made of wood.",
+   "en_id": 68727
+  },
+  "暮れる|くれる": {
+   "text": "毎日、信二は日が暮れてから散歩に出かけます。",
+   "id": 122938,
+   "en": "Shinji goes for a walk after dark every day.",
+   "en_id": 281064
+  },
+  "釣る|つる": {
+   "text": "昨日、父は魚を３匹釣りました。",
+   "id": 11101231,
+   "en": "Yesterday my father caught three fish.",
+   "en_id": 2006602
+  },
+  "ちゃん|ちゃん": {
+   "text": "今日、マラルちゃん一歳になりました。",
+   "id": 564591,
+   "en": "Today Maral became one year old.",
+   "en_id": 662393
+  },
+  "打つ|うつ": {
+   "text": "打ち間違えが多くてすみません。",
+   "id": 10138221,
+   "en": "Sorry for all the typos.",
+   "en_id": 5020487
+  },
+  "あんな|あんな": {
+   "text": "あんな男は嫌よ。",
+   "id": 9997258,
+   "en": "I can't stand that man.",
+   "en_id": 788922
+  },
+  "謝る|あやまる": {
+   "text": "彼は謝るべきです。",
+   "id": 13177635,
+   "en": "He should apologize.",
+   "en_id": 3314186
+  },
+  "昼間|ひるま": {
+   "text": "昼間は働いてます。",
+   "id": 11792764,
+   "en": "I work during the day.",
+   "en_id": 10166739
+  },
+  "教育|きょういく": {
+   "text": "これは教育に関する本です。",
+   "id": 12068427,
+   "en": "This book is about education.",
+   "en_id": 1404508
+  },
+  "女性|じょせい": {
+   "text": "私は女性です。",
+   "id": 764119,
+   "en": "I am a woman.",
+   "en_id": 740214
+  },
+  "米|こめ": {
+   "text": "お米を作ってます。",
+   "id": 11457820,
+   "en": "I grow rice.",
+   "en_id": 5828944
+  },
+  "邪魔|じゃま": {
+   "text": "邪魔なのです。",
+   "id": 148900,
+   "en": "It is in the way.",
+   "en_id": 265658
+  },
+  "国際|こくさい": {
+   "text": "国際語は必要ですか？",
+   "id": 468295,
+   "en": "Do we need a universal language?",
+   "en_id": 471875
+  },
+  "隅|すみ": {
+   "text": "それは庭の隅の小さな部屋にあります。",
+   "id": 204974,
+   "en": "It's in a small room at the end of the garden.",
+   "en_id": 42216
+  },
+  "伺う|うかがう": {
+   "text": "明日きっと伺います。",
+   "id": 80613,
+   "en": "I will come tomorrow without fail.",
+   "en_id": 323104
+  },
+  "再来週|さらいしゅう": {
+   "text": "彼らは再来週にお店に行きます。",
+   "id": 10193839,
+   "en": "They will go to the store the week after next.",
+   "en_id": 10193846
+  },
+  "夢|ゆめ": {
+   "text": "夢はかないます。",
+   "id": 80958,
+   "en": "Dreams come true.",
+   "en_id": 322757
+  },
+  "喉|のど": {
+   "text": "喉が痛いんです。",
+   "id": 173825,
+   "en": "I have a sore throat.",
+   "en_id": 417891
+  },
+  "最近|さいきん": {
+   "text": "最近、太ってきました。",
+   "id": 170737,
+   "en": "I am putting on weight these days.",
+   "en_id": 243744
+  },
+  "周り|まわり": {
+   "text": "彼は家の周りを見た。",
+   "id": 109282,
+   "en": "He looked about the house.",
+   "en_id": 294408
+  },
+  "歴史|れきし": {
+   "text": "私は歴史家です。",
+   "id": 12251169,
+   "en": "I am a historian.",
+   "en_id": 12251158
+  },
+  "不便|ふべん": {
+   "text": "電話がないのは不便だ。",
+   "id": 1174704,
+   "en": "Not having a telephone is an inconvenience.",
+   "en_id": 279242
+  },
+  "血|ち": {
+   "text": "彼女は血を見て気が遠くなりました。",
+   "id": 9974739,
+   "en": "She felt faint at the sight of blood.",
+   "en_id": 313439
+  },
+  "続ける|つづける": {
+   "text": "動き続けましょう。",
+   "id": 2145798,
+   "en": "Let's keep moving.",
+   "en_id": 2007816
+  },
+  "毛|け": {
+   "text": "猫の毛だらけ！",
+   "id": 10135625,
+   "en": "Cat hair everywhere!",
+   "en_id": 6576755
+  },
+  "ひどい|ひどい": {
+   "text": "彼はひどい人です。",
+   "id": 111158,
+   "en": "He is a cruel person.",
+   "en_id": 919059
+  },
+  "例えば|たとえば": {
+   "text": "例えば、これはペンです。",
+   "id": 665090,
+   "en": "For example, this is a pen.",
+   "en_id": 326004
+  },
+  "随分|ずいぶん": {
+   "text": "それは随分昔に起きたことです。",
+   "id": 897054,
+   "en": "It happened a long time ago.",
+   "en_id": 6024
+  },
+  "やすい|やすい": {
+   "text": "目が疲れやすいです。",
+   "id": 79985,
+   "en": "My eyes get tired very easily.",
+   "en_id": 323731
+  },
+  "押し入れ|おしいれ": {
+   "text": "トムは押し入れに掃除機をしまいました。",
+   "id": 11619502,
+   "en": "Tom put the vacuum cleaner into the closet.",
+   "en_id": 6433914
+  },
+  "電灯|でんとう": {
+   "text": "寝る前に電灯を消してください。",
+   "id": 145647,
+   "en": "Please turn off the light before you go to bed.",
+   "en_id": 268915
+  },
+  "叱る|しかる": {
+   "text": "私は先生に叱られた。",
+   "id": 155458,
+   "en": "I was scolded by my teacher.",
+   "en_id": 259080
+  },
+  "サンダル|サンダル": {
+   "text": "サンダルを買った。",
+   "id": 9029275,
+   "en": "I bought a pair of sandals.",
+   "en_id": 9029256
+  },
+  "うまい|うまい": {
+   "text": "彼はうまく歌えません。",
+   "id": 536931,
+   "en": "He can't sing well.",
+   "en_id": 366308
+  },
+  "変える|かえる": {
+   "text": "部屋を変えられますか。",
+   "id": 84099,
+   "en": "Could I change rooms?",
+   "en_id": 319617
+  },
+  "講堂|こうどう": {
+   "text": "この講堂は300人まで入れる。",
+   "id": 11254413,
+   "en": "This auditorium can seat up to 300 people.",
+   "en_id": 10544600
+  },
+  "子|こ": {
+   "text": "君はいい子です。",
+   "id": 177941,
+   "en": "You are a good boy.",
+   "en_id": 16793
+  },
+  "沸かす|わかす": {
+   "text": "お湯を少し沸かしてください。",
+   "id": 226794,
+   "en": "Boil some water.",
+   "en_id": 64141
+  },
+  "レジ|レジ": {
+   "text": "レジはどこですか。",
+   "id": 192354,
+   "en": "Where's the checkout counter?",
+   "en_id": 29518
+  },
+  "しばらく|しばらく": {
+   "text": "ここにしばらくいます。",
+   "id": 440739,
+   "en": "I'll stay here for a bit.",
+   "en_id": 415436
+  },
+  "特に|とくに": {
+   "text": "何か特に言う事がありますか。",
+   "id": 187912,
+   "en": "Do you have anything to say in particular?",
+   "en_id": 25051
+  },
+  "空く|あく": {
+   "text": "お腹が空きました。",
+   "id": 9101657,
+   "en": "I was hungry.",
+   "en_id": 64956
+  },
+  "計画|けいかくする": {
+   "text": "計画を立てました。",
+   "id": 12164667,
+   "en": "I made plans.",
+   "en_id": 2245975
+  },
+  "通り|とおり": {
+   "text": "その通りです。",
+   "id": 1187613,
+   "en": "That's right.",
+   "en_id": 1216015
+  },
+  "下着|したぎ": {
+   "text": "下着を全然履いていません。",
+   "id": 4744187,
+   "en": "I'm not wearing any underwear.",
+   "en_id": 1663013
+  },
+  "経済|けいざい": {
+   "text": "大学では経済学を勉強しています。",
+   "id": 155214,
+   "en": "I'm studying economics at university.",
+   "en_id": 259325
+  },
+  "こう|こう": {
+   "text": "問題はこうです。",
+   "id": 79847,
+   "en": "The question is this.",
+   "en_id": 323870
+  },
+  "是非|ぜひ": {
+   "text": "是非ともそうしてください。",
+   "id": 143325,
+   "en": "Please do so by all means.",
+   "en_id": 271242
+  },
+  "裏|うら": {
+   "text": "今、何回の裏ですか。",
+   "id": 172924,
+   "en": "This is the bottom of what inning?",
+   "en_id": 241549
+  },
+  "為|ため": {
+   "text": "すごく為になります。",
+   "id": 8663415,
+   "en": "That's very helpful.",
+   "en_id": 2251313
+  },
+  "変わる|かわる": {
+   "text": "あの人は変わりはないですか。",
+   "id": 230705,
+   "en": "Is she all right?",
+   "en_id": 68071
+  },
+  "以外|いがい": {
+   "text": "日曜日以外は働いています。",
+   "id": 122121,
+   "en": "I work every day except Sunday.",
+   "en_id": 259863
+  },
+  "済む|すむ": {
+   "text": "もう済んだことです。",
+   "id": 11571856,
+   "en": "It's in the past.",
+   "en_id": 11512551
+  },
+  "ハンバーグ|ハンバーグ": {
+   "text": "ハンバーグは何個買った？",
+   "id": 11508261,
+   "en": "How many hamburgers did you buy?",
+   "en_id": 11234862
+  },
+  "市|し": {
+   "text": "これは大阪市の地図です。",
+   "id": 218223,
+   "en": "This is a map of the city of Osaka.",
+   "en_id": 55536
+  },
+  "引き出し|ひきだし": {
+   "text": "それは引き出しに入れておきました。",
+   "id": 205330,
+   "en": "I put it in the drawer.",
+   "en_id": 42572
+  },
+  "遊び|あそび": {
+   "text": "遊びましょう。",
+   "id": 79198,
+   "en": "Let's play.",
+   "en_id": 324520
+  },
+  "支度|したくする": {
+   "text": "夕飯の支度が出来ました。",
+   "id": 79062,
+   "en": "Dinner is ready.",
+   "en_id": 39682
+  },
+  "見える|みえる": {
+   "text": "家が見えます。",
+   "id": 1005435,
+   "en": "I see a house.",
+   "en_id": 871785
+  },
+  "十分|じゅうぶん": {
+   "text": "十分頂きました。",
+   "id": 148027,
+   "en": "I've had enough.",
+   "en_id": 433859
+  },
+  "音|おと": {
+   "text": "あの音は何ですか。",
+   "id": 478172,
+   "en": "What's that sound?",
+   "en_id": 502823
+  },
+  "きっと|きっと": {
+   "text": "明日きっと伺います。",
+   "id": 80613,
+   "en": "I will come tomorrow without fail.",
+   "en_id": 323104
+  },
+  "まず|まず": {
+   "text": "まずその辺です。",
+   "id": 195632,
+   "en": "That's about it.",
+   "en_id": 32806
+  },
+  "遠く|とおく": {
+   "text": "遠くが見えますか。",
+   "id": 188699,
+   "en": "Can you see far?",
+   "en_id": 25845
+  },
+  "大体|だいたい": {
+   "text": "大体１０時には寝ます。",
+   "id": 9933477,
+   "en": "I go to bed about ten.",
+   "en_id": 252409
+  },
+  "折れる|おれる": {
+   "text": "心は折れません。",
+   "id": 11792771,
+   "en": "My heart is unbreakable.",
+   "en_id": 10109846
+  },
+  "正しい|ただしい": {
+   "text": "彼は正しいですか。",
+   "id": 103321,
+   "en": "Is he right?",
+   "en_id": 300372
+  },
+  "輸入|ゆにゅう": {
+   "text": "その店は輸入品を売っています。",
+   "id": 207602,
+   "en": "They sell imported goods at the shop.",
+   "en_id": 44855
+  },
+  "返事|へんじ": {
+   "text": "お返事ください。",
+   "id": 226662,
+   "en": "Please respond.",
+   "en_id": 64007
+  },
+  "都|と": {
+   "text": "奈良はとても古い都です。",
+   "id": 123251,
+   "en": "Nara is a very old city.",
+   "en_id": 280748
+  },
+  "産業|さんぎょう": {
+   "text": "彼らは、産業を勉強します。",
+   "id": 98340,
+   "en": "They study industry.",
+   "en_id": 305362
+  },
+  "伝える|つたえる": {
+   "text": "そう伝えます。",
+   "id": 213766,
+   "en": "I'll tell him that.",
+   "en_id": 51053
+  },
+  "説明|せつめい": {
+   "text": "説明してください。",
+   "id": 142050,
+   "en": "Please explain it.",
+   "en_id": 272520
+  },
+  "島|しま": {
+   "text": "イギリスは島です。",
+   "id": 9106981,
+   "en": "Britain is an island.",
+   "en_id": 8095181
+  },
+  "道具|どうぐ": {
+   "text": "道具を借りる事が出来ますか。",
+   "id": 123553,
+   "en": "Is it possible to rent equipment?",
+   "en_id": 280445
+  },
+  "滑る|すべる": {
+   "text": "滑りやすいのでご注意ください。",
+   "id": 10588052,
+   "en": "Please be careful of the slippery surface.",
+   "en_id": 12589149
+  },
+  "それほど|それほど": {
+   "text": "今はそれほど喉は渇いてません。",
+   "id": 4914275,
+   "en": "I'm not particularly thirsty right now.",
+   "en_id": 2538918
+  },
+  "以上|いじょう": {
+   "text": "今夜は以上です。",
+   "id": 12146704,
+   "en": "That's all for tonight.",
+   "en_id": 11821228
+  },
+  "特急|とっきゅう": {
+   "text": "最近、特急に乗りましたか。",
+   "id": 1600487,
+   "en": "Have you ridden on an express train lately?",
+   "en_id": 1600489
+  },
+  "プレゼント|プレゼント": {
+   "text": "あなたへのプレゼントです。",
+   "id": 231480,
+   "en": "It's a present for you.",
+   "en_id": 68848
+  },
+  "妻|つま": {
+   "text": "私の妻は医者です。",
+   "id": 404077,
+   "en": "My wife is a doctor.",
+   "en_id": 370580
+  },
+  "帰り|かえり": {
+   "text": "来週帰ります。",
+   "id": 1879941,
+   "en": "I'm coming back next week.",
+   "en_id": 1934661
+  },
+  "具合|ぐあい": {
+   "text": "具合が悪いのですか。",
+   "id": 179509,
+   "en": "Is anything the matter with him?",
+   "en_id": 18367
+  },
+  "堅|かたい": {
+   "text": "このステーキは堅すぎる。",
+   "id": 223630,
+   "en": "This steak is too tough.",
+   "en_id": 60967
+  },
+  "スーツ|スーツ": {
+   "text": "そのスーツは彼によく合います。",
+   "id": 213031,
+   "en": "The suit becomes him well.",
+   "en_id": 50315
+  },
+  "危険|きけん": {
+   "text": "火は危険です。",
+   "id": 12202886,
+   "en": "Fire is dangerous.",
+   "en_id": 4498706
+  },
+  "髪|かみ": {
+   "text": "朝は髪を洗いません。",
+   "id": 1167760,
+   "en": "I don't shampoo my hair in the morning.",
+   "en_id": 259473
+  },
+  "彼女|かのじょ": {
+   "text": "彼女は誰ですか。",
+   "id": 87976,
+   "en": "Who is she?",
+   "en_id": 315731
+  },
+  "間|あいだ": {
+   "text": "彼女は長い間病気でした。",
+   "id": 87851,
+   "en": "She was ill for a long time.",
+   "en_id": 315856
+  },
+  "卒業|そつぎょう": {
+   "text": "今年卒業します。",
+   "id": 8619746,
+   "en": "I'll graduate this year.",
+   "en_id": 3818378
+  },
+  "それで|それで": {
+   "text": "それで結構です。",
+   "id": 205734,
+   "en": "That will do.",
+   "en_id": 31582
+  },
+  "枝|えだ": {
+   "text": "小枝で火はおこせますか。",
+   "id": 146960,
+   "en": "Can you build a fire with twigs?",
+   "en_id": 62315
+  },
+  "専門|せんもん": {
+   "text": "彼女は数学の専門家です。",
+   "id": 88424,
+   "en": "She is an expert in mathematics.",
+   "en_id": 315282
+  },
+  "そろそろ|そろそろ": {
+   "text": "そろそろお暇します。",
+   "id": 204474,
+   "en": "It is time I left here.",
+   "en_id": 41716
+  },
+  "送る|おくる": {
+   "text": "外まで送りましょう。",
+   "id": 2217839,
+   "en": "I'll walk you out.",
+   "en_id": 1890947
+  },
+  "あげる|あげる": {
+   "text": "お金はあげません。",
+   "id": 12287058,
+   "en": "I won't give you money.",
+   "en_id": 10115446
+  },
+  "騒ぐ|さわぐ": {
+   "text": "ここで騒いではいけません。",
+   "id": 224544,
+   "en": "Don't make noise here.",
+   "en_id": 61879
+  },
+  "尋ねる|たずねる": {
+   "text": "あなたは私に何を尋ねたいのですか。",
+   "id": 2172579,
+   "en": "What is it you want to ask me?",
+   "en_id": 2014044
+  },
+  "放送|ほうそうする": {
+   "text": "今放送中です。",
+   "id": 171191,
+   "en": "They are on the air now.",
+   "en_id": 243286
+  },
+  "政治|せいじ": {
+   "text": "トムは政治家です。",
+   "id": 3555495,
+   "en": "Tom is a politician.",
+   "en_id": 2272850
+  },
+  "市民|しみん": {
+   "text": "私は札幌市民です。",
+   "id": 156677,
+   "en": "I am a citizen of Sapporo.",
+   "en_id": 257857
+  },
+  "ファックス|ファックス": {
+   "text": "ファックスって、何ですか？",
+   "id": 10492636,
+   "en": "What is a fax?",
+   "en_id": 3391091
+  },
+  "負ける|まける": {
+   "text": "私が勝つか負けるか、わかりません。",
+   "id": 167665,
+   "en": "I don't know whether I will win or lose.",
+   "en_id": 246835
+  },
+  "指輪|ゆびわ": {
+   "text": "指輪を盗みました。",
+   "id": 12437158,
+   "en": "I stole the ring.",
+   "en_id": 5858961
+  },
+  "田舎|いなか": {
+   "text": "田舎に住んでいます。",
+   "id": 124907,
+   "en": "I live in the country.",
+   "en_id": 279086
+  },
+  "見つける|みつける": {
+   "text": "見つけました。",
+   "id": 9167382,
+   "en": "I found it.",
+   "en_id": 1901807
+  },
+  "高校生|こうこうせい": {
+   "text": "高校生ですか？",
+   "id": 232071,
+   "en": "Are you a senior high school student?",
+   "en_id": 16152
+  },
+  "講義|こうぎ": {
+   "text": "文学の講義をする。",
+   "id": 83678,
+   "en": "I will lecture on literature.",
+   "en_id": 4632231
+  },
+  "そんなに|そんなに": {
+   "text": "そんなに遠くありません。",
+   "id": 204289,
+   "en": "It's not so far.",
+   "en_id": 41530
+  },
+  "昼休み|ひるやすみ": {
+   "text": "お昼休みは、１時間です。",
+   "id": 10796391,
+   "en": "Lunch break is an hour long.",
+   "en_id": 7841469
+  },
+  "忘れ物|わすれもの": {
+   "text": "部屋に忘れ物をしてしまいました。",
+   "id": 84195,
+   "en": "I left something in the room.",
+   "en_id": 319520
+  },
+  "下りる|おりる": {
+   "text": "彼女は階段を駆け下りた。",
+   "id": 90742,
+   "en": "She dashed downstairs.",
+   "en_id": 312970
+  },
+  "腕|うで": {
+   "text": "腕はどうですか？",
+   "id": 1681380,
+   "en": "How's your arm?",
+   "en_id": 1681379
+  },
+  "訳|わけ": {
+   "text": "この訳合ってますか？",
+   "id": 1151531,
+   "en": "Is this translation correct?",
+   "en_id": 1151453
+  },
+  "承知|しょうちする": {
+   "text": "承知しました。",
+   "id": 146454,
+   "en": "All right.",
+   "en_id": 268108
+  },
+  "日記|にっき": {
+   "text": "日記をつけています。",
+   "id": 8533443,
+   "en": "I keep a diary.",
+   "en_id": 3887931
+  },
+  "高校|こうこう": {
+   "text": "彼は高校の生徒です。",
+   "id": 107286,
+   "en": "He is a student at a high school.",
+   "en_id": 296400
+  },
+  "似る|にる": {
+   "text": "彼は誰に似ていますか。",
+   "id": 102288,
+   "en": "Who does he look like?",
+   "en_id": 301406
+  },
+  "おわる|おわる": {
+   "text": "このペン、私が使いおわったら君に貸してあげるよ。",
+   "id": 223213,
+   "en": "When I've done with this pen, you can use it.",
+   "en_id": 60545
+  },
+  "暖房|だんぼう": {
+   "text": "暖房が壊れています。",
+   "id": 127292,
+   "en": "The heater is broken.",
+   "en_id": 276797
+  },
+  "留守|るす": {
+   "text": "母は留守です。",
+   "id": 82839,
+   "en": "Mother is away from home.",
+   "en_id": 320877
+  },
+  "割合|わりあい": {
+   "text": "彼らは１時間３マイルの割合で歩いた。",
+   "id": 98294,
+   "en": "They walked at the rate of three miles an hour.",
+   "en_id": 305408
+  },
+  "寺|てら": {
+   "text": "あれは彼らが住んでいる寺です。",
+   "id": 229672,
+   "en": "That is the temple which they live in.",
+   "en_id": 67033
+  },
+  "慣れる|なれる": {
+   "text": "夏の暑さにももう慣れました。",
+   "id": 187222,
+   "en": "I'm already accustomed to the heat of summer.",
+   "en_id": 24359
+  },
+  "普通|ふつう": {
+   "text": "私達が普通です。",
+   "id": 10683525,
+   "en": "We are normal.",
+   "en_id": 10683526
+  },
+  "手伝う|てつだう": {
+   "text": "手伝いましょう。",
+   "id": 148511,
+   "en": "Let me give you a hand.",
+   "en_id": 266048
+  },
+  "なるほど|なるほど": {
+   "text": "ああ、なるほど！",
+   "id": 9611877,
+   "en": "Ah, gotcha!",
+   "en_id": 9611880
+  },
+  "くださる|くださる": {
+   "text": "水をください。",
+   "id": 143718,
+   "en": "Please give me some water.",
+   "en_id": 250149
+  },
+  "息子|むすこ": {
+   "text": "私の息子です。",
+   "id": 13259270,
+   "en": "He's my son.",
+   "en_id": 4703087
+  },
+  "お子さん|おこさん": {
+   "text": "お子さんがおありですか。",
+   "id": 227118,
+   "en": "Do you have any children?",
+   "en_id": 64467
+  },
+  "会場|かいじょう": {
+   "text": "私たちは会場の後ろに座った。",
+   "id": 166008,
+   "en": "We sat at the back of the hall.",
+   "en_id": 248496
+  },
+  "笑う|わらう": {
+   "text": "何に笑ってるんですか？",
+   "id": 2684216,
+   "en": "What are you laughing at?",
+   "en_id": 24686
+  },
+  "運ぶ|はこぶ": {
+   "text": "これを運んでください。",
+   "id": 217667,
+   "en": "Carry this for me.",
+   "en_id": 54977
+  },
+  "文学|ぶんがく": {
+   "text": "彼女はスペイン文学に明るいです。",
+   "id": 505465,
+   "en": "She is well versed in Spanish literature.",
+   "en_id": 505466
+  },
+  "光|ひかり": {
+   "text": "月の光が弱い。",
+   "id": 175652,
+   "en": "The light from the moon is weak.",
+   "en_id": 238813
+  },
+  "席|せき": {
+   "text": "席に着きましょう。",
+   "id": 10330111,
+   "en": "Let's take our seats.",
+   "en_id": 2280374
+  },
+  "様|さま": {
+   "text": "何人様ですか。",
+   "id": 187367,
+   "en": "How many people in your party?",
+   "en_id": 24505
+  },
+  "ご存じ|ごぞんじ": {
+   "text": "シンガポールについてご存じですか。",
+   "id": 215175,
+   "en": "Do you know about Singapore?",
+   "en_id": 52473
+  },
+  "下る|さがる": {
+   "text": "坂を下ると海が見えてきました。",
+   "id": 10714106,
+   "en": "The ocean came into view as we descended the hill.",
+   "en_id": 11772417
+  },
+  "字|じ": {
+   "text": "彼女は字がとても上手です。",
+   "id": 89186,
+   "en": "She has very neat handwriting.",
+   "en_id": 314520
+  },
+  "アジア|アジア": {
+   "text": "日本人はアジア人です。",
+   "id": 772444,
+   "en": "Japanese are Asians.",
+   "en_id": 897313
+  },
+  "褒める|ほめる": {
+   "text": "先生に褒められたの？",
+   "id": 10592243,
+   "en": "Were you praised by the teacher?",
+   "en_id": 69153
+  },
+  "空く|すく": {
+   "text": "お腹が空きました。",
+   "id": 9101657,
+   "en": "I was hungry.",
+   "en_id": 64956
+  },
+  "あ|あ": {
+   "text": "ん？あ、悪い。",
+   "id": 191582,
+   "en": "Huh? Oh, I'm sorry.",
+   "en_id": 28744
+  },
+  "最も|もっとも": {
+   "text": "この市で最も高い建物です。",
+   "id": 221755,
+   "en": "It's the highest building in this city.",
+   "en_id": 59080
+  },
+  "合う|あう": {
+   "text": "これは合いません。",
+   "id": 218413,
+   "en": "This doesn't fit.",
+   "en_id": 55724
+  },
+  "代|だい": {
+   "text": "父は５０代です。",
+   "id": 84767,
+   "en": "My father is in his fifties.",
+   "en_id": 318947
+  },
+  "最後|さいご": {
+   "text": "トムが最後でした。",
+   "id": 11490842,
+   "en": "Tom was last.",
+   "en_id": 6196239
+  },
+  "値段|ねだん": {
+   "text": "値段が高すぎです。",
+   "id": 127134,
+   "en": "It's too expensive.",
+   "en_id": 276955
+  },
+  "退院|たいいんする": {
+   "text": "彼女は１時間前に退院しました。",
+   "id": 93617,
+   "en": "She left the hospital an hour ago.",
+   "en_id": 310090
+  },
+  "久しぶり|ひさしぶり": {
+   "text": "久しぶりです。",
+   "id": 417008,
+   "en": "Long time, no see.",
+   "en_id": 417003
+  },
+  "カーテン|カーテン": {
+   "text": "カーテンを引いてもいいですか。",
+   "id": 226479,
+   "en": "May I draw the curtains?",
+   "en_id": 63824
+  },
+  "汽車|きしゃ": {
+   "text": "汽車はまだ着きません。",
+   "id": 183132,
+   "en": "The train hasn't arrived yet.",
+   "en_id": 20252
+  },
+  "遅れる|おくれる": {
+   "text": "１日遅れます。",
+   "id": 235692,
+   "en": "We are gaining a day.",
+   "en_id": 73073
+  },
+  "見つかる|みつかる": {
+   "text": "腕時計が見つからないんです。",
+   "id": 77108,
+   "en": "I can't find my watch.",
+   "en_id": 326611
+  },
+  "召し上がる|めしあがる": {
+   "text": "何を召し上がりますか。",
+   "id": 187552,
+   "en": "What would you like to eat?",
+   "en_id": 400191
+  },
+  "太る|ふとる": {
+   "text": "太ってません。",
+   "id": 12698648,
+   "en": "I'm not fat!",
+   "en_id": 2499071
+  },
+  "注射|ちゅうしゃ": {
+   "text": "注射をしましょう。",
+   "id": 126332,
+   "en": "I'll give you a shot.",
+   "en_id": 277659
+  },
+  "様|よう": {
+   "text": "何人様ですか。",
+   "id": 187367,
+   "en": "How many people in your party?",
+   "en_id": 24505
+  },
+  "おき|おき": {
+   "text": "考えておきます。",
+   "id": 173470,
+   "en": "I'll have to let you know.",
+   "en_id": 241000
+  },
+  "最初|さいしょ": {
+   "text": "私が最初に行きます。",
+   "id": 2125075,
+   "en": "I'll go first.",
+   "en_id": 1890908
+  },
+  "御|ご": {
+   "text": "御知らせします。",
+   "id": 174252,
+   "en": "Attention please!",
+   "en_id": 240217
+  },
+  "安心|あんしん": {
+   "text": "安心しました。",
+   "id": 191327,
+   "en": "I feel relieved.",
+   "en_id": 28489
+  },
+  "直る|なおる": {
+   "text": "簡単に直ったよ。",
+   "id": 9032770,
+   "en": "It was easy to fix.",
+   "en_id": 4908388
+  },
+  "集める|あつめる": {
+   "text": "何か集めていますか。",
+   "id": 187955,
+   "en": "Do you collect anything?",
+   "en_id": 25094
+  },
+  "直す|なおす": {
+   "text": "今から直します。",
+   "id": 2241832,
+   "en": "I'll fix it now.",
+   "en_id": 2241828
+  },
+  "続く|つづく": {
+   "text": "夏休みは２週間続きます。",
+   "id": 187175,
+   "en": "The summer vacation lasts a couple of weeks.",
+   "en_id": 24313
+  },
+  "先輩|せんぱい": {
+   "text": "トムは高校の先輩です。",
+   "id": 2280797,
+   "en": "Tom and I went to the same high school.",
+   "en_id": 2280778
+  },
+  "約束|やくそく": {
+   "text": "約束しますか。",
+   "id": 13238594,
+   "en": "Do you promise?",
+   "en_id": 1886067
+  },
+  "世話|せわする": {
+   "text": "彼らは犬の世話をしますか。",
+   "id": 97244,
+   "en": "Do they take care of the dog?",
+   "en_id": 306458
+  },
+  "近所|きんじょ": {
+   "text": "近所に大火事がありました。",
+   "id": 179812,
+   "en": "There was a big fire in my neighborhood.",
+   "en_id": 18671
+  },
+  "将来|しょうらい": {
+   "text": "将来何になりたいですか？",
+   "id": 147056,
+   "en": "What would you like to be in the future?",
+   "en_id": 267505
+  },
+  "億|おく": {
+   "text": "世界には60億人以上の人がいます。",
+   "id": 686573,
+   "en": "There are more than six billion people in the world.",
+   "en_id": 682478
+  },
+  "数学|すうがく": {
+   "text": "数学を勉強します。",
+   "id": 8602058,
+   "en": "I study mathematics.",
+   "en_id": 2920711
+  },
+  "文化|ぶんか": {
+   "text": "フランス文化が好きです。",
+   "id": 2575170,
+   "en": "I love French culture.",
+   "en_id": 2592581
+  },
+  "払う|はらう": {
+   "text": "私が払います。",
+   "id": 167425,
+   "en": "I'll pay.",
+   "en_id": 411285
+  },
+  "習慣|しゅうかん": {
+   "text": "習慣化しました。",
+   "id": 10668559,
+   "en": "It became a habit.",
+   "en_id": 10668556
+  },
+  "焼ける|やける": {
+   "text": "焼けるように熱い。",
+   "id": 146381,
+   "en": "It is broiling hot.",
+   "en_id": 268181
+  },
+  "君|きみ": {
+   "text": "君は泳げますか。",
+   "id": 177451,
+   "en": "Can you swim?",
+   "en_id": 16300
+  },
+  "冷える|ひえる": {
+   "text": "足が冷えます。",
+   "id": 139873,
+   "en": "My feet get cold.",
+   "en_id": 274468
+  },
+  "点く|つく": {
+   "text": "テレビを点けてもいいですか。",
+   "id": 201933,
+   "en": "May I turn on the television?",
+   "en_id": 39144
+  },
+  "この間|このあいだ": {
+   "text": "この間、先生と道で会いました。",
+   "id": 1106364,
+   "en": "I met my teacher on the street the other day.",
+   "en_id": 273119
+  },
+  "かっこう|格好": {
+   "text": "とても見られたかっこうじゃないよ。",
+   "id": 200600,
+   "en": "You're not fit to be seen.",
+   "en_id": 37800
+  },
+  "かまう|かまう": {
+   "text": "私はそれでかまいません。",
+   "id": 159766,
+   "en": "I'm fine with that.",
+   "en_id": 5757515
+  },
+  "落す|おとす": {
+   "text": "そのコップを落すな。",
+   "id": 213202,
+   "en": "Don't drop that cup.",
+   "en_id": 50488
+  },
+  "出発|しゅっぱつする": {
+   "text": "今晩出発します。",
+   "id": 8599911,
+   "en": "I leave this evening.",
+   "en_id": 2436103
+  },
+  "拝見|はいけんする": {
+   "text": "切符を拝見いたします。",
+   "id": 142084,
+   "en": "Ticket, please.",
+   "en_id": 272486
+  },
+  "割れる|われる": {
+   "text": "ガラスは割れやすいです。",
+   "id": 9776864,
+   "en": "Glass is breakable.",
+   "en_id": 942316
+  },
+  "背中|せなか": {
+   "text": "背中が痛いのです。",
+   "id": 121542,
+   "en": "I have a backache.",
+   "en_id": 436619
+  },
+  "いじめる|いじめる": {
+   "text": "自分より年下の子をいじめるものではありません。",
+   "id": 149744,
+   "en": "Don't pick on younger kids.",
+   "en_id": 264814
+  },
+  "君|くん": {
+   "text": "君は泳げますか。",
+   "id": 177451,
+   "en": "Can you swim?",
+   "en_id": 16300
+  },
+  "おっしゃる|おっしゃる": {
+   "text": "おっしゃる通りです。",
+   "id": 4651964,
+   "en": "You're right.",
+   "en_id": 411667
+  },
+  "眠い|ねむい": {
+   "text": "まだ眠いです。",
+   "id": 2786665,
+   "en": "I'm still sleepy.",
+   "en_id": 996964
+  },
+  "濡れる|ぬれる": {
+   "text": "彼女は濡れた。",
+   "id": 1780174,
+   "en": "She's wet.",
+   "en_id": 1780072
+  },
+  "倒れる|たおれる": {
+   "text": "彼は山中で倒れた。",
+   "id": 106687,
+   "en": "He fell down in the mountain.",
+   "en_id": 296999
+  },
+  "スーパー|スーパー": {
+   "text": "スーパーに行きました。",
+   "id": 4141464,
+   "en": "I went to the supermarket.",
+   "en_id": 1165461
+  },
+  "アクセサリー|アクセサリー": {
+   "text": "彼女は服にアクセサリーを付けている。",
+   "id": 86846,
+   "en": "She is wearing accessories.",
+   "en_id": 316864
+  },
+  "考える|かんがえる": {
+   "text": "考えすぎです！",
+   "id": 2534903,
+   "en": "You think too much!",
+   "en_id": 2534707
+  },
+  "向かう|むかう": {
+   "text": "今向かってます。",
+   "id": 9194716,
+   "en": "I'm heading over there now.",
+   "en_id": 9194717
+  },
+  "自由|じゆう": {
+   "text": "自由席を三枚ください。",
+   "id": 149679,
+   "en": "Could I have three seats in the unreserved section?",
+   "en_id": 264879
+  },
+  "仕方|しかた": {
+   "text": "料理の仕方がわかりません。",
+   "id": 77931,
+   "en": "I don't know how to cook.",
+   "en_id": 325787
+  },
+  "首|くび": {
+   "text": "首が少し痛いです。",
+   "id": 11310749,
+   "en": "My neck is a bit sore.",
+   "en_id": 5808863
+  },
+  "程|ほど": {
+   "text": "失礼にも程がある！",
+   "id": 10091488,
+   "en": "How rude of you!",
+   "en_id": 16444
+  },
+  "代わり|かわり": {
+   "text": "パンのお代わりはいかがですか？",
+   "id": 3071321,
+   "en": "Would you like some more bread?",
+   "en_id": 3071848
+  },
+  "失敗|しっぱい": {
+   "text": "今度は失敗しません。",
+   "id": 172093,
+   "en": "This time it does not fail.",
+   "en_id": 242382
+  },
+  "工業|こうぎょう": {
+   "text": "工業都市です。",
+   "id": 11623782,
+   "en": "It's an industrial city.",
+   "en_id": 10228149
+  },
+  "移る|うつる": {
+   "text": "事務所は６階に移った。",
+   "id": 150748,
+   "en": "The office has been transferred up to the sixth floor.",
+   "en_id": 263810
+  },
+  "スーツケース|スーツケース": {
+   "text": "スーツケース、お持ちします。",
+   "id": 999924,
+   "en": "I'll carry this suitcase for you.",
+   "en_id": 61007
+  },
+  "工場|こうじょう": {
+   "text": "工場で働いています。",
+   "id": 10098195,
+   "en": "I work in a factory.",
+   "en_id": 2412764
+  },
+  "紹介|しょうかい": {
+   "text": "兄を紹介します。",
+   "id": 10129180,
+   "en": "I'll introduce you to my brother.",
+   "en_id": 1132507
+  },
+  "けれど|けれど": {
+   "text": "とても遅かったけれど、彼は働き続けました。",
+   "id": 200576,
+   "en": "Though it was very late, he went on working.",
+   "en_id": 37777
+  },
+  "舟|ふね": {
+   "text": "トムは舟の上で生活している。",
+   "id": 2242323,
+   "en": "Tom lives on a boat.",
+   "en_id": 1868070
+  },
+  "動く|うごく": {
+   "text": "動き続けましょう。",
+   "id": 2145798,
+   "en": "Let's keep moving.",
+   "en_id": 2007816
+  },
+  "ついて|ついて": {
+   "text": "ついてないや。",
+   "id": 3507385,
+   "en": "I'm unlucky.",
+   "en_id": 2203525
+  },
+  "コンサート|コンサート": {
+   "text": "来週コンサートに行きます。",
+   "id": 78663,
+   "en": "I am going to a concert next week.",
+   "en_id": 325053
+  },
+  "虫|むし": {
+   "text": "虫の音がきこえます。",
+   "id": 75873,
+   "en": "I can hear the chirping of insects.",
+   "en_id": 327845
+  },
+  "優しい|やさしい": {
+   "text": "優しい人です。",
+   "id": 79426,
+   "en": "He is kind.",
+   "en_id": 324290
+  },
+  "コンピュータ|コンピュータ": {
+   "text": "これは私のコンピュータです。",
+   "id": 2346870,
+   "en": "This is my computer.",
+   "en_id": 2346862
+  },
+  "植える|うえる": {
+   "text": "誰がその木を植えたのですか。",
+   "id": 136991,
+   "en": "Who planted the tree?",
+   "en_id": 276245
+  },
+  "両方|りょうほう": {
+   "text": "私は犬も猫も両方好きです。",
+   "id": 157288,
+   "en": "I like both dogs and cats.",
+   "en_id": 28947
+  },
+  "汚れる|よごれる": {
+   "text": "服が汚れたら、洗わないといけません。",
+   "id": 8888575,
+   "en": "You need to wash your clothes once they have gotten dirty.",
+   "en_id": 10122616
+  },
+  "水泳|すいえい": {
+   "text": "水泳は好きですか？",
+   "id": 2750301,
+   "en": "Are you fond of swimming?",
+   "en_id": 15965
+  },
+  "経験|けいけんする": {
+   "text": "凄い経験でした。",
+   "id": 10837031,
+   "en": "It was a terrific experience.",
+   "en_id": 4016002
+  },
+  "勝つ|かつ": {
+   "text": "どちらが勝ったのですか。",
+   "id": 200798,
+   "en": "Which side won?",
+   "en_id": 38000
+  },
+  "砂|すな": {
+   "text": "目に砂が入りました。",
+   "id": 79972,
+   "en": "I got some sand in my eye.",
+   "en_id": 323745
+  },
+  "警察|けいさつ": {
+   "text": "警察はどこですか。",
+   "id": 176215,
+   "en": "Where is the police station?",
+   "en_id": 238250
+  },
+  "取り替える|とりかえる": {
+   "text": "取り替えてください。",
+   "id": 148675,
+   "en": "Could you exchange it with a different one?",
+   "en_id": 265884
+  },
+  "急ぐ|いそぐ": {
+   "text": "急ぎましょう。",
+   "id": 182499,
+   "en": "Let's hurry up.",
+   "en_id": 19660
+  },
+  "簡単|かんたん": {
+   "text": "答は簡単でした。",
+   "id": 123931,
+   "en": "It was easy to answer.",
+   "en_id": 280064
+  },
+  "参る|まいる": {
+   "text": "すぐ参ります。",
+   "id": 214787,
+   "en": "I'm coming.",
+   "en_id": 52081
+  },
+  "全然|ぜんぜん": {
+   "text": "全然わかりません。",
+   "id": 140787,
+   "en": "I have no idea.",
+   "en_id": 273786
+  },
+  "特別|とくべつ": {
+   "text": "トムは特別な子です。",
+   "id": 7577154,
+   "en": "Tom is a special child.",
+   "en_id": 7837406
+  },
+  "復習|ふくしゅう": {
+   "text": "第５課を復習しましょう。",
+   "id": 137210,
+   "en": "Let's review Lesson 5.",
+   "en_id": 276026
+  },
+  "間に合う|まにあう": {
+   "text": "急げば間に合います。",
+   "id": 182480,
+   "en": "If you hurry up, you will be in time.",
+   "en_id": 19641
+  },
+  "役に立つ|やくにたつ": {
+   "text": "それが役に立つと思いますか？",
+   "id": 3388395,
+   "en": "Do you think that will be useful?",
+   "en_id": 3387698
+  },
+  "もうすぐ|もうすぐ": {
+   "text": "もうすぐ春です。",
+   "id": 685960,
+   "en": "Spring will be here soon.",
+   "en_id": 573072
+  },
+  "真中|まんなか": {
+   "text": "湖の真中に、その島がある。",
+   "id": 174491,
+   "en": "In the middle of the lake lies the island.",
+   "en_id": 239978
+  },
+  "戻る|もどる": {
+   "text": "すぐ戻ります。",
+   "id": 214752,
+   "en": "I will be back soon.",
+   "en_id": 1284
+  },
+  "研究|けんきゅう": {
+   "text": "それは私の研究外のことです。",
+   "id": 205129,
+   "en": "It is outside my area of study.",
+   "en_id": 42371
+  },
+  "ケーキ|ケーキ": {
+   "text": "ケーキはいかがですか？",
+   "id": 8729058,
+   "en": "Would you like some cake?",
+   "en_id": 1527874
+  },
+  "草|くさ": {
+   "text": "京子は草の上に横になっています。",
+   "id": 182012,
+   "en": "Kyoko is lying on the grass.",
+   "en_id": 19332
+  },
+  "込む|こむ": {
+   "text": "東京では込んだ電車に慣れなければなりません。",
+   "id": 124207,
+   "en": "You have to accustom yourself to the crowded trains in Tokyo.",
+   "en_id": 279722
+  },
+  "訪ねる|たずねる": {
+   "text": "もちろん彼を訪ねます。",
+   "id": 193359,
+   "en": "I'll certainly go and see him.",
+   "en_id": 30524
+  },
+  "下げる|さげる": {
+   "text": "お茶を下げてください。",
+   "id": 9081052,
+   "en": "Please clear away the tea things.",
+   "en_id": 64217
+  },
+  "花見|はなみ": {
+   "text": "花見をしに来ました。",
+   "id": 8623887,
+   "en": "I came to look at the cherry blossoms.",
+   "en_id": 2300255
+  },
+  "途中|とちゅう": {
+   "text": "駅に行く途中ですか？",
+   "id": 232268,
+   "en": "Are you on your way to the station?",
+   "en_id": 69638
+  },
+  "入院|にゅういんする": {
+   "text": "入院してます。",
+   "id": 11508401,
+   "en": "I'm in the hospital.",
+   "en_id": 2548238
+  },
+  "乗り換える|のりかえる": {
+   "text": "乗り換えるのですか。",
+   "id": 146178,
+   "en": "Do I have to change trains?",
+   "en_id": 268384
+  },
+  "別れる|わかれる": {
+   "text": "彼女とは3か月前に別れました。",
+   "id": 12303624,
+   "en": "I broke up with my girlfriend three months ago.",
+   "en_id": 12311074
+  },
+  "安全|あんぜん": {
+   "text": "私の仕事は安全です。",
+   "id": 11405536,
+   "en": "My job is safe.",
+   "en_id": 3238932
+  },
+  "見物|けんぶつ": {
+   "text": "私は見物に来ました。",
+   "id": 157268,
+   "en": "I've come to see the sights.",
+   "en_id": 257265
+  },
+  "相談|そうだんする": {
+   "text": "相談に来てください。",
+   "id": 140428,
+   "en": "Please come to talk to me.",
+   "en_id": 274145
+  },
+  "ガソリンスタンド|ガソリンスタンド": {
+   "text": "兄はガソリンスタンドで働いています。",
+   "id": 12167623,
+   "en": "My brother works at a petrol station.",
+   "en_id": 11605145
+  },
+  "テニス|テニス": {
+   "text": "テニスをしますか。",
+   "id": 202179,
+   "en": "Do you play tennis?",
+   "en_id": 39374
+  },
+  "眠る|ねむる": {
+   "text": "彼女は普通８時間眠ります。",
+   "id": 86919,
+   "en": "She usually sleeps for eight hours.",
+   "en_id": 316792
+  },
+  "上がる|あがる": {
+   "text": "右腕が上がりません。",
+   "id": 2803449,
+   "en": "I can't lift my right arm.",
+   "en_id": 27046
+  },
+  "翻訳|ほんやく": {
+   "text": "私は翻訳家です。",
+   "id": 1023518,
+   "en": "I am a translator.",
+   "en_id": 536946
+  },
+  "食事|しょくじする": {
+   "text": "彼は今食事中です。",
+   "id": 107127,
+   "en": "He is having lunch now.",
+   "en_id": 296559
+  },
+  "娘|むすめ": {
+   "text": "これは娘です。",
+   "id": 2213091,
+   "en": "This is my daughter.",
+   "en_id": 61484
+  },
+  "湯|ゆ": {
+   "text": "いい湯だなあ。",
+   "id": 229328,
+   "en": "Ah, this hot water's good!",
+   "en_id": 66686
+  },
+  "競争|きょうそう": {
+   "text": "私たちは競争を怖れません。",
+   "id": 5132405,
+   "en": "We're not afraid of competition.",
+   "en_id": 5132195
+  },
+  "会議|かいぎ": {
+   "text": "彼は今会議中です。",
+   "id": 107151,
+   "en": "He is in conference now.",
+   "en_id": 296535
+  },
+  "湖|みずうみ": {
+   "text": "その湖は深いんですか？",
+   "id": 8714269,
+   "en": "Is the lake deep?",
+   "en_id": 3041973
+  },
+  "集まる|あつまる": {
+   "text": "明日集まりましょう。",
+   "id": 80295,
+   "en": "Let's get together tomorrow.",
+   "en_id": 323422
+  },
+  "にくい|にくい": {
+   "text": "食べ物が噛みにくいのです。",
+   "id": 145912,
+   "en": "I have difficulty chewing.",
+   "en_id": 268650
+  },
+  "生活|せいかつする": {
+   "text": "生活費が必要です。",
+   "id": 10191535,
+   "en": "Tom needs money to live.",
+   "en_id": 10056354
+  },
+  "糸|いと": {
+   "text": "赤い糸がないです。",
+   "id": 13080947,
+   "en": "There's no red thread.",
+   "en_id": 1310724
+  },
+  "関係|かんけい": {
+   "text": "ご関係者の方ですか？",
+   "id": 11563389,
+   "en": "Are you related?",
+   "en_id": 3737704
+  },
+  "ピアノ|ピアノ": {
+   "text": "ピアノは高いです。",
+   "id": 197721,
+   "en": "A piano is expensive.",
+   "en_id": 34908
+  },
+  "番組|ばんぐみ": {
+   "text": "いい番組でした。",
+   "id": 11021695,
+   "en": "That was a good show.",
+   "en_id": 11021692
+  },
+  "急|きゅう": {
+   "text": "急に太りだしました。",
+   "id": 182447,
+   "en": "I've suddenly started to gain weight.",
+   "en_id": 19620
+  },
+  "棚|たな": {
+   "text": "この本は一番上の棚です。",
+   "id": 219674,
+   "en": "This book goes on the top shelf.",
+   "en_id": 56958
+  },
+  "木綿|もめん": {
+   "text": "私は木綿のシャツを２枚買った。",
+   "id": 152577,
+   "en": "I bought two cotton shirts.",
+   "en_id": 261972
+  },
+  "輸出|ゆしゅつする": {
+   "text": "アフリカはヨーロッパに牛肉を輸出しています。",
+   "id": 230383,
+   "en": "Africa is exporting beef to Europe.",
+   "en_id": 67750
+  },
+  "タイプ|タイプ": {
+   "text": "姉はタイプが上手です。",
+   "id": 168917,
+   "en": "My sister is a good typist.",
+   "en_id": 245573
+  },
+  "すり|すり": {
+   "text": "彼は、ゴマすりだ。",
+   "id": 115673,
+   "en": "He is an apple-polisher.",
+   "en_id": 287997
+  },
+  "うれしい|嬉しい": {
+   "text": "すごくうれしいです。",
+   "id": 2780204,
+   "en": "I'm very happy.",
+   "en_id": 255245
+  },
+  "アルコール|アルコール": {
+   "text": "わたしはアルコールを飲みません。",
+   "id": 1141329,
+   "en": "I don't drink alcohol.",
+   "en_id": 258477
+  },
+  "神社|じんじゃ": {
+   "text": "その神社は２００年前に建てられた。",
+   "id": 208795,
+   "en": "The shrine was built two hundred years ago.",
+   "en_id": 46054
+  },
+  "大分|だいぶ": {
+   "text": "彼女は大分に行く予定です。",
+   "id": 93708,
+   "en": "She's going to Ooita.",
+   "en_id": 309999
+  },
+  "楽しみ|たのしみ": {
+   "text": "旅行が楽しみです。",
+   "id": 152338,
+   "en": "I am looking forward to the trip.",
+   "en_id": 262212
+  },
+  "趣味|しゅみ": {
+   "text": "趣味は何ですか。",
+   "id": 148465,
+   "en": "What do you do for fun?",
+   "en_id": 266094
+  },
+  "電報|でんぽう": {
+   "text": "何か事故でもあった場合にはすぐ電報をください。",
+   "id": 187960,
+   "en": "If there is an accident, please send me a telegram right away.",
+   "en_id": 13569756
+  },
+  "家内|かない": {
+   "text": "家内は医師です。",
+   "id": 404078,
+   "en": "My wife is a doctor.",
+   "en_id": 370580
+  },
+  "指|ゆび": {
+   "text": "指を切りました。",
+   "id": 168244,
+   "en": "I just cut my finger.",
+   "en_id": 246249
+  },
+  "これから|これから": {
+   "text": "これから帰ります。",
+   "id": 218960,
+   "en": "I'm going home now.",
+   "en_id": 56277
+  },
+  "たまに|たまに": {
+   "text": "たまに図書館に行きます。",
+   "id": 11467347,
+   "en": "I go to the library from time to time.",
+   "en_id": 258156
+  },
+  "社会|しゃかい": {
+   "text": "猫は社会的な動物です。",
+   "id": 1032999,
+   "en": "Cats are social animals.",
+   "en_id": 1032980
+  }
+ }
+}

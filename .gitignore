@@ -79,3 +79,6 @@ eval/data/cert_similarity_labels.csv
 training/data/raw/
 lotl-jlpt-lora*/
 lotl-jlpt-lora*.zip
+
+# Tatoeba exports (FR-CONT example sentences): downloaded, never committed; only chosen sentences go into content/
+backend/data/tatoeba/

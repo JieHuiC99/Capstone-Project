@@ -1,0 +1,722 @@
+{
+ "source": "Tatoeba (https://tatoeba.org), sentences and translations by Tatoeba contributors; each example keeps its sentence id",
+ "licence": "CC BY 2.0 FR",
+ "examples": {
+  "I|": {
+   "text": "I didn't like it.",
+   "id": 1386
+  },
+  "you|": {
+   "text": "Nice to meet you",
+   "id": 14108186
+  },
+  "he|": {
+   "text": "But he was lucky.",
+   "id": 53516
+  },
+  "she|": {
+   "text": "\"Look,\" she said.",
+   "id": 33123
+  },
+  "we|": {
+   "text": "We met in France",
+   "id": 14087669
+  },
+  "they|": {
+   "text": "Who are they for?",
+   "id": 276497
+  },
+  "this|": {
+   "text": "Oh, what is this?",
+   "id": 33021
+  },
+  "that|": {
+   "text": "Stop saying that!",
+   "id": 41575
+  },
+  "what|": {
+   "text": "What do you want?",
+   "id": 1622
+  },
+  "who|": {
+   "text": "Who wrote Hamlet?",
+   "id": 35096
+  },
+  "where|": {
+   "text": "Where can I park?",
+   "id": 38082
+  },
+  "when|": {
+   "text": "\"When?\" \"Never.\"",
+   "id": 11189464
+  },
+  "how|": {
+   "text": "How tall you are!",
+   "id": 16442
+  },
+  "man|": {
+   "text": "The man stood up.",
+   "id": 45261
+  },
+  "woman|": {
+   "text": "The woman is fat.",
+   "id": 1487012
+  },
+  "child|": {
+   "text": "They had a child.",
+   "id": 2717727
+  },
+  "friend|": {
+   "text": "He is her friend.",
+   "id": 528006
+  },
+  "family|": {
+   "text": "I have no family.",
+   "id": 1173371
+  },
+  "mother|": {
+   "text": "My mother is out.",
+   "id": 320703
+  },
+  "father|": {
+   "text": "Father came home.",
+   "id": 318837
+  },
+  "brother|": {
+   "text": "He is my brother.",
+   "id": 250680
+  },
+  "sister|": {
+   "text": "I'm Tom's sister.",
+   "id": 2235796
+  },
+  "teacher|": {
+   "text": "He is my teacher.",
+   "id": 297929
+  },
+  "student|": {
+   "text": "She is a student.",
+   "id": 313016
+  },
+  "doctor|": {
+   "text": "You are a doctor.",
+   "id": 20125
+  },
+  "name|": {
+   "text": "I know your name.",
+   "id": 16887
+  },
+  "house|": {
+   "text": "That's our house.",
+   "id": 67060
+  },
+  "home|": {
+   "text": "You must go home.",
+   "id": 69551
+  },
+  "room|": {
+   "text": "This is Room 839.",
+   "id": 72335
+  },
+  "school|": {
+   "text": "You go to school.",
+   "id": 69523
+  },
+  "office|": {
+   "text": "I'm in my office.",
+   "id": 2549320
+  },
+  "shop|": {
+   "text": "When do you shop?",
+   "id": 4498092
+  },
+  "restaurant|": {
+   "text": "I run the restaurant.",
+   "id": 11116649
+  },
+  "hospital|": {
+   "text": "He's in hospital.",
+   "id": 1496929
+  },
+  "bank|": {
+   "text": "Is the bank open?",
+   "id": 18432
+  },
+  "station|": {
+   "text": "Go to the station.",
+   "id": 12554228
+  },
+  "airport|": {
+   "text": "Go to the airport.",
+   "id": 10312501
+  },
+  "city|": {
+   "text": "I love your city.",
+   "id": 2131113
+  },
+  "street|": {
+   "text": "Go up the street.",
+   "id": 434800
+  },
+  "car|": {
+   "text": "The car is ready.",
+   "id": 46819
+  },
+  "bus|": {
+   "text": "I missed the bus.",
+   "id": 35366
+  },
+  "train|": {
+   "text": "We left by train.",
+   "id": 2395
+  },
+  "taxi|": {
+   "text": "She needs a taxi.",
+   "id": 2917045
+  },
+  "book|": {
+   "text": "Any book will do.",
+   "id": 36574
+  },
+  "bag|": {
+   "text": "Here is your bag.",
+   "id": 17400
+  },
+  "phone|": {
+   "text": "I hear the phone.",
+   "id": 279265
+  },
+  "computer|": {
+   "text": "I own a computer.",
+   "id": 1984328
+  },
+  "table|": {
+   "text": "Sit at the table.",
+   "id": 32152
+  },
+  "chair|": {
+   "text": "Give Tom a chair.",
+   "id": 3151432
+  },
+  "door|": {
+   "text": "The door is open.",
+   "id": 370647
+  },
+  "window|": {
+   "text": "Close the window.",
+   "id": 274237
+  },
+  "money|": {
+   "text": "This isn't money.",
+   "id": 1048420
+  },
+  "water|": {
+   "text": "Man is 70% water.",
+   "id": 270240
+  },
+  "coffee|": {
+   "text": "Have some coffee?",
+   "id": 62182
+  },
+  "tea|": {
+   "text": "We only have tea.",
+   "id": 419711
+  },
+  "milk|": {
+   "text": "Is the milk good?",
+   "id": 403143
+  },
+  "juice|": {
+   "text": "Drink this juice.",
+   "id": 2245409
+  },
+  "rice|": {
+   "text": "Do you have rice?",
+   "id": 54336
+  },
+  "bread|": {
+   "text": "Art brings bread.",
+   "id": 238428
+  },
+  "egg|": {
+   "text": "He cooked an egg.",
+   "id": 12760308
+  },
+  "apple|": {
+   "text": "Give me an apple.",
+   "id": 1041627
+  },
+  "chicken|": {
+   "text": "Don't chicken out.",
+   "id": 8096189
+  },
+  "fish|": {
+   "text": "Do you like fish?",
+   "id": 19349
+  },
+  "cake|": {
+   "text": "I want some cake.",
+   "id": 50520
+  },
+  "breakfast|": {
+   "text": "We had breakfast.",
+   "id": 2241100
+  },
+  "lunch|": {
+   "text": "I'll bring lunch.",
+   "id": 29721
+  },
+  "dinner|": {
+   "text": "He was at dinner.",
+   "id": 299789
+  },
+  "day|": {
+   "text": "It's a rainy day.",
+   "id": 26676
+  },
+  "week|": {
+   "text": "What a long week!",
+   "id": 1244633
+  },
+  "month|": {
+   "text": "I waited a month.",
+   "id": 4500125
+  },
+  "year|": {
+   "text": "This year is fun.",
+   "id": 4495233
+  },
+  "time|": {
+   "text": "Have a nice time.",
+   "id": 21268
+  },
+  "morning|": {
+   "text": "Hi! Good morning!",
+   "id": 2332802
+  },
+  "afternoon|": {
+   "text": "Good afternoon, Tom.",
+   "id": 12070794
+  },
+  "evening|": {
+   "text": "Good evening, Sir.",
+   "id": 2701687
+  },
+  "night|": {
+   "text": "The night is hot.",
+   "id": 1183801
+  },
+  "today|": {
+   "text": "It is fine today.",
+   "id": 242659
+  },
+  "tomorrow|": {
+   "text": "I start tomorrow.",
+   "id": 323120
+  },
+  "yesterday|": {
+   "text": "I came yesterday.",
+   "id": 1493109
+  },
+  "weather|": {
+   "text": "What bad weather!",
+   "id": 6736459
+  },
+  "rain|": {
+   "text": "It may rain soon.",
+   "id": 30295
+  },
+  "sun|": {
+   "text": "The sun came out.",
+   "id": 275069
+  },
+  "dog|": {
+   "text": "Here is your dog.",
+   "id": 61770
+  },
+  "cat|": {
+   "text": "The cat is liked.",
+   "id": 44560
+  },
+  "music|": {
+   "text": "I like pop music.",
+   "id": 33399
+  },
+  "game|": {
+   "text": "The game is over.",
+   "id": 954346
+  },
+  "hour|": {
+   "text": "He slept an hour.",
+   "id": 288413
+  },
+  "one|": {
+   "text": "One, two, three…",
+   "id": 12180581
+  },
+  "two|": {
+   "text": "One, two, three…",
+   "id": 12180581
+  },
+  "three|": {
+   "text": "One, two, three…",
+   "id": 12180581
+  },
+  "four|": {
+   "text": "He has four dogs.",
+   "id": 8392836
+  },
+  "five|": {
+   "text": "You came at five.",
+   "id": 70260
+  },
+  "ten|": {
+   "text": "It's ten to nine.",
+   "id": 456177
+  },
+  "be|": {
+   "text": "You may be right.",
+   "id": 17224
+  },
+  "have|": {
+   "text": "Have a nice time.",
+   "id": 21268
+  },
+  "do|": {
+   "text": "What do you want?",
+   "id": 1622
+  },
+  "go|": {
+   "text": "You may go there.",
+   "id": 16625
+  },
+  "come|": {
+   "text": "Come and join us.",
+   "id": 34112
+  },
+  "eat|": {
+   "text": "I can't eat meat.",
+   "id": 64134
+  },
+  "drink|": {
+   "text": "Eat and drink up.",
+   "id": 245188
+  },
+  "like|": {
+   "text": "I didn't like it.",
+   "id": 1386
+  },
+  "want|": {
+   "text": "What do you want?",
+   "id": 1622
+  },
+  "need|": {
+   "text": "No need to worry.",
+   "id": 28652
+  },
+  "know|": {
+   "text": "No one will know.",
+   "id": 1421
+  },
+  "think|": {
+   "text": "I don't think so.",
+   "id": 36557
+  },
+  "see|": {
+   "text": "I see your point.",
+   "id": 63850
+  },
+  "watch|": {
+   "text": "You have a watch.",
+   "id": 68849
+  },
+  "read|": {
+   "text": "He can't read it.",
+   "id": 302101
+  },
+  "write|": {
+   "text": "I write a letter.",
+   "id": 1033250
+  },
+  "listen|": {
+   "text": "Listen carefully.",
+   "id": 29922
+  },
+  "speak|": {
+   "text": "Can we speak now?",
+   "id": 1315690
+  },
+  "talk|": {
+   "text": "Don't talk to me!",
+   "id": 250053
+  },
+  "buy|": {
+   "text": "What did you buy?",
+   "id": 24674
+  },
+  "pay|": {
+   "text": "I'll pay by Visa.",
+   "id": 410176
+  },
+  "live|": {
+   "text": "Do you live here?",
+   "id": 15882
+  },
+  "work|": {
+   "text": "The work is done.",
+   "id": 47629
+  },
+  "study|": {
+   "text": "Why do you study?",
+   "id": 36476
+  },
+  "play|": {
+   "text": "I play in a band.",
+   "id": 25513
+  },
+  "sleep|": {
+   "text": "You should sleep.",
+   "id": 1311
+  },
+  "open|": {
+   "text": "Is the bank open?",
+   "id": 18432
+  },
+  "close|": {
+   "text": "Close the window.",
+   "id": 274237
+  },
+  "help|": {
+   "text": "SOS, please help!",
+   "id": 72183
+  },
+  "agree|": {
+   "text": "I agree with you.",
+   "id": 257058
+  },
+  "good|": {
+   "text": "Have a good time.",
+   "id": 21269
+  },
+  "bad|": {
+   "text": "I had a bad cold.",
+   "id": 34714
+  },
+  "big|": {
+   "text": "What a big eater!",
+   "id": 36067
+  },
+  "small|": {
+   "text": "It is very small.",
+   "id": 2144647
+  },
+  "hot|": {
+   "text": "Why is it so hot?",
+   "id": 38789
+  },
+  "cold|": {
+   "text": "I had a bad cold.",
+   "id": 34714
+  },
+  "happy|": {
+   "text": "\"Happy?\" \"Sure!\"",
+   "id": 10026456
+  },
+  "tired|": {
+   "text": "I was very tired.",
+   "id": 261418
+  },
+  "hungry|": {
+   "text": "They feel hungry.",
+   "id": 306403
+  },
+  "new|": {
+   "text": "This book is new.",
+   "id": 56910
+  },
+  "old|": {
+   "text": "This book is old.",
+   "id": 56960
+  },
+  "expensive|": {
+   "text": "That's expensive.",
+   "id": 2111442
+  },
+  "beautiful|": {
+   "text": "She is beautiful.",
+   "id": 410244
+  },
+  "please|": {
+   "text": "Please don't cry.",
+   "id": 1521
+  },
+  "sorry|": {
+   "text": "I can't be sorry.",
+   "id": 51170
+  },
+  "hello|": {
+   "text": "Hello, I'm Nancy.",
+   "id": 1102719
+  },
+  "goodbye|": {
+   "text": "\"Bye, Kalman.\" \"Goodbye, Olivia.\"",
+   "id": 12061496
+  },
+  "yes|": {
+   "text": "Yes, please come.",
+   "id": 65364
+  },
+  "no|": {
+   "text": "\"No way!\" \"Way.\"",
+   "id": 839740
+  },
+  "husband|": {
+   "text": "I have a husband.",
+   "id": 3374184
+  },
+  "wife|": {
+   "text": "How is your wife?",
+   "id": 879669
+  },
+  "holiday|": {
+   "text": "I need a holiday.",
+   "id": 2387439
+  },
+  "ticket|": {
+   "text": "Here's my ticket.",
+   "id": 7466819
+  },
+  "hotel|": {
+   "text": "That's the hotel.",
+   "id": 403086
+  },
+  "market|": {
+   "text": "Go to the market!",
+   "id": 4170592
+  },
+  "library|": {
+   "text": "Is this a library?",
+   "id": 6276483
+  },
+  "umbrella|": {
+   "text": "It's my umbrella.",
+   "id": 2293570
+  },
+  "university|": {
+   "text": "I'm at university.",
+   "id": 10657353
+  },
+  "idea|": {
+   "text": "What a good idea!",
+   "id": 24961
+  },
+  "job|": {
+   "text": "He got a new job.",
+   "id": 285104
+  },
+  "problem|": {
+   "text": "I have a problem.",
+   "id": 370588
+  },
+  "question|": {
+   "text": "Ask your question.",
+   "id": 265049
+  },
+  "answer|": {
+   "text": "Please answer me.",
+   "id": 250796
+  },
+  "birthday|": {
+   "text": "It's my birthday.",
+   "id": 2249098
+  },
+  "present|": {
+   "text": "All were present.",
+   "id": 273739
+  },
+  "travel|": {
+   "text": "I like to travel.",
+   "id": 692207
+  },
+  "visit|": {
+   "text": "Come to visit me.",
+   "id": 825660
+  },
+  "wait|": {
+   "text": "Please wait here.",
+   "id": 61875
+  },
+  "send|": {
+   "text": "Did Tom send you?",
+   "id": 2261196
+  },
+  "remember|": {
+   "text": "I don't remember!",
+   "id": 383835
+  },
+  "forget|": {
+   "text": "Forget about her.",
+   "id": 534727
+  },
+  "learn|": {
+   "text": "I learn by heart.",
+   "id": 927650
+  },
+  "teach|": {
+   "text": "Can you teach me?",
+   "id": 443088
+  },
+  "cook|": {
+   "text": "Where's the cook?",
+   "id": 428003
+  },
+  "clean|": {
+   "text": "Clean the mirror.",
+   "id": 450106
+  },
+  "busy|": {
+   "text": "The line is busy.",
+   "id": 63854
+  },
+  "easy|": {
+   "text": "The book is easy.",
+   "id": 370748
+  },
+  "difficult|": {
+   "text": "You're difficult.",
+   "id": 2202756
+  },
+  "early|": {
+   "text": "Keep early hours.",
+   "id": 274087
+  },
+  "late|": {
+   "text": "Sorry to be late.",
+   "id": 277384
+  },
+  "near|": {
+   "text": "Sit near at hand.",
+   "id": 18736
+  },
+  "far|": {
+   "text": "He went far away.",
+   "id": 294126
+  },
+  "quiet|": {
+   "text": "Let's keep quiet.",
+   "id": 272044
+  },
+  "always|": {
+   "text": "I always eat out.",
+   "id": 253131
+  },
+  "usually|": {
+   "text": "I usually eat out.",
+   "id": 252359
+  },
+  "never|": {
+   "text": "\"When?\" \"Never.\"",
+   "id": 11189464
+  }
+ }
+}

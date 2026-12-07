@@ -118,7 +118,8 @@ def learner_model(user_id, tz: tzinfo, now: datetime | None = None) -> dict:
     )
 
     alphabet = {"value": None, "n": 0}
-    if language == Profile.Language.JAPANESE:
+    # Kana for Japanese, Hangul for Korean, Pinyin for Mandarin (English has no lessons).
+    if languages.get(language).has_alphabet_lessons:
         statuses = kana_lessons.lesson_statuses(user_id)
         done = sum(s["status"] == "completed" for s in statuses)
         alphabet = {"value": round(100 * done / len(statuses)) if statuses else None, "n": done}

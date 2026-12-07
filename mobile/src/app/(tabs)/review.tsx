@@ -491,6 +491,20 @@ function FlipCard({
               <Text style={styles.meaning}>{meaning}</Text>
               {card.sentence ? <Text style={styles.hint}>{card.sentence}</Text> : null}
             </View>
+            {typeof card.example === "string" && card.example && !card.sentence && !card.kana ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Example: ${card.example}. Tap to listen.`}
+                onPress={() => void speakLearning(card.example!)}
+                style={styles.example}
+              >
+                <View style={styles.exampleRow}>
+                  <Ionicons name="volume-medium-outline" size={16} color={palette.turquoiseDeep} />
+                  <Text style={styles.exampleText}>{card.example}</Text>
+                </View>
+                {card.example_en ? <Text style={styles.exampleEn}>{card.example_en}</Text> : null}
+              </Pressable>
+            ) : null}
           </>
         )}
         <PressableScale
@@ -551,6 +565,18 @@ const styles = StyleSheet.create({
   fixedPart: { color: palette.success, textDecorationLine: "underline" },
   hint: { ...type.micro },
   answer: { alignItems: "center", gap: 6 },
+  example: {
+    alignSelf: "stretch",
+    gap: 2,
+    marginTop: 4,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    backgroundColor: palette.turquoiseSoft,
+  },
+  exampleRow: { flexDirection: "row", alignItems: "center", gap: 6, justifyContent: "center" },
+  exampleText: { fontFamily: fonts.semibold, fontSize: 15, lineHeight: 21, color: palette.ink, flexShrink: 1, textAlign: "center" },
+  exampleEn: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: palette.muted, textAlign: "center" },
   reading: { fontSize: 24, fontFamily: fonts.bold, color: palette.roseDeep },
   meaning: { ...type.body, fontSize: 17, textAlign: "center" },
   listen: {
