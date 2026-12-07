@@ -59,15 +59,29 @@ function Orbit({
   );
 }
 
-function Globe() {
+/** Drag state shared by the canvas (pointer events) and the globe (each frame). */
+type Drag = { active: boolean; x: number; y: number; dx: number; dy: number };
+
+function Globe({ drag }: { drag: { current: Drag } }) {
   const still = useReducedMotion();
   const spin = useRef<Group>(null);
+  const tiltRef = useRef<Group>(null);
   const shell = useMemo(() => dottedShell(900, 1.03), []);
   useFrame((_, delta) => {
-    if (spin.current && !still) spin.current.rotation.y += delta * 0.25;
+    const d = drag.current;
+    if (spin.current) {
+      // Dragging turns the globe; when let go it keeps turning slowly from where it was left.
+      spin.current.rotation.y += d.dx * 0.01 + (d.active || still ? 0 : delta * 0.25);
+    }
+    if (tiltRef.current) {
+      const x = tiltRef.current.rotation.x + d.dy * 0.006;
+      tiltRef.current.rotation.x = Math.max(-0.5, Math.min(0.5, x));
+    }
+    d.dx = 0;
+    d.dy = 0;
   });
   return (
-    <group position={[0, 0.55, 0]}>
+    <group position={[0, 0.55, 0]} ref={tiltRef}>
       <group ref={spin}>
         <mesh>
           <sphereGeometry args={[1, 64, 48]} />
@@ -112,9 +126,28 @@ function Platform() {
 }
 
 export default function Hero3DScene() {
+  const drag = useRef<Drag>({ active: false, x: 0, y: 0, dx: 0, dy: 0 });
   return (
     <Canvas
-      style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}
+      style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, cursor: "grab", touchAction: "pan-y" }}
+      onPointerDown={(e) => {
+        drag.current = { ...drag.current, active: true, x: e.clientX, y: e.clientY };
+        (e.target as Element).setPointerCapture?.(e.pointerId);
+      }}
+      onPointerMove={(e) => {
+        const d = drag.current;
+        if (!d.active) return;
+        d.dx += e.clientX - d.x;
+        d.dy += e.clientY - d.y;
+        d.x = e.clientX;
+        d.y = e.clientY;
+      }}
+      onPointerUp={() => {
+        drag.current.active = false;
+      }}
+      onPointerLeave={() => {
+        drag.current.active = false;
+      }}
       dpr={[1, 2]}
       gl={{ antialias: true, alpha: true }}
       camera={{ position: [0, 0.3, 5.6], fov: 38 }}
@@ -123,7 +156,7 @@ export default function Hero3DScene() {
       <directionalLight position={[3, 4, 5]} intensity={1.4} />
       <pointLight position={[-3, 1, 2]} intensity={18} color={palette.lotlCoral} />
       <pointLight position={[2.5, -1, 2]} intensity={10} color={palette.turquoiseLight} />
-      <Globe />
+      <Globe drag={drag} />
       <Platform />
     </Canvas>
   );

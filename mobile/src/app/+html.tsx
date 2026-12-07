@@ -19,6 +19,9 @@ export default function Root({ children }: PropsWithChildren) {
         <link rel="manifest" href="/manifest.webmanifest" />
         <link rel="apple-touch-icon" href="/pwa-192.png" />
         <ScrollViewStyleReset />
+        {/* Laptop screens (ADR-026, 7 Dec feedback): everything at 90 % so the layout is not oversized at
+            100 % browser zoom. Phones and narrow windows are unchanged. */}
+        <style dangerouslySetInnerHTML={{ __html: "@media (min-width: 1024px) { html { zoom: 0.9; } }" }} />
         {headNodes}
       </head>
       <body {...bodyAttributes}>

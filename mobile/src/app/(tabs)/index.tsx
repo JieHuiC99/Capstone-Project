@@ -178,9 +178,7 @@ export default function HomeScreen() {
           </View>
           {wide && HAS_HERO_3D ? (
             <View style={styles.hero3d}>
-              <Hero3D height={230}>
-                <Lotl emotion={today?.goal_met || fresh.length ? "excited" : away ? "sad" : "happy"} size="sm" decorative />
-              </Hero3D>
+              <Hero3D height={230} />
             </View>
           ) : (
             <Lotl emotion={today?.goal_met || fresh.length ? "excited" : away ? "sad" : "happy"} size={narrow ? "sm" : "md"} decorative />

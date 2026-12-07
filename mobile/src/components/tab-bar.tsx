@@ -184,7 +184,7 @@ export function TopNav({ tabs, activeIndex, onSelect }: Props) {
               ]}
             >
               <View style={top.avatar}>
-                <Image source={LOTL_FACE} style={top.avatarLotl} accessibilityIgnoresInvertColors />
+                <Ionicons name="person" size={18} color={palette.rose} />
               </View>
               <Text style={top.linkText} numberOfLines={1}>
                 {name || "Profile"}
