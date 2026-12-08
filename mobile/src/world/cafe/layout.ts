@@ -67,6 +67,12 @@ export const COLLIDERS: Box[] = [
   around(-5.5, 4.5, 0.4),
   around(5.5, -4.5, 0.4),
   around(5.4, 4.4, 0.35),
+  // pastel plants (cosy-decor.tsx): by the bookcase, either side of the tall bookcase
+  { minX: ROOM.minX, maxX: -5.45, minZ: 0.8, maxZ: 1.3 },
+  around(-3.85, 4.72, 0.25),
+  around(-2.33, 4.72, 0.2),
+  // the window seat where the cat sleeps, under the second window
+  { minX: ROOM.minX, maxX: -5.5, minZ: 3.2, maxZ: 4.06 },
   // customers stand still (the barista is already behind the counter)
   ...NPCS.filter((n) => n.id !== "barista").map((n) => around(n.x, n.z, 0.3)),
 ];

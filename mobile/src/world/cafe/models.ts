@@ -27,7 +27,6 @@ export const MODELS = {
   chair: require("../../../assets/world/cafe/furniture/chairCushion.glb"),
   plant: require("../../../assets/world/cafe/furniture/pottedPlant.glb"),
   plantSmall: require("../../../assets/world/cafe/furniture/plantSmall1.glb"),
-  lamp: require("../../../assets/world/cafe/furniture/lampSquareCeiling.glb"),
   wallWindow: require("../../../assets/world/cafe/furniture/wallWindow.glb"),
   rug: require("../../../assets/world/cafe/furniture/rugRound.glb"),
   bookcase: require("../../../assets/world/cafe/furniture/bookcaseOpenLow.glb"),

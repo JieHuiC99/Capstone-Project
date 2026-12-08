@@ -15,6 +15,7 @@ import {
 
 import type { CafeWordKey } from "../cafe-state";
 import { CeilingFans, CounterItems, Pictures, StringLights, TableSettings } from "./decor";
+import { CakeCase, ChalkMenu, CosyDecor, CounterSign } from "./cosy-decor";
 import { pulseSoftGlow, setGlow, tappableRoot } from "./highlight";
 import type { CafeInput } from "./input";
 import { KEN_DESK, ROOM, TABLES, type NpcId, type Point } from "./layout";
@@ -22,8 +23,8 @@ import { CafeNpcs } from "./npcs";
 import { Prop, Word } from "./props";
 
 /**
- * The café: a room shell from simple shapes (floor, walls, door, windows' frames, menu board,
- * pastry case, clock) furnished with Kenney's CC0 furniture models. Objects that teach a word
+ * The café: a room shell from simple shapes (floor, walls, door, windows' frames, clock)
+ * furnished with Kenney's CC0 furniture models and the pastel touches in cosy-decor.tsx. Objects that teach a word
  * carry `userData.word`; NPCs carry `userData.npc`. A tap is a raycast from the camera (see
  * `pickRef`), so picking works the same with a mouse on web and a finger on Android.
  */
@@ -50,11 +51,7 @@ const C = {
   wainscot: "#9C6B45",
   ceiling: "#FFF9F2",
   trim: "#6E4A2F",
-  board: "#33403A",
-  chalk: "#F7F3E8",
   glass: "#DDF3F7",
-  cake: "#FFF1D6",
-  cream: "#FF8FA3",
   choc: "#6B4226",
   cup: "#FFFFFF",
   door: "#8C5A3A",
@@ -200,25 +197,9 @@ function Counter({ completed }: { completed: boolean }) {
       ))}
       <Prop model="barEnd" position={[-0.32, 0, -2.6]} rotation={Math.PI} />
 
-      {/* pastry case on the counter */}
-      <Word word="cake" position={[-1.0, 0.86, -2.62]}>
-        <mesh position={[0, 0.22, 0]}>
-          <boxGeometry args={[0.9, 0.44, 0.5]} />
-          <meshLambertMaterial color={C.glass} transparent opacity={0.35} />
-        </mesh>
-        {[-0.25, 0, 0.25].map((x, i) => (
-          <group key={x} position={[x, 0.02, 0]}>
-            <mesh position={[0, 0.07, 0]}>
-              <cylinderGeometry args={[0.1, 0.1, 0.14, 12]} />
-              <meshLambertMaterial color={i === 1 ? C.choc : C.cake} />
-            </mesh>
-            <mesh position={[0, 0.17, 0]}>
-              <sphereGeometry args={[0.035, 8, 6]} />
-              <meshLambertMaterial color={C.cream} />
-            </mesh>
-          </group>
-        ))}
-      </Word>
+      {/* a pastel cake case on the counter, and a little A-frame specials board */}
+      <CakeCase position={[-1.0, 0.86, -2.62]} />
+      <CounterSign position={[-0.1, 0.86, -2.48]} rotation={-0.3} />
 
       {/* a stack of cups by the till */}
       <Word word="cup" position={[-3.3, 0.86, -2.65]}>
@@ -259,29 +240,8 @@ function Counter({ completed }: { completed: boolean }) {
       <Prop model="cabinetUpperDouble" position={[2.71, 1.55, -4.8]} />
       <Prop model="bin" position={[3.15, 0, -4.4]} word="bin" scale={1.6} />
 
-      {/* menu board above the coffee machines */}
-      <Word word="menu" position={[-2.1, 2.3, ROOM.minZ + 0.06]}>
-        <mesh>
-          <boxGeometry args={[2.4, 1.2, 0.06]} />
-          <meshLambertMaterial color={C.trim} />
-        </mesh>
-        <mesh position={[0, 0, 0.035]}>
-          <planeGeometry args={[2.2, 1.0]} />
-          <meshLambertMaterial color={C.board} />
-        </mesh>
-        {[0.3, 0.1, -0.1, -0.3].map((y, i) => (
-          <mesh key={y} position={[-0.25 + (i % 2) * 0.1, y, 0.04]}>
-            <planeGeometry args={[1.3 - i * 0.12, 0.06]} />
-            <meshBasicMaterial color={C.chalk} />
-          </mesh>
-        ))}
-        {[0.3, 0.1, -0.1, -0.3].map((y) => (
-          <mesh key={`p${y}`} position={[0.8, y, 0.04]}>
-            <planeGeometry args={[0.3, 0.06]} />
-            <meshBasicMaterial color="#F2C94C" />
-          </mesh>
-        ))}
-      </Word>
+      {/* chalkboard menu above the coffee machines */}
+      <ChalkMenu position={[-2.1, 2.3, ROOM.minZ + 0.06]} />
 
       {/* on completion: the learner's coffee waits on the counter */}
       {completed && (
@@ -317,7 +277,6 @@ function Seating() {
           <Prop model="tableRound" position={[t.x, 0, t.z]} word="table" />
           <Prop model="chair" position={[t.x - 0.8, 0, t.z]} rotation={Math.PI / 2} word="chair" />
           <Prop model="chair" position={[t.x + 0.8, 0, t.z]} rotation={-Math.PI / 2} word="chair" />
-          <Prop model="lamp" position={[t.x, ROOM.height - 0.46, t.z]} word="lamp" />
         </group>
       ))}
       <Prop model="rug" position={[TABLES[1].x, 0.005, TABLES[1].z]} />
@@ -501,6 +460,7 @@ export function CafeScene({
       <Pictures />
       <StringLights />
       <CeilingFans spin={!staticScene} />
+      <CosyDecor animate={!staticScene} />
       <CafeNpcs partnerTurns={partnerTurns} completed={completed} staticScene={staticScene} player={player} />
     </>
   );

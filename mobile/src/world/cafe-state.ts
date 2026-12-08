@@ -55,7 +55,8 @@ export type CafeWordKey =
   | "register"
   | "fan"
   | "pillow"
-  | "microwave";
+  | "microwave"
+  | "cat";
 
 type CafeWords = Record<CafeWordKey, WorldObject>;
 
@@ -92,6 +93,7 @@ const ROWS: Record<CafeWordKey, Row> = {
   fan: { meaning: "ceiling fan", ja: ["シーリングファン", "シーリングファン"], zh: ["吊扇", "diàoshàn"], ko: ["천장 선풍기", "cheonjang seonpunggi"], en: ["ceiling fan", "kipas siling"] },
   pillow: { meaning: "cushion", ja: ["クッション", "クッション"], zh: ["靠垫", "kàodiàn"], ko: ["쿠션", "kusyeon"], en: ["cushion", "kusyen"] },
   microwave: { meaning: "microwave", ja: ["電子レンジ", "でんしレンジ"], zh: ["微波炉", "wēibōlú"], ko: ["전자레인지", "jeonjareinji"], en: ["microwave", "ketuhar gelombang mikro"] },
+  cat: { meaning: "cat", ja: ["猫", "ねこ"], zh: ["猫", "māo"], ko: ["고양이", "goyangi"], en: ["cat", "kucing"] },
 };
 
 export type CafeLanguage = "ja" | "zh" | "ko" | "en";
