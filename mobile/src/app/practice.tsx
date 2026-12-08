@@ -94,7 +94,9 @@ export default function PracticeScreen() {
           voiceFirst
           header={
             <Text style={styles.tip}>
-              Speaking isn&apos;t available for this language on this server, so type your answer.
+              {features.speech_input
+                ? "Speech recognition doesn't cover this language yet, so type your answer for now."
+                : "Speech recognition is switched off on this server, so type your answer for now."}
             </Text>
           }
         />
