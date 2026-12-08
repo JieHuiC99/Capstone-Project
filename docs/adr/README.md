@@ -31,7 +31,7 @@ sign-off.
 | [022](022-hosted-evaluator-demo.md) | Evaluator access through a tunnel to the laptop | Superseded by 023 |
 | [023](023-hosted-demo-cloud-engines.md) | Hosted evaluator demo on Render with cloud engines (Groq) | Proposed (in use) |
 | [024](024-android-apk-and-always-on-demo.md) | Android APK and an always-on hosted demo | Proposed (in use) |
-| [025](025-hosted-ar-cloud-vision.md) | Camera AR on the hosted demo with a cloud vision model | Accepted; switched off 8 Dec (future work) |
+| [025](025-hosted-ar-cloud-vision.md) | Camera AR on the hosted demo with a cloud vision model | Accepted |
 | [027](027-vercel-web-front-end.md) | Web app served from Vercel, backend kept on Render | Accepted |
 | [028](028-web-first-product.md) | Web-first product; native Android build descoped | Accepted |
 | [029](029-decks-and-study-sessions.md) | Decks, own flashcards and Anki-style study sessions on the existing FSRS tables | Accepted |

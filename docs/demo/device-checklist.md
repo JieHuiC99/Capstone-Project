@@ -40,7 +40,7 @@ results into `test-cases.md` and `traceability.md`.
 | 14 | TC-UI-01 | Profile → switch romaji on (Japanese) and romaja on (Korean course) | A roman line appears under Lotl's replies; switching off hides it | |
 | 15 | TC-LISTEN-01 | Learn → Listening, one round | The sentence is spoken; your typed answer is scored | |
 | 16 | TC-KANA-03 | Hiragana lesson 1 | Each kana is spoken in Japanese; finishing adds the cards | |
-| 17 | (removed) | Camera AR is future work since 8 Dec (L-76) | - | - |
+| 17 | TC-AR-10 | Look & label, point at a cup or a book; then tap a hidden tag | Tags appear after the scan; tapping a hidden tag starts "Say it"; "Stop and check" gives a verdict | |
 | 18 | (removed) | Push reminders need the native app (ADR-028, L-77) | - | - |
 | 19 | TC-FSRS-05 | Load Review, switch on airplane mode, rate 2 cards, switch it off | The ratings sync; no card is lost or doubled | |
 | 20 | TC-UI-07 | Look through every tab on the phone | Nothing is cut off or overlapping | |

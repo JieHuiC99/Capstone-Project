@@ -37,7 +37,7 @@ export DJANGO_ALLOWED_HOSTS="${RENDER_EXTERNAL_HOSTNAME},127.0.0.1,localhost" \
   VOICE_ASR=voice.engines.GroqASR \
   VOICE_DECODER=voice.engines.ServiceDecoder \
   VOICE_ASR_ENABLED=true VOICE_ASR_URL=http://127.0.0.1:8002 \
-  VOICE_ASR_LANGUAGES="${VOICE_ASR_LANGUAGES:-ja,zh,ko,en}"   AR_SAY_LANGUAGES="${AR_SAY_LANGUAGES:-ja,zh,ko,en}"   VISION_AR_ENABLED="${VISION_AR_ENABLED:-false}"   VISION_DETECTOR=ar.engines.GroqVisionDetector   AR_LIVE_LABELS=false AR_RATE="${AR_RATE:-8/min}" \
+  VOICE_ASR_LANGUAGES="${VOICE_ASR_LANGUAGES:-ja,zh,ko,en}"   AR_SAY_LANGUAGES="${AR_SAY_LANGUAGES:-ja,zh,ko,en}"   VISION_AR_ENABLED="${VISION_AR_ENABLED:-true}"   VISION_DETECTOR=ar.engines.GroqVisionDetector   AR_LIVE_LABELS=false AR_RATE="${AR_RATE:-8/min}" \
   LIVE_ROOMS_ENABLED=true \
   VOICE_MEDIA_ROOT=/tmp/voice-media
 # The hosted demo uses the Supabase Postgres database. The laptop cannot run migrations there
