@@ -22,6 +22,7 @@ const COLUMNS: { title: string; links: Link[] }[] = [
     title: "Revise",
     links: [
       { label: "Review cards", href: "/review" },
+      { label: "My decks", href: "/decks" },
       { label: "Browse my cards", href: "/cards" },
       { label: "Read & mine", href: "/read" },
       { label: "Weak points", href: "/weak-points" },

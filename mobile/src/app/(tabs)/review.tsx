@@ -341,6 +341,7 @@ function CustomBanner() {
 function StudyTools() {
   return (
     <View style={styles.tools}>
+      <Chip label="Decks" icon="albums-outline" tone="turquoise" onPress={() => router.push("/decks" as Href)} />
       <Chip label="Browse" icon="search-outline" onPress={() => router.push("/cards" as Href)} />
       <Chip label="Options" icon="options-outline" onPress={() => router.push("/deck-options" as Href)} />
       <Chip label="Custom study" icon="flash-outline" tone="turquoise" onPress={() => router.push("/custom-study" as Href)} />

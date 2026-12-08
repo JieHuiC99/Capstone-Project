@@ -225,3 +225,14 @@ older than `LIVE_RETENTION_DAYS` (30) are deleted by `manage.py purge_live`.
 | `tutor_profiles`, `tutor_bookings` | dropped (migration `tutoring/0002`) | FR-TUTOR-03 moved to Won't |
 
 The review source `world` stays in the enum, reserved; nothing writes it since the 3D spike was removed.
+
+## Additions on 8 Dec 2026 (FR-FSRS-14..17, ADR-029)
+
+| Table | Column / change | Purpose |
+|---|---|---|
+| `decks` (new) | user (CASCADE), name (unique per user), description, language, created_at, updated_at | A learner's own decks |
+| `cards` | `deck_id` nullable FK to `decks` (SET NULL); null = the built-in course deck | Organise cards into decks |
+| `items` | learner-created cards are items with `added_by` = the learner and `content` front/back/reading/notes/example/tags (no migration) | Own flashcards reuse the existing scheduling, history and rating path |
+
+`decks` is in the public schema, so `core/security.py` enables RLS on it after `migrate`; every deck view
+filters by the caller.

@@ -25,13 +25,17 @@ class CardSerializer(serializers.ModelSerializer):
     # Letter cards keep an example *word* object under the same key, so only text counts.
     example = serializers.SerializerMethodField()
     example_en = serializers.SerializerMethodField()
+    # FR-FSRS-15: the learner's own notes, the deck (0 = course deck) and whether it is editable.
+    notes = serializers.CharField(source="item.content.notes", read_only=True, default="")
+    deck = serializers.SerializerMethodField()
+    own = serializers.SerializerMethodField()
 
     class Meta:
         model = Card
         fields = [
             "id", "expression", "reading", "meaning", "level", "kind", "kana", "mistake",
             "state", "due", "last_review", "preview", "tags", "lapses", "suspended",
-            "template", "sentence", "example", "example_en",
+            "template", "sentence", "example", "example_en", "notes", "deck", "own",
         ]  # fmt: skip
         read_only_fields = fields
 
@@ -43,6 +47,12 @@ class CardSerializer(serializers.ModelSerializer):
         if not isinstance(card.item.content.get("example"), str):
             return ""
         return card.item.content.get("example_en") or ""
+
+    def get_deck(self, card: Card) -> int:
+        return card.deck_id or 0
+
+    def get_own(self, card: Card) -> bool:
+        return card.item.added_by_id is not None and card.item.added_by_id == card.user_id
 
     def get_mistake(self, card: Card) -> dict | None:
         return _mistake(card)

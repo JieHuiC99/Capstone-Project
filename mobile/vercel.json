@@ -41,6 +41,18 @@
     {
       "source": "/summary/:id",
       "destination": "/summary/[id]"
+    },
+    {
+      "source": "/decks/:id/study",
+      "destination": "/decks/[id]/study"
+    },
+    {
+      "source": "/decks/:id/cards",
+      "destination": "/decks/[id]/cards"
+    },
+    {
+      "source": "/decks/:id",
+      "destination": "/decks/[id]"
     }
   ],
   "headers": [

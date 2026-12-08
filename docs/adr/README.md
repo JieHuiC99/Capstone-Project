@@ -34,3 +34,4 @@ sign-off.
 | [025](025-hosted-ar-cloud-vision.md) | Camera AR on the hosted demo with a cloud vision model | Accepted; switched off 8 Dec (future work) |
 | [027](027-vercel-web-front-end.md) | Web app served from Vercel, backend kept on Render | Accepted |
 | [028](028-web-first-product.md) | Web-first product; native Android build descoped | Accepted |
+| [029](029-decks-and-study-sessions.md) | Decks, own flashcards and Anki-style study sessions on the existing FSRS tables | Accepted |

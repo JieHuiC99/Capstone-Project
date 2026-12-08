@@ -9,6 +9,14 @@ from .anki_views import (
     ExportView,
     ImportView,
 )
+from .deck_views import (
+    DeckCardsView,
+    DeckCardView,
+    DeckDetailView,
+    DeckListView,
+    DeckSessionView,
+    DeckStatsView,
+)
 from .planner import PlanView
 from .reading import MineView, TextsView, TokensView
 from .views import (
@@ -22,6 +30,13 @@ from .views import (
 )
 
 urlpatterns = [
+    # FR-FSRS-14..18: the learner's own decks, cards and study sessions (ADR-029)
+    path("decks/", DeckListView.as_view(), name="decks"),
+    path("decks/<int:pk>/", DeckDetailView.as_view(), name="deck"),
+    path("decks/<int:pk>/cards/", DeckCardsView.as_view(), name="deck-cards"),
+    path("decks/<int:pk>/session/", DeckSessionView.as_view(), name="deck-session"),
+    path("decks/<int:pk>/stats/", DeckStatsView.as_view(), name="deck-stats"),
+    path("deck-cards/<int:pk>/", DeckCardView.as_view(), name="deck-card"),
     # FR-FSRS-07..12: Anki-style deck options, browser, custom study, import/export (ADR-013)
     path("decks/<str:language>/settings/", DeckSettingsView.as_view(), name="deck-settings"),
     path("cards/", CardListView.as_view(), name="cards"),

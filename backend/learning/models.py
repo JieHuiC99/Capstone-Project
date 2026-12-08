@@ -65,6 +65,33 @@ class Item(models.Model):
         return f"{self.level} {self.key}"
 
 
+class Deck(models.Model):
+    """A learner's own flashcard deck (FR-FSRS-14, ADR-029), like an Anki deck.
+
+    Cards without a deck belong to the built-in course deck (the certification word list), which
+    the API shows as deck 0. Scheduling still uses the language's DeckSettings.
+    """
+
+    user = models.ForeignKey(
+        Profile, on_delete=models.CASCADE, db_column="user_id", related_name="user_decks"
+    )
+    name = models.CharField(max_length=80)
+    description = models.CharField(max_length=300, blank=True)
+    language = models.CharField(max_length=2, choices=Profile.Language.choices)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "decks"
+        constraints = [
+            models.UniqueConstraint(fields=["user", "name"], name="decks_unique_user_name"),
+        ]
+        ordering = ["name"]
+
+    def __str__(self) -> str:
+        return f"Deck {self.pk} {self.name}"
+
+
 class Card(models.Model):
     """The current FSRS memory state of one item for one learner.
 
@@ -115,6 +142,10 @@ class Card(models.Model):
     tags = models.JSONField(default=list, blank=True)  # e.g. ["leech", "import:deck.apkg"]
     template = models.CharField(
         max_length=12, choices=Template.choices, default=Template.RECOGNITION
+    )
+    # FR-FSRS-14: the learner's own deck; null = the built-in course deck.
+    deck = models.ForeignKey(
+        Deck, on_delete=models.SET_NULL, null=True, blank=True, related_name="cards"
     )
 
     class Meta:
