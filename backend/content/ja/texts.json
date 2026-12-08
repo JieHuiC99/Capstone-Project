@@ -6,19 +6,92 @@
       "id": "ja-1",
       "level": "N5",
       "title": "わたしの一日",
+      "summary": "A student's ordinary day, from breakfast to reading at night.",
       "text": "わたしは毎朝七時に起きます。\n朝ごはんにパンを食べて、コーヒーを飲みます。\nそれから電車で学校へ行きます。\n昼ごはんは友だちと食堂で食べます。\n夜は家で本を読みます。"
     },
     {
       "id": "ja-2",
       "level": "N5",
       "title": "週末",
+      "summary": "A warm Sunday in the park with a friend, then dinner near the station.",
       "text": "日曜日に友だちと公園へ行きました。\n天気がよくて、とても暖かかったです。\n公園で写真をたくさん撮りました。\nそのあと、駅の近くのレストランで晩ごはんを食べました。"
     },
     {
       "id": "ja-3",
       "level": "N4",
       "title": "日本語の勉強",
-      "text": "去年から日本語を勉強しています。\n漢字は難しいですが、毎日少しずつ練習しています。\n来年、日本へ旅行に行くつもりです。\nそのとき、日本人と日本語で話してみたいです。"
+      "summary": "Why the writer studies Japanese a little every day.",
+      "text": "去年から日本語を勉強しています。\n漢字は難しいですが、毎日少しずつ練習しています。\n来年、日本へ旅行に行くつもりです。\nそのとき、日本人とたくさん話してみたいです。"
+    },
+    {
+      "id": "ja-4",
+      "level": "N5",
+      "title": "わたしの家族",
+      "summary": "The writer introduces their parents, older sister and cat.",
+      "text": "わたしの家族は四人です。\n父と母と姉とわたしです。\n父は会社員で、毎日いそがしいです。\n母は料理がとても上手です。\n姉は学生で、英語を勉強しています。\n家には小さい猫もいます。\n猫の名前はタマです。"
+    },
+    {
+      "id": "ja-5",
+      "level": "N5",
+      "title": "パン屋で",
+      "summary": "Buying bread and milk at a small shop near home.",
+      "text": "家の近くに小さいパン屋があります。\nわたしは毎週土曜日にそこへ行きます。\n今日はパンを三つと牛乳を買いました。\n全部で五百円でした。\n店の人はとてもやさしいです。\nパンはまだ温かかったです。"
+    },
+    {
+      "id": "ja-6",
+      "level": "N5",
+      "title": "雨の日",
+      "summary": "A rainy day spent at home with music, tea and a call to a friend.",
+      "text": "きのうは朝から雨でした。\nわたしはどこへも行きませんでした。\n家で音楽を聞いて、お茶を飲みました。\n午後、友だちに電話をかけました。\n友だちも家にいました。\n夜はテレビを見て、早く寝ました。"
+    },
+    {
+      "id": "ja-7",
+      "level": "N5",
+      "title": "新しいかばん",
+      "summary": "Choosing a new blue bag at a department store.",
+      "text": "わたしのかばんはもう古いです。\n新しいかばんを買いに、デパートへ行きました。\n赤いかばんと青いかばんがありました。\n赤いかばんは高かったです。\n青いかばんは安くて、大きかったです。\nわたしは青いかばんを買いました。"
+    },
+    {
+      "id": "ja-8",
+      "level": "N5",
+      "title": "夏休み",
+      "summary": "A summer trip to the sea with the family.",
+      "text": "夏休みに家族と海へ行きました。\n車で三時間ぐらいかかりました。\n海はとてもきれいでした。\nわたしは弟と一緒に泳ぎました。\n夜はホテルで魚を食べました。\nとても楽しい旅行でした。"
+    },
+    {
+      "id": "ja-9",
+      "level": "N5",
+      "title": "わたしの部屋",
+      "summary": "A short tour of the writer's small but bright room.",
+      "text": "わたしの部屋は広くないです。\nでも、窓が大きくて、明るいです。\n机の上に本と辞書があります。\nベッドの横に本棚があります。\n本棚には雑誌がたくさんあります。\nわたしはこの部屋が好きです。"
+    },
+    {
+      "id": "ja-10",
+      "level": "N4",
+      "title": "かぜをひいた日",
+      "summary": "Catching a cold, seeing a doctor and resting until better.",
+      "text": "先週、かぜをひいてしまいました。\n朝から頭が痛くて、熱もありました。\nそれで、会社を休んで病院へ行きました。\n医者に「よく寝てください」と言われました。\n薬を飲んで、一日中寝ていました。\n三日後には、もう元気になりました。"
+    },
+    {
+      "id": "ja-11",
+      "level": "N4",
+      "title": "アルバイト",
+      "summary": "A student's part-time job at a café and what they are saving for.",
+      "text": "わたしは駅の前の喫茶店でアルバイトをしています。\n火曜日と木曜日と土曜日に、夕方から働いています。\n最初は仕事を覚えるのが大変でした。\nでも、店の人が親切に教えてくれました。\n今はお客さんと話すのが楽しいです。\nお金をためて、新しいパソコンを買おうと思っています。"
+    },
+    {
+      "id": "ja-12",
+      "level": "N4",
+      "title": "引っ越し",
+      "summary": "Moving to a new flat and meeting a kind neighbour.",
+      "text": "先月、新しいアパートに引っ越しました。\n前の部屋より広くて、駅にも近いです。\n荷物が多かったので、友だちに手伝ってもらいました。\n次の日、となりの人にあいさつに行きました。\nとなりの人は「何か困ったら、いつでも言ってください」と言いました。\nいい所に住めて、うれしいです。"
+    },
+    {
+      "id": "ja-13",
+      "level": "N4",
+      "title": "忘れ物",
+      "summary": "Leaving an umbrella on the train and getting it back at the station.",
+      "text": "きのう、電車の中にかさを忘れてしまいました。\n母からもらった大切なかさでした。\nすぐに駅の人に聞きに行きました。\n駅の人は電話で調べてくれました。\nかさは次の駅にありました。\nかさが見つかって、本当に安心しました。"
     }
   ]
 }
