@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { ConversationView } from "@/components/conversation-view";
+import { VoiceCall } from "@/components/voice-call";
+import { useLayout } from "@/hooks/use-layout";
 import { Button, CenteredLoading, ErrorMessage, Screen } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
 import { startVoicePractice, type Conversation } from "@/lib/chat";
@@ -17,6 +19,11 @@ import { fonts, palette } from "@/theme";
  * learner's level and says it aloud; the learner answers into the microphone; each answer gets
  * grammar feedback and a reply that Lotl also says aloud. Scored reading of set sentences
  * (FR-VOICE-03/04) lives in Shadowing since Read aloud was removed (7 Dec).
+ *
+ * 8 Dec (supervisor feedback): a hands-free voice call (`VoiceCall`): Lotl talks, the microphone
+ * opens by itself, a pause ends the learner's turn. Laptop: the call on the left and the chat
+ * transcript on the right. Phone: the call fills the screen; Transcript or Type instead opens the
+ * chat. Without speech input for the language, the typed chat is shown as before.
  */
 export default function PracticeScreen() {
   const [conversation, setConversation] = useState<Conversation | null>(null);
@@ -24,6 +31,8 @@ export default function PracticeScreen() {
   const [attempt, setAttempt] = useState(0);
   const features = useFeatures();
   const language = useProfile().profile?.target_language ?? "ja";
+  const { wide } = useLayout();
+  const [chatOpen, setChatOpen] = useState(false); // phone: the transcript instead of the call
 
   useEffect(() => {
     let active = true;
@@ -76,20 +85,47 @@ export default function PracticeScreen() {
           ),
         }}
       />
-      <ConversationView
-        conversation={conversation}
-        onChange={setConversation}
-        voiceFirst
-        header={
-          !features.loaded ? null : canSpeak(features, language) ? (
-            <Text style={styles.tip}>Answer Lotl out loud. Tap the mic, speak, then tap again.</Text>
-          ) : (
+      {!features.loaded ? (
+        <CenteredLoading label="Getting the microphone ready…" />
+      ) : !canSpeak(features, language) ? (
+        <ConversationView
+          conversation={conversation}
+          onChange={setConversation}
+          voiceFirst
+          header={
             <Text style={styles.tip}>
               Speaking isn&apos;t available for this language on this server, so type your answer.
             </Text>
-          )
-        }
-      />
+          }
+        />
+      ) : wide ? (
+        <View style={styles.split}>
+          <View style={styles.callPane}>
+            <VoiceCall conversation={conversation} onChange={setConversation} />
+          </View>
+          <View style={styles.chatPane}>
+            <ConversationView conversation={conversation} onChange={setConversation} />
+          </View>
+        </View>
+      ) : chatOpen ? (
+        <ConversationView
+          conversation={conversation}
+          onChange={setConversation}
+          header={
+            <Pressable accessibilityRole="button" onPress={() => setChatOpen(false)} style={styles.back}>
+              <Ionicons name="call" size={16} color={palette.roseDeep} />
+              <Text style={styles.backText}>Back to the voice call</Text>
+            </Pressable>
+          }
+        />
+      ) : (
+        <VoiceCall
+          conversation={conversation}
+          onChange={setConversation}
+          onShowTranscript={() => setChatOpen(true)}
+          onTypeInstead={() => setChatOpen(true)}
+        />
+      )}
     </>
   );
 }
@@ -98,4 +134,9 @@ const styles = StyleSheet.create({
   headerActions: { flexDirection: "row", gap: 6, alignItems: "center" },
   headerButton: { padding: 6 },
   tip: { fontFamily: fonts.medium, fontSize: 13, color: palette.muted, textAlign: "center" },
+  split: { flex: 1, flexDirection: "row" },
+  callPane: { flex: 1, borderRightWidth: 1, borderRightColor: palette.line },
+  chatPane: { flex: 1.15 },
+  back: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingVertical: 4 },
+  backText: { fontFamily: fonts.bold, fontSize: 14, color: palette.roseDeep },
 });
