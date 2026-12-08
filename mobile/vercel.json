@@ -6,20 +6,52 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://lotl-demo.onrender.com/api/:path*" },
-    { "source": "/card/:id", "destination": "/card/[id].html" },
-    { "source": "/cert/:id", "destination": "/cert/[id].html" },
-    { "source": "/kana-lesson/:id", "destination": "/kana-lesson/[id].html" },
-    { "source": "/live/summary/:id", "destination": "/live/summary/[id].html" },
-    { "source": "/live/:id", "destination": "/live/[id].html" },
-    { "source": "/paper/:id", "destination": "/paper/[id].html" },
-    { "source": "/roleplay/:id", "destination": "/roleplay/[id].html" },
-    { "source": "/summary/:id", "destination": "/summary/[id].html" }
+    {
+      "source": "/api/:path(.*)",
+      "destination": "https://lotl-demo.onrender.com/api/:path"
+    },
+    {
+      "source": "/card/:id",
+      "destination": "/card/[id]"
+    },
+    {
+      "source": "/cert/:id",
+      "destination": "/cert/[id]"
+    },
+    {
+      "source": "/kana-lesson/:id",
+      "destination": "/kana-lesson/[id]"
+    },
+    {
+      "source": "/live/summary/:id",
+      "destination": "/live/summary/[id]"
+    },
+    {
+      "source": "/live/:id",
+      "destination": "/live/[id]"
+    },
+    {
+      "source": "/paper/:id",
+      "destination": "/paper/[id]"
+    },
+    {
+      "source": "/roleplay/:id",
+      "destination": "/roleplay/[id]"
+    },
+    {
+      "source": "/summary/:id",
+      "destination": "/summary/[id]"
+    }
   ],
   "headers": [
     {
       "source": "/_expo/static/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
     }
   ]
 }

@@ -1,7 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import type { ComponentProps } from "react";
 import { useEffect, useState } from "react";
-import { Image, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from "react-native";
+import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from "react-native";
 import Animated, {
   useAnimatedStyle,
   useReducedMotion,
@@ -125,9 +125,6 @@ export function AnimatedTabBar({ tabs, activeIndex, onSelect }: Props) {
  * logo in a white pill, the main areas in the middle, and the learner's profile on the right.
  * White text on the bar is >= 5.5:1 (contrast test).
  */
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const LOTL_FACE = require("../../assets/lotl/lotl-happy.png");
-
 export function TopNav({ tabs, activeIndex, onSelect }: Props) {
   const { profile } = useProfile();
   const profileIndex = tabs.findIndex((t) => t.name === "profile");
@@ -143,8 +140,7 @@ export function TopNav({ tabs, activeIndex, onSelect }: Props) {
           onPress={() => onSelect(tabs[0].name, 0)}
           style={top.brand}
         >
-          <Image source={LOTL_FACE} style={top.brandLotl} accessibilityIgnoresInvertColors />
-          <Wordmark size={22} />
+          <Wordmark size={24} />
         </Pressable>
         <View style={top.links}>
           {main.map((tab) => {
@@ -212,15 +208,12 @@ const top = StyleSheet.create({
   brand: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
     backgroundColor: palette.paper,
     borderRadius: 999,
-    paddingVertical: 4,
-    paddingLeft: 6,
-    paddingRight: 14,
+    paddingVertical: 5,
+    paddingHorizontal: 16,
     cursor: "pointer",
   },
-  brandLotl: { width: 30, height: 30, resizeMode: "contain" },
   links: { flex: 1, flexDirection: "row", justifyContent: "center", gap: 6 },
   link: {
     flexDirection: "row",
@@ -266,7 +259,6 @@ const top = StyleSheet.create({
     justifyContent: "center",
     overflow: "hidden",
   },
-  avatarLotl: { width: 30, height: 30, resizeMode: "contain" },
 });
 
 const styles = StyleSheet.create({

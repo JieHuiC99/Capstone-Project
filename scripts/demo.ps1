@@ -59,14 +59,16 @@ $voiceReady = (-not $NoVoice) -and (Test-Path $asrModel) -and (Test-Path (Join-P
 $visionPort = 8003
 $visionDir = Join-Path $repo "services\vision"
 $visionModel = Join-Path $env:USERPROFILE ".cache\capstone\vision\yolox_nano.onnx"
-if ($Profile -in @("core", "live", "world")) { $NoAR = $true }   # only "ar" (or no profile) starts vision
+# Camera AR is future work since 7 Dec (supervisor: not accurate enough to defend); only an explicit
+# "-Profile ar" starts the vision service.
+if ($Profile -ne "ar") { $NoAR = $true }
 $numCtx = 2048        # same context as Django's DIALOGUE_NUM_CTX, so Ollama never reloads
 $keepAlive = "30m"    # same as DIALOGUE_KEEP_ALIVE: warm during a session, freed afterwards
 $arReady = (-not $NoAR) -and (Test-Path $visionModel) -and (Test-Path (Join-Path $visionDir "node_modules"))
 $realtimePort = 8004
 $realtimeDir = Join-Path $repo "services\realtime"
-# Live rooms (ADR-020): only "live" (or no profile) starts the realtime service.
-$liveReady = ($Profile -in @("", "live")) -and (Test-Path (Join-Path $realtimeDir "node_modules"))
+# Live rooms (ADR-020, a must-have since 7 Dec): every profile except "core" starts the realtime service.
+$liveReady = ($Profile -ne "core") -and (Test-Path (Join-Path $realtimeDir "node_modules"))
 # The laptop side of a live room: the app's static web export, served on 127.0.0.1 only.
 $webPort = 8085
 $webDist = Join-Path $repo "mobile\dist"

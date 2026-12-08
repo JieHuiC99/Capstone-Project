@@ -27,7 +27,7 @@ const ROUNDS = 3;
 export default function ShadowingScreen() {
   const { profile } = useProfile();
   const showFurigana = showReadings(profile);
-  // Scored rounds need speech recognition for this language on this server (like Read aloud).
+  // Scored rounds need speech recognition for this language on this server.
   const features = useFeatures();
   const micAvailable = canSpeak(features, profile?.target_language ?? "ja");
   const [sentences, setSentences] = useState<PracticeSentence[] | null>(null);

@@ -45,7 +45,7 @@ Vercel serves static sites from a global CDN and never sleeps. It cannot run Lot
 
 ## Verification
 
-- `https://<project>.vercel.app` loads the sign-in page.
+- `https://lotl-alpha.vercel.app` (production alias) loads the sign-in page.
 - `/api/health/` answers through the rewrite.
 - Sign-in, Review and Chat work.
 - A dynamic page such as `/roleplay/1` opens directly.

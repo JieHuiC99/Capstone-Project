@@ -202,3 +202,15 @@ def test_FR_LANG_05_words_are_checked_against_the_language_being_learnt(client_f
         client.post("/api/cards/from-word/", {"expression": "커피"}, format="json").status_code
         == 201
     )
+
+
+@pytest.mark.django_db
+def test_FR_LANG_01_only_offered_languages_are_available(client_for, settings):
+    # 7 Dec: the demo offers Japanese only; the other packs stay installed but are not offered.
+    from django.core.management import call_command
+
+    call_command("seed_n5")
+    settings.OFFERED_LANGUAGES = ["ja"]
+    data = client_for(uuid.uuid4()).get("/api/languages/").data["languages"]
+    available = {x["code"] for x in data if x["available"]}
+    assert available == {"ja"}

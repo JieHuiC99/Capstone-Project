@@ -98,8 +98,11 @@ def _model_label() -> str:
 def languages_view(request):
     """The languages a learner can study, with their levels and phone voice (ADR-011).
 
-    ``available`` is true when the language has seeded content to learn from.
+    ``available`` is true when the language has seeded content to learn from and is offered
+    (``OFFERED_LANGUAGES``; Japanese only for the demo since 7 Dec).
     """
+    from django.conf import settings
+
     from core import languages
     from learning.models import Item
 
@@ -120,7 +123,8 @@ def languages_view(request):
                     "levels": [{"code": c, "label": label} for c, label in pack.levels.items()],
                     "tts_locale": pack.tts_locale,
                     "alphabet_lessons": pack.has_alphabet_lessons,
-                    "available": any(level in seeded for level in pack.levels),
+                    "available": pack.code in settings.OFFERED_LANGUAGES
+                    and any(level in seeded for level in pack.levels),
                 }
                 for pack in languages.packs()
             ]

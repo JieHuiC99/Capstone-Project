@@ -123,15 +123,6 @@ const ACTIVITIES: Activity[] = [
     colors: [palette.turquoiseDeep, palette.turquoise],
   },
   {
-    href: "/read-aloud" as Href,
-    group: "speak",
-    minutes: 5,
-    title: "Read aloud",
-    description: "Read sentences aloud and see which words were recognised.",
-    icon: "reader-outline",
-    colors: [palette.rose, palette.turquoiseDeep],
-  },
-  {
     href: "/shadowing" as Href,
     group: "speak",
     minutes: 5,
@@ -235,7 +226,11 @@ export default function LearnScreen() {
                         {activity.tag ? <Text style={styles.tag}>{activity.tag}</Text> : null}
                       </View>
                       {/* Phones show the title alone (recognition over reading); the label keeps the full text. */}
-                      {wide ? <Text style={[type.body, { fontSize: 14, lineHeight: 19 }]}>{activity.description}</Text> : null}
+                      {wide ? (
+                        <Text style={[type.body, { fontSize: 14, lineHeight: 19 }]} numberOfLines={2}>
+                          {activity.description}
+                        </Text>
+                      ) : null}
                       <Text style={styles.minutes}>
                         <Ionicons name="time-outline" size={12} color={palette.muted} /> ~{activity.minutes} min
                       </Text>
@@ -256,8 +251,9 @@ const styles = StyleSheet.create({
   group: { gap: 10 },
   groupHead: { flexDirection: "row", alignItems: "baseline", gap: 10, flexWrap: "wrap", marginTop: 6 },
   card: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 84 },
-  cardWide: { flex: 1, minHeight: 120 },
-  tile: { flex: 1, gap: 10, minHeight: 132, padding: 14 },
+  // Every tile in a grid has the same size (7 Dec feedback): fixed height, two-line descriptions.
+  cardWide: { flex: 1, height: 124 },
+  tile: { flex: 1, gap: 10, height: 132, padding: 14 },
   tileTitle: { fontFamily: fonts.bold, fontSize: 15, lineHeight: 20, color: palette.ink },
   jump: { gap: 8, paddingVertical: 2 },
   minutes: { fontFamily: fonts.semibold, fontSize: 12, color: palette.muted, marginTop: 2 },

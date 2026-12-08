@@ -1,9 +1,9 @@
 import { router, type Href } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet } from "react-native";
 
 import { Chip } from "@/components/ui";
-import { NATIVE_NAME } from "@/lib/languages";
+import { getLanguages, NATIVE_NAME } from "@/lib/languages";
 import type { LanguageCode } from "@/lib/profile";
 import { useProfile } from "@/providers/profile-provider";
 
@@ -15,8 +15,21 @@ import { useProfile } from "@/providers/profile-provider";
 export function LanguageSwitcher() {
   const { profile, update } = useProfile();
   const [busy, setBusy] = useState<LanguageCode | null>(null);
+  // Only offered courses appear (7 Dec: the demo offers Japanese only), plus the current one.
+  const [offered, setOffered] = useState<LanguageCode[] | null>(null);
+  useEffect(() => {
+    getLanguages()
+      .then((all) => setOffered(all.filter((l) => l.available).map((l) => l.code)))
+      .catch(() => setOffered(null));
+  }, []);
   if (!profile) return null;
-  const studied = profile.studied_languages?.length ? profile.studied_languages : [profile.target_language];
+  const mine = profile.studied_languages?.length ? profile.studied_languages : [profile.target_language];
+  const studied = offered
+    ? mine.filter((code) => offered.includes(code) || code === profile.target_language)
+    : mine;
+  const canAdd = !offered || offered.some((code) => !studied.includes(code));
+  // One course and nothing else to add: no switcher at all.
+  if (studied.length < 2 && !canAdd) return null;
 
   async function choose(code: LanguageCode) {
     if (code === profile?.target_language || busy) return;
@@ -43,7 +56,9 @@ export function LanguageSwitcher() {
           onPress={() => void choose(code)}
         />
       ))}
-      <Chip label="Add" icon="add" tone="turquoise" onPress={() => router.push("/profile" as Href)} />
+      {canAdd ? (
+        <Chip label="Add" icon="add" tone="turquoise" onPress={() => router.push("/profile" as Href)} />
+      ) : null}
     </ScrollView>
   );
 }

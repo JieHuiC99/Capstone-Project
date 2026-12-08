@@ -36,6 +36,8 @@ PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 DIALOGUE_CLIENT = "dialogue.llm.FakeClient"
 # High enough that no ordinary test meets it (one test lowers it on purpose).
 TURN_RATE = "10000/min"
+# Tests exercise every language pack.
+OFFERED_LANGUAGES = ["ja", "ko", "zh", "en"]
 
 # Tests never load ML models or FFmpeg; fakes stand in (voice/engines.py).
 VOICE_DECODER = "voice.engines.FakeDecoder"

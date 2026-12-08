@@ -1,6 +1,8 @@
 # ADR-025: Camera AR on the hosted demo with a cloud vision model
 
 - **Status:** Accepted (4 Dec 2026; hosted demo only)
+- **Update 8 Dec 2026:** camera AR is switched off and moved to future work (FR-AR-01..04 Won't):
+  recognition is not reliable enough to defend in the evaluation. Code and tests are kept.
 - **Date:** 2026-12-04
 - **Deciders:** Developer (no separate supervisor sign-off, requirements v0.18)
 - **Related requirements:** FR-AR-01..04, NFR-PRIV-02, NFR-ACCESS-01; ADR-016, ADR-017, ADR-023

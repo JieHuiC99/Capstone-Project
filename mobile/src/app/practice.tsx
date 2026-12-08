@@ -15,8 +15,8 @@ import { fonts, palette } from "@/theme";
 /**
  * Speaking practice (FR-VOICE-07): a spoken conversation with Lotl. Lotl asks a question at the
  * learner's level and says it aloud; the learner answers into the microphone; each answer gets
- * grammar feedback and a reply that Lotl also says aloud. Reading set sentences aloud lives in
- * Read aloud (FR-VOICE-03/04).
+ * grammar feedback and a reply that Lotl also says aloud. Scored reading of set sentences
+ * (FR-VOICE-03/04) lives in Shadowing since Read aloud was removed (7 Dec).
  */
 export default function PracticeScreen() {
   const [conversation, setConversation] = useState<Conversation | null>(null);
