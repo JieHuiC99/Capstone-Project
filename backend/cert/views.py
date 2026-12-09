@@ -7,7 +7,7 @@ from rest_framework.response import Response
 from accounts.models import Profile
 from core.mixins import UserScopedQuerysetMixin
 
-from . import mock_tests
+from . import mock_exam, mock_tests
 from .models import CertAttempt
 
 
@@ -37,18 +37,48 @@ class SubmitSerializer(serializers.Serializer):
 
 
 class AttemptSummarySerializer(serializers.ModelSerializer):
+    """One attempt for the history list; `percent` and `passed` once it is submitted."""
+
+    percent = serializers.SerializerMethodField()
+    passed = serializers.SerializerMethodField()
+
     class Meta:
         model = CertAttempt
-        fields = ["id", "level", "score", "max_score", "started_at", "submitted_at"]
+        fields = [
+            "id",
+            "level",
+            "score",
+            "max_score",
+            "percent",
+            "passed",
+            "started_at",
+            "submitted_at",
+        ]
         read_only_fields = fields
+
+    def _result(self, obj: CertAttempt) -> dict | None:
+        if not obj.submitted_at:
+            return None
+        return mock_exam.result(obj.level, obj.questions, obj.breakdown)
+
+    def get_percent(self, obj: CertAttempt) -> int | None:
+        result = self._result(obj)
+        return result["percent"] if result else None
+
+    def get_passed(self, obj: CertAttempt) -> bool | None:
+        result = self._result(obj)
+        return result["passed"] if result else None
 
 
 def attempt_payload(attempt: CertAttempt) -> dict:
     data = AttemptSummarySerializer(attempt).data
     data["questions"] = mock_tests.public(attempt.questions)
+    # The cover page: the exam's name, sections, time limit and pass mark (Phase 6).
+    data["exam"] = mock_exam.describe(attempt.level, attempt.questions)
     if attempt.submitted_at:
         data["breakdown"] = attempt.breakdown
         data["scorer"] = attempt.scorer
+        data["result"] = mock_exam.result(attempt.level, attempt.questions, attempt.breakdown)
     return data
 
 
@@ -103,3 +133,26 @@ class SubmitView(UserScopedQuerysetMixin, generics.GenericAPIView):
             locked.submitted_at = timezone.now()
             locked.save()
         return Response(attempt_payload(locked))
+
+
+class ExamInfoView(generics.GenericAPIView):
+    """GET what a mock test is like at the learner's level, before starting one (cover page)."""
+
+    def get(self, request):
+        profile, _ = Profile.objects.get_or_create(user_id=request.user.id)
+        level = profile.level or Profile.Level.N5
+        return Response({"level": level, **mock_exam.describe(level, mock_tests.blueprint(level))})
+
+
+class MissedCardsView(UserScopedQuerysetMixin, generics.GenericAPIView):
+    """POST: turn the questions missed in a submitted test into review cards (idempotent)."""
+
+    queryset = CertAttempt.objects.all()
+
+    def post(self, request, pk):
+        attempt = self.get_object()
+        if not attempt.submitted_at:
+            return Response(
+                {"detail": "Submit the test first.", "code": "not_submitted"}, status=409
+            )
+        return Response(mock_exam.add_missed_cards(attempt.user, attempt))

@@ -7,6 +7,7 @@
       "level": "A1",
       "title": "My day",
       "summary": "A student's ordinary day, from breakfast to reading at night.",
+      "art": "day-en",
       "text": "I get up at seven every morning.\nI eat bread and drink coffee for breakfast.\nThen I take the bus to school.\nI eat lunch with my friend at a restaurant.\nIn the evening I read a book at home."
     },
     {
@@ -14,6 +15,7 @@
       "level": "A1",
       "title": "The weekend",
       "summary": "A hot Sunday in the park with a friend, then juice at a café.",
+      "art": "weekend-en",
       "text": "On Sunday I met my friend.\nThe weather was hot, so we went to the park.\nWe took a lot of photos.\nAfter that we drank juice at a café near the station."
     },
     {
@@ -21,6 +23,7 @@
       "level": "A2",
       "title": "Learning English",
       "summary": "How the writer practises English every day and plans to travel.",
+      "art": "study-en",
       "text": "I started learning English last year.\nSome words are difficult, but I practise every day.\nI usually listen to English songs on the bus.\nNext year I want to travel and speak English with people."
     },
     {
@@ -28,6 +31,7 @@
       "level": "A1",
       "title": "My family",
       "summary": "A family of four, their dog Max and Saturday dinners.",
+      "art": "family-en",
       "text": "There are four people in my family.\nMy father is a doctor and my mother is a teacher.\nI have one little brother.\nWe have a small dog called Max.\nOn Saturdays we eat dinner together."
     },
     {
@@ -35,6 +39,7 @@
       "level": "A1",
       "title": "At the shop",
       "summary": "Buying milk, eggs and apples at the shop near home.",
+      "art": "shop-en",
       "text": "I go to the shop near my house.\nI buy milk, eggs and some apples.\nThe apples are red and very sweet.\nThe man in the shop is friendly."
     },
     {
@@ -42,6 +47,7 @@
       "level": "A2",
       "title": "A rainy day",
       "summary": "A rainy day at home with soup, a film and a beautiful evening sky.",
+      "art": "rain-en",
       "text": "Yesterday it rained all day.\nI wanted to go to the beach, but I stayed at home.\nI cooked soup and watched a film with my sister.\nIn the evening the rain stopped and the sky was beautiful."
     }
   ]

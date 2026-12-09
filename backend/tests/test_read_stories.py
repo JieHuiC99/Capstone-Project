@@ -56,3 +56,18 @@ def test_FR_READ_01_chinese_and_english_stories_pass_the_level_check(code, story
     result = level.check(story["text"], story["level"], languages.get(code))
     assert result.mode != "off", f"the {code} curriculum must be loaded"
     assert result.ok, f"{story['id']} out of level: {result.words()}"
+
+
+# 9 Dec (Phase 6): every story has its own original picture, drawn in the app from `art`.
+@pytest.mark.parametrize("code", ["ja", "ko", "zh", "en"])
+def test_FR_READ_01_every_story_has_an_art_key(code):
+    stories = sample_texts(code)
+    keys = [t.get("art") for t in stories]
+    assert all(keys), f"{code}: a story has no art key"
+    assert len(set(keys)) == len(keys), f"{code}: two stories share a picture"
+    assert all(k.endswith(f"-{code}") for k in keys)
+
+
+def test_FR_READ_01_art_keys_are_unique_across_courses():
+    keys = [t["art"] for code in ("ja", "ko", "zh", "en") for t in sample_texts(code)]
+    assert len(set(keys)) == len(keys)

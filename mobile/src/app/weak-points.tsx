@@ -61,7 +61,7 @@ export default function WeakPointsScreen() {
           <Button
             title="Practise my mistake cards"
             icon="play"
-            onPress={() => router.push("/review?custom=tag&tag=mistake" as Href)}
+            onPress={() => router.push("/study?custom=tag&tag=mistake" as Href)}
           />
         </FadeUp>
       ) : null}

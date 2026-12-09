@@ -121,7 +121,7 @@ export default function CardBrowser() {
             <Button
               title="Practise these now"
               icon="play"
-              onPress={() => router.push(`/review?custom=tag&tag=${MISTAKE_TAG}` as Href)}
+              onPress={() => router.push(`/study?custom=tag&tag=${MISTAKE_TAG}` as Href)}
             />
           ) : null}
         </Card>

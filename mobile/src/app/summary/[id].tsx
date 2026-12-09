@@ -51,7 +51,7 @@ export default function SessionSummaryScreen() {
   const next = report.next_step;
   const nextAction =
     next.kind === "review_mistakes"
-      ? { title: "Review my mistake cards", href: "/review?custom=tag&tag=mistake" }
+      ? { title: "Review my mistake cards", href: "/study?custom=tag&tag=mistake" }
       : next.kind === "weak_points"
         ? { title: "Open weak points", href: "/weak-points" }
         : { title: "Try a role-play", href: "/roleplay" };

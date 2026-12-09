@@ -185,7 +185,7 @@ export default function HomeScreen() {
           )}
         </View>
         <PressCard
-          onPress={() => (hasDue ? router.navigate("/review") : router.push("/chat"))}
+          onPress={() => (hasDue ? router.push("/study" as Href) : router.push("/chat"))}
           accessibilityLabel={hasDue ? `Review ${dueCount} cards` : "Start a conversation"}
           tint={palette.ink}
           style={styles.heroButton}

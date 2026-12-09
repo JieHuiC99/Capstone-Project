@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Animated from "react-native-reanimated";
 
+import { LessonThumb } from "@/components/lesson-thumb";
 import { Lotl } from "@/components/lotl";
 import { VoiceNotice } from "@/components/voice-notice";
 import { AnimatedBar, Confetti, FadeUp, PressableScale, usePop, usePulse, useShake } from "@/components/motion";
@@ -14,7 +15,7 @@ import {
   CenteredLoading,
   Chip,
   ErrorMessage,
-  Eyebrow,
+  HeroBand,
   Screen,
 } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
@@ -36,6 +37,7 @@ import { ALPHABET } from "@/lib/languages";
 import { useProfile } from "@/providers/profile-provider";
 
 type Mode = "chart" | "quiz";
+
 
 const GROUPS: { key: Kana["group"]; title: string }[] = [
   { key: "basic", title: "Basic sounds" },
@@ -68,6 +70,7 @@ export default function KanaScreen() {
   const script = chosenScript && scripts.includes(chosenScript) ? chosenScript : (scripts[0] ?? "hiragana");
   const info = scriptInfo(script);
   const kana = useMemo(() => (all ?? []).filter((k) => k.script === script), [all, script]);
+  const nextLesson = (lessons ?? []).filter((l) => l.script === script).find((l) => l.status === "available");
 
   if (!all) {
     return error ? (
@@ -81,13 +84,24 @@ export default function KanaScreen() {
 
   return (
     <Screen>
-      <FadeUp>
-        <Eyebrow color={palette.turquoiseDeep}>Beginners</Eyebrow>
-        <Text style={type.h1}>
-          {info.native} {info.label}
-        </Text>
-        <Body>{info.blurb}</Body>
-      </FadeUp>
+      <HeroBand
+        eyebrow="Beginners"
+        title={`${info.native} ${info.label}`}
+        body={info.blurb}
+        emotion="happy"
+        action={
+          nextLesson
+            ? {
+                title: `Continue: ${nextLesson.title}`,
+                icon: "play",
+                onPress: () => router.push(`/kana-lesson/${nextLesson.id}` as Href),
+              }
+            : mode === "chart"
+              ? { title: "Take the quiz", icon: "help-circle-outline", onPress: () => setMode("quiz") }
+              : { title: "Back to the chart", icon: "grid-outline", onPress: () => setMode("chart") }
+        }
+        testID="kana-hero"
+      />
 
       <FadeUp index={1} style={styles.switchRow}>
         {scripts.length > 1
@@ -180,9 +194,7 @@ function LessonStop({ lesson, number, next }: { lesson: KanaLesson; number: numb
         </View>
         <View style={{ flex: 1 }}>
           <Text style={[type.bodyStrong, locked && { color: palette.muted }]}>{lesson.title}</Text>
-          <Text style={styles.stopKana} numberOfLines={1}>
-            {lesson.kana.join(" ")}
-          </Text>
+          <LessonThumb kana={lesson.kana} learnt={lesson.learnt} status={lesson.status} />
         </View>
         {!locked ? <Ionicons name="chevron-forward" size={18} color={palette.muted} /> : null}
       </PressableScale>
@@ -426,7 +438,6 @@ const styles = StyleSheet.create({
   stopBadgeNext: { backgroundColor: palette.rose },
   stopBadgeDone: { backgroundColor: palette.turquoiseDeep },
   stopNumber: { fontFamily: fonts.black, color: "#FFFFFF", fontSize: 14 },
-  stopKana: { fontSize: 15, color: palette.muted, marginTop: 2 },
   switchRow: { flexDirection: "row", gap: 8, alignItems: "center", flexWrap: "wrap" },
   toggle: { flexDirection: "row", alignItems: "center", gap: 12 },
   detail: { flexDirection: "row", alignItems: "center", gap: 12 },

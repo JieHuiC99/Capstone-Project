@@ -1,24 +1,30 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 
 import { HighlightedSentence } from "@/components/highlighted-sentence";
-import { CountUp, FadeUp, PressableScale, ProgressRing, WaveBars } from "@/components/motion";
-import { Body, Button, Card, CenteredLoading, Chip, ErrorMessage, Eyebrow, Screen } from "@/components/ui";
+import { FadeUp, PressableScale, WaveBars } from "@/components/motion";
+import { PracticeSummary } from "@/components/practice-summary";
+import { Body, Button, Card, CenteredLoading, Chip, ErrorMessage, HeroBand, Screen, type HeroAction } from "@/components/ui";
 import { VoiceNotice } from "@/components/voice-notice";
 import { errorMessage } from "@/lib/api";
+import { HEADLINE, sessionLine, toneFor } from "@/lib/practice-summary";
 import { speakLearning, SPEECH_RATES, setSpeechRate, speechRate } from "@/lib/speech";
 import { listen, listSentences, type ListeningResult, type PracticeSentence } from "@/lib/voice";
 import { useProfile } from "@/providers/profile-provider";
 import { fonts, palette, radius, type } from "@/theme";
 import { LISTEN_PLACEHOLDER, showReadings, WRITE_IN } from "@/lib/languages";
 
-/** FR-VOICE-05: hear a sentence in the phone's Japanese voice, type it, get a score. */
+/**
+ * FR-VOICE-05: hear a sentence in the phone's Japanese voice, type it, get a score. Phase 6: one
+ * clear action at a time (play, then check, then next), and a result summary with the session's
+ * average.
+ */
 export default function ListeningScreen() {
   const [sentences, setSentences] = useState<PracticeSentence[] | null>(null);
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState("");
   const [result, setResult] = useState<ListeningResult | null>(null);
+  const [scores, setScores] = useState<number[]>([]); // this visit's scores, for the session line
   const [error, setError] = useState<string | null>(null);
   const [retry, setRetry] = useState(0); // "Try again" loads the screen again
   const [busy, setBusy] = useState(false);
@@ -65,7 +71,9 @@ export default function ListeningScreen() {
     setBusy(true);
     setError(null);
     try {
-      setResult(await listen(sentence.id, answer.trim()));
+      const scored = await listen(sentence.id, answer.trim());
+      setResult(scored);
+      setScores((s) => [...s, scored.score]);
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -85,30 +93,28 @@ export default function ListeningScreen() {
     await setSpeechRate(value);
   }
 
+  const action: HeroAction = result
+    ? { title: "Next sentence", icon: "arrow-forward", onPress: next }
+    : { title: playing ? "Playing…" : "Play the sentence", icon: playing ? "volume-high" : "play", onPress: () => void play() };
+  const session = sessionLine(scores);
+
   return (
     <Screen>
-      <FadeUp>
-        <Eyebrow>Listening</Eyebrow>
-        <Text style={type.h1}>Listen and type</Text>
-        <Body>
-          Sentence {index + 1} of {sentences.length}. Play it as often as you like, then write what you
-          heard {WRITE_IN[language]}.
-        </Body>
-      </FadeUp>
+      <HeroBand
+        eyebrow="Listening"
+        title="Listen and type"
+        body={`Sentence ${index + 1} of ${sentences.length}. Play it as often as you like, then write what you heard ${WRITE_IN[language]}.`}
+        emotion="listening"
+        action={action}
+        testID="listening-hero"
+      />
       <VoiceNotice />
 
       <FadeUp index={1}>
-        <Card stamp style={styles.player}>
-          <PressableScale
-            accessibilityRole="button"
-            accessibilityLabel="Play the sentence"
-            onPress={() => void play()}
-            style={styles.play}
-          >
-            <Ionicons name={playing ? "volume-high" : "play"} size={36} color="#FFFFFF" />
-          </PressableScale>
+        <Card style={styles.player}>
           <WaveBars active={playing} />
           <View style={styles.rates}>
+            <Text style={type.micro}>Speed</Text>
             {SPEECH_RATES.slice(0, 2).map((r) => (
               <Chip key={r.value} label={r.label} selected={rate === r.value} onPress={() => void chooseRate(r.value)} />
             ))}
@@ -118,22 +124,17 @@ export default function ListeningScreen() {
 
       {result ? (
         <FadeUp style={styles.result}>
-          <Card style={styles.resultRow}>
-            <ProgressRing
-              value={result.score / 100}
-              size={92}
-              stroke={10}
-              color={result.score >= 80 ? palette.turquoise : result.score >= 50 ? palette.rose : palette.danger}
-            >
-              <CountUp value={result.score} style={styles.score} />
-            </ProgressRing>
-            <View style={{ flex: 1, gap: 6 }}>
-              <HighlightedSentence words={result.words} furigana={furigana} />
-              <Text style={type.body}>{result.sentence.meaning}</Text>
-              <Text style={type.micro}>You wrote: {result.answer}</Text>
-            </View>
-          </Card>
-          <Button title="Next sentence" onPress={next} />
+          <PracticeSummary
+            score={result.score}
+            title={HEADLINE[toneFor(result.score)]}
+            detail={session ?? undefined}
+            testID="listening-summary"
+          >
+            <HighlightedSentence words={result.words} furigana={furigana} />
+            <Text style={type.body}>{result.sentence.meaning}</Text>
+            <Text style={type.micro}>You wrote: {result.answer}</Text>
+          </PracticeSummary>
+          <Button title="Continue to the next sentence" onPress={next} />
         </FadeUp>
       ) : (
         <FadeUp index={2} style={{ gap: 12 }}>
@@ -161,29 +162,20 @@ export default function ListeningScreen() {
 }
 
 const styles = StyleSheet.create({
-  player: { alignItems: "center", gap: 14, paddingVertical: 22 },
-  play: {
-    width: 88,
-    height: 88,
-    borderRadius: 44,
-    backgroundColor: palette.rose,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  rates: { flexDirection: "row", gap: 8 },
+  player: { alignItems: "center", gap: 14, paddingVertical: 26 },
+  rates: { flexDirection: "row", alignItems: "center", gap: 8 },
   input: {
     backgroundColor: palette.paper,
     borderWidth: 1.5,
     borderColor: palette.line,
     borderRadius: radius.field,
-    paddingHorizontal: 14,
-    paddingVertical: 14,
-    fontSize: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 18,
+    fontSize: 22,
+    fontFamily: fonts.medium,
     color: palette.ink,
   },
   hint: { alignSelf: "center", paddingVertical: 6 },
   hintText: { fontFamily: fonts.semibold, color: palette.roseDeep, fontSize: 14, textAlign: "center" },
   result: { gap: 12 },
-  resultRow: { flexDirection: "row", alignItems: "center", gap: 14 },
-  score: { fontFamily: fonts.black, fontSize: 26, color: palette.ink },
 });

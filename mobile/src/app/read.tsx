@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 
-import { FadeUp } from "@/components/motion";
+import { StoryArt } from "@/components/story-art";
 import {
   Body,
   Button,
@@ -9,9 +9,9 @@ import {
   Chip,
   EmptyState,
   ErrorMessage,
-  Eyebrow,
   Field,
   Grid,
+  HeroBand,
   LinkText,
   PressCard,
   Screen,
@@ -24,7 +24,7 @@ import { speakLearning } from "@/lib/speech";
 import { fonts, palette, radius, type } from "@/theme";
 
 type Picked = { token: ReadToken; sentence: string };
-type Story = SampleText & { summary?: string };
+type Story = SampleText;
 type Mode = "library" | "paste";
 type LevelFilter = "all" | string;
 
@@ -125,11 +125,17 @@ export default function ReadScreen() {
 
   return (
     <Screen>
-      <FadeUp>
-        <Eyebrow>Read &amp; mine</Eyebrow>
-        <Text style={type.h1}>Learn words where you meet them</Text>
-        <Body>Pick a graded story or paste your own text. New words are underlined: tap one to make a card with its sentence.</Body>
-      </FadeUp>
+      <HeroBand
+        eyebrow="Read & mine"
+        title="Learn words where you meet them"
+        body="Pick a graded story or paste your own text. New words are underlined: tap one to make a card with its sentence."
+        emotion="happy"
+        action={
+          showLibrary && shown.length
+            ? { title: `Start with “${shown[0].title}”`, icon: "book", onPress: () => openStory(shown[0]) }
+            : undefined
+        }
+      />
 
       <Segmented<Mode>
         options={[
@@ -165,6 +171,7 @@ export default function ReadScreen() {
                   accessibilityLabel={`${s.title}, ${s.level}, ${sentenceCount(s.text)} sentences`}
                   style={styles.storyCard}
                 >
+                  <StoryArt art={s.art} testID={`story-art-${s.id}`} />
                   <View style={styles.storyHead}>
                     <Text style={styles.storyTitle} numberOfLines={1}>
                       {s.title}
@@ -185,11 +192,16 @@ export default function ReadScreen() {
       {mode === "library" && story ? (
         <View style={styles.storyBar}>
           <LinkText title="← All stories" onPress={() => switchMode("library")} />
-          <View style={styles.storyHead}>
-            <Text style={[type.h3, { flex: 1 }]}>{story.title}</Text>
-            <Chip label={story.level} tone={story.level === "N5" ? "turquoise" : "sun"} />
+          <View style={styles.storyTop}>
+            <StoryArt art={story.art} style={styles.storyPicture} testID="story-header-art" />
+            <View style={{ flex: 1, gap: 6 }}>
+              <View style={styles.storyHead}>
+                <Text style={[type.h3, { flex: 1 }]}>{story.title}</Text>
+                <Chip label={story.level} tone={story.level === "N5" ? "turquoise" : "sun"} />
+              </View>
+              {story.summary ? <Text style={styles.summary}>{story.summary}</Text> : null}
+            </View>
           </View>
-          {story.summary ? <Text style={styles.summary}>{story.summary}</Text> : null}
         </View>
       ) : null}
 
@@ -270,6 +282,8 @@ const styles = StyleSheet.create({
   storyTitle: { flex: 1, fontFamily: fonts.black, fontSize: 20, color: palette.ink },
   summary: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: palette.muted },
   storyBar: { gap: 8 },
+  storyTop: { flexDirection: "row", alignItems: "center", gap: 14 },
+  storyPicture: { width: 132, flexShrink: 0 },
   input: {
     minHeight: 110,
     borderWidth: 1,

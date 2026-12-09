@@ -3,14 +3,15 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { HighlightedSentence } from "@/components/highlighted-sentence";
 import { Lotl } from "@/components/lotl";
-import { FadeUp } from "@/components/motion";
+import { PracticeSummary } from "@/components/practice-summary";
 import { RecordButton } from "@/components/record-button";
-import { Body, Button, Card, CenteredLoading, ErrorMessage, Eyebrow, Screen } from "@/components/ui";
+import { Body, Button, Card, CenteredLoading, ErrorMessage, HeroBand, Screen, type HeroAction } from "@/components/ui";
 import { VoiceNotice } from "@/components/voice-notice";
 import { useVoiceRecorder } from "@/hooks/use-voice-recorder";
 import { errorMessage } from "@/lib/api";
 import { canSpeak, useFeatures } from "@/lib/features";
 import { LOTL_LINES } from "@/lib/lotl-lines";
+import { shadowSummary } from "@/lib/practice-summary";
 import { speakLearning } from "@/lib/speech";
 import { listSentences, practise, shadowSeconds, type PracticeResult, type PracticeSentence } from "@/lib/voice";
 import { useProfile } from "@/providers/profile-provider";
@@ -22,7 +23,8 @@ const ROUNDS = 3;
 /**
  * FR-VOICE-06: shadowing. Hear the sentence, then repeat it straight away: recording starts by
  * itself when the voice stops and ends after a time set by the sentence length. Three rounds
- * per sentence, each scored with the same word-level feedback as speaking practice.
+ * per sentence, each scored with the same word-level feedback as speaking practice. After the
+ * third round a summary shows whether the learner got smoother (Phase 6).
  */
 export default function ShadowingScreen() {
   const { profile } = useProfile();
@@ -113,43 +115,72 @@ export default function ShadowingScreen() {
 
   const last = rounds.at(-1);
   const done = rounds.length >= ROUNDS;
+  const noMic = features.loaded && !micAvailable;
+  const summary = done ? shadowSummary(rounds.map((r) => r.score)) : null;
+
+  // One clear next step at every moment.
+  const action: HeroAction | undefined = noMic
+    ? { title: "Listen", icon: "volume-high", onPress: () => void speakLearning(sentence.text) }
+    : done
+      ? { title: "Next sentence", icon: "arrow-forward", onPress: () => next(1) }
+      : phase === "idle"
+        ? { title: rounds.length ? `Start round ${rounds.length + 1}` : "Start round 1", icon: "play", onPress: startRound }
+        : undefined;
+
+  const trend = (
+    <View style={styles.trend} accessibilityLabel={`Scores: ${rounds.map((r) => r.score).join(", ")}`}>
+      {rounds.map((r, i) => (
+        <View key={i} style={styles.round}>
+          <Text style={styles.score}>{r.score}</Text>
+          <Text style={type.micro}>round {i + 1}</Text>
+        </View>
+      ))}
+    </View>
+  );
 
   return (
     <Screen>
-      <FadeUp>
-        <Eyebrow>Shadowing</Eyebrow>
-        <Text style={type.h1}>Hear it, then say it straight away</Text>
-        <Body>Three rounds per sentence. Copy the rhythm and melody, not just the words.</Body>
-      </FadeUp>
+      <HeroBand
+        eyebrow="Shadowing"
+        title="Hear it, then say it straight away"
+        body="Three rounds per sentence. Copy the rhythm and melody, not just the words."
+        emotion="listening"
+        action={action}
+        testID="shadowing-hero"
+      />
       <VoiceNotice />
 
-      <Card style={{ gap: 8 }}>
-        <Text style={type.micro}>
-          Sentence {index + 1} of {sentences.length} · round {Math.min(rounds.length + 1, ROUNDS)} of {ROUNDS}
-        </Text>
+      <Card style={styles.practice}>
+        <View style={styles.progressRow}>
+          <Text style={type.micro}>
+            Sentence {index + 1} of {sentences.length}
+          </Text>
+          <View style={styles.dots} accessibilityLabel={`Round ${Math.min(rounds.length + 1, ROUNDS)} of ${ROUNDS}`}>
+            {Array.from({ length: ROUNDS }, (_, i) => (
+              <View key={i} style={[styles.dot, i < rounds.length && styles.dotDone, i === rounds.length && !done && styles.dotNow]} />
+            ))}
+          </View>
+        </View>
         {last ? (
           <HighlightedSentence words={last.words} furigana={showFurigana} />
         ) : (
           <Text style={styles.sentence}>{sentence.text}</Text>
         )}
-        <Text style={type.micro}>{sentence.meaning}</Text>
+        <Text style={styles.meaning}>{sentence.meaning}</Text>
       </Card>
 
       {phase === "listening" ? (
         <Lotl emotion="happy" size="sm" say={LOTL_LINES.listenFirst} decorative />
       ) : null}
 
-      {features.loaded && !micAvailable ? (
-        <Card style={{ gap: 8 }}>
+      {noMic ? (
+        <Card>
           <Body>
             Listen and repeat aloud straight after the voice. Scored rounds need speech recognition,
             which this server does not offer for this language.
           </Body>
-          <Button title="Listen" icon="volume-high" variant="secondary" onPress={() => sentence && void speakLearning(sentence.text)} />
         </Card>
-      ) : done ? null : phase === "idle" ? (
-        <Button title={rounds.length ? "Next round" : "Start round 1"} icon="play" onPress={startRound} />
-      ) : (
+      ) : done || phase === "idle" ? null : (
         <RecordButton
           recording={recorder.isRecording}
           busy={phase === "scoring" || recorder.isBusy || phase === "listening"}
@@ -160,29 +191,24 @@ export default function ShadowingScreen() {
       )}
       <ErrorMessage message={error ?? recorder.error} />
 
-      {rounds.length ? (
+      {summary ? (
+        <PracticeSummary score={summary.last} title={summary.title} detail={summary.line} testID="shadowing-summary">
+          {trend}
+          <Lotl
+            emotion={summary.improvement !== null && summary.improvement < 0 ? "encouraging" : "proud"}
+            size="sm"
+            say={summary.improvement !== null && summary.improvement < 0 ? LOTL_LINES.keepGoing : LOTL_LINES.onARoll}
+            decorative
+          />
+        </PracticeSummary>
+      ) : rounds.length ? (
         <Card style={{ gap: 8 }}>
           <Text style={styles.section}>Your rounds</Text>
-          <View style={styles.trend} accessibilityLabel={`Scores: ${rounds.map((r) => r.score).join(", ")}`}>
-            {rounds.map((r, i) => (
-              <View key={i} style={styles.round}>
-                <Text style={styles.score}>{r.score}</Text>
-                <Text style={type.micro}>round {i + 1}</Text>
-              </View>
-            ))}
-          </View>
-          {done ? (
-            <Lotl
-              emotion={(rounds.at(-1)?.score ?? 0) >= (rounds[0]?.score ?? 0) ? "proud" : "encouraging"}
-              size="sm"
-              say={(rounds.at(-1)?.score ?? 0) >= (rounds[0]?.score ?? 0) ? LOTL_LINES.onARoll : LOTL_LINES.keepGoing}
-              decorative
-            />
-          ) : null}
-          {last && !last.transcript.trim() ? (
-            <Lotl emotion="confused" size="sm" say={LOTL_LINES.didNotCatch} decorative />
-          ) : null}
+          {trend}
         </Card>
+      ) : null}
+      {last && !last.transcript.trim() ? (
+        <Lotl emotion="confused" size="sm" say={LOTL_LINES.didNotCatch} decorative />
       ) : null}
 
       <View style={styles.row}>
@@ -198,10 +224,17 @@ export default function ShadowingScreen() {
 }
 
 const styles = StyleSheet.create({
-  sentence: { fontFamily: fonts.bold, fontSize: 22, lineHeight: 32, color: palette.ink },
+  practice: { gap: 14, paddingVertical: 26, paddingHorizontal: 22 },
+  progressRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
+  dots: { flexDirection: "row", gap: 6 },
+  dot: { width: 12, height: 12, borderRadius: 6, backgroundColor: palette.line },
+  dotDone: { backgroundColor: palette.turquoise },
+  dotNow: { backgroundColor: palette.rose },
+  sentence: { fontFamily: fonts.black, fontSize: 30, lineHeight: 44, color: palette.ink },
+  meaning: { fontFamily: fonts.medium, fontSize: 16, color: palette.muted },
   section: { fontFamily: fonts.bold, fontSize: 16, color: palette.ink },
-  trend: { flexDirection: "row", gap: 16 },
+  trend: { flexDirection: "row", gap: 20 },
   round: { alignItems: "center" },
-  score: { fontFamily: fonts.black, fontSize: 24, color: palette.roseDeep },
+  score: { fontFamily: fonts.black, fontSize: 26, color: palette.roseDeep },
   row: { flexDirection: "row", gap: 10 },
 });

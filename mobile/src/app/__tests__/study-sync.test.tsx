@@ -2,7 +2,8 @@
 // The first render of a full screen (fonts, icons, Modal) can take several seconds while all
 // suites load in parallel; the assertions themselves are quick.
 jest.setTimeout(20_000);
-// and send it, once, when the backend recovers. Both screens share lib/offline's rateOrQueue.
+// and send it, once, when the backend recovers. Both are the same study screen
+// (components/study-session.tsx) over different card sources, sharing lib/offline's rateOrQueue.
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 
 jest.mock("@react-native-async-storage/async-storage", () =>
@@ -38,8 +39,8 @@ jest.mock("react-native-safe-area-context", () => ({
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-import ReviewScreen from "@/app/(tabs)/review";
-import StudyScreen from "@/app/decks/[id]/study";
+import StudyAllScreen from "@/app/study";
+import DeckStudyScreen from "@/app/decks/[id]/study";
 import { ApiError } from "@/lib/api";
 import { getSession } from "@/lib/decks";
 import { pendingRatings, syncPending } from "@/lib/offline";
@@ -90,19 +91,19 @@ async function recoverAndSync() {
 }
 
 describe("FR-FSRS-05 backend unavailable then recovered", () => {
-  test("test_FR_FSRS_05_review_screen_queues_on_503_and_syncs_after_recovery", async () => {
+  test("test_FR_FSRS_05_study_all_due_queues_on_503_and_syncs_after_recovery", async () => {
     submit.mockRejectedValueOnce(new ApiError(503, "Service unavailable"));
-    await render(<ReviewScreen />);
+    await render(<StudyAllScreen />);
     await flush();
-    await fireEvent.press(screen.getByHintText("Shows the reading and meaning"));
-    await fireEvent.press(screen.getByLabelText("Good"));
+    await fireEvent.press(screen.getByLabelText("Show answer"));
+    await fireEvent.press(screen.getByLabelText(/^Good/));
     await flush();
 
     await waitFor(() => expect(screen.getByText(/ratings are saved on this device/)).toBeTruthy());
     const queued = await pendingRatings();
     expect(queued).toHaveLength(1);
     expect(queued[0]).toMatchObject({ cardId: 1, rating: 3 });
-    expect(screen.getByText("Card 2 of 2")).toBeTruthy(); // the learner keeps going
+    expect(screen.getByText(/Card 2 of 2/)).toBeTruthy(); // the learner keeps going
 
     await recoverAndSync();
     expect(submit.mock.calls.map((c) => c[3].clientReviewId)).toEqual([
@@ -113,7 +114,7 @@ describe("FR-FSRS-05 backend unavailable then recovered", () => {
 
   test("test_FR_FSRS_05_deck_study_queues_on_503_and_syncs_after_recovery", async () => {
     submit.mockRejectedValueOnce(new ApiError(503, "Service unavailable"));
-    await render(<StudyScreen />);
+    await render(<DeckStudyScreen />);
     await flush();
     await fireEvent.press(screen.getByLabelText("Show answer"));
     await fireEvent.press(screen.getByLabelText(/^Good/));
@@ -133,7 +134,7 @@ describe("FR-FSRS-05 backend unavailable then recovered", () => {
 
   test("test_FR_FSRS_05_deck_study_permanent_rejection_shows_an_error_and_is_not_queued", async () => {
     submit.mockRejectedValueOnce(new ApiError(404, "Not found."));
-    await render(<StudyScreen />);
+    await render(<DeckStudyScreen />);
     await flush();
     await fireEvent.press(screen.getByLabelText("Show answer"));
     await fireEvent.press(screen.getByLabelText(/^Good/));

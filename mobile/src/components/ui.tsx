@@ -480,7 +480,76 @@ export function EmptyState({
   );
 }
 
+export type HeroAction = { title: string; onPress: () => void; icon?: IconName; disabled?: boolean };
+
+/**
+ * The shared top of a learning screen (Phase 6): a gradient band with a small eyebrow, the page
+ * title, a one-line explanation, Lotl (or a picture in `art`) and one prominent primary action.
+ * Home's hero, Read, Exam centre, Shadowing and the rest all use it, so the screens feel like one
+ * app. `children` sit under the text, inside the band (a ring, a countdown, chips).
+ */
+export function HeroBand({
+  eyebrow,
+  title,
+  body,
+  emotion,
+  art,
+  action,
+  children,
+  testID,
+}: PropsWithChildren<{
+  eyebrow?: string;
+  title: string;
+  body?: string;
+  /** Lotl's pose; leave out for none (or pass `art` for a picture instead). */
+  emotion?: LotlEmotion;
+  art?: ReactNode;
+  action?: HeroAction;
+  testID?: string;
+}>) {
+  return (
+    <FadeUp>
+      <LinearGradient
+        colors={gradients.hero}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.heroBand}
+        testID={testID}
+      >
+        <View style={styles.heroBandTop}>
+          <View style={{ flex: 1, gap: 4 }}>
+            {eyebrow ? <Eyebrow color={palette.roseDeep}>{eyebrow}</Eyebrow> : null}
+            <Text style={type.h1} accessibilityRole="header">
+              {title}
+            </Text>
+            {body ? <Text style={styles.heroBandBody}>{body}</Text> : null}
+          </View>
+          {art ?? (emotion ? <Lotl emotion={emotion} size="md" decorative /> : null)}
+        </View>
+        {children}
+        {action ? (
+          <PressCard
+            onPress={action.onPress}
+            accessibilityLabel={action.title}
+            tint={palette.ink}
+            style={[styles.heroBandAction, action.disabled && { opacity: 0.55 }]}
+          >
+            {action.icon ? <Ionicons name={action.icon} size={20} color="#FFFFFF" /> : null}
+            <Text style={styles.heroBandActionText}>{action.title}</Text>
+            <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
+          </PressCard>
+        ) : null}
+      </LinearGradient>
+    </FadeUp>
+  );
+}
+
 const styles = StyleSheet.create({
+  heroBand: { borderRadius: radius.panel, padding: 18, gap: 16, overflow: "hidden", ...shadows.lift },
+  heroBandTop: { flexDirection: "row", alignItems: "center", gap: 10 },
+  heroBandBody: { fontFamily: fonts.medium, fontSize: 15, lineHeight: 21, color: palette.ink, opacity: 0.8 },
+  heroBandAction: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 54, paddingVertical: 14, borderWidth: 0 },
+  heroBandActionText: { flex: 1, fontFamily: fonts.bold, fontSize: 17, color: "#FFFFFF" },
   topGlow: { position: "absolute", top: 0, left: 0, right: 0, height: 300 },
   screen: { flex: 1 },
   pageHeader: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 48 },

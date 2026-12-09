@@ -11,7 +11,16 @@ export type ReadToken = {
   known: boolean;
 };
 
-export type SampleText = { id: string; level: string; title: string; text: string };
+export type SampleText = {
+  id: string;
+  level: string;
+  title: string;
+  text: string;
+  /** One line about the story, shown on its library card. */
+  summary?: string;
+  /** The key of the story's picture (components/story-art.tsx). */
+  art?: string;
+};
 
 export const getSampleTexts = () => apiFetch<{ texts: SampleText[] }>("/api/read/texts/").then((r) => r.texts);
 

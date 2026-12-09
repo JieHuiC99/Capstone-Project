@@ -45,3 +45,17 @@ blocker: every view is scoped to the caller, RLS covers every table, and nothing
 - **One feature (FR-VOICE-07, FR-CHAT-01):** chat and speaking practice are merged into Talk with Lotl with a Voice / Type switch that keeps the conversation; the last choice is remembered; `/practice` redirects to Voice; Learn, Home and the footer list one tile.
 - **Push-to-talk:** the microphone no longer opens by itself. Hold the button (or Space on the web) to speak, release to send; too-short or silent holds are not sent and say why; holding cuts Lotl off; "Hear again" replays Lotl's line.
 - **Subtitles (FR-CHAT-11):** Translation and Reading (romaji / romanization / pinyin) switches saved on the profile (`show_translation`, migration `accounts/0011`); model replies are translated on request through a new endpoint, once, and stored on the message.
+
+## 9 Dec 2026: Phase 6 demo polish
+
+- **Shared look:** `HeroBand` (eyebrow, title, one line, Lotl or a picture, one primary action) opens Read, Mock test, Exam centre, Shadowing, Listening, Kana, Progress and Profile.
+- **Read & mine (FR-READ-01):** an original picture for each of the 31 stories, drawn in code from simple shapes in the app palette (`story-art.tsx`, `art` key in `texts.json`).
+- **Mock exam (FR-CERT-01):** cover page, countdown that submits at zero and survives a reload, four sections (reading comprehension is new: one question per story), one question at a time with a navigator, pass or fail from `exams.json`, score history, and "Review the ones you missed" (`POST /api/cert/attempts/<id>/missed/`).
+- **Exam centre (FR-CERT-04):** countdown hero, readiness ring, study pace, the path Mock exam → Past paper → Weak points, and every exam sat with a pass or fail badge.
+- **Review (FR-FSRS-14, FR-FSRS-16):** a deck picker, and one study screen for every deck, Study all due and custom study (ADR-029 amendment).
+- **Profile (FR-AUTH-02):** grouped settings that save as they change, with inline states.
+- **Progress (FR-DASH-01):** weekly summary (`week` in `/api/stats/`), larger calendar, words-learned milestone bar.
+- **Shadowing, Listening, Kana:** result summaries with a score ring, lesson thumbnails.
+- **Checked on screen:** a throwaway local backend (SQLite, a self-signed test token) and a headless Chrome at 375, 1280 and 1920 px found three layout problems that the tests had not: the Exam centre's path cards overlapped on a laptop, the Review headline disagreed with Home's count, and the mock cover's pass-mark box wrapped.
+
+- **Phase 6 checks (10 Dec):** backend 979 passed, 5 skipped (PostgreSQL-only); app 521 passing in 77 suites; TypeScript clean; ruff clean; no migration needed; web export builds.

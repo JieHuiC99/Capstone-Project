@@ -25,6 +25,8 @@ export type Stats = {
     goal: { reviews: number; speaking_or_chat: number };
     goal_met: boolean;
   };
+  /** The last seven local days for the course being learnt (the Progress summary line). */
+  week?: { days: number; reviews: number; talks: number; practice_attempts: number };
   /** FR-UI-05: milestones, computed on the server. */
   badges: Badge[];
   reviews_per_day: { date: string; count: number; again: number }[];
@@ -87,4 +89,53 @@ export function readinessHelp(language: LanguageCode, level: string, stats: Stat
     `once you have 10 reviews) and your latest mock test (${pct("mock")}). Parts you have not done yet ` +
     "are left out. It is an estimate, not a pass prediction."
   );
+}
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+/**
+ * The Progress hero line (Phase 6): "This week: 42 reviews · 3 talks · 68% ready". The readiness
+ * part is left out until there is an estimate, so a new account never sees an invented figure.
+ */
+export function weekSummary(stats: Pick<Stats, "week" | "readiness">): { line: string; empty: boolean } {
+  const week = stats.week ?? { days: 7, reviews: 0, talks: 0, practice_attempts: 0 };
+  const parts = [plural(week.reviews, "review"), plural(week.talks, "talk")];
+  if (week.practice_attempts) parts.push(plural(week.practice_attempts, "speaking attempt"));
+  if (stats.readiness.value !== null) parts.push(`${stats.readiness.value}% ready`);
+  return {
+    line: `This week: ${parts.join(" · ")}`,
+    empty: week.reviews + week.talks + week.practice_attempts === 0,
+  };
+}
+
+/** Steps on the words-learned bar; the last one is always the whole level. */
+export const WORD_MILESTONES = [10, 25, 50, 100, 200, 300, 500, 750, 1000];
+
+export type WordMilestone = {
+  learned: number;
+  total: number;
+  /** The next target, or null when every word is learnt (or the level has none). */
+  next: number | null;
+  /** 0..1 along the bar from the last milestone passed to `next`. */
+  progress: number;
+  label: string;
+};
+
+/** Words in the Review stage against the level's words, with the next milestone to aim for. */
+export function wordMilestone(learned: number, total: number): WordMilestone {
+  if (total <= 0) return { learned, total, next: null, progress: 0, label: "No words in this level yet." };
+  if (learned >= total) return { learned, total, next: null, progress: 1, label: `All ${total} words learned.` };
+  const next = WORD_MILESTONES.find((m) => m > learned && m < total) ?? total;
+  const previous = [...WORD_MILESTONES].reverse().find((m) => m <= learned) ?? 0;
+  const left = next - learned;
+  return {
+    learned,
+    total,
+    next,
+    progress: (learned - previous) / (next - previous),
+    label:
+      learned === 0
+        ? `Learn your first ${Math.min(10, total)} words to reach the first milestone.`
+        : `${plural(left, "word")} to go until ${next}.`,
+  };
 }

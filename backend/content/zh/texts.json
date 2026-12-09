@@ -7,6 +7,7 @@
       "level": "H1",
       "title": "我的一天",
       "summary": "A student's ordinary day, from breakfast to reading at night.",
+      "art": "day-zh",
       "text": "我七点起床。\n早上我吃面包，喝茶。\n我坐出租车去学校。\n中午我和朋友在饭店吃米饭。\n晚上我在家看书。"
     },
     {
@@ -14,6 +15,7 @@
       "level": "H1",
       "title": "我的家",
       "summary": "A family of four who all love cats.",
+      "art": "family-zh",
       "text": "我家有四个人。\n爸爸是医生，妈妈是老师。\n我有一个弟弟，他是学生。\n我们都很喜欢猫。"
     },
     {
@@ -21,6 +23,7 @@
       "level": "H2",
       "title": "学汉语",
       "summary": "Why the writer enjoys learning Chinese and wants to visit China.",
+      "art": "study-zh",
       "text": "我去年开始学习汉语。\n汉字很多，但是很有意思。\n我每天听中国歌。\n明年我想去中国旅游。"
     },
     {
@@ -28,6 +31,7 @@
       "level": "H1",
       "title": "在饭店",
       "summary": "Lunch at a restaurant with mum.",
+      "art": "restaurant-zh",
       "text": "今天中午我和妈妈去饭店。\n我们想吃米饭和菜。\n妈妈喝茶，我喝水。\n这个饭店的菜很好。"
     },
     {
@@ -35,6 +39,7 @@
       "level": "H1",
       "title": "我的朋友",
       "summary": "The writer's Chinese friend, a university student.",
+      "art": "friend-zh",
       "text": "我有一个中国朋友。\n她叫小月，是大学生。\n她会说汉语，也会写汉字。\n我们都喜欢看电影。"
     },
     {
@@ -42,6 +47,7 @@
       "level": "H2",
       "title": "下雨了",
       "summary": "A cold, rainy day working from home, then a run.",
+      "art": "rain-zh",
       "text": "今天下雨了，天气很冷。\n我不去公司，在家工作。\n下午不下雨了，我出去跑步。\n晚上我觉得很累，就去睡觉了。"
     }
   ]

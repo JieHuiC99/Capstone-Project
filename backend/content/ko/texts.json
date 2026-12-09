@@ -7,6 +7,7 @@
       "level": "K1",
       "title": "저의 하루",
       "summary": "A student's ordinary day, from breakfast to reading at night.",
+      "art": "day-ko",
       "text": "저는 아침 일곱 시에 일어나요.\n아침에 빵을 먹고 커피를 마셔요.\n지하철을 타고 학교에 가요.\n점심은 친구와 식당에서 먹어요.\n저녁에는 집에서 책을 읽어요."
     },
     {
@@ -14,6 +15,7 @@
       "level": "K1",
       "title": "주말",
       "summary": "A sunny weekend in the park with a friend, then juice at a café.",
+      "art": "weekend-ko",
       "text": "주말에 친구를 만났어요.\n날씨가 좋아서 공원에 갔어요.\n공원에서 사진을 많이 찍었어요.\n그리고 카페에서 주스를 마셨어요."
     },
     {
@@ -21,6 +23,7 @@
       "level": "K2",
       "title": "한국어 공부",
       "summary": "Why the writer enjoys learning Korean and dreams of visiting Korea.",
+      "art": "study-ko",
       "text": "저는 작년부터 한국어를 배우고 있어요.\n한국어는 어렵지만 재미있어요.\n매일 한국 노래를 들어요.\n내년에 한국으로 여행을 가고 싶어요."
     },
     {
@@ -28,6 +31,7 @@
       "level": "K1",
       "title": "우리 가족",
       "summary": "The writer's family of four and their weekend walks together.",
+      "art": "family-ko",
       "text": "우리 가족은 네 명이에요.\n아버지는 회사원이에요.\n어머니는 요리를 잘해요.\n저는 동생과 같이 학교에 다녀요.\n주말에는 가족과 같이 산책해요."
     },
     {
@@ -35,6 +39,7 @@
       "level": "K1",
       "title": "시장에서",
       "summary": "Buying fruit at a friendly market.",
+      "art": "market-ko",
       "text": "오늘 시장에 갔어요.\n사과와 바나나를 샀어요.\n사과는 한 개에 천 원이에요.\n시장 사람들이 아주 친절했어요."
     },
     {
@@ -42,6 +47,7 @@
       "level": "K2",
       "title": "친구의 생일",
       "summary": "Making a cake and giving a present at a friend's birthday.",
+      "art": "birthday-ko",
       "text": "어제는 제 친구의 생일이었어요.\n친구들과 같이 케이크를 만들었어요.\n저는 친구에게 책을 선물했어요.\n친구가 아주 좋아해서 저도 기뻤어요."
     }
   ]

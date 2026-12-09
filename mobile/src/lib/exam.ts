@@ -92,6 +92,10 @@ export type Plan = {
 
 export const getPlan = () => apiFetch<Plan>(`/api/plan/?tz=${encodeURIComponent(deviceTimeZone())}`);
 
+/** How many weak grammar rules and words the learner has to work on (the Exam centre's third step). */
+export const weakPointCount = () =>
+  apiFetch<{ grammar: unknown[]; words: unknown[] }>("/api/weak-points/").then((r) => r.grammar.length + r.words.length);
+
 /** "mm:ss" for the section timer (negative = over time, shown with a minus). */
 export function clock(seconds: number): string {
   const sign = seconds < 0 ? "-" : "";

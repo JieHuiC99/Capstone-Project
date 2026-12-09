@@ -6,9 +6,10 @@ import { heatLevel, type Heatmap } from "@/lib/anki";
 import { fonts, palette, type } from "@/theme";
 
 const SHADES = [palette.line, palette.lotlCream, palette.blush, palette.lotlCoral, palette.rose];
-const GAP = 3;
-const LABEL_H = 14;
-const MIN_CELL = 7;
+const GAP = 4;
+const LABEL_H = 18;
+const MIN_CELL = 10; // a readable square, so a phone shows the last 5 months or so
+const MAX_CELL = 22; // a laptop shows the whole year, each day a big square
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /**
@@ -34,7 +35,7 @@ export function ReviewHeatmap({ data }: { data: Heatmap }) {
   // that do, so today is never cut off at the right edge.
   const fits = width ? Math.max(1, Math.floor((width + GAP) / (MIN_CELL + GAP))) : 0;
   const shown = fits && weeks.length > fits ? weeks.slice(-fits) : weeks;
-  const cell = width ? Math.min(14, (width - GAP * (shown.length - 1)) / Math.max(shown.length, 1)) : 0;
+  const cell = width ? Math.min(MAX_CELL, (width - GAP * (shown.length - 1)) / Math.max(shown.length, 1)) : 0;
   const height = LABEL_H + 7 * (cell + GAP);
 
   return (
@@ -54,7 +55,7 @@ export function ReviewHeatmap({ data }: { data: Heatmap }) {
               return (
                 <G key={w}>
                   {isMonthStart ? (
-                    <SvgText x={w * (cell + GAP)} y={10} fontSize={9} fill={palette.muted}>
+                    <SvgText x={w * (cell + GAP)} y={13} fontSize={11} fill={palette.muted}>
                       {MONTHS[Number(firstDay!.date.slice(5, 7)) - 1]}
                     </SvgText>
                   ) : null}
@@ -66,7 +67,7 @@ export function ReviewHeatmap({ data }: { data: Heatmap }) {
                         y={LABEL_H + d * (cell + GAP)}
                         width={cell}
                         height={cell}
-                        rx={2}
+                        rx={3}
                         fill={SHADES[heatLevel(day.count, data.max_per_day)]}
                         stroke={picked?.date === day.date ? palette.ink : "none"}
                         onPress={() => setPicked(day)}

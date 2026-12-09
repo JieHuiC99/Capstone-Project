@@ -114,6 +114,7 @@ function RootNavigator() {
         <Stack.Screen name="summary/[id]" options={{ title: "Summary" }} />
         <Stack.Screen name="lotl-gallery" options={{ title: "Meet Lotl" }} />
         <Stack.Screen name="cards" options={{ title: "Browse cards" }} />
+        <Stack.Screen name="study" options={{ title: "Study" }} />
         <Stack.Screen name="decks/index" options={{ title: "Decks" }} />
         <Stack.Screen name="decks/[id]/index" options={{ title: "Deck" }} />
         <Stack.Screen name="decks/[id]/study" options={{ title: "Study" }} />

@@ -120,3 +120,80 @@ def test_NFR_SEC_01_streak_counts_only_the_callers_reviews(client_for):
     review_at(alice, datetime.now(UTC))
     response = client_for(bob.pk).get("/api/stats/?days=7")
     assert response.data["streak"] == 0 and response.data["today"]["reviews"] == 0
+
+
+# --- the weekly summary on Progress (Phase 6) ---------------------------------------------
+
+
+def talk(profile, now, messages, language="ja"):
+    """A conversation whose learner messages were written at the given times."""
+    conversation = Conversation.objects.create(
+        user=profile,
+        language=language,
+        transcript=[
+            {"role": role, "text": "x", "created_at": at.isoformat()} for role, at in messages
+        ],
+    )
+    # updated_at is auto_now (the real clock); move it to the test's day.
+    Conversation.objects.filter(pk=conversation.pk).update(updated_at=now)
+    return conversation
+
+
+def test_FR_DASH_01_week_counts_the_last_seven_local_days():
+    profile = learner()
+    now = datetime(2026, 12, 9, 12, 0, tzinfo=UTC)
+    review_at(profile, now, n=3)  # today
+    review_at(profile, now - timedelta(days=6), n=2)  # the first day of the week
+    review_at(profile, now - timedelta(days=7), n=5)  # one day too old
+    week = stats.activity_week(profile.pk, now)
+    assert week["reviews"] == 5
+    assert week["days"] == 7
+
+
+def test_FR_DASH_01_week_counts_conversations_not_messages():
+    profile = learner()
+    now = datetime(2026, 12, 9, 12, 0, tzinfo=UTC)
+    a = now - timedelta(days=2)
+    talk(profile, a, [("user", a), ("assistant", a), ("user", a)])  # two messages, one talk
+    b = now - timedelta(days=5)
+    talk(profile, b, [("user", b)])
+    talk(profile, now, [("assistant", now)])  # Lotl spoke, the learner did not: not a talk
+    old = now - timedelta(days=9)
+    talk(profile, now, [("user", old)])  # the learner's message is from before this week
+    assert stats.activity_week(profile.pk, now)["talks"] == 2
+
+
+def test_FR_DASH_01_week_talks_belong_to_the_course_shown():
+    profile = learner()
+    now = datetime(2026, 12, 9, 12, 0, tzinfo=UTC)
+    talk(profile, now, [("user", now)], language="ja")
+    talk(profile, now, [("user", now)], language="ko")
+    assert stats.activity_week(profile.pk, now, language="ja")["talks"] == 1
+    assert stats.activity_week(profile.pk, now, language="ko")["talks"] == 1
+    assert stats.activity_week(profile.pk, now)["talks"] == 2  # no language: all of them
+
+
+def test_FR_DASH_01_week_follows_the_learners_time_zone():
+    profile = learner()
+    review_at(profile, datetime(2026, 12, 2, 17, 0, tzinfo=UTC))  # 3 Dec 01:00 in Kuala Lumpur
+    now = datetime(2026, 12, 9, 12, 0, tzinfo=UTC)  # 9 Dec 20:00 in Kuala Lumpur
+    # Seven days in KL are 3-9 Dec: the review is the first day of the week there ...
+    assert stats.activity_week(profile.pk, now, KL)["reviews"] == 1
+    # ... but in UTC the week starts on 3 Dec 00:00 and the review (2 Dec) is just outside it.
+    assert stats.activity_week(profile.pk, now, UTC)["reviews"] == 0
+
+
+def test_FR_DASH_01_new_learner_has_a_week_of_zeros(client_for):
+    response = client_for(uuid.uuid4()).get("/api/stats/?days=30&tz=UTC")
+    assert response.status_code == 200
+    assert response.data["week"] == {"days": 7, "reviews": 0, "talks": 0, "practice_attempts": 0}
+
+
+def test_NFR_SEC_01_week_counts_only_the_callers_activity(client_for):
+    mine, theirs = uuid.uuid4(), uuid.uuid4()
+    other = Profile.objects.create(user_id=theirs, level="N5")
+    now = datetime.now(UTC)
+    review_at(other, now, n=4)
+    talk(other, now, [("user", now)])
+    week = client_for(mine).get("/api/stats/?tz=UTC").data["week"]
+    assert (week["reviews"], week["talks"]) == (0, 0)

@@ -6,17 +6,16 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { BadgeMedal } from "@/components/badge-medal";
 import { ReviewHeatmap } from "@/components/heatmap";
 import { getHeatmap, type Heatmap } from "@/lib/anki";
-import { Lotl } from "@/components/lotl";
 import { ReviewsBarChart, ScoreLineChart, StateBar } from "@/components/charts";
-import { CountUp, FadeUp, FloatingBlob, GrowIn, ProgressRing, Shimmer } from "@/components/motion";
+import { AnimatedBar, CountUp, FadeUp, FloatingBlob, GrowIn, ProgressRing, Shimmer } from "@/components/motion";
 import {
   Body,
   Button,
   Card,
   Chip,
   ErrorMessage,
-  Eyebrow,
   Grid,
+  HeroBand,
   PageHeader,
   PressCard,
   Screen,
@@ -26,7 +25,7 @@ import {
 import { errorMessage } from "@/lib/api";
 import { ForecastBars, SkillsRadar } from "@/components/learner-model";
 import { getLearnerModel, type LearnerModel } from "@/lib/learner-model";
-import { getStats, MIN_RECALL_REVIEWS, type Stats } from "@/lib/stats";
+import { getStats, MIN_RECALL_REVIEWS, weekSummary, wordMilestone, type Stats } from "@/lib/stats";
 import { useLayout } from "@/hooks/use-layout";
 import { fonts, palette, type } from "@/theme";
 import { EXAM_NAME } from "@/lib/languages";
@@ -82,16 +81,36 @@ export default function ProgressScreen() {
   const readiness = stats.readiness.value;
 
   const { wide } = layout;
+  // The summary hero: this week in one line, from the learner's own reviews, talks and readiness.
+  const summary = weekSummary(stats);
+  const due = stats.cards.due_now;
+  const milestone = wordMilestone(stats.coverage.in_review, stats.coverage.items);
   const headerEl = (
-    <>
-      <FadeUp style={styles.header}>
-        <View style={{ flex: 1, gap: 4 }}>
-          <Eyebrow>Progress</Eyebrow>
-          <Text style={layout.wide ? type.mega : type.h1}>Your progress</Text>
-        </View>
-        <Lotl emotion="happy" size="sm" decorative />
-      </FadeUp>
-    </>
+    <HeroBand
+      eyebrow="Progress"
+      title={summary.line}
+      body={
+        summary.empty
+          ? "Nothing yet this week. A few cards or one chat with Lotl starts your numbers."
+          : "Keep it going: a little every day beats a lot once in a while."
+      }
+      emotion={summary.empty ? "happy" : "proud"}
+      action={
+        due > 0
+          ? { title: `Review ${due} due card${due === 1 ? "" : "s"}`, icon: "play", onPress: () => router.push("/study" as Href) }
+          : { title: "Talk with Lotl", icon: "chatbubbles", onPress: () => router.push("/chat" as Href) }
+      }
+      testID="progress-hero"
+    />
+  );
+  const wordsEl = (
+    <Section index={2} title="Words learned" note={`${milestone.learned} of ${milestone.total}`}>
+      <AnimatedBar value={milestone.progress} height={12} />
+      <Body>{milestone.label}</Body>
+      <Text style={type.micro}>
+        {stats.coverage.level} words that have reached the Review stage count as learned.
+      </Text>
+    </Section>
   );
   const heatEl = (
     <>
@@ -190,7 +209,7 @@ export default function ProgressScreen() {
                   <Text style={styles.riskRecall}>{Math.round(w.recall * 100)}%</Text>
                 </View>
               ))}
-              <Button title="Review now" variant="secondary" onPress={() => router.navigate("/review")} />
+              <Button title="Review now" variant="secondary" onPress={() => router.push("/study" as Href)} />
             </Section>
           ) : null}
     </>
@@ -328,6 +347,7 @@ export default function ProgressScreen() {
         </Grid>
         {heatEl}
         <Grid columns={2} gap={20}>
+          {wordsEl}
           {forecastEl}
           {skillsEl}
           {riskEl}
@@ -349,6 +369,7 @@ export default function ProgressScreen() {
   return (
     <Screen>
       <PageHeader title="Progress" />
+      {headerEl}
       {heroEl}
       <FadeUp index={2}>
         <Card style={styles.kpis}>
@@ -365,6 +386,7 @@ export default function ProgressScreen() {
       {segment === "overview" ? (
         <>
           {heatEl}
+          {wordsEl}
           {forecastEl}
           {badgesEl}
         </>
@@ -472,7 +494,6 @@ function ProgressSkeleton() {
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: "row", alignItems: "center", gap: 12 },
   hero: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 16, overflow: "hidden" },
   heroText: { flex: 1, minWidth: 140, gap: 4 },
   calendarHead: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8 },

@@ -57,3 +57,15 @@ keep user isolation.
   - course words cannot be rewritten, only moved or tagged;
   - search over JSON content uses `icontains`, which is fine at this scale (hundreds of cards per learner).
 - The decks page lists the current course's decks only; switching course switches the deck list.
+
+## Amendment, 9 Dec 2026: one study screen
+
+Review and deck study had grown two separate study screens (the Review tab's flip card, interval
+previews, leech notice and keys; the deck screen's progress header and three endings), which had
+already drifted apart over offline rating. They are now one component, `components/study-session.tsx`,
+fed by a *source*: `dueSource` (everything due, or a custom study session, with the offline cache) or
+`deckSource` (a deck's session). The routes `/study` and `/decks/[id]/study` only choose the source.
+The Review tab became a deck picker (the course deck and the learner's own decks, due counts, a Study
+button each) with "Study all due". FSRS scheduling and the rating endpoint are unchanged. Old links
+to `/review?custom=...` are forwarded to `/study`.
+

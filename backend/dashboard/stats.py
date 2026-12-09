@@ -26,6 +26,9 @@ Definitions:
 * **Today** (FR-UI-02, daily goal): since local midnight, the number of reviews,
   learner messages in conversations and roleplays (typed or spoken), and speaking
   practice attempts.
+* **This week** (Progress summary): the same three counts over the last seven local
+  days, today included, for the language being learnt. A "talk" is a conversation
+  or roleplay in which the learner wrote or spoke at least one message that week.
 """
 
 import math
@@ -131,14 +134,14 @@ def streak(user_id, now: datetime, tz: tzinfo = UTC_TZ) -> int:
     return count
 
 
-def activity_today(user_id, now: datetime, tz: tzinfo = UTC_TZ) -> dict:
-    """What the learner has done since local midnight (daily goal, FR-UI-02)."""
-    start = local_midnight(now.astimezone(tz).date(), tz)
-    reviews = ReviewLog.objects.filter(user_id=user_id, reviewed_at__gte=start).count()
-    turns = 0
-    for transcript in Conversation.objects.filter(
-        user_id=user_id, updated_at__gte=start
-    ).values_list("transcript", flat=True):
+def _turns_per_conversation(user_id, start: datetime, language: str | None = None) -> list[int]:
+    """Per conversation touched since ``start``: how many learner messages it has since then."""
+    conversations = Conversation.objects.filter(user_id=user_id, updated_at__gte=start)
+    if language:
+        conversations = conversations.filter(language=language)
+    counts = []
+    for transcript in conversations.values_list("transcript", flat=True):
+        turns = 0
         for entry in transcript or []:
             if entry.get("role") != "user":
                 continue
@@ -148,6 +151,34 @@ def activity_today(user_id, now: datetime, tz: tzinfo = UTC_TZ) -> dict:
                 continue
             if at.tzinfo is not None and at >= start:
                 turns += 1
+        counts.append(turns)
+    return counts
+
+
+def activity_week(
+    user_id, now: datetime, tz: tzinfo = UTC_TZ, language: str | None = None, levels=None
+) -> dict:
+    """The last seven local days, today included (the Progress summary line)."""
+    start = local_midnight(now.astimezone(tz).date() - timedelta(days=6), tz)
+    reviews = _in_levels(
+        ReviewLog.objects.filter(user_id=user_id, reviewed_at__gte=start), levels
+    ).count()
+    talks = sum(1 for n in _turns_per_conversation(user_id, start, language) if n > 0)
+    practice = _in_levels(
+        VoiceAttempt.objects.filter(
+            user_id=user_id, kind=VoiceAttempt.Kind.PRACTICE, created_at__gte=start
+        ),
+        levels,
+        "sentence__level",
+    ).count()
+    return {"days": 7, "reviews": reviews, "talks": talks, "practice_attempts": practice}
+
+
+def activity_today(user_id, now: datetime, tz: tzinfo = UTC_TZ) -> dict:
+    """What the learner has done since local midnight (daily goal, FR-UI-02)."""
+    start = local_midnight(now.astimezone(tz).date(), tz)
+    reviews = ReviewLog.objects.filter(user_id=user_id, reviewed_at__gte=start).count()
+    turns = sum(_turns_per_conversation(user_id, start))
     practice = VoiceAttempt.objects.filter(
         user_id=user_id, kind=VoiceAttempt.Kind.PRACTICE, created_at__gte=start
     ).count()
@@ -247,6 +278,7 @@ def learner_stats(
         ),
         "streak": streak(user_id, now, tz),
         "today": activity_today(user_id, now, tz),
+        "week": activity_week(user_id, now, tz, language, levels),
         "badges": badges(user_id, tz),
         "retention": ret_all,
         "retention_recent": retention(user_id, since=now - timedelta(days=days), levels=levels),

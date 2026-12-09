@@ -1,15 +1,17 @@
 """Building and scoring mock certification tests (FR-CERT-01, FR-CERT-02).
 
-A test has 20 objective questions, each worth 1 point:
+A test has 23 objective questions, each worth 1 point, in four exam sections:
 
-* 10 vocabulary questions generated from the curated JLPT item bank
-  (5 "choose the reading", 5 "choose the meaning"), with distractors taken
+* Vocabulary: 10 questions generated from the curated item bank (5 "choose the
+  reading" or "choose the word", 5 "choose the meaning"), with distractors taken
   from other items of the same level;
-* 10 grammar questions sampled from the authored bank (data/questions.json).
+* Grammar: 10 questions sampled from the authored bank (data/questions.json);
+* Reading: 3 comprehension questions, each on one of the course's graded stories
+  (data/reading_questions.json; the story is the passage shown with the question).
 
-It also has 2 free-text translation questions, scored by meaning similarity
-(FR-CERT-02). The questions, including the answer key, are stored with the
-attempt, so scoring never depends on content that changes later; the answer
+The Writing section has 2 free-text translation questions, scored by meaning
+similarity (FR-CERT-02). The questions, including the answer key, are stored with
+the attempt, so scoring never depends on content that changes later; the answer
 key is never sent to the app before submission.
 """
 
@@ -27,7 +29,35 @@ BANK = json.loads((Path(__file__).parent / "data" / "questions.json").read_text(
 for _kind, _extra in content.questions().items():
     BANK[_kind] = BANK[_kind] + _extra
 VOCAB_READING, VOCAB_MEANING, GRAMMAR = 5, 5, 10
+READING = 3
 FREE_TEXT = 2
+# One comprehension question for each story of every course, keyed by story id.
+READING_BANK = json.loads(
+    (Path(__file__).parent / "data" / "reading_questions.json").read_text(encoding="utf-8")
+)["questions"]
+
+# The exam sections of a mock test, in order, and which section each question type belongs to.
+SECTIONS = [
+    ("vocabulary", "Vocabulary"),
+    ("grammar", "Grammar"),
+    ("reading", "Reading"),
+    ("writing", "Writing"),
+]
+SECTION_OF_TYPE = {
+    "vocab_reading": "vocabulary",
+    "vocab_meaning": "vocabulary",
+    "vocab_word": "vocabulary",
+    "grammar": "grammar",
+    "reading": "reading",
+    "free_text": "writing",
+}
+
+
+def section_of(question: dict) -> str:
+    """The exam section of a question (attempts made before sections existed have no field)."""
+    return question.get("section") or SECTION_OF_TYPE[question["type"]]
+
+
 SCORER_VERSION = "cert-scorer-1"
 
 
@@ -120,14 +150,68 @@ def _from_bank(kind: str, level: str, count: int, rng: random.Random) -> list[di
     return [dict(q) for q in rng.sample(pool, min(count, len(pool)))]
 
 
+def _reading_stories(level: str) -> tuple[list[dict], list[dict]]:
+    """The stories with a question: those of this level, and those of easier levels."""
+    from core import languages
+    from learning.reading import sample_texts
+
+    language = languages.language_of_level(level)
+    order = languages.levels_of(language)
+    stories = [t for t in sample_texts(language) if t["id"] in READING_BANK]
+    same = [t for t in stories if t["level"] == level]
+    easier = [
+        t for t in stories if t["level"] in order and order.index(t["level"]) < order.index(level)
+    ]
+    return same, easier
+
+
+def _reading_questions(level: str, rng: random.Random) -> list[dict]:
+    """Comprehension questions on the course's stories: this level's first, then easier ones."""
+    same, easier = _reading_stories(level)
+    chosen = rng.sample(same, min(READING, len(same)))
+    chosen += rng.sample(easier, min(READING - len(chosen), len(easier)))
+    questions = []
+    for story in chosen:
+        entry = READING_BANK[story["id"]]
+        options = list(entry["options"])  # the right one is first in the bank
+        rng.shuffle(options)
+        questions.append(
+            {
+                "id": f"rd{story['id']}",
+                "type": "reading",
+                "prompt": entry["prompt"],
+                "passage": story["text"],
+                "options": options,
+                "answer": options.index(entry["options"][0]),
+                "explain": entry["explain"],
+                "level": story["level"],
+            }
+        )
+    return questions
+
+
+def blueprint(level: str) -> list[dict]:
+    """The question types a test at this level has, without building one (the cover page)."""
+    same, easier = _reading_stories(level)
+    reading = min(READING, len(same) + len(easier))
+    types = (
+        ["vocab_meaning"] * (VOCAB_READING + VOCAB_MEANING)
+        + ["grammar"] * GRAMMAR
+        + ["reading"] * reading
+        + ["free_text"] * FREE_TEXT
+    )
+    return [{"type": t} for t in types]
+
+
 def build_test(level: str, seed: int | None = None) -> list[dict]:
     rng = random.Random(seed)
     questions = _vocab_questions(level, rng)
     for q in _from_bank("grammar", level, GRAMMAR, rng):
         questions.append({**q, "type": "grammar"})
+    questions += _reading_questions(level, rng)
     for q in _from_bank("free_text", level, FREE_TEXT, rng):
         questions.append({**q, "type": "free_text"})
-    return questions
+    return [{**q, "section": section_of(q)} for q in questions]
 
 
 def _best_similarity(text: str, q: dict) -> tuple[float, str]:
@@ -146,7 +230,10 @@ def _best_similarity(text: str, q: dict) -> tuple[float, str]:
 def public(questions: list[dict]) -> list[dict]:
     """Questions as sent to the app: no answers, explanations or reference translations."""
     hidden = {"answer", "explain", "references", "level"}
-    return [{k: v for k, v in q.items() if k not in hidden} for q in questions]
+    return [
+        {**{k: v for k, v in q.items() if k not in hidden}, "section": section_of(q)}
+        for q in questions
+    ]
 
 
 def score(questions: list[dict], answers: dict) -> dict:

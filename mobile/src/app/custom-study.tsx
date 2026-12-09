@@ -43,7 +43,7 @@ export default function CustomStudyScreen() {
           <PressCard
             onPress={() =>
               router.push(
-                `/review?custom=${m.mode}${m.days ? `&days=${days}` : ""}${m.mode === "tag" ? "&tag=leech" : ""}` as Href,
+                `/study?custom=${m.mode}${m.days ? `&days=${days}` : ""}${m.mode === "tag" ? "&tag=leech" : ""}` as Href,
               )
             }
             accessibilityLabel={m.title}
@@ -64,7 +64,7 @@ export default function CustomStudyScreen() {
               <Chip
                 key={tag}
                 label={tag === "mistake" ? "My mistakes" : tag.replace(/^import:/, "")}
-                onPress={() => router.push(`/review?custom=tag&tag=${encodeURIComponent(tag)}` as Href)}
+                onPress={() => router.push(`/study?custom=tag&tag=${encodeURIComponent(tag)}` as Href)}
               />
             ))}
           </View>

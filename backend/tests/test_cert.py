@@ -22,11 +22,18 @@ def objective(questions):
     return [q for q in questions if q["type"] != "free_text"]
 
 
-def test_FR_CERT_01_test_has_20_objective_n5_questions(n5_bank):
+def test_FR_CERT_01_test_has_23_objective_n5_questions(n5_bank):
+    # 9 Dec (Phase 6): three reading-comprehension questions joined the 20 vocabulary
+    # and grammar ones.
     questions = mock_tests.build_test("N5", seed=1)
     objective_qs = objective(questions)
-    assert len(objective_qs) == 20
-    assert {q["type"] for q in objective_qs} == {"vocab_reading", "vocab_meaning", "grammar"}
+    assert len(objective_qs) == 23
+    assert {q["type"] for q in objective_qs} == {
+        "vocab_reading",
+        "vocab_meaning",
+        "grammar",
+        "reading",
+    }
     assert len({q["id"] for q in questions}) == len(questions)  # no repeats
     for q in objective_qs:
         assert len(q["options"]) == 4 and len(set(q["options"])) == 4
@@ -72,8 +79,8 @@ def test_FR_CERT_01_submit_stores_score_and_breakdown(client_for, n5_bank):
     response = client.post(f"{URL}{attempt_id}/submit/", {"answers": answers}, format="json")
 
     assert response.status_code == 200
-    assert float(response.data["score"]) == float(response.data["max_score"]) == 22
-    assert len(response.data["breakdown"]) == 22
+    assert float(response.data["score"]) == float(response.data["max_score"]) == 25
+    assert len(response.data["breakdown"]) == 25
     attempt = CertAttempt.objects.get(pk=attempt_id)
     assert attempt.submitted_at is not None and attempt.scorer.startswith("cert-scorer-1")
     history = client.get(URL).data
