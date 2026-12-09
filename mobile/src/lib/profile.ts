@@ -16,6 +16,8 @@ export type Profile = {
   studied_languages: LanguageCode[];
   desired_retention: number;
   show_furigana: boolean; // FR-UI-01
+  /** FR-CHAT-11: subtitles (a translation) under Lotl's lines in Talk. */
+  show_translation?: boolean;
   /** FR-UI-01 per course: romaji (ja) / romaja (ko) line, pinyin over characters (zh). */
   romanization?: Romanization;
   reminder_enabled: boolean; // FR-FSRS-04
@@ -39,6 +41,7 @@ export type ProfileChanges = Partial<{
   target_language: LanguageCode;
   desired_retention: number;
   show_furigana: boolean;
+  show_translation: boolean;
   romanization: Romanization;
   reminder_enabled: boolean;
   reminder_time: string | null;

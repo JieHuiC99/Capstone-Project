@@ -1,7 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, {
   cancelAnimation,
   Easing,
@@ -18,39 +18,49 @@ import { useVoiceRecorder } from "@/hooks/use-voice-recorder";
 import { errorMessage, isTimeout } from "@/lib/api";
 import { getConversation, hasTurn, newTurnId, type Conversation, type PartnerMessage } from "@/lib/chat";
 import { HEARD_LEVEL } from "@/lib/mic-level";
+import { romanizedLine } from "@/lib/partner-text";
 import { speakLearning, stopSpeaking } from "@/lib/speech";
 import { speakTurn } from "@/lib/voice";
 import { fonts, palette, shadows } from "@/theme";
 
 /**
- * FR-VOICE-07 (8 Dec, supervisor feedback): Speaking practice as a hands-free voice call, like a
- * phone call with a tutor. Lotl speaks, the microphone opens by itself, a pause of SILENCE_MS
- * after the learner has spoken sends the turn, Lotl answers aloud, and the loop goes on until
- * the learner pauses or ends it. The orb shows who is talking.
+ * FR-VOICE-07: Talk with Lotl by voice, like a call with a tutor. Lotl says its line aloud; the
+ * learner presses and holds the button (or Space on a laptop) while answering and releases it to
+ * send (9 Dec feedback: push-to-talk, the microphone never opens by itself). Lotl answers aloud
+ * and waits for the next hold. The orb shows who is talking.
  */
-export type CallPhase = "ready" | "lotl" | "listening" | "thinking" | "paused";
+export type CallPhase = "ready" | "lotl" | "turn" | "listening" | "thinking" | "paused";
 
-/** Silence after speech that ends a turn. */
-export const SILENCE_MS = 1500;
-/** With nothing heard for this long the call pauses instead of sending silence. */
-export const NO_SPEECH_MS = 9000;
+/** A hold shorter than this is treated as a slip, not an answer. */
+export const MIN_HOLD_MS = 400;
 
 /**
- * Pure helper (tested): whether the learner's turn is over, given when speech was last heard
- * (`lastHeard`, null if never) and when listening began.
+ * Pure helper (tested): whether a released hold is sent as an answer. It needs some sound above
+ * the speech threshold and a hold long enough to say something.
  */
-export function turnDecision(now: number, startedAt: number, lastHeard: number | null): "wait" | "send" | "pause" {
-  if (lastHeard !== null) return now - lastHeard >= SILENCE_MS ? "send" : "wait";
-  return now - startedAt >= NO_SPEECH_MS ? "pause" : "wait";
+export function holdOutcome(heldMs: number, heardSpeech: boolean): "send" | "too-short" | "silent" {
+  if (heldMs < MIN_HOLD_MS) return "too-short";
+  return heardSpeech ? "send" : "silent";
+}
+
+/** Phases in which holding the button starts the learner's answer (holding cuts Lotl off). */
+export function canHold(phase: CallPhase): boolean {
+  return phase === "turn" || phase === "lotl";
 }
 
 const LABEL: Record<CallPhase, string> = {
   ready: "Tap Start and Lotl will ask you a question",
   lotl: "Lotl is speaking…",
-  listening: "Your turn: speak now",
+  turn: "Your turn: hold the button and speak",
+  listening: "Listening… release to send",
   thinking: "Lotl is thinking…",
   paused: "Paused",
 };
+
+const NOTICE = {
+  "too-short": "Keep holding while you speak, then let go.",
+  silent: "I didn't hear anything. Hold the button and speak a little louder.",
+} as const;
 
 /** A glowing orb: it ripples while Lotl talks, follows your voice while you talk, breathes otherwise. */
 export function VoiceOrb({ phase, level }: { phase: CallPhase; level: number }) {
@@ -124,15 +134,28 @@ type Props = {
   onChange: (conversation: Conversation) => void;
   onShowTranscript?: () => void;
   onTypeInstead?: () => void;
+  /** FR-CHAT-11 subtitles: the translation and the reading (romaji / romaja / pinyin) line. */
+  showTranslation?: boolean;
+  showReading?: boolean;
 };
 
-/** The voice-call panel: orb, Lotl's current line, and the call controls. */
-export function VoiceCall({ conversation, onChange, onShowTranscript, onTypeInstead }: Props) {
+/** The voice-call panel: orb, Lotl's current line, the hold-to-speak button and call controls. */
+export function VoiceCall({
+  conversation,
+  onChange,
+  onShowTranscript,
+  onTypeInstead,
+  showTranslation = true,
+  showReading = false,
+}: Props) {
   const [phase, setPhase] = useState<CallPhase>("ready");
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const phaseRef = useRef<CallPhase>("ready");
-  const heard = useRef<number | null>(null);
-  const listenStart = useRef(0);
+  const heard = useRef(false);
+  const holdStart = useRef(0);
+  const holdEnd = useRef(0);
+  const releasePending = useRef(false);
   const conversationRef = useRef(conversation);
   conversationRef.current = conversation;
 
@@ -142,9 +165,10 @@ export function VoiceCall({ conversation, onChange, onShowTranscript, onTypeInst
   }, []);
 
   const recorder = useVoiceRecorder(async (take) => {
-    if (heard.current === null) {
-      // Nothing was said: pause rather than send silence.
-      go("paused");
+    const outcome = holdOutcome((holdEnd.current || Date.now()) - holdStart.current, heard.current);
+    if (outcome !== "send") {
+      setNotice(NOTICE[outcome]);
+      go("turn");
       return;
     }
     go("thinking");
@@ -154,7 +178,7 @@ export function VoiceCall({ conversation, onChange, onShowTranscript, onTypeInst
       onChange(result.conversation);
       const reply = result.messages[result.messages.length - 1];
       if (reply?.role === "assistant") lotlSays(reply.text);
-      else go("paused");
+      else go("turn");
     } catch (e) {
       if (isTimeout(e)) {
         try {
@@ -169,49 +193,88 @@ export function VoiceCall({ conversation, onChange, onShowTranscript, onTypeInst
         }
       }
       setError(errorMessage(e));
-      go("paused");
+      go("turn");
     }
   });
   const recorderRef = useRef(recorder);
   recorderRef.current = recorder;
 
-  const listen = useCallback(async () => {
-    if (phaseRef.current === "paused") return;
-    heard.current = null;
-    listenStart.current = Date.now();
+  function lotlSays(text: string) {
+    go("lotl");
+    void speakLearning(text, () => {
+      if (phaseRef.current === "lotl") go("turn");
+    }).then((spoken) => {
+      // No voice for this language: the line is on screen, so it is the learner's turn.
+      if (!spoken && phaseRef.current === "lotl") go("turn");
+    });
+  }
+
+  const beginHold = useCallback(async () => {
+    if (!canHold(phaseRef.current)) return;
+    void stopSpeaking(); // holding cuts Lotl off
+    setError(null);
+    setNotice(null);
+    heard.current = false;
+    releasePending.current = false;
+    holdStart.current = Date.now();
+    holdEnd.current = 0;
     go("listening");
+    if (recorderRef.current.isRecording || recorderRef.current.isBusy) return;
     try {
       await recorderRef.current.toggle();
     } catch (e) {
       setError(errorMessage(e));
-      go("paused");
+      go("turn");
     }
   }, [go]);
 
-  function lotlSays(text: string) {
-    go("lotl");
-    void speakLearning(text, () => {
-      if (phaseRef.current === "lotl") void listen();
-    }).then((spoken) => {
-      // No voice for this language: show the text and go straight to the learner's turn.
-      if (!spoken && phaseRef.current === "lotl") void listen();
-    });
-  }
+  const endHold = useCallback(() => {
+    if (phaseRef.current !== "listening") return;
+    holdEnd.current = Date.now();
+    if (recorderRef.current.isRecording) void recorderRef.current.toggle(); // stop -> onTake
+    else releasePending.current = true; // still opening the microphone: stop once it is open
+  }, []);
 
-  // Watch the microphone: a pause after speech ends the turn (the recorder then sends it).
+  // Released before the microphone had opened: stop as soon as it is recording.
   useEffect(() => {
-    if (!recorder.isRecording || phase !== "listening") return;
-    if (recorder.level >= HEARD_LEVEL) heard.current = Date.now();
+    if (recorder.isRecording && releasePending.current) {
+      releasePending.current = false;
+      void recorderRef.current.toggle();
+    }
+  }, [recorder.isRecording]);
+
+  // Remember whether anything louder than silence was said while holding.
+  useEffect(() => {
+    if (recorder.isRecording && phase === "listening" && recorder.level >= HEARD_LEVEL) heard.current = true;
   }, [recorder.isRecording, recorder.level, phase]);
+
+  // Laptop: hold Space to speak, release to send (not while typing in a field).
   useEffect(() => {
-    if (phase !== "listening") return;
-    const timer = setInterval(() => {
-      if (!recorderRef.current.isRecording) return;
-      const decision = turnDecision(Date.now(), listenStart.current, heard.current);
-      if (decision !== "wait") void recorderRef.current.toggle();
-    }, 200);
-    return () => clearInterval(timer);
-  }, [phase]);
+    if (Platform.OS !== "web" || typeof window === "undefined") return;
+    const typing = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      return !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable);
+    };
+    const down = (e: KeyboardEvent) => {
+      if (e.code !== "Space" || e.repeat || typing(e)) return;
+      if (!canHold(phaseRef.current)) return;
+      e.preventDefault();
+      void beginHold();
+    };
+    const up = (e: KeyboardEvent) => {
+      if (e.code !== "Space" || typing(e)) return;
+      if (phaseRef.current === "listening") {
+        e.preventDefault();
+        endHold();
+      }
+    };
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    return () => {
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+    };
+  }, [beginHold, endHold]);
 
   // Leaving the screen stops Lotl's voice.
   useEffect(() => () => void stopSpeaking(), []);
@@ -219,18 +282,27 @@ export function VoiceCall({ conversation, onChange, onShowTranscript, onTypeInst
   const lastLotl = [...conversation.transcript].reverse().find((m) => m.role === "assistant") as
     | PartnerMessage
     | undefined;
+  const reading = showReading && lastLotl ? romanizedLine(lastLotl.tokens) : "";
 
   function start() {
     setError(null);
+    setNotice(null);
     if (lastLotl) lotlSays(lastLotl.text);
-    else void listen();
+    else go("turn");
   }
 
   function pause() {
+    releasePending.current = false;
     go("paused");
     void stopSpeaking();
-    if (recorderRef.current.isRecording) void recorderRef.current.toggle(); // nothing heard -> not sent
+    if (recorderRef.current.isRecording) {
+      heard.current = false; // stopping here never sends
+      void recorderRef.current.toggle();
+    }
   }
+
+  const holding = phase === "listening";
+  const holdable = canHold(phase) || holding;
 
   return (
     <View style={styles.root}>
@@ -241,22 +313,48 @@ export function VoiceCall({ conversation, onChange, onShowTranscript, onTypeInst
       {lastLotl ? (
         <View style={styles.line}>
           <Text style={styles.lineText}>{lastLotl.text}</Text>
-          {lastLotl.translation ? <Text style={styles.lineEn}>{lastLotl.translation}</Text> : null}
+          {reading ? <Text style={styles.lineReading}>{reading}</Text> : null}
+          {showTranslation && lastLotl.translation ? <Text style={styles.lineEn}>{lastLotl.translation}</Text> : null}
         </View>
       ) : null}
+      {notice ? <Text style={styles.notice}>{notice}</Text> : null}
       <ErrorMessage message={error ?? recorder.error} />
+      {phase === "ready" || phase === "paused" ? (
+        <Pressable accessibilityRole="button" onPress={start} style={[styles.button, styles.primary]}>
+          <Ionicons name={phase === "ready" ? "call" : "play"} size={20} color="#FFFFFF" />
+          <Text style={styles.primaryText}>{phase === "ready" ? "Start talking" : "Resume"}</Text>
+        </Pressable>
+      ) : (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={holding ? "Release to send" : "Hold to speak"}
+          accessibilityState={{ disabled: !holdable }}
+          disabled={!holdable}
+          onPressIn={() => void beginHold()}
+          onPressOut={endHold}
+          style={[styles.hold, holding && styles.holdOn, !holdable && styles.holdOff]}
+        >
+          <Ionicons name="mic" size={26} color="#FFFFFF" />
+          <Text style={styles.holdText}>{holding ? "Release to send" : "Hold to speak"}</Text>
+        </Pressable>
+      )}
       <View style={styles.controls}>
-        {phase === "ready" || phase === "paused" ? (
-          <Pressable accessibilityRole="button" onPress={start} style={[styles.button, styles.primary]}>
-            <Ionicons name={phase === "ready" ? "call" : "play"} size={20} color="#FFFFFF" />
-            <Text style={styles.primaryText}>{phase === "ready" ? "Start talking" : "Resume"}</Text>
-          </Pressable>
-        ) : (
+        {phase !== "ready" && phase !== "paused" ? (
           <Pressable accessibilityRole="button" onPress={pause} style={[styles.button, styles.secondary]}>
             <Ionicons name="pause" size={20} color={palette.roseDeep} />
             <Text style={styles.secondaryText}>Pause</Text>
           </Pressable>
-        )}
+        ) : null}
+        {lastLotl && (phase === "turn" || phase === "paused") ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => lotlSays(lastLotl.text)}
+            style={[styles.button, styles.secondary]}
+          >
+            <Ionicons name="volume-high" size={20} color={palette.roseDeep} />
+            <Text style={styles.secondaryText}>Hear again</Text>
+          </Pressable>
+        ) : null}
         {onShowTranscript ? (
           <Pressable accessibilityRole="button" onPress={onShowTranscript} style={[styles.button, styles.secondary]}>
             <Ionicons name="chatbubbles-outline" size={20} color={palette.roseDeep} />
@@ -278,7 +376,9 @@ export function VoiceCall({ conversation, onChange, onShowTranscript, onTypeInst
         ) : null}
       </View>
       <Text style={styles.hint}>
-        Speak after the orb turns green. Stop talking for a moment and Lotl answers.
+        {Platform.OS === "web"
+          ? "Press and hold the button (or the Space bar) while you speak, then let go to send."
+          : "Press and hold the button while you speak, then let go to send."}
       </Text>
     </View>
   );
@@ -287,7 +387,7 @@ export function VoiceCall({ conversation, onChange, onShowTranscript, onTypeInst
 const ORB = 150;
 
 const styles = StyleSheet.create({
-  root: { flex: 1, alignItems: "center", justifyContent: "center", gap: 18, padding: 24 },
+  root: { flex: 1, alignItems: "center", justifyContent: "center", gap: 16, padding: 24 },
   orbBox: { width: ORB * 2, height: ORB * 2, alignItems: "center", justifyContent: "center" },
   ring: { position: "absolute", width: ORB, height: ORB, borderRadius: ORB / 2 },
   core: { width: ORB, height: ORB, borderRadius: ORB / 2, overflow: "hidden", ...shadows.lift },
@@ -303,7 +403,26 @@ const styles = StyleSheet.create({
     ...shadows.card,
   },
   lineText: { fontFamily: fonts.semibold, fontSize: 20, lineHeight: 28, color: palette.ink, textAlign: "center" },
+  lineReading: { fontFamily: fonts.semibold, fontSize: 15, color: palette.turquoiseDeep, textAlign: "center" },
   lineEn: { fontFamily: fonts.medium, fontSize: 14, color: palette.muted, textAlign: "center" },
+  notice: { fontFamily: fonts.semibold, fontSize: 14, color: palette.roseDeep, textAlign: "center" },
+  hold: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+    minWidth: 240,
+    height: 64,
+    paddingHorizontal: 28,
+    borderRadius: 999,
+    backgroundColor: palette.turquoiseDeep,
+    cursor: "pointer",
+    userSelect: "none",
+    ...shadows.lift,
+  },
+  holdOn: { backgroundColor: palette.turquoise, transform: [{ scale: 1.05 }] },
+  holdOff: { opacity: 0.45 },
+  holdText: { fontFamily: fonts.bold, fontSize: 18, color: "#FFFFFF" },
   controls: { flexDirection: "row", flexWrap: "wrap", gap: 10, justifyContent: "center" },
   button: {
     flexDirection: "row",

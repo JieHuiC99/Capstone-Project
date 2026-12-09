@@ -39,3 +39,9 @@ blocker: every view is scoped to the caller, RLS covers every table, and nothing
 - **Courses (FR-LANG-01):** `OFFERED_LANGUAGES` defaults to ja, ko, zh and en again (L-78 withdrawn). Render needs a redeploy for this to apply.
 - **Levels (FR-LANG-06):** a level dropdown sits next to the language in the laptop top bar and the phone Home header; Profile and the dropdown list the exam's higher levels locked (JLPT N3–N1, TOPIK II 3–6, HSK 3–6, CEFR B1–C2) with what to finish first.
 - **Content checks (FR-READ-01):** ko, zh and en each have six stories with summaries (three new each). Running the level check found two Chinese stories above HSK 1–2 (每, 咖啡, 难, 北京) and an English tokenizer that split "café"; both fixed. New tests check every pack's stories and word lists. Korean has no level word list yet (L-81).
+
+## 9 Dec 2026: Phase 3, one Talk with Lotl
+
+- **One feature (FR-VOICE-07, FR-CHAT-01):** chat and speaking practice are merged into Talk with Lotl with a Voice / Type switch that keeps the conversation; the last choice is remembered; `/practice` redirects to Voice; Learn, Home and the footer list one tile.
+- **Push-to-talk:** the microphone no longer opens by itself. Hold the button (or Space on the web) to speak, release to send; too-short or silent holds are not sent and say why; holding cuts Lotl off; "Hear again" replays Lotl's line.
+- **Subtitles (FR-CHAT-11):** Translation and Reading (romaji / romanization / pinyin) switches saved on the profile (`show_translation`, migration `accounts/0011`); model replies are translated on request through a new endpoint, once, and stored on the message.

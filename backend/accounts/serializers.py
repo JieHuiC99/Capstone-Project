@@ -29,6 +29,7 @@ class ProfileSerializer(serializers.ModelSerializer):
             "studied_languages",
             "desired_retention",
             "show_furigana",
+            "show_translation",
             "romanization",
             "reminder_enabled",
             "reminder_time",

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 
-import { NO_SPEECH_MS, SILENCE_MS, turnDecision, VoiceCall } from "@/components/voice-call";
+import { canHold, holdOutcome, MIN_HOLD_MS, VoiceCall } from "@/components/voice-call";
 import type { Conversation } from "@/lib/chat";
 import { speakLearning } from "@/lib/speech";
 
@@ -15,8 +15,9 @@ jest.mock("@/lib/speech", () => ({
   stopSpeaking: jest.fn(() => Promise.resolve()),
 }));
 jest.mock("@/lib/voice", () => ({ speakTurn: jest.fn() }));
+const mockToggle = jest.fn(() => Promise.resolve());
 jest.mock("@/hooks/use-voice-recorder", () => ({
-  useVoiceRecorder: () => ({ toggle: jest.fn(), isRecording: false, isBusy: false, seconds: 0, level: 0, error: null }),
+  useVoiceRecorder: () => ({ toggle: mockToggle, isRecording: false, isBusy: false, seconds: 0, level: 0, error: null }),
 }));
 
 const conversation: Conversation = {
@@ -40,15 +41,32 @@ const conversation: Conversation = {
   updated_at: "",
 };
 
-describe("FR-VOICE-07 speaking practice as a hands-free voice call", () => {
+describe("FR-VOICE-07 talking with Lotl by voice, push-to-talk", () => {
   beforeEach(() => jest.clearAllMocks());
 
-  test("test_FR_VOICE_07_a_pause_after_speech_ends_the_turn", () => {
-    const start = 0;
-    expect(turnDecision(start + 500, start, null)).toBe("wait"); // not spoken yet
-    expect(turnDecision(start + 3000, start, 2000)).toBe("wait"); // still within the pause
-    expect(turnDecision(start + 2000 + SILENCE_MS, start, 2000)).toBe("send");
-    expect(turnDecision(start + NO_SPEECH_MS, start, null)).toBe("pause"); // nothing said
+  test("test_FR_VOICE_07_a_released_hold_is_sent_only_with_speech_and_long_enough", () => {
+    expect(holdOutcome(MIN_HOLD_MS - 1, true)).toBe("too-short");
+    expect(holdOutcome(2000, false)).toBe("silent");
+    expect(holdOutcome(2000, true)).toBe("send");
+    // Holding works on the learner's turn and cuts Lotl off; not while it thinks.
+    expect(canHold("turn")).toBe(true);
+    expect(canHold("lotl")).toBe(true);
+    expect(canHold("thinking")).toBe(false);
+    expect(canHold("ready")).toBe(false);
+  });
+
+  test("test_FR_VOICE_07_the_microphone_never_opens_by_itself", async () => {
+    (speakLearning as jest.Mock).mockImplementationOnce((_text: string, onDone: () => void) => {
+      onDone(); // Lotl finishes speaking at once
+      return Promise.resolve(true);
+    });
+    await render(<VoiceCall conversation={conversation} onChange={jest.fn()} />);
+    fireEvent.press(screen.getByText("Start talking"));
+    await waitFor(() => expect(screen.getByText("Your turn: hold the button and speak")).toBeTruthy());
+    expect(mockToggle).not.toHaveBeenCalled();
+    fireEvent(screen.getByLabelText("Hold to speak"), "pressIn");
+    await waitFor(() => expect(mockToggle).toHaveBeenCalledTimes(1));
+    expect(screen.getByText("Listening… release to send")).toBeTruthy();
   });
 
   test("test_FR_VOICE_07_the_call_shows_lotls_line_and_starts_by_speaking_it", async () => {

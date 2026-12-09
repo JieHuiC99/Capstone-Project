@@ -22,6 +22,7 @@ from .serializers import (
     ReportInputSerializer,
     ScenarioSerializer,
 )
+from .translate import NotTranslatable, translate
 
 UNAVAILABLE = {
     "detail": "The conversation partner is not available right now. Please try again shortly.",
@@ -106,6 +107,26 @@ class MessageView(UserScopedQuerysetMixin, generics.GenericAPIView):
 
     def respond(self, conversation, text, turn_id=""):
         return take_turn(conversation, text, turn_id=turn_id)
+
+
+class TranslateView(UserScopedQuerysetMixin, generics.GenericAPIView):
+    """POST {"index": n}: the translation of Lotl's message n, for subtitles (FR-CHAT-11)."""
+
+    queryset = Conversation.objects.all()
+    throttle_classes = [TurnRateThrottle]
+
+    def post(self, request, pk):
+        conversation = self.get_object()
+        index = request.data.get("index")
+        if not isinstance(index, int) or isinstance(index, bool):
+            raise ValidationError({"index": "A message index is required."})
+        try:
+            text = translate(conversation, index)
+        except NotTranslatable:
+            raise ValidationError({"index": "That is not one of Lotl's messages."}) from None
+        except DialogueUnavailable:
+            return Response(UNAVAILABLE, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        return Response({"index": index, "translation": text})
 
 
 class SessionReportView(UserScopedQuerysetMixin, generics.GenericAPIView):

@@ -60,6 +60,8 @@ class Profile(models.Model):
     )
     # Interface preferences, stored on the server so they persist across devices.
     show_furigana = models.BooleanField(default=True)  # FR-UI-01
+    # FR-CHAT-11: subtitles (a translation) under Lotl's lines in Talk.
+    show_translation = models.BooleanField(default=True)
     # FR-UI-01 per course: {"ja": romaji line, "ko": romaja line, "zh": pinyin over characters}.
     # A missing key means the default (off for ja/ko; for zh, the value of show_furigana).
     romanization = models.JSONField(default=dict, blank=True)

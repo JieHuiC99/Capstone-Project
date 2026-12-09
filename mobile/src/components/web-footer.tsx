@@ -13,7 +13,6 @@ const COLUMNS: { title: string; links: Link[] }[] = [
     title: "Practise",
     links: [
       { label: "Talk with Lotl", href: "/chat" },
-      { label: "Speaking practice", href: "/practice" },
       { label: "Roleplay and 3D café", href: "/roleplay" },
       { label: "Listening", href: "/listening" },
     ],

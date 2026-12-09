@@ -45,7 +45,7 @@ export const EXPLORE: FeatureTile[] = [
   {
     key: "chat",
     title: "Talk with Lotl",
-    line: "Chat or speak at your level, with gentle grammar tips.",
+    line: "Speak or type at your level, with subtitles and gentle grammar tips.",
     icon: "chatbubbles",
     href: "/chat",
     colors: ["#B83A62", "#E86A92"],
@@ -62,11 +62,11 @@ export const EXPLORE: FeatureTile[] = [
     needs: "live_rooms",
   },
   {
-    key: "speak",
-    title: "Speaking practice",
-    line: "Talk with Lotl out loud. Lotl asks, you answer.",
-    icon: "mic",
-    href: "/practice",
+    key: "read",
+    title: "Read & mine",
+    line: "Graded stories: tap a new word to make it a card.",
+    icon: "book",
+    href: "/read",
     colors: ["#0E7C72", "#2EC4B6"],
   },
   {

@@ -134,6 +134,13 @@ export const startVoicePractice = () =>
     body: JSON.stringify({ mode: "voice" }),
   });
 
+/** FR-CHAT-11: the translation of Lotl's message `index` (translated once, then stored). */
+export const translateMessage = (id: number, index: number) =>
+  apiFetch<{ index: number; translation: string }>(`/api/conversations/${id}/translate/`, {
+    method: "POST",
+    body: JSON.stringify({ index }),
+  });
+
 export const getConversation = (id: number) =>
   apiFetch<Conversation>(`/api/conversations/${id}/`);
 

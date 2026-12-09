@@ -60,6 +60,8 @@ type Props = {
    * one tap away), and Lotl reads its opening question and every reply aloud.
    */
   voiceFirst?: boolean;
+  /** FR-CHAT-11: show the translation under Lotl's lines (Talk's subtitle switch). */
+  showTranslation?: boolean;
 };
 
 /**
@@ -67,7 +69,15 @@ type Props = {
  * Learner messages show grammar feedback (FR-CHAT-02); partner messages have
  * tappable words (FR-CHAT-03) and a report action (FR-CHAT-04).
  */
-export function ConversationView({ conversation, onChange, header, footer, placeholder, voiceFirst = false }: Props) {
+export function ConversationView({
+  conversation,
+  onChange,
+  header,
+  footer,
+  placeholder,
+  voiceFirst = false,
+  showTranslation = true,
+}: Props) {
   const insets = useSafeAreaInsets();
   const [typing, setTyping] = useState(false);
   const spokeOpener = useRef<number | null>(null);
@@ -275,6 +285,7 @@ export function ConversationView({ conversation, onChange, header, footer, place
                 message={item}
                 furigana={showFurigana}
                 roman={showRoman}
+                translation={showTranslation}
                 onWord={confirmAddWord}
                 onReport={() => confirmReport(index)}
                 onListen={() => void speakReply(item.text)}
@@ -412,6 +423,7 @@ function PartnerBubble({
   message,
   furigana,
   roman,
+  translation,
   onWord,
   onReport,
   onListen,
@@ -421,6 +433,7 @@ function PartnerBubble({
   furigana: boolean;
   /** FR-UI-01: show the reply in romaji / romaja under the text. */
   roman: boolean;
+  translation: boolean;
   onWord: (token: Token) => void;
   onReport: () => void;
   onListen: () => void;
@@ -459,7 +472,7 @@ function PartnerBubble({
         {roman && romanizedLine(message.tokens) ? (
           <Text style={styles.roman}>{romanizedLine(message.tokens)}</Text>
         ) : null}
-        {message.translation ? <Text style={styles.translation}>{message.translation}</Text> : null}
+        {translation && message.translation ? <Text style={styles.translation}>{message.translation}</Text> : null}
       </View>
       <View style={styles.partnerMeta}>
         <Pressable
