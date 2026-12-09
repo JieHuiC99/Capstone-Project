@@ -16,6 +16,7 @@ import type { PerspectiveCamera } from "three";
 import { useReducedMotion } from "react-native-reanimated";
 
 import { colors } from "@/components/ui";
+import { useFullScalePage } from "@/hooks/use-full-scale-page";
 import { fonts } from "@/theme";
 
 import { cafeLanguage, cafeWords, type WorldObject } from "../cafe-state";
@@ -121,6 +122,7 @@ export function CafeWorld({ slug, partnerTurns, completed, conversation, onError
 
   input.paused = talking !== null;
   useKeyboardWalk(input, talking === null);
+  useFullScalePage(); // web: no laptop 90 % zoom under the canvas (FR-WORLD, Phase 1.1)
 
   useEffect(() => {
     preloadModels();

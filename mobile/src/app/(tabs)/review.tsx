@@ -32,7 +32,7 @@ import {
   cacheQueue,
   isOffline,
   newRating,
-  queueRating,
+  rateOrQueue,
   syncPending,
 } from "@/lib/offline";
 import {
@@ -125,30 +125,29 @@ export default function ReviewScreen() {
     // Time from showing the card to answering: stored for evaluation (review_duration_ms).
     const pending = newRating(card.id, rating, Date.now() - shownAt.current);
     try {
-      // Always try the server first, so the app notices when the connection is back.
-      const result = await submitReview(card.id, rating, pending.durationMs, {
-        clientReviewId: pending.clientReviewId,
-        reviewedAt: pending.reviewedAt,
-      });
-      setLastNextDue(result.next_due);
-      // Anki's learn-ahead: Again/Hard/Good on a learning card brings it back in this session.
-      setQueue((q) => (q ? requeue(q, index, result.card) : q));
-      // FR-FSRS-10: the card was forgotten too often and is now suspended as a leech.
-      setNotice(result.leech ? "This word keeps slipping, so it was moved to Leeches. Find it in Browse." : null);
-      if (offline) {
-        setOffline(false);
-        void syncPending().catch(() => undefined); // send ratings queued while offline
+      // Always try the server first, so the app notices when the connection is back. Offline,
+      // or with the server down or waking up, the rating is queued on the device (FR-FSRS-05).
+      const sent = await rateOrQueue(pending);
+      if (sent.status === "queued") {
+        setOffline(true);
+        setLastNextDue(null);
+      } else {
+        const { result } = sent;
+        setLastNextDue(result.next_due);
+        // Anki's learn-ahead: Again/Hard/Good on a learning card brings it back in this session.
+        setQueue((q) => (q ? requeue(q, index, result.card) : q));
+        // FR-FSRS-10: the card was forgotten too often and is now suspended as a leech.
+        setNotice(result.leech ? "This word keeps slipping, so it was moved to Leeches. Find it in Browse." : null);
+        if (offline) {
+          setOffline(false);
+          void syncPending().catch(() => undefined); // send ratings queued while offline
+        }
       }
     } catch (e) {
-      if (!isOffline(e)) {
-        setError(errorMessage(e));
-        setBusy(false);
-        return;
-      }
-      // Saved on the phone; sent automatically when the connection returns.
-      await queueRating(pending);
-      setOffline(true);
-      setLastNextDue(null);
+      // The server rejected this rating for good (e.g. the card was deleted).
+      setError(errorMessage(e));
+      setBusy(false);
+      return;
     }
     setLastRating(rating);
     setRun((n) => (rating >= 3 ? n + 1 : 0));
@@ -242,7 +241,7 @@ export default function ReviewScreen() {
       {notice ? <Text style={styles.notice}>{notice}</Text> : null}
       {offline ? (
         <Text style={styles.offline}>
-          Offline: ratings are saved on this phone and sent when you reconnect.
+          Can&apos;t reach the server: ratings are saved on this device and sent when it is back.
         </Text>
       ) : null}
       <View style={{ gap: 8 }}>

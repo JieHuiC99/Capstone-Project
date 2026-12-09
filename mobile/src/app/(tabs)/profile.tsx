@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { type Href, router } from "expo-router";
-import { Alert, Pressable, StyleSheet, Switch, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Switch, Text, View } from "react-native";
 
+import { ActionSheet } from "@/components/action-sheet";
 import { Lotl } from "@/components/lotl";
 import { FadeUp } from "@/components/motion";
 import {
@@ -33,6 +34,9 @@ const REMINDER_TIMES = [
   { value: "21:30:00", label: "21:30", description: "Before bed" },
 ];
 
+/** Push reminders exist only in the phone app (ADR-028); a browser always refuses permission. */
+const canRemind = Platform.OS !== "web";
+
 const RETENTION_OPTIONS = [
   { value: 0.8, label: "80%", description: "Fewer reviews; you will forget more often." },
   { value: 0.85, label: "85%", description: "A lighter review load." },
@@ -46,6 +50,18 @@ export default function ProfileScreen() {
   const course = profile?.target_language ?? "ja";
   const roman = ROMANIZATION[course];
   const [name, setName] = useState(profile?.display_name ?? "");
+  // FR-AUTH-02: show the saved name whenever the profile's name changes (after a save, a refresh,
+  // or the profile loading after this screen). Adjusted during render, React's pattern for state
+  // derived from a changing prop, rather than in an effect.
+  const savedName = profile?.display_name ?? "";
+  const [syncedName, setSyncedName] = useState(savedName);
+  if (savedName !== syncedName) {
+    setSyncedName(savedName);
+    setName(savedName);
+  }
+  const [nameState, setNameState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [nameError, setNameError] = useState<string | null>(null);
+  const savingName = useRef(false);
   const [level, setLevel] = useState<Level | undefined>(profile?.level || undefined);
   const [retention, setRetention] = useState(profile?.desired_retention ?? 0.9);
   // Switching language (here or on Home) brings back that language's level (FR-LANG-05).
@@ -68,6 +84,8 @@ export default function ProfileScreen() {
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
   const [privacyNote, setPrivacyNote] = useState<string | null>(null);
+  const [reminderNote, setReminderNote] = useState<string | null>(null);
+  const [confirm, setConfirm] = useState<"voice" | "account" | null>(null);
   const [rate, setRate] = useState<number>(0.9);
   useEffect(() => {
     void speechRate().then(setRate);
@@ -79,66 +97,64 @@ export default function ProfileScreen() {
   }
 
   /** FR-PRIV-01: erase recordings' data, spoken-message transcripts and reply audio. */
-  function confirmDeleteVoiceData() {
-    Alert.alert(
-      "Delete voice data?",
-      "This removes your speaking-practice results, the text of messages you spoke, and any stored reply audio. It cannot be undone.",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Delete",
-          style: "destructive",
-          onPress: async () => {
-            try {
-              const result = await deleteVoiceData();
-              setPrivacyNote(
-                `Deleted ${result.attempts} voice attempt(s) and ${result.transcripts} spoken message(s).`,
-              );
-            } catch (e) {
-              setPrivacyNote(errorMessage(e));
-            }
-          },
-        },
-      ],
-    );
+  async function deleteVoice() {
+    setConfirm(null);
+    try {
+      const result = await deleteVoiceData();
+      setPrivacyNote(`Deleted ${result.attempts} voice attempt(s) and ${result.transcripts} spoken message(s).`);
+    } catch (e) {
+      setPrivacyNote(errorMessage(e));
+    }
   }
 
   /** FR-PRIV-01: delete the account and all data, then sign out. */
-  function confirmDeleteAccount() {
-    Alert.alert(
-      "Delete your account?",
-      "Your account, flashcards, review history, conversations and voice data will be permanently deleted. This cannot be undone.",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Delete account",
-          style: "destructive",
-          onPress: async () => {
-            try {
-              await deleteAccount();
-              await supabase.auth.signOut({ scope: "local" });
-            } catch (e) {
-              setPrivacyNote(errorMessage(e));
-            }
-          },
-        },
-      ],
-    );
+  async function deleteEverything() {
+    setConfirm(null);
+    try {
+      await deleteAccount();
+      await supabase.auth.signOut({ scope: "local" });
+    } catch (e) {
+      setPrivacyNote(errorMessage(e));
+    }
   }
 
   if (!profile) return null;
+
+  /** FR-AUTH-02: the display name saves on its own (on blur, Enter or its Save button). */
+  async function saveName() {
+    const trimmed = name.trim();
+    // Blur and the Save button can fire together: one request at a time, and never a blank name.
+    if (!profile || !trimmed || trimmed === profile.display_name || savingName.current) return;
+    savingName.current = true;
+    setNameState("saving");
+    setNameError(null);
+    try {
+      await update({ display_name: trimmed });
+      setNameState("saved");
+    } catch (e) {
+      setNameState("error");
+      setNameError(e instanceof ApiError ? (e.fieldErrors.display_name?.[0] ?? e.message) : errorMessage(e));
+    } finally {
+      savingName.current = false;
+    }
+  }
+  const nameDirty = name.trim() !== profile.display_name;
   const fieldError = (field: string) =>
     error instanceof ApiError ? error.fieldErrors[field]?.[0] : undefined;
 
   async function save() {
     setError(null);
     setSaved(false);
+    setReminderNote(null);
     setBusy(true);
     try {
-      if (reminders && !(await requestReminderPermission())) {
-        setError("Notifications are turned off for this app in Android settings.");
+      // Asking for notification permission only matters when reminders are being switched on,
+      // and a refusal only turns reminders off: it never blocks saving everything else.
+      let remindersOn = reminders && canRemind;
+      if (remindersOn && !profile?.reminder_enabled && !(await requestReminderPermission())) {
+        remindersOn = false;
         setReminders(false);
-        return;
+        setReminderNote("Notifications are turned off for this app, so reminders stay off.");
       }
       await update({
         display_name: name.trim(),
@@ -149,7 +165,7 @@ export default function ProfileScreen() {
         study_kana: studyKana,
         mistakes_to_reviews: fromMistakes,
         role: tutor ? "tutor" : "learner",
-        reminder_enabled: reminders,
+        reminder_enabled: remindersOn,
         reminder_time: reminderTime,
       });
       setSaved(true);
@@ -185,10 +201,34 @@ export default function ProfileScreen() {
           <Field
             label="Display name"
             value={name}
-            onChangeText={setName}
+            onChangeText={(text) => {
+              setName(text);
+              setNameState("idle");
+            }}
+            onBlur={() => void saveName()}
+            onSubmitEditing={() => void saveName()}
+            returnKeyType="done"
             maxLength={50}
-            error={fieldError("display_name")}
+            error={nameError ?? fieldError("display_name")}
           />
+          <View style={styles.nameRow}>
+            <Text style={[type.micro, nameState === "saved" && styles.saved]} accessibilityLiveRegion="polite">
+              {nameState === "saving"
+                ? "Saving…"
+                : nameState === "saved"
+                  ? "Name saved."
+                  : nameDirty
+                    ? "Unsaved: saves when you leave the field."
+                    : "Shown on Home and in the top bar."}
+            </Text>
+            <Button
+              title="Save name"
+              variant="secondary"
+              onPress={() => void saveName()}
+              loading={nameState === "saving"}
+              disabled={!nameDirty || !name.trim()}
+            />
+          </View>
         </Card>
       </FadeUp>
 
@@ -288,13 +328,23 @@ export default function ProfileScreen() {
           <View style={styles.switchRow}>
             <View style={{ flex: 1 }}>
               <Text style={type.bodyStrong}>Review reminders</Text>
-              <Text style={[type.body, { fontSize: 13 }]}>A notification when cards are due.</Text>
+              <Text style={[type.body, { fontSize: 13 }]}>
+                {canRemind
+                  ? "A notification when cards are due."
+                  : "Notifications need the phone app; they are not available in a browser (ADR-028)."}
+              </Text>
             </View>
-            <Switch value={reminders} onValueChange={setReminders} accessibilityLabel="Review reminders" {...switchProps} />
+            <Switch
+              value={reminders && canRemind}
+              onValueChange={setReminders}
+              disabled={!canRemind}
+              accessibilityLabel="Review reminders"
+              {...switchProps}
+            />
           </View>
         </Card>
       </FadeUp>
-      {reminders ? (
+      {reminders && canRemind ? (
         <ChoiceGroup options={REMINDER_TIMES} value={reminderTime} onChange={setReminderTime} />
       ) : null}
 
@@ -309,6 +359,7 @@ export default function ProfileScreen() {
       />
 
       <ErrorMessage message={typeof error === "string" ? error : error?.message} />
+      {reminderNote ? <Text style={styles.warn}>{reminderNote}</Text> : null}
       {saved ? <Text style={styles.saved}>Saved.</Text> : null}
       <Button title="Save changes" onPress={save} loading={busy} />
       <Button title="Sign out" variant="secondary" onPress={() => void supabase.auth.signOut()} />
@@ -320,9 +371,31 @@ export default function ProfileScreen() {
           hours.
         </Body>
         {privacyNote ? <Text style={styles.saved}>{privacyNote}</Text> : null}
-        <Button title="Delete voice data" variant="secondary" onPress={confirmDeleteVoiceData} />
-        <Button title="Delete account" variant="secondary" onPress={confirmDeleteAccount} />
+        <Button title="Delete voice data" variant="secondary" onPress={() => setConfirm("voice")} />
+        <Button title="Delete account" variant="secondary" onPress={() => setConfirm("account")} />
       </Card>
+
+      {/* A sheet rather than Alert.alert, which does nothing in a web browser. */}
+      <ActionSheet
+        visible={confirm === "voice"}
+        title="Delete voice data?"
+        body="This removes your speaking-practice results, the text of messages you spoke, and any stored reply audio. It cannot be undone."
+        actions={[
+          { label: "Delete voice data", icon: "trash-outline", variant: "primary", onPress: () => void deleteVoice() },
+          { label: "Cancel", onPress: () => setConfirm(null) },
+        ]}
+        onClose={() => setConfirm(null)}
+      />
+      <ActionSheet
+        visible={confirm === "account"}
+        title="Delete your account?"
+        body="Your account, flashcards, review history, conversations and voice data will be permanently deleted. This cannot be undone."
+        actions={[
+          { label: "Delete account", icon: "trash-outline", variant: "primary", onPress: () => void deleteEverything() },
+          { label: "Cancel", onPress: () => setConfirm(null) },
+        ]}
+        onClose={() => setConfirm(null)}
+      />
     </Screen>
   );
 }
@@ -364,5 +437,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", gap: 14 },
   section: { ...type.h3, marginTop: 4 },
   saved: { color: palette.success, fontSize: 14, fontFamily: fonts.semibold },
+  warn: { color: palette.warn, fontSize: 14, fontFamily: fonts.semibold },
+  nameRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" },
   switchRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
 });

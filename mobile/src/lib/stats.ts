@@ -1,5 +1,7 @@
 import { apiFetch } from "./api";
 import type { Badge } from "./badges";
+import { EXAM_NAME } from "./languages";
+import type { LanguageCode } from "./profile";
 
 export type Retention = {
   n: number;
@@ -41,6 +43,9 @@ export type Stats = {
   };
 };
 
+/** Reviews of Review-stage cards needed before recall is shown (backend MIN_RETENTION_N). */
+export const MIN_RECALL_REVIEWS = 10;
+
 /** FR-DASH-01/02: progress figures computed on the server from the source tables. */
 export const getStats = (days = 30) =>
   apiFetch<Stats>(`/api/stats/?days=${days}&tz=${encodeURIComponent(deviceTimeZone())}`);
@@ -59,4 +64,27 @@ export function goalProgress(today: Stats["today"]): number {
   const reviews = Math.min(1, today.reviews / Math.max(1, today.goal.reviews));
   const talk = Math.min(1, (today.conversation_turns + today.practice_attempts) / today.goal.speaking_or_chat);
   return (reviews + talk) / 2;
+}
+
+/** Pure helper (tested): the four Home figures, "–" only while the stats are not loaded. */
+export function homeFigures(stats: Stats | null, dueCount: number | null) {
+  if (!stats) return { streak: "–", words: "–", due: dueCount == null ? "–" : String(dueCount), ready: "–" };
+  return {
+    streak: String(stats.streak),
+    words: `${stats.coverage.in_review}/${stats.coverage.items}`,
+    due: String(dueCount ?? stats.cards.due_now),
+    ready: stats.readiness.value == null ? "–" : `${stats.readiness.value}%`,
+  };
+}
+
+/** The Ready tooltip: what the estimate is made of, with the server's own weights. */
+export function readinessHelp(language: LanguageCode, level: string, stats: Stats | null): string {
+  const w = stats?.readiness.weights ?? { coverage: 0.4, retention: 0.3, mock: 0.3 };
+  const pct = (k: string) => `${Math.round((w[k] ?? 0) * 100)}%`;
+  return (
+    `Exam readiness estimates how prepared you are for ${EXAM_NAME[language]}${level ? ` (${level})` : ""}, ` +
+    `from 0 to 100%: words learned (${pct("coverage")}), recall on reviewed cards (${pct("retention")}, ` +
+    `once you have 10 reviews) and your latest mock test (${pct("mock")}). Parts you have not done yet ` +
+    "are left out. It is an estimate, not a pass prediction."
+  );
 }

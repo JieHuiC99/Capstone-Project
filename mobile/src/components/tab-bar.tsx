@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 
 import { Wordmark } from "@/components/brand";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { TOP_NAV_HEIGHT, WIDE_CONTENT_WIDTH } from "@/hooks/use-layout";
 import { tap } from "@/lib/haptics";
 import { useProfile } from "@/providers/profile-provider";
@@ -166,6 +167,7 @@ export function TopNav({ tabs, activeIndex, onSelect }: Props) {
           })}
         </View>
         <View style={top.right}>
+          <LanguageSwitcher tone="bar" />
           {profile?.level ? <Text style={top.level}>{profile.level}</Text> : null}
           {profileIndex >= 0 ? (
             <Pressable

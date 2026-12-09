@@ -2,7 +2,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { router, useFocusEffect, type Href } from "expo-router";
 import { useCallback, useState } from "react";
 import { LinearGradient } from "expo-linear-gradient";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { HAS_HERO_3D, Hero3D } from "@/components/hero-3d";
@@ -10,7 +10,7 @@ import { Lotl } from "@/components/lotl";
 import { BadgeMedal } from "@/components/badge-medal";
 import { Confetti, FadeUp, FloatingBlob, ProgressRing } from "@/components/motion";
 import { EXPLORE, FeatureTiles, visibleTiles } from "@/components/feature-tiles";
-import { Card, Chip, Eyebrow, PageHeader, PressCard, Screen } from "@/components/ui";
+import { Card, Eyebrow, PageHeader, PressCard, Screen } from "@/components/ui";
 import { useLayout } from "@/hooks/use-layout";
 import { useFeatures } from "@/lib/features";
 import { cacheQueue, syncPending } from "@/lib/offline";
@@ -20,7 +20,7 @@ import { markBadgesSeen, newlyEarned, seenBadges, type Badge } from "@/lib/badge
 import { ALPHABET, GREETING } from "@/lib/languages";
 import { cameBack, LOTL_LINES } from "@/lib/lotl-lines";
 import { levelLabel } from "@/lib/profile";
-import { getStats, goalProgress, type Stats } from "@/lib/stats";
+import { getStats, goalProgress, homeFigures, readinessHelp, type Stats } from "@/lib/stats";
 import { myAssignments } from "@/lib/tutoring";
 import { useProfile } from "@/providers/profile-provider";
 import { fonts, gradients, palette, radius, shadows, type } from "@/theme";
@@ -40,6 +40,7 @@ export default function HomeScreen() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [fresh, setFresh] = useState<Badge[]>([]);
   const [fromTutor, setFromTutor] = useState(0);
+  const [readyHelp, setReadyHelp] = useState(false);
   const userId = profile?.user_id;
 
   // Refresh whenever the learner returns to this screen.
@@ -81,8 +82,6 @@ export default function HomeScreen() {
 
   const cjk = profile.target_language === "ja" || profile.target_language === "zh";
   const sep = cjk ? "、" : ", ";
-  const reviewedThisWeek = stats?.reviews_per_day.reduce((sum, d) => sum + d.count, 0) ?? null;
-  const recall = stats?.retention.rate;
   const today = stats?.today;
   const progress = today ? goalProgress(today) : 0;
   const away =
@@ -198,38 +197,56 @@ export default function HomeScreen() {
     </FadeUp>
   );
 
-  // Phone: goal ring and the three figures in one row instead of four stacked cards.
+  // The daily goal ring and four figures that mean something from the first day (Phase 1.5):
+  // a new learner sees 0-day streak, 0 of N words and today's cards rather than "Recall 0".
+  // Recall moved to Progress, where it is explained (it needs at least 10 reviews).
+  const figures = homeFigures(stats, dueCount);
   const compact = (
     <FadeUp index={1}>
-      <Card style={styles.compact}>
-        <ProgressRing value={progress} size={64} stroke={8} color={palette.rose} track={palette.roseSoft}>
-          <Text style={styles.compactRing}>{Math.round(progress * 100)}%</Text>
-        </ProgressRing>
-        <Mini label="Goal" value={today?.goal_met ? "Met" : `${Math.min(today?.reviews ?? 0, today?.goal.reviews ?? 10)}/${today?.goal.reviews ?? 10}`} />
-        <Mini label="7 days" value={reviewedThisWeek == null ? "–" : String(reviewedThisWeek)} />
-        <Mini label="Recall" value={recall == null ? "–" : `${Math.round(recall * 100)}%`} />
-        <Mini label="Ready" value={stats?.readiness.value == null ? "–" : String(stats.readiness.value)} />
+      <Card style={styles.compactCard}>
+        <View style={styles.compact}>
+          <View accessible accessibilityLabel={`Today's goal: ${Math.round(progress * 100)}%${today?.goal_met ? ", met" : ""}`}>
+            <ProgressRing value={progress} size={64} stroke={8} color={palette.rose} track={palette.roseSoft}>
+              <Text style={styles.compactRing}>{Math.round(progress * 100)}%</Text>
+            </ProgressRing>
+          </View>
+          <Mini label="Streak 🔥" value={figures.streak} />
+          <Mini label="Words learned" value={figures.words} />
+          <Mini label="Due today" value={figures.due} />
+          <Pressable
+            style={styles.mini}
+            accessibilityRole="button"
+            accessibilityLabel={`Exam readiness: ${figures.ready}. What is this?`}
+            accessibilityState={{ expanded: readyHelp }}
+            onPress={() => setReadyHelp((v) => !v)}
+            onHoverIn={() => setReadyHelp(true)}
+            onHoverOut={() => setReadyHelp(false)}
+          >
+            <Text style={styles.miniValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+              {figures.ready}
+            </Text>
+            <View style={styles.readyLabel}>
+              <Text style={styles.miniLabel} numberOfLines={1}>
+                Ready
+              </Text>
+              <Ionicons name="information-circle-outline" size={12} color={palette.muted} />
+            </View>
+          </Pressable>
+        </View>
+        {readyHelp ? (
+          <Text style={styles.readyHelp} accessibilityLiveRegion="polite">
+            {readinessHelp(profile.target_language, levelLabel(profile.level), stats)}
+          </Text>
+        ) : null}
       </Card>
     </FadeUp>
   );
 
-  const streak = stats ? <Chip icon="flame-outline" label={`${stats.streak}-day streak`} tone="sun" /> : null;
-
   // One layout at every width (7 Dec feedback): the laptop shows the same hero and summary as
-  // the phone; only the header differs, because the laptop has the sidebar.
+  // the phone. The language dropdown sits in the phone header here and in the laptop top bar.
   return (
     <Screen wide>
-      <PageHeader right={streak} />
-      {wide ? (
-        <View style={styles.wideTop}>
-          <View style={{ flex: 1 }}>
-            <LanguageSwitcher />
-          </View>
-          {streak}
-        </View>
-      ) : (
-        <LanguageSwitcher />
-      )}
+      <PageHeader right={<LanguageSwitcher />} />
       {hero}
       {tutorCards}
       {freshBadge}
@@ -264,7 +281,10 @@ const styles = StyleSheet.create({
   heroLine: { fontFamily: fonts.medium, fontSize: 15, color: palette.ink, opacity: 0.8 },
   heroButton: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 54, paddingVertical: 14, borderWidth: 0 },
   heroButtonText: { flex: 1, fontFamily: fonts.bold, fontSize: 17, color: "#FFFFFF" },
-  compact: { flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 12 },
+  compactCard: { paddingVertical: 12, gap: 8 },
+  compact: { flexDirection: "row", alignItems: "center", gap: 6 },
+  readyLabel: { flexDirection: "row", alignItems: "center", gap: 2 },
+  readyHelp: { fontFamily: fonts.medium, fontSize: 13, lineHeight: 18, color: palette.ink },
   compactRing: { fontFamily: fonts.black, fontSize: 15, color: palette.ink },
   mini: { flex: 1, alignItems: "center", gap: 2 },
   miniValue: { fontFamily: fonts.black, fontSize: 18, color: palette.ink },

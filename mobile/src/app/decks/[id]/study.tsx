@@ -15,7 +15,8 @@ import {
   type DeckCounts,
   type SessionResult,
 } from "@/lib/decks";
-import { formatInterval, RATINGS, requeue, submitReview, type Rating } from "@/lib/reviews";
+import { newRating, rateOrQueue, syncPending } from "@/lib/offline";
+import { formatInterval, RATINGS, requeue, type Rating } from "@/lib/reviews";
 import { speakLearning } from "@/lib/speech";
 import { fonts, palette, shadows, type } from "@/theme";
 
@@ -45,6 +46,7 @@ export default function StudyScreen() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<SessionResult>({ reviewed: 0, again: 0, correct: 0, seconds: 0 });
   const [ending, setEnding] = useState<Ending | null>(null);
+  const [queued, setQueued] = useState(false);
   const started = useRef(Date.now());
   const shownAt = useRef(Date.now());
 
@@ -52,7 +54,10 @@ export default function StudyScreen() {
     setError(null);
     setEnding(null);
     setQueue(null);
-    getSession(deckId)
+    // Send ratings queued earlier first, so the session's counts include them (FR-FSRS-05).
+    syncPending()
+      .catch(() => undefined)
+      .then(() => getSession(deckId))
       .then((s) => {
         setDeckName(s.deck.name);
         setQueue(s.cards);
@@ -90,8 +95,12 @@ export default function StudyScreen() {
       setBusy(true);
       setError(null);
       try {
-        const { card: updated } = await submitReview(card.id, rating, Date.now() - shownAt.current);
-        const nextQueue = requeue(queue, index, { ...card, ...updated });
+        // FR-FSRS-05: the same client id and offline queue as the Review screen. A queued rating
+        // has no updated card yet, so a learning card cannot come back in this session.
+        const sent = await rateOrQueue(newRating(card.id, rating, Date.now() - shownAt.current));
+        if (sent.status === "sent" && queued) void syncPending().catch(() => undefined); // back online
+        setQueued(sent.status === "queued");
+        const nextQueue = sent.status === "sent" ? requeue(queue, index, { ...card, ...sent.result.card }) : queue;
         const comesBack = nextQueue.length > queue.length;
         setResult((r) => ({
           reviewed: r.reviewed + 1,
@@ -115,7 +124,7 @@ export default function StudyScreen() {
         setBusy(false);
       }
     },
-    [queue, card, busy, revealed, index, finish],
+    [queue, card, busy, revealed, index, finish, queued],
   );
 
   // Web: Space shows the answer, 1-4 rate it (Anki's keys).
@@ -203,6 +212,9 @@ export default function StudyScreen() {
       </FadeUp>
 
       <ErrorMessage message={error} />
+      {queued ? (
+        <Text style={styles.queued}>Can&apos;t reach the server: ratings are saved on this device and sent when it is back.</Text>
+      ) : null}
       {revealed ? (
         <View style={styles.ratings}>
           {RATINGS.map((r) => (
@@ -314,6 +326,7 @@ const styles = StyleSheet.create({
   ratingLabel: { fontFamily: fonts.bold, fontSize: 15 },
   ratingNext: { fontFamily: fonts.medium, fontSize: 12, color: palette.muted },
   dim: { opacity: 0.5 },
+  queued: { color: palette.warn, fontSize: 14, fontFamily: fonts.semibold },
   summary: { flexDirection: "row", gap: 10, flexWrap: "wrap" },
   summaryTile: { flex: 1, minWidth: 120, alignItems: "center", gap: 2 },
   summaryValue: { fontFamily: fonts.bold, fontSize: 28 },

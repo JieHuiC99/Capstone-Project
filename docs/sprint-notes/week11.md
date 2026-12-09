@@ -22,3 +22,14 @@ blocker: every view is scoped to the caller, RLS covers every table, and nothing
   - CI: missing-migration check, deploy-script syntax check, Supabase API roles created so the RLS revoke path is tested; deploys only from `main`
 - **Documentation:** test-case links completed in the traceability matrix, stale counts and dates refreshed (880 backend tests, 323 app tests, 83 manual cases), demo script updated with today's features and the level-control answer, ADR index added, data model updated, phone checklist `docs/demo/device-checklist.md`, limitation L-74
 - **UAT setup kept as planned:** the UAT runs on the laptop setup with the local models, examiners use the hosted demo; `level_compliance.py` reports the two models apart
+
+## 9 Dec 2026: Phase 1 fixes from the hosted-app walkthrough
+
+- **Café full screen (FR-WORLD):** the laptop `html { zoom: 0.9 }` rule no longer applies while a 3D world is open (`useFullScalePage` adds a class to `<html>`), so the canvas fills the window and pointer positions match the scene.
+- **Globe:** with reduced motion on, the Home globe keeps a slow turn (0.08 rad/s instead of 0.25) and can still be dragged; bobbing, leaning, orbit beads and ripples stay still.
+- **Profile (FR-AUTH-02):** the display name saves on its own (on blur, Enter or Save name) and resyncs from the saved profile; a refused reminder permission no longer stops a save (on the web it always refused, so every save failed for learners with reminders on); the two delete confirmations use the action sheet, as `Alert.alert` does nothing in a browser.
+- **Offline sync (FR-FSRS-05):** Review and deck study both rate through `rateOrQueue`, with a client review id from the start; server errors and cold starts (5xx, 401, 408, 429) keep the rating; concurrent syncs share one run, and a rating queued during a sync is no longer overwritten.
+- **Home (FR-UI-02):** Streak, Words learned, Due today and Exam readiness (with an explanation) replace Goal, 7 days, Recall and Ready; recall is on Progress and appears from 10 reviews.
+- **Language dropdown (FR-LANG-05):** in the laptop top bar and the phone Home header (reusable `Dropdown`, also used for levels in Phase 2).
+- **Tests:** app 388 passing (was 336); TypeScript clean; web export builds.
+

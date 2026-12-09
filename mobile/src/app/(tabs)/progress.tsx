@@ -26,7 +26,7 @@ import {
 import { errorMessage } from "@/lib/api";
 import { ForecastBars, SkillsRadar } from "@/components/learner-model";
 import { getLearnerModel, type LearnerModel } from "@/lib/learner-model";
-import { getStats, type Stats } from "@/lib/stats";
+import { getStats, MIN_RECALL_REVIEWS, type Stats } from "@/lib/stats";
 import { useLayout } from "@/hooks/use-layout";
 import { fonts, palette, type } from "@/theme";
 import { EXAM_NAME } from "@/lib/languages";
@@ -139,9 +139,13 @@ export default function ProgressScreen() {
         </StatTile>
         <StatTile
           label="Measured recall"
-          hint={ret.n ? `n=${ret.n}, target ${percent(stats.desired_retention)}` : "no reviews yet"}
+          hint={
+            ret.n >= MIN_RECALL_REVIEWS
+              ? `n=${ret.n}, target ${percent(stats.desired_retention)}`
+              : `${ret.n} of ${MIN_RECALL_REVIEWS} reviews needed`
+          }
         >
-          {ret.rate == null ? (
+          {ret.rate == null || ret.n < MIN_RECALL_REVIEWS ? (
             <Text style={styles.tileValue}>–</Text>
           ) : (
             <CountUp value={Math.round(ret.rate * 100)} suffix="%" style={styles.tileValue} />
@@ -239,7 +243,7 @@ export default function ProgressScreen() {
   const recallEl = (
     <>
       <Section index={4} title="Recall of review cards">
-        {ret.n ? (
+        {ret.n >= MIN_RECALL_REVIEWS ? (
           <>
             <Text style={styles.big}>{percent(ret.rate)}</Text>
             <Body>
@@ -249,8 +253,13 @@ export default function ProgressScreen() {
             </Body>
           </>
         ) : (
-          <Body>Recall is measured once cards reach the Review stage, after a few days.</Body>
+          <Body>
+            {`Recall appears after ${MIN_RECALL_REVIEWS} reviews of cards in the Review stage (you have ${ret.n}). Cards reach that stage after their first few days of learning.`}
+          </Body>
         )}
+        <Text style={type.micro}>
+          {`How it is calculated: of your reviews of cards that had already left the learning steps, the share you remembered (any rating except Again). Fewer than ${MIN_RECALL_REVIEWS} reviews say more about luck than memory, so it is not shown before then.`}
+        </Text>
       </Section>
     </>
   );
@@ -344,7 +353,11 @@ export default function ProgressScreen() {
       <FadeUp index={2}>
         <Card style={styles.kpis}>
           <Kpi label="Streak" value={`${stats.streak} d`} />
-          <Kpi label="Recall" value={percent(ret.rate)} hint={ret.n ? `n=${ret.n}` : "no reviews yet"} />
+          <Kpi
+            label="Recall"
+            value={ret.n >= MIN_RECALL_REVIEWS ? percent(ret.rate) : "–"}
+            hint={ret.n >= MIN_RECALL_REVIEWS ? `n=${ret.n}` : `${ret.n} of ${MIN_RECALL_REVIEWS} reviews needed`}
+          />
           <Kpi label="Due now" value={String(stats.cards.due_now)} hint={`${stats.cards.total} cards`} />
         </Card>
       </FadeUp>

@@ -1,68 +1,75 @@
-import { router, type Href } from "expo-router";
 import { useEffect, useState } from "react";
-import { ScrollView, StyleSheet } from "react-native";
 
-import { Chip } from "@/components/ui";
-import { getLanguages, NATIVE_NAME } from "@/lib/languages";
+import { Dropdown, type DropdownOption } from "@/components/dropdown";
+import { getLanguages, NATIVE_NAME, type LanguageInfo } from "@/lib/languages";
 import type { LanguageCode } from "@/lib/profile";
 import { useProfile } from "@/providers/profile-provider";
 
+/** Pure helper (tested): the languages to list, the ones already studied first. */
+export function languageOptions(
+  offered: LanguageInfo[] | null,
+  studied: LanguageCode[],
+  current: LanguageCode,
+): DropdownOption<LanguageCode>[] {
+  // Without the server's list, offer what the learner already studies.
+  const codes = offered
+    ? offered.filter((l) => l.available || l.code === current).map((l) => l.code)
+    : studied.includes(current)
+      ? studied
+      : [...studied, current];
+  const ordered = [...codes].sort((a, b) => Number(!studied.includes(a)) - Number(!studied.includes(b)));
+  return ordered.map((code) => {
+    const info = offered?.find((l) => l.code === code);
+    const name = info?.name ?? code;
+    return {
+      value: code,
+      label: NATIVE_NAME[code] ?? name,
+      detail: studied.includes(code) ? `${name} · your progress is kept` : `${name} · new: choose a level`,
+    };
+  });
+}
+
 /**
- * FR-LANG-05: the languages this learner studies, as chips at the top of Home. Tapping one
- * switches everything (cards, chat, stats) to that language; its level is remembered on the
- * server, so switching back never repeats onboarding. "+ Add" opens Profile to pick a new one.
+ * FR-LANG-05: the language being learnt, as a dropdown in the laptop top bar and the phone Home
+ * header (GET /api/languages/). Choosing one switches everything (cards, chat, stats) to it.
+ * Progress is stored per language on the server and each language's level is remembered, so
+ * switching back never resets anything; a language never studied asks for its level first.
  */
-export function LanguageSwitcher() {
+export function LanguageSwitcher({ tone = "light" }: { tone?: "bar" | "light" }) {
   const { profile, update } = useProfile();
-  const [busy, setBusy] = useState<LanguageCode | null>(null);
-  // Only offered courses appear (7 Dec: the demo offers Japanese only), plus the current one.
-  const [offered, setOffered] = useState<LanguageCode[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [offered, setOffered] = useState<LanguageInfo[] | null>(null);
   useEffect(() => {
     getLanguages()
-      .then((all) => setOffered(all.filter((l) => l.available).map((l) => l.code)))
+      .then(setOffered)
       .catch(() => setOffered(null));
   }, []);
   if (!profile) return null;
-  const mine = profile.studied_languages?.length ? profile.studied_languages : [profile.target_language];
-  const studied = offered
-    ? mine.filter((code) => offered.includes(code) || code === profile.target_language)
-    : mine;
-  const canAdd = !offered || offered.some((code) => !studied.includes(code));
-  // One course and nothing else to add: no switcher at all.
-  if (studied.length < 2 && !canAdd) return null;
+  const studied = profile.studied_languages?.length ? profile.studied_languages : [profile.target_language];
+  const options = languageOptions(offered, studied, profile.target_language);
+  if (options.length < 2) return null; // one course and nothing else to choose
 
   async function choose(code: LanguageCode) {
     if (code === profile?.target_language || busy) return;
-    setBusy(code);
+    setBusy(true);
     try {
       await update({ target_language: code });
+    } catch {
+      // The profile stays on the current language; the dropdown still shows it.
     } finally {
-      setBusy(null);
+      setBusy(false);
     }
   }
 
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.row}
-      accessibilityLabel="Languages you are learning"
-    >
-      {studied.map((code) => (
-        <Chip
-          key={code}
-          label={NATIVE_NAME[code] ?? code}
-          selected={code === profile.target_language}
-          onPress={() => void choose(code)}
-        />
-      ))}
-      {canAdd ? (
-        <Chip label="Add" icon="add" tone="turquoise" onPress={() => router.push("/profile" as Href)} />
-      ) : null}
-    </ScrollView>
+    <Dropdown
+      testID="language-switcher"
+      accessibilityLabel="Language you are learning"
+      value={profile.target_language}
+      options={options}
+      onSelect={(code) => void choose(code)}
+      tone={tone}
+      busy={busy}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  row: { gap: 8, paddingVertical: 2 },
-});

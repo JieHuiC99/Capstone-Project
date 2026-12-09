@@ -64,6 +64,7 @@ export function newRating(cardId: number, rating: Rating, durationMs: number): P
 
 export async function queueRating(rating: PendingRating) {
   const pending = await pendingRatings();
+  if (pending.some((p) => p.clientReviewId === rating.clientReviewId)) return; // already queued
   await AsyncStorage.setItem(PENDING_KEY, JSON.stringify([...pending, rating]));
 }
 
@@ -71,26 +72,76 @@ export async function queueRating(rating: PendingRating) {
 export const isOffline = (error: unknown) => error instanceof ApiError && error.status === 0;
 
 /**
- * Send queued ratings in order. Stops at the first network failure (still
- * offline) and keeps the rest; ratings the server rejects (e.g. a card that
- * no longer exists) are dropped so they cannot block the queue.
+ * True when a rating should be kept and sent again later: no connection or a timeout (0), the
+ * server failing or waking up (5xx; Render's free tier sleeps, ADR-023), a signed-out session
+ * (401: the rating is still the learner's and goes through after signing in again), a request
+ * timeout (408) or rate limiting (429). Any other 4xx means the server will never accept it.
  */
-export async function syncPending(): Promise<{ sent: number; remaining: number }> {
+export function isRetryable(error: unknown): boolean {
+  if (!(error instanceof ApiError)) return true; // unknown failure: keep it, never lose a rating
+  const s = error.status;
+  return s === 0 || s === 401 || s === 408 || s === 429 || s >= 500;
+}
+
+type Submitted = Awaited<ReturnType<typeof submitReview>>;
+
+/**
+ * FR-FSRS-05: rate a card online when possible, otherwise queue it. Used by both the Review
+ * screen and deck study, so the two cannot drift apart. The rating carries its client id and
+ * time from the start, so a request that reached the server but lost its response is not
+ * counted twice when the queued copy is sent.
+ *
+ * Returns the server's result, or `queued` when it was saved on the device. Throws only when
+ * the server rejected the rating for good (e.g. the card no longer exists).
+ */
+export async function rateOrQueue(
+  pending: PendingRating,
+): Promise<{ status: "sent"; result: Submitted } | { status: "queued" }> {
+  try {
+    const result = await submitReview(pending.cardId, pending.rating, pending.durationMs, {
+      clientReviewId: pending.clientReviewId,
+      reviewedAt: pending.reviewedAt,
+    });
+    return { status: "sent", result };
+  } catch (error) {
+    if (!isRetryable(error)) throw error;
+    await queueRating(pending);
+    return { status: "queued" };
+  }
+}
+
+let syncing: Promise<{ sent: number; remaining: number }> | null = null;
+
+/**
+ * Send queued ratings in order. Stops at the first failure worth retrying (offline, server
+ * down or waking, signed out) and keeps that rating and the rest; ratings the server rejects
+ * for good (other 4xx, e.g. a card that no longer exists) are dropped so they cannot block the
+ * queue. Concurrent calls share one run, and ratings queued during a run are kept.
+ */
+export function syncPending(): Promise<{ sent: number; remaining: number }> {
+  syncing ??= runSync().finally(() => {
+    syncing = null;
+  });
+  return syncing;
+}
+
+async function runSync(): Promise<{ sent: number; remaining: number }> {
   const pending = await pendingRatings();
-  let sent = 0;
+  const done = new Set<string>();
   for (const item of pending) {
     try {
       await submitReview(item.cardId, item.rating, item.durationMs, {
         clientReviewId: item.clientReviewId,
         reviewedAt: item.reviewedAt,
       });
-      sent += 1;
     } catch (error) {
-      if (isOffline(error)) break;
-      sent += 1; // rejected by the server: drop it rather than retry forever
+      if (isRetryable(error)) break;
+      // rejected by the server for good: drop it rather than retry forever
     }
+    done.add(item.clientReviewId);
   }
-  const remaining = pending.slice(sent);
+  // Re-read, so a rating queued while this run was sending is not overwritten.
+  const remaining = (await pendingRatings()).filter((p) => !done.has(p.clientReviewId));
   await AsyncStorage.setItem(PENDING_KEY, JSON.stringify(remaining));
-  return { sent, remaining: remaining.length };
+  return { sent: done.size, remaining: remaining.length };
 }

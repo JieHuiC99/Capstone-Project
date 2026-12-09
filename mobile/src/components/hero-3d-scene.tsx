@@ -22,7 +22,9 @@ import { palette } from "@/theme";
  * click sends a ripple ring across it and pops a greeting (via `onPop`). The greeting bubbles of the
  * wrapper ride on anchor points that turn with the globe: each frame they are projected to screen
  * and the bubble elements are moved there, fading out as they swing behind it. With reduced motion
- * everything stands still (drag still turns the globe, since the user moves it).
+ * the globe keeps a slow, steady turn (about a third of the normal speed) and can still be dragged;
+ * the bobbing, leaning, orbiting beads and click ripples stand still. The canvas uses R3F's default
+ * continuous frame loop (frameloop "always"), so the turn never stops between interactions.
  */
 
 export type Hero3DSceneProps = {
@@ -60,6 +62,16 @@ const ANCHOR_RADIUS = 1.28;
 
 /** Bubble tail offset from the bubble's left edge (matches `bubbleTail` in hero-3d.web.tsx). */
 const TAIL_X = 23;
+
+/** Auto-rotation in radians per second: normal, and with the OS reduced-motion setting on. */
+export const SPIN = 0.25;
+export const SPIN_REDUCED = 0.08;
+
+/** This frame's automatic turn: none while dragged; `delta` capped so a resumed tab doesn't jump. */
+export function autoSpin(delta: number, dragging: boolean, reducedMotion: boolean): number {
+  if (dragging) return 0;
+  return Math.min(Math.max(delta, 0), 0.1) * (reducedMotion ? SPIN_REDUCED : SPIN);
+}
 
 const RIPPLES = 3;
 const RIPPLE_LIFE = 0.9;
@@ -154,8 +166,10 @@ function Globe({
     }
 
     if (spin.current) {
-      // Dragging turns the globe; when let go it keeps turning slowly from where it was left.
-      spin.current.rotation.y += d.dx * 0.01 + (d.active || still ? 0 : delta * 0.25);
+      // Dragging turns the globe; when let go it keeps turning from where it was left. Reduced
+      // motion keeps a slow, steady turn (no bobbing, leaning, ripples or orbiting beads).
+      // `delta` is capped so a frame after a paused tab does not jump the globe round.
+      spin.current.rotation.y += d.dx * 0.01 + autoSpin(delta, d.active, still);
     }
     if (tiltRef.current) {
       const x = tiltRef.current.rotation.x + d.dy * 0.006;
@@ -369,10 +383,15 @@ export default function Hero3DScene({ bubbles, onReady, onPop }: Hero3DSceneProp
       onPointerUp={() => {
         drag.current.active = false;
       }}
+      onPointerCancel={() => {
+        // A touch taken over by page scrolling: let go, so the globe keeps turning.
+        drag.current.active = false;
+      }}
       onPointerLeave={() => {
         drag.current.active = false;
         drag.current.hover = false;
       }}
+      frameloop="always"
       dpr={[1, 2]}
       gl={{ antialias: true, alpha: true }}
       camera={{ position: [0, 0.3, 5.6], fov: 38 }}
