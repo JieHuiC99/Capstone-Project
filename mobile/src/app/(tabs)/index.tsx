@@ -5,6 +5,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { LevelSwitcher } from "@/components/level-switcher";
 import { HAS_HERO_3D, Hero3D } from "@/components/hero-3d";
 import { Lotl } from "@/components/lotl";
 import { BadgeMedal } from "@/components/badge-medal";
@@ -246,7 +247,14 @@ export default function HomeScreen() {
   // the phone. The language dropdown sits in the phone header here and in the laptop top bar.
   return (
     <Screen wide>
-      <PageHeader right={<LanguageSwitcher />} />
+      <PageHeader
+        right={
+          <View style={{ flexDirection: "row", gap: 8 }}>
+            <LanguageSwitcher />
+            <LevelSwitcher />
+          </View>
+        }
+      />
       {hero}
       {tutorCards}
       {freshBadge}

@@ -76,6 +76,74 @@ export const LEVELS_BY_LANGUAGE: Record<LanguageCode, { value: Level; label: str
   ],
 };
 
+/** The two levels each course teaches, in a short form for the top bar ("N5", "TOPIK 1"). */
+export const SHORT_LEVEL: Record<Level, string> = {
+  N5: "N5",
+  N4: "N4",
+  K1: "TOPIK 1",
+  K2: "TOPIK 2",
+  H1: "HSK 1",
+  H2: "HSK 2",
+  A1: "A1",
+  A2: "A2",
+};
+
+/**
+ * FR-LANG-06: the higher levels of each exam, shown locked so learners see the path ahead. The
+ * course teaches the first two; these open once both are finished (not built in this project).
+ */
+export const LOCKED_LEVELS: Record<LanguageCode, { value: string; label: string }[]> = {
+  ja: [
+    { value: "N3", label: "JLPT N3" },
+    { value: "N2", label: "JLPT N2" },
+    { value: "N1", label: "JLPT N1" },
+  ],
+  ko: [
+    { value: "K3", label: "TOPIK II · level 3" },
+    { value: "K4", label: "TOPIK II · level 4" },
+    { value: "K5", label: "TOPIK II · level 5" },
+    { value: "K6", label: "TOPIK II · level 6" },
+  ],
+  zh: [
+    { value: "H3", label: "HSK 3" },
+    { value: "H4", label: "HSK 4" },
+    { value: "H5", label: "HSK 5" },
+    { value: "H6", label: "HSK 6" },
+  ],
+  en: [
+    { value: "B1", label: "CEFR B1" },
+    { value: "B2", label: "CEFR B2" },
+    { value: "C1", label: "CEFR C1" },
+    { value: "C2", label: "CEFR C2" },
+  ],
+};
+
+/** Why the higher levels are locked, in the course's own level names. */
+export const LOCKED_REASON: Record<LanguageCode, string> = {
+  ja: "Finish N5 and N4 first",
+  ko: "Finish TOPIK I levels 1 and 2 first",
+  zh: "Finish HSK 1 and HSK 2 first",
+  en: "Finish A1 and A2 first",
+};
+
+export type LevelOption = { value: string; label: string; detail?: string; locked?: boolean; reason?: string };
+
+/** Pure helper (tested): every level of the course's exam, the taught ones first, the rest locked. */
+export function levelOptions(language: LanguageCode): LevelOption[] {
+  const open = (LEVELS_BY_LANGUAGE[language] ?? []).map((l) => ({
+    value: l.value as string,
+    label: l.label,
+    detail: l.description,
+  }));
+  const locked = (LOCKED_LEVELS[language] ?? []).map((l) => ({
+    ...l,
+    locked: true,
+    reason: LOCKED_REASON[language],
+    detail: LOCKED_REASON[language],
+  }));
+  return [...open, ...locked];
+}
+
 /** Japanese levels (kept for existing screens). */
 export const LEVELS = LEVELS_BY_LANGUAGE.ja;
 

@@ -20,7 +20,7 @@ import {
 import { fonts, palette, type } from "@/theme";
 import { ApiError, errorMessage } from "@/lib/api";
 import { ALPHABET, getLanguages, ROMANIZATION, SPEED_SAMPLE, type LanguageInfo } from "@/lib/languages";
-import { LEVELS_BY_LANGUAGE, type LanguageCode, type Level } from "@/lib/profile";
+import { levelOptions, type LanguageCode, type Level } from "@/lib/profile";
 import { supabase } from "@/lib/supabase";
 import { requestReminderPermission } from "@/lib/reminders";
 import { LANGUAGE_NAMES, setSpeechRate, SPEECH_RATES, speakLearning, speechRate } from "@/lib/speech";
@@ -251,7 +251,12 @@ export default function ProfileScreen() {
         <Text style={styles.section}>Level</Text>
       </FadeUp>
       <ChoiceGroup
-        options={LEVELS_BY_LANGUAGE[profile.target_language]}
+        options={levelOptions(profile.target_language).map((o) => ({
+          value: o.value as Level,
+          label: o.label,
+          description: o.detail,
+          locked: o.locked,
+        }))}
         value={level}
         onChange={setLevel}
       />

@@ -1,6 +1,6 @@
 # Requirements Baseline
 
-> **Status: Baseline v0.25 (9 Dec 2026).** The developer decided that no separate supervisor
+> **Status: Baseline v0.26 (9 Dec 2026).** The developer decided that no separate supervisor
 > sign-off of this list is needed. This is the list that Verification & Validation is measured
 > against; changes are recorded in the change log at the bottom.
 
@@ -113,6 +113,7 @@ motivates the requirement.
 | FR-LANG-03 | Mandarin Chinese (HSK 1–2). | Could | Seeded with provenance; pinyin and tone lessons; measure word, 二/两 and 是 + adjective rules with negative cases (他是很好的老师, 十二个, 那家饭店); toneless-pinyin speech score; café roleplay and mock test complete end to end. | 1.6 |
 | FR-LANG-05 | Learners keep several languages and switch on Home. *(Added 13 Nov.)* | Could | Switching back restores the level chosen before (no repeated onboarding); a language dropdown in the laptop top bar and the phone Home header lists the offered languages, studied ones first (*9 Dec*); progress is kept per language; words can be added in each language's script. | 1.6 |
 | FR-LANG-04 | English (CEFR A1–A2), glossed in Malay. | Could | Seeded with provenance; a/an, third-person -s and "am agree" rules with negative cases (an hour, a university, Does he like); word error rate with contractions and digits normalised; café roleplay and mock test complete end to end. | 1.6 |
+| FR-LANG-06 | Every course shows its exam's full level path; the two taught levels can be chosen and the higher ones are listed locked. *(Added 9 Dec.)* | Could | Profile and the top-bar level dropdown list JLPT N5–N1, TOPIK I 1–2 and TOPIK II 3–6, HSK 1–6, CEFR A1–C2; only the two taught levels are selectable; a locked level shows what to finish first (e.g. "Finish N5 and N4 first"); the server still accepts only the taught levels. |
 
 ### Privacy and interface
 
@@ -263,6 +264,7 @@ transcript. Off by default (`LIVE_ROOMS_ENABLED`); every live endpoint is 404 wh
 
 | Version | Date | Change |
 |---|---|---|
+| 0.26 | 9 Dec 2026 | All four courses are offered again (`OFFERED_LANGUAGES` defaults to ja, ko, zh, en; L-78 withdrawn): the supervisor's 7 Dec point was about focus, not removing the packs. Added FR-LANG-06 (full exam level path with locked higher levels, level dropdown in the top bar). FR-READ-01 now covers every course: ko, zh and en have six summarised stories each, and the Chinese and English ones pass the level check (two Chinese stories were corrected; English keeps accented words such as café whole). |
 | 0.25 | 9 Dec 2026 | Fixes from the developer's walkthrough of the hosted app: FR-FSRS-05 also covers deck study and keeps ratings through server errors and cold starts (5xx, 401, 408, 429); FR-UI-02 Home figures changed to Streak, Words learned, Due today and Exam readiness, with recall on Progress from 10 reviews; FR-LANG-05 adds a language dropdown to the laptop top bar and the phone Home header. FR-AUTH-02 unchanged (the display name now saves on its own, and reminder permission no longer blocks a save). |
 | 0.24 | 8 Dec 2026 | From the supervisor's review (7 Dec): NFR-COMPAT-01 reworded for a web-first product (ADR-028); live rooms are part of every demo run; the demo and evaluation offer Japanese only (`OFFERED_LANGUAGES`); the Read aloud screen was removed (its scoring lives in Shadowing, FR-VOICE-03/04 unchanged). Added Should requirements FR-FSRS-14..17 (decks, own flashcards, study sessions with progress, deck statistics; ADR-029) and widened FR-VOICE-07 to a hands-free voice call. Camera AR (FR-AR-01..04, NFR-PERF-04) was first moved to Won't and the same day kept as Could (developer's decision, 8 Dec). |
 | 0.23 | 5 Dec 2026 | FR-UI-01 widened from furigana to a reading aid per course (romaji, pinyin, romaja), from the user walkthrough. Added Could requirement FR-VOICE-07 (Speaking practice becomes a spoken back-and-forth conversation that Lotl opens), from the user walkthrough: the old Speaking practice duplicated Shadowing. The sentence-reading screen is kept as "Read aloud", so FR-VOICE-03/04 and the CER evaluation are unchanged. Added Could requirement FR-CONT-04 (an example sentence on each vocabulary card, from Tatoeba), from the user walkthrough. FR-TUTOR-03 (tutor directory and bookings) moved to Won't and removed, to keep the product focused. |

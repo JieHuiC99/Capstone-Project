@@ -56,4 +56,4 @@ keep user isolation.
   - deck options are per language, not per deck;
   - course words cannot be rewritten, only moved or tagged;
   - search over JSON content uses `icontains`, which is fine at this scale (hundreds of cards per learner).
-- The decks page lists the current course's decks only, matching the Japanese-only demo (L-78).
+- The decks page lists the current course's decks only; switching course switches the deck list.

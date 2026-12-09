@@ -66,6 +66,7 @@ are in [test-cases.md](test-cases.md).
 | NFR-EVAL-02 | FSRS / evaluation | `test_NFR_EVAL_02_*` (11); `eval/fsrs_vs_leitner.py` | Not started (switched off) | Implementation and statistics tested (Newcombe interval matches the published example); awaits supervisor and ethics approval |
 | NFR-EVAL-03 | Chatbot / evaluation | `test_NFR_EVAL_03_*` (8); `eval/level_ablation.py` (run, audit, ab) | In progress | 23 Nov: script and statistics tested (Wilson CI, exact McNemar, precision/recall, kappa, sign test); no results yet: the held-out prompts and `lotl-jlpt` need the notebook run, and a pilot on the base model was skipped (0.85 GB RAM free) |
 | FR-LANG-05 | Cross-cutting | `test_FR_LANG_05_*` (backend 2, app 3) | In progress | Automated tests pass (13 Nov). 9 Dec: language dropdown in the laptop top bar and the phone Home header; phone and browser checks pending |
+| FR-LANG-06 | Cross-cutting | `test_FR_LANG_06_*` (app 2); TC-LANG-05 | In progress | 9 Dec: level dropdown in the top bar and Home header, locked higher levels on Profile; automated tests pass; browser check pending |
 | FR-FSRS-07 | FSRS flashcards | `test_FR_FSRS_07_*` (5) | In progress | Automated tests pass (13 Nov); phone and browser checks pending |
 | FR-FSRS-08 | FSRS flashcards | `test_FR_FSRS_08_*` (2 backend, 7 app) | In progress | Automated tests pass (13 Nov); phone and browser checks pending |
 | FR-FSRS-09 | FSRS flashcards | `test_FR_FSRS_09_*` (3) | In progress | Automated tests pass (13 Nov); phone and browser checks pending |

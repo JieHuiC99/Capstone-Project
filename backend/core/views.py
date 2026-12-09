@@ -99,7 +99,7 @@ def languages_view(request):
     """The languages a learner can study, with their levels and phone voice (ADR-011).
 
     ``available`` is true when the language has seeded content to learn from and is offered
-    (``OFFERED_LANGUAGES``; Japanese only for the demo since 7 Dec).
+    (``OFFERED_LANGUAGES``; all four by default since 9 Dec).
     """
     from django.conf import settings
 

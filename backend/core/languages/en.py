@@ -22,7 +22,9 @@ from functools import cache
 from . import LanguagePack, content, register
 from .common import HAN, HANGUL, KANA, Word, normalise, unit_feedback
 
-WORD = re.compile(r"[A-Za-z]+(?:'[A-Za-z]+)?")
+# Latin letters including accented ones, so "café" stays one word.
+_LETTERS = "A-Za-zÀ-ÖØ-öø-ÿ"
+WORD = re.compile(rf"[{_LETTERS}]+(?:'[{_LETTERS}]+)?")
 CONTRACTIONS = {
     "i'm": "i am", "you're": "you are", "we're": "we are", "they're": "they are",
     "he's": "he is", "she's": "she is", "it's": "it is", "that's": "that is",

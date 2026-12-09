@@ -390,6 +390,8 @@ type Option<T extends string | number> = {
   description?: string;
   icon?: IconName;
   glyph?: string;
+  /** Listed but not selectable (e.g. a higher exam level); the description says why. */
+  locked?: boolean;
 };
 
 /** A vertical list of selectable cards (used for level and retention choices). */
@@ -406,14 +408,16 @@ export function ChoiceGroup<T extends string | number>({
     <View style={styles.choices}>
       {options.map((option, i) => {
         const selected = option.value === value;
+        const locked = option.locked === true;
         return (
           <FadeUp key={String(option.value)} index={i}>
             <PressableScale
               accessibilityRole="radio"
-              accessibilityState={{ selected }}
-              accessibilityLabel={option.label}
-              onPress={() => onChange(option.value)}
-              style={[styles.choice, selected ? styles.choiceSelected : shadows.card]}
+              accessibilityState={{ selected, disabled: locked }}
+              accessibilityLabel={locked ? `${option.label}, locked. ${option.description ?? ""}` : option.label}
+              onPress={() => (locked ? undefined : onChange(option.value))}
+              disabled={locked}
+              style={[styles.choice, selected ? styles.choiceSelected : shadows.card, locked && styles.choiceLocked]}
             >
               <View style={styles.choiceRow}>
                 {option.icon ? (
@@ -431,9 +435,13 @@ export function ChoiceGroup<T extends string | number>({
                     <Text style={styles.choiceDescription}>{option.description}</Text>
                   ) : null}
                 </View>
-                <View style={[styles.radio, selected && styles.radioOn]}>
-                  {selected ? <View style={styles.radioDot} /> : null}
-                </View>
+                {locked ? (
+                  <Ionicons name="lock-closed" size={18} color={palette.muted} />
+                ) : (
+                  <View style={[styles.radio, selected && styles.radioOn]}>
+                    {selected ? <View style={styles.radioDot} /> : null}
+                  </View>
+                )}
               </View>
             </PressableScale>
           </FadeUp>
@@ -562,6 +570,7 @@ const styles = StyleSheet.create({
     padding: 14,
   },
   choiceSelected: { borderColor: palette.rose, backgroundColor: palette.roseSoft },
+  choiceLocked: { opacity: 0.55 },
   choiceRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   choiceIcon: {
     width: 38,

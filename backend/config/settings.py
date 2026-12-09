@@ -220,9 +220,9 @@ AR_SAY_LANGUAGES = env.list("AR_SAY_LANGUAGES", default=["ja", "zh"])
 # Live rooms (FR-LIVE-01..04, ADR-020): off by default. Django stores everything; the
 # localhost realtime service (services/realtime) only fans messages out.
 LIVE_ROOMS_ENABLED = env.bool("LIVE_ROOMS_ENABLED", default=False)
-# The courses learners can pick (7 Dec: the demo and evaluation use Japanese only). The other
-# language packs stay installed and tested; listing them here offers them again.
-OFFERED_LANGUAGES = env.list("OFFERED_LANGUAGES", default=["ja"])
+# The courses learners can pick. All four packs are offered (9 Dec); a deployment can list fewer
+# to hide a course without removing its content.
+OFFERED_LANGUAGES = env.list("OFFERED_LANGUAGES", default=["ja", "ko", "zh", "en"])
 LIVE_CODE_MINUTES = env.int("LIVE_CODE_MINUTES", default=15)  # a waiting room's code expires
 LIVE_HINT_SECONDS = env.int("LIVE_HINT_SECONDS", default=20)  # silence before Lotl's hint
 # Model grammar suggestions in rooms (ADR-004). Off: rules only, so delivery never waits.

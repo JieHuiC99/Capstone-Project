@@ -33,3 +33,9 @@ blocker: every view is scoped to the caller, RLS covers every table, and nothing
 - **Language dropdown (FR-LANG-05):** in the laptop top bar and the phone Home header (reusable `Dropdown`, also used for levels in Phase 2).
 - **Tests:** app 388 passing (was 336); TypeScript clean; web export builds.
 
+
+## 9 Dec 2026: Phase 2, all four languages and the level path
+
+- **Courses (FR-LANG-01):** `OFFERED_LANGUAGES` defaults to ja, ko, zh and en again (L-78 withdrawn). Render needs a redeploy for this to apply.
+- **Levels (FR-LANG-06):** a level dropdown sits next to the language in the laptop top bar and the phone Home header; Profile and the dropdown list the exam's higher levels locked (JLPT N3–N1, TOPIK II 3–6, HSK 3–6, CEFR B1–C2) with what to finish first.
+- **Content checks (FR-READ-01):** ko, zh and en each have six stories with summaries (three new each). Running the level check found two Chinese stories above HSK 1–2 (每, 咖啡, 难, 北京) and an English tokenizer that split "café"; both fixed. New tests check every pack's stories and word lists. Korean has no level word list yet (L-81).

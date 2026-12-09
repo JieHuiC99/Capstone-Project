@@ -319,7 +319,9 @@ def _zh_analyse(text: str, cur: Curriculum) -> Analysis:
     return Analysis(words, [])
 
 
-EN_WORD = re.compile(r"[A-Za-z]+(?:'[A-Za-z]+)?")
+# Accented Latin letters count too, so "café" is one word (A1 lists "café").
+_EN_LETTERS = "A-Za-zÀ-ÖØ-öø-ÿ"
+EN_WORD = re.compile(rf"[{_EN_LETTERS}]+(?:'[{_EN_LETTERS}]+)?")
 EN_IRREGULAR = {
     "am": "be", "is": "be", "are": "be", "was": "be", "were": "be", "been": "be", "being": "be",
     "has": "have", "had": "have", "does": "do", "did": "do", "done": "do", "went": "go",
