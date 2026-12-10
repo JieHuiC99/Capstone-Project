@@ -519,3 +519,11 @@ def test_FR_LIVE_02_both_members_get_the_same_private_channel(client_for, settin
     assert live_services.channel_name(Room(pk=room_id + 1)) != a  # not derivable from the id
     settings.SECRET_KEY = "another-secret"
     assert host.get(f"/api/live/rooms/{room_id}/").data["channel"] != a
+
+
+def test_FR_LIVE_01_host_joining_own_code_is_told_why(client_for):
+    host, _ = person(client_for)
+    created = host.post("/api/live/rooms/", {}, format="json").data
+    response = host.post("/api/live/rooms/join/", {"code": created["code"]}, format="json")
+    assert response.status_code == 409 and response.data["code"] == "own_room"
+    assert LiveMember.objects.filter(room_id=created["id"]).count() == 1

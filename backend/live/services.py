@@ -59,6 +59,10 @@ class RoomFull(Exception):
     pass
 
 
+class OwnRoom(Exception):
+    """The host typed their own code while nobody else has joined (one account, two tabs)."""
+
+
 class NotActive(Exception):
     """The room has not started (both members must consent first) or has ended."""
 
@@ -217,8 +221,11 @@ def join(profile: Profile, code: str) -> LiveRoom:
         )
         if room is None:
             raise RoomNotFound
-        if room.members.filter(user=profile).exists():
-            return room  # rejoining one's own room is harmless
+        member = room.members.filter(user=profile).first()
+        if member is not None:
+            if member.role == LiveMember.Role.HOST and room.members.count() < MAX_MEMBERS:
+                raise OwnRoom  # a second tab of the same account is not a partner
+            return room  # a guest rejoining is harmless
         if room.members.count() >= MAX_MEMBERS:
             raise RoomFull
         if room.mode == LiveRoom.Mode.TUTOR:
