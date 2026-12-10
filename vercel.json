@@ -5,6 +5,7 @@
   "buildCommand": "cd mobile && npx expo export --platform web --output-dir dist",
   "outputDirectory": "mobile/dist",
   "cleanUrls": true,
+  "regions": ["icn1"],
   "functions": {
     "api/index.py": {
       "maxDuration": 60,

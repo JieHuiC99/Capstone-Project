@@ -104,54 +104,77 @@ export function StudySession({ source, backLabel, onBack }: Props) {
     }
   }, [source]);
 
-  async function rate(rating: Rating) {
-    if (!queue || !card || busy || !revealed) return; // no double ratings
-    tap(rating === 1 ? "light" : "select");
-    setBusy(true);
-    setError(null);
-    // Time from showing the card to answering: stored for evaluation (review_duration_ms).
-    const pending = newRating(card.id, rating, Date.now() - shownAt.current);
+  const queueRef = useRef(queue);
+  queueRef.current = queue;
+  const indexRef = useRef(index);
+  indexRef.current = index;
+
+  /** Save one rating. Returns the queue with the card put back when it is due again soon. */
+  async function send(pending: ReturnType<typeof newRating>, rated: ReviewCard): Promise<ReviewCard[] | null> {
     try {
-      // Always try the server first, so the app notices when the connection is back. Offline, or
-      // with the server down or waking up, the rating is queued on the device (FR-FSRS-05); a
-      // queued rating has no updated card yet, so the card cannot come back in this session.
+      // Offline, or with the server down, the rating is queued on the device (FR-FSRS-05).
       const sent = await rateOrQueue(pending);
-      let nextQueue = queue;
       if (sent.status === "queued") {
         setOffline(true);
         setLastNextDue(null);
-      } else {
-        setLastNextDue(sent.result.next_due);
-        nextQueue = requeue(queue, index, { ...card, ...sent.result.card });
-        // FR-FSRS-10: the card was forgotten too often and is now suspended as a leech.
-        setNotice(sent.result.leech ? "This word keeps slipping, so it was moved to Leeches. Find it in Browse." : null);
-        if (offline) {
-          setOffline(false);
-          void syncPending().catch(() => undefined); // send ratings queued while offline
-        }
+        return null;
       }
-      const comesBack = nextQueue.length > queue.length;
-      setResult((r) => ({
-        reviewed: r.reviewed + 1,
-        again: r.again + (rating === 1 ? 1 : 0),
-        correct: r.correct + (rating > 1 ? 1 : 0),
-        seconds: Math.round((Date.now() - started.current) / 1000),
-      }));
-      if (!comesBack) setDone((d) => d + 1);
-      setLastRating(rating);
-      setStreak((n) => (rating >= 3 ? n + 1 : 0));
-      setQueue(nextQueue);
-      setRevealed(false);
-      shownAt.current = Date.now();
-      if (index + 1 >= nextQueue.length) {
-        setIndex(nextQueue.length);
+      setLastNextDue(sent.result.next_due);
+      // FR-FSRS-10: the card was forgotten too often and is now suspended as a leech.
+      setNotice(sent.result.leech ? "This word keeps slipping, so it was moved to Leeches. Find it in Browse." : null);
+      if (offline) {
+        setOffline(false);
+        void syncPending().catch(() => undefined); // send ratings queued while offline
+      }
+      const current = queueRef.current ?? [];
+      const next = requeue(current, indexRef.current, { ...rated, ...sent.result.card });
+      if (next.length > current.length) {
+        queueRef.current = next;
+        setQueue(next);
+        setDone((d) => d - 1); // it comes back, so it is not finished yet
+        return next;
+      }
+      return null;
+    } catch (e) {
+      setError(errorMessage(e)); // rejected for good (e.g. the card was deleted)
+      return null;
+    }
+  }
+
+  async function rate(rating: Rating) {
+    if (!queue || !card || busy || !revealed) return; // no double ratings
+    tap(rating === 1 ? "light" : "select");
+    setError(null);
+    // Time from showing the card to answering: stored for evaluation (review_duration_ms).
+    const pending = newRating(card.id, rating, Date.now() - shownAt.current);
+    setResult((r) => ({
+      reviewed: r.reviewed + 1,
+      again: r.again + (rating === 1 ? 1 : 0),
+      correct: r.correct + (rating > 1 ? 1 : 0),
+      seconds: Math.round((Date.now() - started.current) / 1000),
+    }));
+    setDone((d) => d + 1);
+    setLastRating(rating);
+    setStreak((n) => (rating >= 3 ? n + 1 : 0));
+    setRevealed(false);
+    shownAt.current = Date.now();
+    if (index + 1 < queue.length) {
+      // Show the next card at once; the rating is saved in the background.
+      setIndex(index + 1);
+      void send(pending, card);
+      return;
+    }
+    // The last card: wait, since it may come back or more cards may be waiting.
+    setBusy(true);
+    try {
+      const grown = await send(pending, card);
+      const length = (grown ?? queue).length;
+      if (index + 1 >= length) {
+        setIndex(length);
         await finish();
       } else {
         setIndex(index + 1);
       }
-    } catch (e) {
-      // The server rejected this rating for good (e.g. the card was deleted).
-      setError(errorMessage(e));
     } finally {
       setBusy(false);
     }

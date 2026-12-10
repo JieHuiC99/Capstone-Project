@@ -140,8 +140,8 @@ function Waiting({ room, onChange }: { room: RoomState; onChange: (r: RoomState)
         <TopicCard room={room} />
         {!partner && room.code ? (
           <Card style={styles.codeCard}>
-            <Body>Your partner opens Learn → Talk live, then scans this code or types it:</Body>
-            <QrCode value={room.qr_text ?? room.code} size={200} />
+            <Body>Your partner scans this QR code with their phone camera, or opens Learn → Talk live and types the code:</Body>
+            <QrCode value={joinLink(room.code) ?? room.qr_text ?? room.code} size={200} />
             <Text style={styles.code} accessibilityLabel={`Room code ${room.code.split("").join(" ")}`}>
               {room.code}
             </Text>
@@ -743,3 +743,9 @@ const styles = StyleSheet.create({
   send: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   dimmed: { opacity: 0.5 },
 });
+
+/** On the web the QR code is a join link, so any phone camera opens the app and joins. */
+function joinLink(code: string): string | null {
+  if (Platform.OS !== "web" || typeof window === "undefined") return null;
+  return `${window.location.origin}/live?code=${code}`;
+}

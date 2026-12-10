@@ -58,6 +58,7 @@ describe("FR_LIVE_02 room log", () => {
 describe("FR_LIVE_01 room codes", () => {
   test("QR text and typed codes are accepted", () => {
     expect(parseRoomCode("LOTL-LIVE:AB2CD3")).toBe("AB2CD3");
+    expect(parseRoomCode("https://lotl-cp.vercel.app/live?code=ab2cd3")).toBe("AB2CD3"); // QR join link
     expect(parseRoomCode(" ab2cd3 ")).toBe("AB2CD3");
     expect(parseRoomCode("ab2-cd3")).toBe("AB2CD3");
   });

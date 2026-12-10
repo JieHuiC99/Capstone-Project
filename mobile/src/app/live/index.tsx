@@ -14,7 +14,7 @@ type Choice = { kind: "topic" | "roleplay"; slug: string };
 
 /** FR-LIVE-01: open a room (topic or roleplay card) or join one by code or QR. */
 export default function LiveStartScreen() {
-  const params = useLocalSearchParams<{ tutor_link?: string; learner?: string }>();
+  const params = useLocalSearchParams<{ tutor_link?: string; learner?: string; code?: string }>();
   const tutorLink = params.tutor_link ? Number(params.tutor_link) : undefined;
   const [topics, setTopics] = useState<TopicsResponse | null>(null);
   const [choice, setChoice] = useState<Choice | null>(null);
@@ -33,6 +33,17 @@ export default function LiveStartScreen() {
       })
       .catch((e) => setError(errorMessage(e)));
   }, [retry]);
+
+  // Opened from a room's QR code (a join link): join straight away, once.
+  const linked = useRef(false);
+  useEffect(() => {
+    if (params.code && !linked.current) {
+      linked.current = true;
+      setCode(params.code);
+      void join(params.code);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params.code]);
 
   async function open() {
     setBusy(true);

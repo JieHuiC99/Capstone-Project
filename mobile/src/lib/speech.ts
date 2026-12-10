@@ -154,6 +154,9 @@ const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
  * are told, so the app can say why it is silent instead of doing nothing.
  */
 export async function speakIn(locale: string, text: string, onDone?: () => void): Promise<boolean> {
+  if (Platform.OS === "web" && typeof window !== "undefined" && "speechSynthesis" in window) {
+    return speakInBrowser(locale, text, onDone);
+  }
   await Speech.stop();
   // Chrome drops an utterance queued in the same moment as cancel().
   if (Platform.OS === "web") await pause(60);
@@ -171,6 +174,37 @@ export async function speakIn(locale: string, text: string, onDone?: () => void)
     onStopped: onDone,
     onError: onDone,
   });
+  return true;
+}
+
+/**
+ * Browser path: the Web Speech API directly, with no waiting before `speak` (a voice-list
+ * lookup could stall and the tap's sound was lost). Uses the best voice for the locale when the
+ * list is ready; otherwise the browser picks one from `lang`.
+ */
+async function speakInBrowser(locale: string, text: string, onDone?: () => void): Promise<boolean> {
+  const synth = window.speechSynthesis;
+  const voices = synth.getVoices();
+  const voice = voices.length
+    ? chooseVoice(voices.map((v) => ({ identifier: v.voiceURI, language: v.lang, name: v.name })), locale)
+    : null;
+  if (voices.length && !voice) {
+    missingListeners.forEach((listener) => listener(locale));
+    onDone?.();
+    return false;
+  }
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = locale;
+  const match = voice ? voices.find((v) => v.voiceURI === voice.identifier) : undefined;
+  if (match) utterance.voice = match;
+  utterance.rate = await speechRate();
+  if (onDone) {
+    utterance.onend = () => onDone();
+    utterance.onerror = () => onDone();
+  }
+  synth.cancel();
+  synth.resume(); // Chrome can stay paused after a cancel
+  synth.speak(utterance);
   return true;
 }
 

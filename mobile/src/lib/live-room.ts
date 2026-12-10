@@ -59,7 +59,11 @@ export const RETRYABLE = new Set(["send_failed", "server_error", "pull_failed"])
 
 /** A room code from what was typed or scanned: "LOTL-LIVE:AB12CD", "ab12cd" -> "AB12CD". */
 export function parseRoomCode(input: string): string | null {
-  let text = (input || "").trim().toUpperCase();
+  let text = (input || "").trim();
+  // A join link from the room's QR code: https://…/live?code=AB12CD
+  const linked = /[?&]code=([A-Za-z0-9-]+)/.exec(text);
+  if (linked) text = linked[1];
+  text = text.toUpperCase();
   if (text.startsWith(QR_PREFIX)) text = text.slice(QR_PREFIX.length);
   text = text.replace(/[\s-]/g, "");
   if (text.length !== 6) return null;
