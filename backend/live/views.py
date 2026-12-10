@@ -22,6 +22,13 @@ from . import services
 from .models import LiveRoom
 
 ROOM_FULL = {"detail": "This room already has two people.", "code": "room_full"}
+OWN_ROOM = {
+    "detail": (
+        "This is your own room. Your partner must join with their own account, "
+        "on their own device or in a private window."
+    ),
+    "code": "own_room",
+}
 NOT_ACTIVE = {
     "detail": "The room is not open for messages (both people must agree first).",
     "code": "not_active",
@@ -39,6 +46,8 @@ class LiveView(APIView):
             exc = Http404()
         elif isinstance(exc, services.RoomFull):
             return Response(ROOM_FULL, status=status.HTTP_409_CONFLICT)
+        elif isinstance(exc, services.OwnRoom):
+            return Response(OWN_ROOM, status=status.HTTP_409_CONFLICT)
         elif isinstance(exc, services.NotActive):
             return Response(NOT_ACTIVE, status=status.HTTP_409_CONFLICT)
         elif isinstance(exc, services.BadRequest):

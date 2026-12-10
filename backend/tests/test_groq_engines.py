@@ -246,3 +246,19 @@ def test_NFR_ACCESS_01_groq_asr_without_a_key_is_unavailable(settings):
     settings.GROQ_API_KEY = ""
     with pytest.raises(engines.VoiceUnavailable, match="GROQ_API_KEY"):
         engines.GroqASR()
+
+
+@pytest.mark.parametrize(
+    "bad, why",
+    [
+        ("gsk_abc\ndef", "space or line break"),
+        ("gsk_abc def", "space or line break"),
+        ("gsk_abc​def", "hidden character"),
+        ("abc123", "does not start with gsk_"),
+    ],
+)
+def test_NFR_ACCESS_01_groq_ping_names_a_malformed_key_without_showing_it(groq, settings, bad, why):
+    settings.GROQ_API_KEY = bad
+    client = llm.GroqClient()
+    assert client.ping() is False
+    assert why in client.ping_error and bad not in client.ping_error

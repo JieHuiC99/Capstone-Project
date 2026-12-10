@@ -1,7 +1,6 @@
-/** Live rooms (FR-LIVE-01..04, ADR-020): REST calls to Django. Messages go over live-socket.ts. */
+/** Live rooms (FR-LIVE-01..04, ADR-020): REST calls to Django; live-socket.ts keeps the room current (ADR-031). */
 import { apiFetch } from "./api";
 import type { Finding } from "./chat";
-import { config } from "./config";
 import { recordingForm } from "./voice";
 
 export type TopicCard = {
@@ -27,6 +26,8 @@ export type RoomState = {
   level: string;
   expires_at: string;
   last_seq: number;
+  /** The Supabase Realtime channel for this room (ADR-031); members only. */
+  channel: string | null;
   topic: TopicCard;
   hint_after_seconds: number;
   /** The speech service can recognise this room's language (ja, zh). */
@@ -123,14 +124,16 @@ export const sendVoiceTurn = (id: number, attemptId: number, clientMsgId: string
     body: JSON.stringify({ attempt_id: attemptId, client_msg_id: clientMsgId }),
   });
 
-/**
- * The realtime endpoint behind the relay: the same host as the API (ADR-020), unless the build
- * names another one (EXPO_PUBLIC_LIVE_WS_URL: the Vercel front end, ADR-027).
- */
-export function liveSocketUrl(
-  apiBaseUrl: string = config.apiBaseUrl,
-  socketBase: string = config.liveSocketBase,
-): string {
-  const base = socketBase || apiBaseUrl;
-  return `${base.replace(/^http/, "ws").replace(/\/+$/, "")}/live/ws`;
-}
+/** The Django calls the live channel makes (lib/live-socket.ts). */
+export const liveApi = {
+  room: getRoom,
+  messages: (id: number, after: number) =>
+    apiFetch<{ status: string; last_seq: number; messages: LiveMessage[] }>(
+      `/api/live/rooms/${id}/messages/?after=${after}`,
+    ),
+  post: (id: number, text: string, clientMsgId: string) =>
+    apiFetch<LiveMessage & { partner?: LiveMessage }>(`/api/live/rooms/${id}/messages/`, {
+      method: "POST",
+      body: JSON.stringify({ text, client_msg_id: clientMsgId }),
+    }),
+};

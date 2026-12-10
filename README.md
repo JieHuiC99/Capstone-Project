@@ -219,8 +219,8 @@ laptop's LAN IP (for example `http://192.168.1.20:8000`), not `localhost`.
    paste the client ID and client secret. Never put these in the repository.
 3. Supabase → Authentication → URL Configuration → **Redirect URLs**: add
    `exp://**` (Expo Go during development), `lotl://**` (the APK) and
-   `https://lotl-demo.onrender.com/**` (the hosted web demo; set the Site URL to
-   `https://lotl-demo.onrender.com` too).
+   `https://lotl-cp.vercel.app/**` (the hosted web demo; set the Site URL to
+   `https://lotl-cp.vercel.app` too).
 
 On the web, Google's page opens in a popup that returns to `/auth-callback`; allow popups
 for the site if the browser blocks it.
@@ -247,13 +247,13 @@ inbound rule from its installation, as does Expo, which also runs on Node.
 If Windows ever shows an "Allow access?" prompt for this project, choose **Cancel**:
 nothing in the project should listen on the network except Node.
 
-## Share with evaluators: hosted demo and Android app (ADR-023, ADR-024)
+## Share with evaluators: hosted demo on Vercel (ADR-031)
 
 The main route needs no laptop:
 - **Web (main link):** `https://lotl-alpha.vercel.app` in any browser, on a laptop or a phone (Chrome
-  or Edge for the microphone). Vercel serves the web app at once and forwards `/api` to Render
-  (ADR-027). `https://lotl-demo.onrender.com` serves the same app directly. The product is
-  web-first (ADR-028): no app install.
+  or Edge for the microphone). Vercel serves both the web app and the API (`api/index.py`, a
+  Python function), so there is no server to wake up. The product is web-first (ADR-028): no
+  app install.
 - **Android:** install the Lotl APK once and open it from the home screen. No Expo Go or QR code.
   It talks to the same hosted server.
 
@@ -261,13 +261,13 @@ The hosted demo uses cloud models (Groq) because the free server cannot run the 
 evaluated result comes from the laptop setup with the local models.
 
 What differs on the hosted demo:
-- **Camera AR** uses Groq's vision model instead of YOLOX and CLIP (ADR-025). Tags appear when you
-  tap **Scan**, not once a second, because each frame uses about 2,000 of Groq's 7,000 tokens a
-  minute. What's this?, the hunt and Say it work as on the laptop.
+- **Camera AR** runs in the browser on the learner's own device (ADR-030); Groq's vision model is
+  only the fallback for browsers without WebGL.
 - **Speech input** covers Japanese, Mandarin, Korean and English (Groq Whisper); the laptop's
   service covers Japanese and Mandarin.
-- **All four courses** are loaded at start-up, then the JLPT N4 words and the example sentences
-  (`seed_n4`, `seed_examples`; both skip what is already there).
+- **Live rooms** signal through Supabase Realtime; messages still go through Django (ADR-031).
+- **Database updates** run from GitHub: Actions → **Migrate hosted database** → Run workflow. It
+  migrates, then loads any missing course content (all steps skip what is already there).
 - Replies are spoken by the phone's or browser's own voice (no Piper).
 
 **Build the APK** (from `mobile/`, after creating a free Expo account):
@@ -295,8 +295,20 @@ npx eas-cli@latest build -p android --profile preview
 Each `env:create` asks for the value: paste it from `mobile/.env`. These are public values. The
 API address is already in `mobile/eas.json`.
 
-**Keep it awake:** a free uptime monitor (UptimeRobot or cron-job.org) sends GET
-`https://lotl-demo.onrender.com/api/health/` every 5–10 minutes (L-66).
+**Set up the hosted demo once** (the developer types every secret; none is in the repository):
+1. Vercel project → Settings → General → **Root Directory**: empty (the repository root, where
+   `vercel.json` and `api/` are).
+2. Vercel project → Settings → Environment Variables (Production and Preview):
+   `DJANGO_SECRET_KEY`, `DATABASE_URL` (Supabase session pooler, `?sslmode=require`),
+   `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `GROQ_API_KEY`, plus the web build's
+   `EXPO_PUBLIC_API_BASE_URL=same-origin`, `EXPO_PUBLIC_SUPABASE_URL` and
+   `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+3. GitHub → Settings → Secrets and variables → Actions: secrets `DATABASE_URL` and
+   `DJANGO_SECRET_KEY` (same values), then run **Migrate hosted database**.
+
+**Supabase pause:** the free project pauses after 7 days without activity; the weekly
+**Keep hosted demo awake** workflow pings `/api/health/` once the repository variable `PUBLIC_URL`
+is set to the Vercel address.
 `/api/health/?deep=1` also checks that the AI model answers.
 
 ## Fallback: public link to the laptop (ADR-022)

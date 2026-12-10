@@ -48,7 +48,7 @@
   <rect x="1290" y="105" width="250" height="190" rx="12" fill="#FFFFFF" stroke="#B83A62" stroke-width="2" stroke-dasharray="8 6"/>
   <text x="1415" y="190" text-anchor="middle" class="h">QR code here</text>
   <text x="1415" y="215" text-anchor="middle" class="s">Scan to try the live demo</text>
-  <text x="1415" y="235" text-anchor="middle" class="s">lotl-demo.onrender.com</text>
+  <text x="1415" y="235" text-anchor="middle" class="s">lotl-cp.vercel.app</text>
 
   <!-- arrows clients -> API -->
   <path d="M185,195 L185,245" class="line"/>
@@ -122,12 +122,12 @@
   <text x="680" y="632" class="h">Hosted demo (for examiners)</text>
   <rect x="1060" y="614" width="160" height="24" rx="12" fill="#3E63A8"/>
   <text x="1140" y="631" text-anchor="middle" class="tag">NO LAPTOP NEEDED</text>
-  <text x="680" y="668" class="t">• Render free web service (Docker, Singapore)</text>
-  <text x="680" y="696" class="t">• One origin: web app + API + live rooms via a relay</text>
+  <text x="680" y="668" class="t">• Vercel: web app + Django API function</text>
+  <text x="680" y="696" class="t">• One origin; live rooms signal via Supabase Realtime</text>
   <text x="680" y="724" class="t">• Chat: Qwen3.8 27B + gpt-oss-20b via Groq (free tier)</text>
   <text x="680" y="752" class="t">• Speech recognition: Whisper large-v3 via Groq</text>
-  <text x="680" y="780" class="t">• Kept awake by an uptime monitor; health check covers AI</text>
-  <text x="680" y="818" class="s">Small free server cannot hold local models, so cloud engines are swapped in</text>
+  <text x="680" y="780" class="t">• No server to wake; health check covers AI</text>
+  <text x="680" y="818" class="s">Serverless functions cannot hold local models, so cloud engines are swapped in</text>
 
   <!-- Database -->
   <rect x="1290" y="330" width="250" height="520" rx="14" fill="#FFFFFF" stroke="#5B4A52" stroke-width="2"/>

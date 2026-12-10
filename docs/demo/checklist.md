@@ -4,7 +4,7 @@
 
 10 minutes before presenting:
 
-1. Open `https://lotl-demo.onrender.com/api/health/?deep=1`. Expect `"status":"ok"` and
+1. Open `https://lotl-cp.vercel.app/api/health/?deep=1`. Expect `"status":"ok"` and
    `"model":"ok"`. A wait of about a minute means the service was asleep, so check the uptime
    monitor afterwards.
 2. Open the Lotl APK on the phone, sign in with the demo account and send one chat message.

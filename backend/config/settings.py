@@ -210,6 +210,9 @@ GROQ_VISION_MODEL = env("GROQ_VISION_MODEL", default="qwen/qwen3.8-27b")
 # True: label the camera view about once a second. False (hosted demo): label only when the
 # learner taps Scan, because each frame costs about 2,000 of Groq's 7,000 tokens a minute.
 AR_LIVE_LABELS = env.bool("AR_LIVE_LABELS", default=True)
+# ADR-030: the web app detects objects in the learner's browser (MediaPipe, no frame leaves the
+# device), so its word list and Save to cards work even when the server has no detector.
+AR_ON_DEVICE = env.bool("AR_ON_DEVICE", default=True)
 AR_MAX_FRAME_BYTES = env.int("AR_MAX_FRAME_BYTES", default=500_000)
 AR_MIN_SCORE = env.float("AR_MIN_SCORE", default=0.4)  # tag threshold (photo spike, ADR-016)
 TURN_RATE = env("TURN_RATE", default="30/min")  # per-user model turns (core/throttling.py)
@@ -217,8 +220,8 @@ AR_RATE = env("AR_RATE", default="90/min")  # per-user frame limit (~1 fps plus 
 AR_SEEN_SECONDS = 30  # a hunt "found" counts only if the object was detected this recently
 # Say it to catch it (FR-AR-03): packs whose speech the ASR engine can transcribe.
 AR_SAY_LANGUAGES = env.list("AR_SAY_LANGUAGES", default=["ja", "zh"])
-# Live rooms (FR-LIVE-01..04, ADR-020): off by default. Django stores everything; the
-# localhost realtime service (services/realtime) only fans messages out.
+# Live rooms (FR-LIVE-01..04, ADR-020): off by default. Django stores everything; a Supabase
+# Realtime channel only tells members to fetch (ADR-031).
 LIVE_ROOMS_ENABLED = env.bool("LIVE_ROOMS_ENABLED", default=False)
 # The courses learners can pick. All four packs are offered (9 Dec); a deployment can list fewer
 # to hide a course without removing its content.

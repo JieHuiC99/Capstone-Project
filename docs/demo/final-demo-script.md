@@ -5,7 +5,7 @@
 - Use `checklist.md` for the setup. This file is the order of the demonstration.
 
 ## Before you start (10 minutes before)
-1. Open `https://lotl-demo.onrender.com/api/health/?deep=1`. Expect `status, database, model: ok`. If the model is not ok, see "If something fails".
+1. Open `https://lotl-cp.vercel.app/api/health/?deep=1`. Expect `status, database, model: ok`. If the model is not ok, see "If something fails".
 2. Sign in on the phone (APK) and on the laptop browser with the demo account. Japanese N5.
 3. Phone: the Japanese text-to-speech voice is installed (Profile → Test voice). Microphone allowed.
 4. Start a **new** conversation (Conversation → New) so the summary covers only the demo.

@@ -11,6 +11,7 @@ export type Features = {
   ar: boolean; // camera AR (ADR-016): the server runs the object detector
   ar_say_languages: string[]; // languages whose "Say it" mode can score speech
   ar_live_labels?: boolean; // false (hosted demo): label only when the learner taps Scan (ADR-025)
+  ar_on_device?: boolean; // the web app labels objects in the browser itself (ADR-030)
   speech_languages?: string[]; // languages the server can transcribe (missing: all)
   live_rooms: boolean; // live rooms for two people (ADR-020)
   live_hint_seconds: number;
@@ -59,3 +60,4 @@ export function useFeatures(): Features {
   }, []);
   return features;
 }
+

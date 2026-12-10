@@ -4,8 +4,8 @@ Since 8 Dec the product is web-first (ADR-028): these checks run in **Chrome on 
 on the hosted link. They need a microphone, the phone's voices, mobile data or a browser restart. Everything else is checked in the browser on the hosted site (`docs/test-cases.md`).
 
 **Before you start**
-- Open `https://lotl-alpha.vercel.app` in Chrome on the phone (no install). Render must already be
-  redeployed: migrations `accounts/0010`, `tutoring/0002`, plus `seed_n4` and `seed_examples`.
+- Open `https://lotl-alpha.vercel.app` in Chrome on the phone (no install). The database must already be
+  up to date (Actions → Migrate hosted database): migrations `accounts/0010`, `tutoring/0002`, plus `seed_n4` and `seed_examples`.
 - Install the Japanese voice: Settings → Accessibility → Text-to-speech → Google →
   install voice data → Japanese.
 - Record the device below. It is the "named device" for NFR-COMPAT-01.
@@ -20,7 +20,7 @@ results into `test-cases.md` and `traceability.md`.
 ## Must (do these first, about 35 minutes)
 | # | Case | Steps | Expected | P/F, note |
 |---|---|---|---|---|
-| 1 | TC-ACCESS-01 | Laptop **off**, Wi-Fi off, mobile data on. Open Lotl and sign in | Signs in and Home loads (first load may take about 1 minute while Render wakes up) | |
+| 1 | TC-ACCESS-01 | Laptop **off**, Wi-Fi off, mobile data on. Open Lotl and sign in | Signs in and Home loads (the first request after a quiet spell takes a few seconds) | |
 | 2 | TC-AUTH-02 / TC-PROF-02 | Sign out, sign in again. In Profile, switch the reading aid (furigana) off. Close the app fully (swipe it away) and reopen it | Still signed in; the switch is still off | |
 | 3 | TC-FSRS-02 / 07 | Review: rate a new card **Again**, then another **Hard** | Both come back in the same session; the session ends only when none are left | |
 | 4 | TC-FSRS-03 | Finish every card due today | "Session complete!" with when the next cards are due | |

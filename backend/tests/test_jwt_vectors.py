@@ -1,7 +1,4 @@
-"""Shared token vectors: Django and services/realtime must agree on every case (ADR-020).
-
-services/realtime/test/jwt.test.mjs runs the same file through the Node verifier.
-"""
+"""Fixed token vectors for Django's verifier (ADR-020; the Node copy left with ADR-031)."""
 
 import json
 from datetime import UTC, datetime

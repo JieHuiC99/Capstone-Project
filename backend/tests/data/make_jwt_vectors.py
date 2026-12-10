@@ -1,7 +1,7 @@
-"""Write jwt_vectors.json: shared token checks for Django and services/realtime (ADR-020).
+"""Write jwt_vectors.json: fixed token checks for Django's verifier (ADR-020).
 
-The same file is read by tests/test_jwt_vectors.py (Python, accounts/authentication.py) and by
-services/realtime/test/jwt.test.mjs (Node), so both verifiers must agree on every case.
+Read by tests/test_jwt_vectors.py (accounts/authentication.py). The Node verifier that shared
+them went with services/realtime (ADR-031); the cases still pin Django's behaviour.
 
 The keys are throwaway test keys made from fixed numbers, so the file is reproducible.
 They protect nothing. Run from backend/:  python tests/data/make_jwt_vectors.py

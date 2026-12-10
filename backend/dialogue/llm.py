@@ -120,6 +120,17 @@ class OllamaClient:
 _THINKING = re.compile(r"<think>.*?</think>", re.DOTALL)
 
 
+def key_problem(key: str) -> str:
+    """Why an API key cannot be sent in a header, without revealing it ("" if it can)."""
+    if any(c.isspace() for c in key):
+        return "GROQ_API_KEY has a space or line break inside; paste it again as one line"
+    if not key.isascii() or not key.isprintable():
+        return "GROQ_API_KEY has a non-ASCII or hidden character; paste it again"
+    if not key.startswith("gsk_"):
+        return "GROQ_API_KEY does not start with gsk_; check that the whole key was pasted"
+    return ""
+
+
 class GroqClient:
     """Chat completions from Groq's OpenAI-compatible API, for the hosted demo only (ADR-023).
 
@@ -209,6 +220,11 @@ class GroqClient:
             return False
         if key != settings.GROQ_API_KEY:
             logger.warning("GROQ_API_KEY has spaces or line breaks around it; check the value.")
+        problem = key_problem(key)
+        if problem:
+            self.ping_error = problem  # names the fault, never shows the key
+            logger.warning("Groq model check failed: %s", problem)
+            return False
         try:
             response = requests.get(
                 f"{settings.GROQ_BASE_URL.rstrip('/')}/models",

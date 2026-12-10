@@ -5,7 +5,7 @@ import { Platform, StyleSheet, Text, View } from "react-native";
 
 import { FadeUp } from "@/components/motion";
 import { Body, Button, Card, Chip, ErrorMessage, Eyebrow, Field, Screen } from "@/components/ui";
-import { errorMessage } from "@/lib/api";
+import { ApiError, errorMessage } from "@/lib/api";
 import { createRoom, joinRoom, listTopics, type TopicsResponse } from "@/lib/live";
 import { parseRoomCode } from "@/lib/live-room";
 import { fonts, palette, type } from "@/theme";
@@ -62,9 +62,11 @@ export default function LiveStartScreen() {
       const room = await joinRoom(parsed);
       router.replace(`/live/${room.id}` as Href);
     } catch (e) {
+      // Django's own words for a full room or your own room; any other failure is a bad code.
+      const code = e instanceof ApiError ? e.code : undefined;
       setError(
-        errorMessage(e).includes("two people")
-          ? "This room already has two people."
+        code === "room_full" || code === "own_room"
+          ? errorMessage(e)
           : "No open room has that code. Check the code, or ask for a new one (codes last 15 minutes).",
       );
     } finally {

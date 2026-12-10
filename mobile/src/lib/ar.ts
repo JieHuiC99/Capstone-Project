@@ -143,6 +143,27 @@ export async function identifyFrame(uri: string, crop: Crop | null) {
 }
 
 /** FR-AR-01: add the learner's card for a word from the word sheet (never a duplicate). */
+/** One object the on-device detector can name, with the learner's word (ADR-030). */
+export type ArWord = {
+  class_id: number;
+  concept: string;
+  english: string;
+  names: string[]; // every name the detector may use for it, lower case
+  item: ArItem;
+  status: ArStatus;
+  card_id: number | null;
+};
+
+export const getArVocabulary = () =>
+  apiFetch<{ language: string; words: ArWord[] }>("/api/ar/vocabulary/");
+
+/** {detector name: word} for quick lookup on every frame. */
+export function wordsByName(words: ArWord[]): Map<string, ArWord> {
+  const map = new Map<string, ArWord>();
+  for (const word of words) for (const name of word.names) if (!map.has(name)) map.set(name, word);
+  return map;
+}
+
 export const addArCard = (itemId: number) =>
   apiFetch<{ card_id: number; created: boolean; status: ArStatus }>("/api/ar/cards/", {
     method: "POST",

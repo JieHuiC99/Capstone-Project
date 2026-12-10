@@ -514,3 +514,25 @@ def test_FR_LIVE_03_summary_marks_words_already_in_the_deck(client_for):
         f"/api/live/rooms/{room_id}/summary/accept/", {"words": ["すき"]}, format="json"
     )
     assert added.status_code == 200 and added.data["created"] == 1  # a word outside the list too
+
+
+# --- ADR-031: Supabase Realtime channel, members only -----------------------------------------
+def test_FR_LIVE_02_both_members_get_the_same_private_channel(client_for, settings):
+    host, guest, room_id, _, _, _ = open_room(client_for)
+    a = host.get(f"/api/live/rooms/{room_id}/").data["channel"]
+    b = guest.get(f"/api/live/rooms/{room_id}/").data["channel"]
+    assert a == b and re.fullmatch(r"live-[0-9a-f]{32}", a)
+    from live import services as live_services
+    from live.models import LiveRoom as Room
+
+    assert live_services.channel_name(Room(pk=room_id + 1)) != a  # not derivable from the id
+    settings.SECRET_KEY = "another-secret"
+    assert host.get(f"/api/live/rooms/{room_id}/").data["channel"] != a
+
+
+def test_FR_LIVE_01_host_joining_own_code_is_told_why(client_for):
+    host, _ = person(client_for)
+    created = host.post("/api/live/rooms/", {}, format="json").data
+    response = host.post("/api/live/rooms/join/", {"code": created["code"]}, format="json")
+    assert response.status_code == 409 and response.data["code"] == "own_room"
+    assert LiveMember.objects.filter(room_id=created["id"]).count() == 1

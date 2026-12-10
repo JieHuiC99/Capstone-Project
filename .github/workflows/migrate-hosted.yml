@@ -1,0 +1,40 @@
+# Migrate and seed the hosted Supabase database (ADR-031). Manual only: the developer runs it
+# after a push that adds migrations or content. Needs the repository secrets DATABASE_URL
+# (Supabase session pooler, ?sslmode=require) and DJANGO_SECRET_KEY (the same value as Vercel).
+name: Migrate hosted database
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: migrate-hosted
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-postgres.txt
+      - name: Install
+        run: pip install -r requirements.txt
+      - name: Migrate and seed
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DJANGO_SECRET_KEY: ${{ secrets.DJANGO_SECRET_KEY }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ] || [ -z "$DJANGO_SECRET_KEY" ]; then
+            echo "::error::Add the DATABASE_URL and DJANGO_SECRET_KEY repository secrets first."; exit 1
+          fi
+          bash deploy/vercel/migrate.sh
