@@ -1,5 +1,5 @@
 /** Live rooms (FR-LIVE-01..04, ADR-020): REST calls to Django; live-socket.ts keeps the room current (ADR-031). */
-import { apiFetch } from "./api";
+import { ApiError, apiFetch } from "./api";
 import type { Finding } from "./chat";
 import { recordingForm } from "./voice";
 
@@ -77,8 +77,17 @@ export const listTopics = () => apiFetch<TopicsResponse>("/api/live/topics/");
 export const createRoom = (body: { topic?: string; scenario?: string; mode?: "peer" | "tutor"; tutor_link?: number }) =>
   apiFetch<RoomState>("/api/live/rooms/", { method: "POST", body: JSON.stringify(body) });
 
-export const joinRoom = (code: string) =>
-  apiFetch<RoomState>("/api/live/rooms/join/", { method: "POST", body: JSON.stringify({ code }) });
+export async function joinRoom(code: string): Promise<RoomState> {
+  const call = () =>
+    apiFetch<RoomState>("/api/live/rooms/join/", { method: "POST", body: JSON.stringify({ code }), timeoutMs: 40_000 });
+  try {
+    return await call();
+  } catch (e) {
+    // Slow start or a dropped reply: joining again is harmless for the partner (Django keeps one seat).
+    if (e instanceof ApiError && (e.status === 0 || e.status >= 500)) return call();
+    throw e;
+  }
+}
 
 export const getRoom = (id: number) => apiFetch<RoomState>(`/api/live/rooms/${id}/`);
 

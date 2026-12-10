@@ -62,12 +62,12 @@ export default function LiveStartScreen() {
       const room = await joinRoom(parsed);
       router.replace(`/live/${room.id}` as Href);
     } catch (e) {
-      // Django's own words for a full room or your own room; any other failure is a bad code.
-      const code = e instanceof ApiError ? e.code : undefined;
+      // Only a 404 means a wrong or expired code; otherwise show the real reason.
+      const status = e instanceof ApiError ? e.status : 0;
       setError(
-        code === "room_full" || code === "own_room"
-          ? errorMessage(e)
-          : "No open room has that code. Check the code, or ask for a new one (codes last 15 minutes).",
+        status === 404
+          ? "No open room has that code. Check the code, or ask for a new one (codes last 15 minutes)."
+          : errorMessage(e),
       );
     } finally {
       setBusy(false);

@@ -18,7 +18,7 @@ import { ArWordSheet, type SheetChoice } from "@/components/ar-word-sheet";
 import { Lotl } from "@/components/lotl";
 import { Button } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
-import { getArVocabulary, STATUS_TEXT, wordsByName, type ArStatus, type ArWord } from "@/lib/ar";
+import { detectFrame, getArVocabulary, STATUS_TEXT, wordsByName, type ArStatus, type ArWord } from "@/lib/ar";
 import { boxToView, labelPosition, type Size } from "@/lib/ar-geometry";
 import {
   emptyTracker,
@@ -27,6 +27,7 @@ import {
   fromZoom,
   keepDetections,
   shownTracks,
+  TRACKER,
   updateTracks,
   zoomRegion,
   type MediaPipeDetection,
@@ -90,12 +91,60 @@ export function LiveAr({ topInset, onUnavailable }: LiveArProps) {
   const [spotted, setSpotted] = useState<Set<string>>(new Set());
   const [attempt, setAttempt] = useState(0);
   const [wordsMissing, setWordsMissing] = useState(false);
+  // Scan (ADR-025 fallback, on demand): one picture to the server's vision model; its labels
+  // stay for a while alongside the on-device ones.
+  const [scanTracks, setScanTracks] = useState<Track[]>([]);
+  const [scanning, setScanning] = useState(false);
+  const [scanNote, setScanNote] = useState<string | null>(null);
+  const scanTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const paused = useRef(false);
   paused.current = sheet !== null;
 
   const byName = useMemo(() => wordsByName(words), [words]);
   const byNameRef = useRef(byName);
   byNameRef.current = byName;
+
+  useEffect(() => () => {
+    if (scanTimer.current) clearTimeout(scanTimer.current);
+  }, []);
+
+  async function scan() {
+    const el = video.current;
+    if (!el || el.readyState < 2 || scanning) return;
+    setScanning(true);
+    setScanNote(null);
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = el.videoWidth;
+      canvas.height = el.videoHeight;
+      canvas.getContext("2d")?.drawImage(el, 0, 0);
+      const result = await detectFrame(canvas.toDataURL("image/jpeg", 0.7));
+      const sx = el.videoWidth / (result.width || el.videoWidth);
+      const sy = el.videoHeight / (result.height || el.videoHeight);
+      const found: Track[] = result.tags
+        .filter((t) => t.concept !== "person")
+        .map((t, i) => ({
+          id: -1 - i, // never clashes with the tracker's ids
+          label: t.concept.toLowerCase().replace(/_/g, " "),
+          box: [t.box[0] * sx, t.box[1] * sy, t.box[2] * sx, t.box[3] * sy],
+          score: t.score,
+          hits: TRACKER.minHits,
+          misses: 0,
+        }));
+      setScanTracks(found);
+      if (found.length) {
+        setSpotted((s) => new Set([...s, ...found.map((t) => t.label)]));
+      } else {
+        setScanNote("Lotl looked closely but found nothing it knows here. Try another angle.");
+      }
+      if (scanTimer.current) clearTimeout(scanTimer.current);
+      scanTimer.current = setTimeout(() => setScanTracks([]), 12_000);
+    } catch (e) {
+      setScanNote(errorMessage(e));
+    } finally {
+      setScanning(false);
+    }
+  }
 
   useEffect(() => {
     getArVocabulary()
@@ -231,7 +280,7 @@ export function LiveAr({ topInset, onUnavailable }: LiveArProps) {
       />
 
       {videoSize && view.width
-        ? tracks.map((track) => {
+        ? [...tracks, ...scanTracks].map((track) => {
             const word = byName.get(track.label);
             const rect = boxToView(track.box, videoSize, view);
             if (!word || !rect) return null;
@@ -292,11 +341,21 @@ export function LiveAr({ topInset, onUnavailable }: LiveArProps) {
               <Button title="Try again" icon="refresh" onPress={() => setAttempt((n) => n + 1)} />
             </>
           ) : (
+            <>
             <Text style={styles.help}>
+              {scanNote ? `${scanNote} ` : ""}
               {spotted.size
                 ? `${spotted.size} ${spotted.size === 1 ? "thing" : "things"} spotted so far. People are never labelled.`
-                : "Labels appear by themselves on the things Lotl knows. People are never labelled."}
+                : "Labels appear by themselves on the things Lotl knows. Press Scan for a closer look. People are never labelled."}
             </Text>
+            <Button
+              title={scanning ? "Scanning…" : "Scan"}
+              icon="scan-outline"
+              onPress={() => void scan()}
+              loading={scanning}
+              disabled={!videoSize}
+            />
+            </>
           )}
         </View>
       </View>

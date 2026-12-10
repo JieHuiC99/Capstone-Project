@@ -23,14 +23,14 @@
 
   <!-- Clients -->
   <rect x="60" y="105" width="250" height="90" rx="12" class="box"/>
-  <text x="80" y="137" class="h">Android app (APK)</text>
-  <text x="80" y="162" class="t">Expo / React Native, TypeScript</text>
-  <text x="80" y="182" class="s">Install once, open from home screen</text>
+  <text x="80" y="137" class="h">Web app (main)</text>
+  <text x="80" y="162" class="t">Expo, react-native-web (TS)</text>
+  <text x="80" y="182" class="s">Any browser, no install (web-first)</text>
 
   <rect x="330" y="105" width="250" height="90" rx="12" class="box"/>
-  <text x="350" y="137" class="h">Web app</text>
-  <text x="350" y="162" class="t">Same code via react-native-web</text>
-  <text x="350" y="182" class="s">Any browser, no install</text>
+  <text x="350" y="137" class="h">On-device in the browser</text>
+  <text x="350" y="162" class="t">Camera AR: MediaPipe detection</text>
+  <text x="350" y="182" class="s">3D street and café (React Three Fiber)</text>
 
   <rect x="600" y="105" width="250" height="90" rx="12" class="box"/>
   <text x="620" y="137" class="h">Expo Go</text>
@@ -91,11 +91,11 @@
 
   <rect x="650" y="374" width="270" height="62" rx="10" class="box"/>
   <text x="666" y="401" class="t" font-weight="700">Live rooms</text>
-  <text x="666" y="421" class="s">WebSocket, push-to-talk</text>
+  <text x="666" y="421" class="s">Supabase Realtime signals + REST</text>
 
   <rect x="935" y="374" width="285" height="62" rx="10" class="box"/>
   <text x="951" y="401" class="t" font-weight="700">Camera AR</text>
-  <text x="951" y="421" class="s">Object labels (laptop setup)</text>
+  <text x="951" y="421" class="s">On device; Scan uses a vision model</text>
 
   <rect x="80" y="452" width="1140" height="80" rx="10" fill="#3A2A31"/>
   <text x="100" y="482" font-size="17" font-weight="700" fill="#FFFFFF">Engine settings (strategy pattern): swap engines with no code change</text>
@@ -124,9 +124,9 @@
   <text x="1140" y="631" text-anchor="middle" class="tag">NO LAPTOP NEEDED</text>
   <text x="680" y="668" class="t">• Vercel: web app + Django API function</text>
   <text x="680" y="696" class="t">• One origin; live rooms signal via Supabase Realtime</text>
-  <text x="680" y="724" class="t">• Chat: Qwen3.8 27B + gpt-oss-20b via Groq (free tier)</text>
+  <text x="680" y="724" class="t">• Chat + AR Scan: Qwen3.8 27B, gpt-oss-20b via Groq</text>
   <text x="680" y="752" class="t">• Speech recognition: Whisper large-v3 via Groq</text>
-  <text x="680" y="780" class="t">• No server to wake; health check covers AI</text>
+  <text x="680" y="780" class="t">• Translations and grammar via Groq; health check covers AI</text>
   <text x="680" y="818" class="s">Serverless functions cannot hold local models, so cloud engines are swapped in</text>
 
   <!-- Database -->
@@ -136,13 +136,13 @@
   <text x="1310" y="418" class="t">review_logs (append-only)</text>
   <text x="1310" y="442" class="t">conversations · messages</text>
   <text x="1310" y="466" class="t">voice_attempts (latency, CER)</text>
-  <text x="1310" y="490" class="t">cert_attempts · ai_reports</text>
+  <text x="1310" y="490" class="t">cert_attempts · live_rooms</text>
   <line x1="1310" y1="512" x2="1520" y2="512" stroke="#D9C4CC"/>
   <text x="1310" y="540" class="t" font-weight="700">Security</text>
   <text x="1310" y="564" class="s">Data only through Django</text>
   <text x="1310" y="584" class="s">Row-level security on, public</text>
   <text x="1310" y="604" class="s">grants revoked (defence in depth)</text>
-  <text x="1310" y="624" class="s">Secrets only in server .env</text>
+  <text x="1310" y="624" class="s">Secrets only in server env</text>
   <line x1="1310" y1="646" x2="1520" y2="646" stroke="#D9C4CC"/>
   <text x="1310" y="674" class="t" font-weight="700">Both deployments</text>
   <text x="1310" y="698" class="s">use the same schema and</text>

@@ -27,7 +27,8 @@ type ApiRequestInit = Omit<RequestInit, "headers" | "signal"> & {
   timeoutMs?: number;
 };
 
-const TIMEOUT_MS = 10_000;
+// A serverless function that has to start first (ADR-031) can take several seconds.
+const TIMEOUT_MS = 25_000;
 const TIMEOUT_MESSAGE = "The server took too long to answer. Please try again.";
 
 /** Whether a call gave up waiting; the server may still have finished the request. */
