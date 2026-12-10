@@ -26,10 +26,9 @@ HERE = Path(__file__).resolve().parent
 EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 FONT = "Inter"
 PX = 9525  # EMU per CSS pixel (96 dpi)
-PHONE_BOX = (20, 160, 330, 580)  # x, y, w, h of the phone picture in poster pixels
 
 g = runpy.run_path(str(HERE / "make_architecture.py"), run_name="poster")
-W, H, OPS, out, PHONE = g["W"], g["H"], g["OPS"], g["out"], g["PHONE"]
+W, H, OPS, out, PHONE, PHONE_BOX = g["W"], g["H"], g["OPS"], g["out"], g["PHONE"], g["PHONE_BOX"]
 
 
 def px(v):
@@ -62,7 +61,7 @@ def hero_fill(shape):
 
 def render_phone(path):
     x, y, w, h = PHONE_BOX
-    defs = out[2 : out.index("</defs>") + 1]  # gradients and the phone shadow filter
+    defs = out[1 : out.index("</defs>") + 1]  # gradients and the phone shadow filter
     svg = (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x} {y} {w} {h}" width="{w}" '
         f'height="{h}" font-family="{g["FONT"]}">' + "".join(defs) + "".join(out[PHONE[0] : PHONE[1]]) + "</svg>"
@@ -150,7 +149,7 @@ def main(target):
                 shp.line.fill.background()
                 continue
             width = len(s) * size * 0.62 + 24
-            left = x - width / 2 if anchor == "middle" else x
+            left = {"middle": x - width / 2, "end": x - width}.get(anchor, x)
             top = y - size * 1.0
             tb = shapes.add_textbox(px(left), px(top), px(width), px(size * 1.35))
             tf = tb.text_frame
@@ -158,7 +157,7 @@ def main(target):
             tf.word_wrap = False
             tf.vertical_anchor = MSO_ANCHOR.TOP
             p = tf.paragraphs[0]
-            p.alignment = PP_ALIGN.CENTER if anchor == "middle" else PP_ALIGN.LEFT
+            p.alignment = {"middle": PP_ALIGN.CENTER, "end": PP_ALIGN.RIGHT}.get(anchor, PP_ALIGN.LEFT)
             run = p.add_run()
             run.text = s
             run.font.name = FONT

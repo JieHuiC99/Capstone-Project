@@ -1,15 +1,20 @@
-"""Generates docs/poster/architecture.svg (poster system architecture)."""
+"""Generates docs/poster/architecture.svg (poster system architecture, wide layout).
+
+Usage: python make_architecture.py architecture.svg
+make_architecture_pptx.py reuses OPS (the same drawing as editable shapes) for PowerPoint.
+"""
 
 import base64
 import sys
-from pathlib import Path
 from html import escape
+from pathlib import Path
 
-W, H = 1600, 1130
+W, H = 2248, 830
 out = []
 A = out.append
 OPS = []  # the same drawing as editable shapes, for the PowerPoint export
 PHONE = (0, 0)  # slice of `out` that draws the phone (exported as one picture)
+PHONE_BOX = (14, 70, 330, 570)  # x, y, w, h of the phone picture (with its shadow)
 
 PINK, PINK_D = "#E0457B", "#C2335F"
 INDIGO = "#4F5BD5"
@@ -32,8 +37,13 @@ def box(x, y, w, h, fill="#FFFFFF", stroke="#ECE6F2", r=14, extra=""):
     A(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{fill}" stroke="{stroke}" {extra}/>')
 
 
+def circ(cx, cy, r, fill):
+    OPS.append(("circle", cx, cy, r, fill))
+    A(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{fill}"/>')
+
+
 def section(x, y, w, h, num, title, sub, color):
-    A(f'<g data-box="1">')
+    A('<g data-box="1">')
     box(x, y, w, h, fill="#FFFFFFD9", stroke=color + "55", r=22, extra='stroke-width="2" filter="url(#soft)"')
     circ(x + 34, y + 38, 18, color)
     t(x + 34, y + 44, str(num), 18, 700, "#FFFFFF", "middle", cls="")
@@ -42,25 +52,37 @@ def section(x, y, w, h, num, title, sub, color):
     A("</g>")
 
 
+def icon_square(x, y, color, icon):
+    box(x, y, 34, 34, fill=color + "1A", stroke="none", r=9)
+    t(x + 17, y + 23, icon, 16, 700, color, "middle", cls="", icon=True)
+
+
 def item(x, y, w, h, title, desc, tech, color, icon):
+    """A card: title, one or two lines of description, then the technology in colour."""
+    lines = desc if isinstance(desc, list) else [desc]
+    content = 27 + 17 * len(lines) + 18
+    dy = max(0, (h - content - 6) // 2)
     A('<g data-box="1">')
     box(x, y, w, h)
-    box(x + 12, y + 12, 34, 34, fill=color + "1A", stroke="none", r=9)
-    t(x + 29, y + 35, icon, 16, 700, color, "middle", cls="", icon=True)
-    t(x + 56, y + 27, title, 15.5, 700)
-    lines = desc if isinstance(desc, list) else [desc]
-    yy = y + 46
+    icon_square(x + 12, y + dy + 12, color, icon)
+    t(x + 56, y + dy + 27, title, 15.5, 700)
+    yy = y + dy + 46
     for line in lines:
         t(x + 56, yy, line, 12.5, 400, MUTED)
         yy += 17
-    if tech:
-        t(x + 56, yy + 1, tech, 12.5, 700, color)
+    t(x + 56, yy + 1, tech, 12.5, 700, color)
     A("</g>")
 
 
-def circ(cx, cy, r, fill):
-    OPS.append(("circle", cx, cy, r, fill))
-    A(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{fill}"/>')
+def compact(x, y, w, h, title, desc, tech, color, icon):
+    """A one-row card: title with the technology on the right, description below."""
+    A('<g data-box="1">')
+    box(x, y, w, h)
+    icon_square(x + 10, y + (h - 34) / 2, color, icon)
+    t(x + 54, y + 23, title, 15, 700)
+    t(x + w - 14, y + 23, tech, 12.5, 700, color, "end")
+    t(x + 54, y + 41, desc, 12.5, 400, MUTED)
+    A("</g>")
 
 
 def arrow(x1, y1, x2, y2, color, dashed=False):
@@ -89,8 +111,6 @@ A('<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-col
   '<stop offset="0.55" stop-color="#F4EEFB"/><stop offset="1" stop-color="#E9EEFC"/></linearGradient>')
 A('<linearGradient id="hero" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F07AA0"/>'
   '<stop offset="1" stop-color="#E0457B"/></linearGradient>')
-A('<linearGradient id="screen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF5F8"/>'
-  '<stop offset="1" stop-color="#F6F0FB"/></linearGradient>')
 A('<filter id="soft" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#7A3E6A" flood-opacity="0.10"/></filter>')
 A('<filter id="phoneShadow" x="-30%" y="-20%" width="160%" height="150%"><feDropShadow dx="18" dy="22" stdDeviation="16" flood-color="#5B2A55" flood-opacity="0.25"/></filter>')
 for c in (INDIGO, GREEN, CORAL, PINK):
@@ -98,19 +118,16 @@ for c in (INDIGO, GREEN, CORAL, PINK):
 A("</defs>")
 A(f'<rect width="{W}" height="{H}" fill="url(#bg)"/>')
 
-# Title
-t(40, 58, "Lotl: system architecture", 34, 800)
-t(40, 86, "A web app for certification learners: AI conversation with voice, FSRS revision, 3D roleplay, live rooms and camera AR.", 16, 400, MUTED)
+TOP, BOT = 24, 624  # the three columns share this height
 
-# ---------- 1 Client ----------
-section(30, 110, 470, 790, 1, "Lotl web app", "Expo + React Native Web · TypeScript · any browser", PINK)
+# ---------- 1 Web app ----------
+section(24, TOP, 800, BOT - TOP, 1, "Web app", "Expo + React Native Web · TypeScript · any browser", PINK)
 
-# 3D phone
+# 3D phone with the real home screen (a screenshot of the web app; the learner's name removed)
 _phone_start = len(out)
-A('<g transform="translate(62 214) rotate(-6) skewY(3)" filter="url(#phoneShadow)">')
+A('<g transform="translate(52 128) rotate(-6) skewY(3)" filter="url(#phoneShadow)">')
 A('<rect x="-8" y="-8" width="236" height="466" rx="40" fill="#F3D6E3"/>')
 A('<rect x="0" y="0" width="220" height="450" rx="34" fill="#FFFFFF" stroke="#E9C6D6" stroke-width="2"/>')
-# The real home screen (a screenshot of the web app at phone size; the learner's name removed).
 _shot = base64.b64encode((Path(__file__).resolve().parent / "home-screen.jpg").read_bytes()).decode()
 A('<clipPath id="screenClip"><rect x="9" y="9" width="202" height="432" rx="27"/></clipPath>')
 A(f'<image href="data:image/jpeg;base64,{_shot}" x="9" y="9" width="202" height="432" '
@@ -119,102 +136,120 @@ A("</g>")
 PHONE = (_phone_start, len(out))
 OPS.append(("phone",))
 
-# Main features (left of section, below phone)
-t(56, 680, "Main features", 16, 800)
-feats = ["AI conversation partner (text and voice)", "Voice practice with pronunciation feedback",
-         "FSRS flashcards (spaced repetition)", "3D roleplay: street and café",
-         "Live rooms with another learner", "Camera AR: name objects around you",
-         "Certification prep: mock tests and papers"]
-for i, f in enumerate(feats):
-    y = 708 + i * 25
-    circ(62, y - 5, 4, PINK)
-    t(76, y, f, 14, 500)
-
-# In the browser chips (right side of client section)
-t(410, 200, "Runs in the browser", 13, 800, PINK_D, "middle")
+# In the browser
+t(410, 110, "Runs in the browser", 13, 800, PINK_D, "middle")
 chips = [("Camera AR", "MediaPipe", "EfficientDet-Lite2"), ("3D world", "React Three", "Fiber (Three.js)"),
          ("Speech output", "Web Speech", "API voice"), ("Microphone", "push-to-talk,", "16 kHz WAV")]
 for i, (a, b, c) in enumerate(chips):
-    y = 218 + i * 92
+    y = 124 + i * 120
     A('<g data-box="1">')
-    box(340, y, 140, 80, r=12)
-    t(352, y + 24, a, 13.5, 700)
-    t(352, y + 44, b, 12, 400, MUTED)
-    t(352, y + 61, c, 12, 400, MUTED)
+    box(340, y, 140, 104, r=12)
+    t(352, y + 34, a, 13.5, 700)
+    t(352, y + 56, b, 12, 400, MUTED)
+    t(352, y + 74, c, 12, 400, MUTED)
     A("</g>")
 
-# ---------- 2 Backend ----------
-section(560, 110, 500, 790, 2, "Application backend", "Django 5.2 + Django REST Framework · Vercel function", INDIGO)
-bx, bw, bh = 580, 460, 78
-items = [
-    ("Auth guard", ["Verifies the Supabase JWT on every request;", "each learner sees only their own data"], "PyJWT · row-level security", "✓"),
-    ("FSRS scheduler", ["Updates memory state, builds the due queue,", "logs every review"], "py-fsrs", "↻"),
-    ("Conversation and grammar", ["Level-aware replies with translations;", "curated grammar rules + LLM check"], "Qwen3.8 27B + gpt-oss-20b via Groq", "✎"),
-    ("Voice practice", ["Decodes the recording, transcribes it,", "times every stage (latency, CER)"], "Whisper large-v3 via Groq", "♪"),
-    ("Roleplay engine", ["Authored scenario steps for the 3D café", "and the street drills"], "transitions (state machine)", "⇄"),
-    ("Live rooms and camera words", ["Room codes, turns and partner messages;", "object → word in the learner's language"], "REST + Supabase Realtime signals", "◎"),
-    ("Certification prep and text tools", ["Mock tests and papers scored against references;", "readings and word splitting"], "Janome · jieba · pypinyin", "✔"),
-]
-for i, (ti, d, te, ic) in enumerate(items):
-    item(bx, 184 + i * 100, bw, 92, ti, d, te, INDIGO, ic)
+# Main features and languages
+A('<g data-box="1">')
+box(500, 96, 304, 374, r=14)
+t(518, 126, "Main features", 16, 800)
+feats = ["AI conversation partner (text, voice)", "Voice practice with feedback",
+         "FSRS flashcards (spaced repetition)", "3D roleplay: street and café",
+         "Live rooms with another learner", "Camera AR: name objects around you",
+         "Certification prep: mock tests"]
+for i, f in enumerate(feats):
+    y = 162 + i * 42
+    circ(526, y - 5, 4, PINK)
+    t(540, y, f, 13.5, 500)
+A("</g>")
+A('<g data-box="1">')
+box(500, 484, 304, 124, r=14)
+t(518, 514, "Languages and exams", 16, 800)
+t(518, 542, "Japanese · Chinese · Korean · English", 13.5, 500)
+t(518, 566, "JLPT · HSK · TOPIK · CEFR", 13.5, 500)
+t(518, 590, "Demo: JLPT N5–N4", 12.5, 400, MUTED)
+A("</g>")
 
-# ---------- 3 AI ----------
-section(1120, 110, 450, 450, 3, "AI inference", "Groq cloud API (free tier), called only by the server", CORAL)
+# ---------- 2 Backend ----------
+BX = 924
+section(BX, TOP, 760, BOT - TOP, 2, "Application backend", "Django 5.2 + Django REST Framework · Vercel function", INDIGO)
+item(BX + 20, 100, 720, 92, "Auth guard",
+     ["Verifies the Supabase JWT on every request. Each learner sees only their own data."],
+     "PyJWT · row-level security", INDIGO, "✓")
+cards = [
+    ("FSRS scheduler", ["Updates memory state, builds the due queue,", "logs every review"], "py-fsrs", "↻"),
+    ("Conversation and grammar", ["Level-aware replies with translations;", "curated grammar rules + LLM check"],
+     "Qwen3.8 27B + gpt-oss-20b via Groq", "✎"),
+    ("Voice practice", ["Decodes the recording, transcribes it,", "times every stage (latency, CER)"],
+     "Whisper large-v3 via Groq", "♪"),
+    ("Roleplay engine", ["Authored scenario steps for the 3D café", "and the street drills"],
+     "transitions (state machine)", "⇄"),
+    ("Live rooms and camera words", ["Room codes, turns, partner messages;", "camera labels → words, Scan photo to AI"],
+     "REST + Supabase Realtime signals", "◎"),
+    ("Certification prep", ["Scores mock tests against references;", "splits words and adds readings"],
+     "kana similarity · Janome · jieba · pypinyin", "✔"),
+]
+for i, (ti, d, te, ic) in enumerate(cards):
+    item(BX + 20 + (i % 2) * 365, 206 + (i // 2) * 136, 355, 124, ti, d, te, INDIGO, ic)
+
+# ---------- 3 AI and 4 Supabase ----------
+CX = 1784
+section(CX, TOP, 440, 320, 3, "AI inference", "Groq cloud API (free tier), called only by the server", CORAL)
 ai = [
     ("Speech recognition", "Learner speech → text", "Whisper large-v3", "♪"),
     ("Dialogue model", "Lotl's replies, with a translation of each line", "Qwen3.8 27B", "✦"),
     ("Language checks", "Grammar check and roleplay answer matching", "gpt-oss-20b", "✓"),
-    ("Vision (AR Scan)", "Names objects in one camera picture", "Qwen3.8 27B (image input)", "◉"),
+    ("Vision (AR Scan)", "Names objects in one Scan photo (not kept)", "Qwen3.8 27B", "◉"),
 ]
 for i, (ti, d, te, ic) in enumerate(ai):
-    item(1140, 186 + i * 91, 410, 80, ti, d, te, CORAL, ic)
+    compact(CX + 16, 94 + i * 62, 408, 54, ti, d, te, CORAL, ic)
 
-# ---------- 4 Supabase ----------
-section(1120, 585, 450, 315, 4, "Supabase", "Managed Postgres, sign-in and realtime", GREEN)
+section(CX, 362, 440, BOT - 362, 4, "Supabase", "Managed Postgres, sign-in and realtime", GREEN)
 sb = [
     ("Auth", "Email and Google sign-in; issues the JWT", "Supabase Auth", "⚿"),
-    ("PostgreSQL + RLS", "Profiles, words, cards, review logs, attempts", "row-level security on every table", "▤"),
-    ("Realtime", "Tells live-room partners something changed", "broadcast channels", "⇆"),
+    ("PostgreSQL + RLS", "Profiles, words, cards, review logs, attempts", "row-level security", "▤"),
+    ("Realtime", "Tells live-room partners something changed", "broadcast", "⇆"),
 ]
 for i, (ti, d, te, ic) in enumerate(sb):
-    item(1140, 655 + i * 80, 410, 72, ti, d, te, GREEN, ic)
+    compact(CX + 16, 432 + i * 62, 408, 54, ti, d, te, GREEN, ic)
 
 # ---------- Arrows ----------
-arrow(502, 430, 554, 430, INDIGO)
-label(530, 395, 92, ["Request", "HTTPS + JWT"])
-arrow(556, 560, 504, 560, GREEN)
-label(530, 600, 92, ["Reply", "text · scores"])
-arrow(1062, 300, 1114, 300, INDIGO)
-label(1090, 262, 84, ["Inference", "calls"])
-arrow(1116, 420, 1064, 420, CORAL)
-label(1090, 458, 84, ["Model", "output"])
-arrow(1062, 740, 1114, 740, INDIGO)
-label(1090, 700, 84, ["Read /", "write SQL"])
-# sign-in + realtime from client (dashed, under the boxes)
-A(f'<path d="M200 902 V932 H1345 V906" fill="none" stroke="{GREEN}" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#head-{GREEN[1:]})"/>')
-OPS += [("line", 200, 902, 200, 932, GREEN, True, False), ("line", 200, 932, 1345, 932, GREEN, True, False),
-        ("line", 1345, 932, 1345, 906, GREEN, True, True)]
-label(805, 932, 420, ["Sign-in (JWT) and live-room signals", "the app talks to Supabase directly only for these"])
+arrow(826, 300, 918, 300, INDIGO)
+label(872, 262, 96, ["Request", "HTTPS + JWT"])
+arrow(920, 440, 828, 440, GREEN)
+label(872, 478, 96, ["Reply", "text · scores"])
+arrow(1686, 150, 1778, 150, INDIGO)
+label(1734, 112, 90, ["Inference", "calls"])
+arrow(1780, 270, 1688, 270, CORAL)
+label(1734, 308, 90, ["Model", "output"])
+arrow(1686, 500, 1778, 500, INDIGO)
+label(1734, 462, 90, ["Read / write", "Django ORM"])
+# sign-in and live-room signals go from the browser straight to Supabase
+A(f'<path d="M180 626 V656 H2004 V630" fill="none" stroke="{GREEN}" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#head-{GREEN[1:]})"/>')
+OPS += [("line", 180, 626, 180, 656, GREEN, True, False), ("line", 180, 656, 2004, 656, GREEN, True, False),
+        ("line", 2004, 656, 2004, 630, GREEN, True, True)]
+label(1124, 656, 420, ["Sign-in (JWT) and live-room signals", "the app talks to Supabase directly only for these"])
 
 # ---------- Voice round-trip ----------
+VY = 700
 A('<g data-box="1">')
-box(30, 980, 1540, 120, fill="#FFFFFFD9", stroke=PINK + "44", r=20, extra='stroke-width="2"')
-box(46, 996, 190, 88, fill="url(#hero)", stroke="none", r=16)
-t(141, 1034, "Voice round-trip", 18, 800, "#FFFFFF", "middle", cls="")
-t(141, 1058, "one spoken turn", 13, 400, "#FFFFFFDD", "middle", cls="")
+box(24, VY, W - 48, 112, fill="#FFFFFFD9", stroke=PINK + "44", r=20, extra='stroke-width="2"')
+box(40, VY + 14, 220, 84, fill="url(#hero)", stroke="none", r=16)
+t(150, VY + 50, "Voice round-trip", 18, 800, "#FFFFFF", "middle", cls="")
+t(150, VY + 74, "one spoken turn", 13, 400, "#FFFFFFDD", "middle", cls="")
 A("</g>")
 steps = [("Record", "Browser mic, push-to-talk"), ("Transcribe", "Whisper large-v3 (Groq)"),
-         ("Reply + feedback", "Qwen3.8, level-aware"), ("Speak", "Browser voice reads it"),
+         ("Reply + feedback", "Qwen3.8 27B, level-aware"), ("Speak", "Web Speech API reads it"),
          ("Review", "New words → FSRS cards")]
-sw = 248
+sw = 370
 for i, (a, b) in enumerate(steps):
-    x = 256 + i * (sw + 15)
+    x = 280 + i * (sw + 16)
     A('<g data-box="1">')
-    box(x, 996, sw, 88, r=14)
-    circ(x + 30, 1040, 15, PINK)
-    t(x + 30, 1045.5, str(i + 1), 15, 700, "#FFFFFF", "middle", cls="")
-    t(x + 56, 1034, a, 16, 700)
-    t(x + 56, 1056, b, 13, 400, MUTED)
+    box(x, VY + 14, sw, 84, r=14)
+    circ(x + 32, VY + 56, 15, PINK)
+    t(x + 32, VY + 61.5, str(i + 1), 15, 700, "#FFFFFF", "middle", cls="")
+    t(x + 60, VY + 50, a, 16, 700)
+    t(x + 60, VY + 72, b, 13, 400, MUTED)
     A("</g>")
 
 A("</svg>")
