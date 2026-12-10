@@ -135,23 +135,24 @@ def detect(profile: Profile, frame: bytes, device: dict | None = None) -> dict:
     """Detect objects in one frame and return tags for the mapped ones (FR-AR-01)."""
     started = time.perf_counter()
     result = engines.detector().detect(frame)  # the frame is not kept after this (NFR-PRIV-02)
-    by_class = mapping.items_by_class(profile.target_language)
+    # A detection names a COCO class (laptop detector) or a concept (vision model, any of the
+    # course's objects); both become a concept with the course's word for it.
+    by_concept = mapping.items_by_concept(profile.target_language)
     concept_of = mapping.coco_concepts()
-    hits = [
-        d
-        for d in result.get("detections", [])
-        if d.get("score", 0) >= settings.AR_MIN_SCORE and d.get("class_id") in by_class
-    ]
-    cards = recognition_cards(profile, {by_class[d["class_id"]] for d in hits})
-    remember_seen(profile.user_id, {concept_of[d["class_id"]] for d in hits})
+    hits = []
+    for d in result.get("detections", []):
+        concept = d.get("concept") or concept_of.get(d.get("class_id"))
+        if d.get("score", 0) >= settings.AR_MIN_SCORE and concept in by_concept:
+            hits.append((d, concept))
+    cards = recognition_cards(profile, {by_concept[c] for _, c in hits})
+    remember_seen(profile.user_id, {c for _, c in hits})
     tags = []
-    for d in hits:
-        item = by_class[d["class_id"]]
-        concept = concept_of[d["class_id"]]
+    for d, concept in hits:
+        item = by_concept[concept]
         card = cards.get(item.pk)
         tags.append(
             {
-                "class_id": d["class_id"],
+                "class_id": d.get("class_id", -1),
                 "concept": concept,
                 "english": mapping.english(concept),
                 "score": round(float(d["score"]), 3),

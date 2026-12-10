@@ -92,26 +92,26 @@ class GroqVisionDetector:
 
     def detect(self, frame: bytes) -> dict:
         width, height = _jpeg_size(frame)
-        names = _coco_names()
+        # Every object with a word in the courses (151, not only the on-device model's COCO-80),
+        # so Scan names things the live view cannot, such as a wallet or a key.
+        names = _concept_names()
         prompt = (
             "You are an object detector. List the objects clearly visible in the photo using ONLY "
-            "these class names: "
-            + ", ".join(names.values())
-            + ". Give each a box [x1,y1,x2,y2] on a "
+            "these class names: " + ", ".join(names) + ". Give each a box [x1,y1,x2,y2] on a "
             "0-1000 grid (x across, y down) and a confidence 0-1. Leave out anything you are not "
             f"sure of; at most {self.MAX_OBJECTS}. Reply with compact one-line JSON: "
             '{"objects":[{"name":"cup","box":[100,200,300,400],"score":0.9}]}'
         )
         started = time.perf_counter()
         reply = self._ask(prompt, frame)
-        index = _coco_aliases()
+        index = _concept_aliases()
         detections = []
         for obj in _objects(reply)[: self.MAX_OBJECTS]:
-            class_id = index.get(_norm(obj.get("name")))
+            concept = index.get(_norm(obj.get("name")))
             box = _pixel_box(obj.get("box"), width, height)
-            if class_id is None or box is None:
+            if concept is None or box is None:
                 continue
-            detections.append({"class_id": class_id, "score": _score(obj), "box": box})
+            detections.append({"concept": concept, "score": _score(obj), "box": box})
         return {
             "width": width,
             "height": height,
@@ -287,6 +287,25 @@ def _coco_aliases() -> dict[str, int]:
 
 
 @cache
+def _concept_names() -> list[str]:
+    """The English name of every concept except people (never labelled)."""
+    from core.languages import content
+
+    return [c.get("en") or c["id"] for c in content.concepts().values() if c["id"] != "person"]
+
+
+def _concept_aliases() -> dict[str, str]:
+    """{any name the model may use (id, English, other names): concept id}."""
+    from core.languages import content
+
+    aliases: dict[str, str] = {}
+    for c in content.concepts().values():
+        for name in [c["id"], c.get("en", ""), *c.get("names", [])]:
+            if name:
+                aliases.setdefault(_norm(name), c["id"])
+    return aliases
+
+
 def _concept_ids() -> tuple[str, ...]:
     from core.languages import content
 

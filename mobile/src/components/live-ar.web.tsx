@@ -94,6 +94,8 @@ export function LiveAr({ topInset, onUnavailable }: LiveArProps) {
   // Scan (ADR-025 fallback, on demand): one picture to the server's vision model; its labels
   // stay for a while alongside the on-device ones.
   const [scanTracks, setScanTracks] = useState<Track[]>([]);
+  // Words for what Scan found: it can name objects the on-device model does not know.
+  const [scanWords, setScanWords] = useState<Map<string, ArWord>>(new Map());
   const [scanning, setScanning] = useState(false);
   const [scanNote, setScanNote] = useState<string | null>(null);
   const scanTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -131,6 +133,20 @@ export function LiveAr({ topInset, onUnavailable }: LiveArProps) {
           hits: TRACKER.minHits,
           misses: 0,
         }));
+      const named = new Map<string, ArWord>();
+      for (const t of result.tags) {
+        const label = t.concept.toLowerCase().replace(/_/g, " ");
+        named.set(label, {
+          class_id: t.class_id,
+          concept: t.concept,
+          english: t.english,
+          names: [label],
+          item: t.item,
+          status: t.status,
+          card_id: t.card_id,
+        });
+      }
+      setScanWords(named);
       setScanTracks(found);
       if (found.length) {
         setSpotted((s) => new Set([...s, ...found.map((t) => t.label)]));
@@ -281,7 +297,7 @@ export function LiveAr({ topInset, onUnavailable }: LiveArProps) {
 
       {videoSize && view.width
         ? [...tracks, ...scanTracks].map((track) => {
-            const word = byName.get(track.label);
+            const word = byName.get(track.label) ?? scanWords.get(track.label);
             const rect = boxToView(track.box, videoSize, view);
             if (!word || !rect) return null;
             const pos = labelPosition(rect, LABEL, view);

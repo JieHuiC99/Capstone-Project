@@ -68,7 +68,7 @@ def test_FR_AR_01_jpeg_size_is_read_from_the_header():
         engines._jpeg_size(b"\xff\xd8\xff\xe0\x00\x10")  # cut off before the size
 
 
-def test_FR_AR_01_groq_detect_maps_names_to_coco_classes_and_pixel_boxes(groq):
+def test_FR_AR_01_groq_detect_maps_names_to_concepts_and_pixel_boxes(groq):
     sent, install = groq
     install(
         reply(
@@ -84,11 +84,11 @@ def test_FR_AR_01_groq_detect_maps_names_to_coco_classes_and_pixel_boxes(groq):
     )
     result = engines.GroqVisionDetector().detect(jpeg(640, 480))
 
-    names = engines._coco_names()
     assert result["width"] == 640 and result["height"] == 480
     assert result["model"] == "groq:vision-model"
-    got = [(names[d["class_id"]], d["score"], d["box"]) for d in result["detections"]]
-    assert got == [("cup", 0.8, [64, 120, 128, 240]), ("cell phone", 0.9, [0, 0, 320, 240])]
+    # Scan names concepts (any of the course's objects), not only COCO classes.
+    got = [(d["concept"], d["score"], d["box"]) for d in result["detections"]]
+    assert got == [("cup", 0.8, [64, 120, 128, 240]), ("cell_phone", 0.9, [0, 0, 320, 240])]
     body = sent[0]["json"]
     assert sent[0]["url"] == "https://groq.test/openai/v1/chat/completions"
     assert body["model"] == "vision-model" and body["reasoning_effort"] == "none"
@@ -100,7 +100,7 @@ def test_FR_AR_01_groq_detect_accepts_a_bare_list_and_survives_prose(groq):
     _, install = groq
     install(FakeResponse(content='Here you go: [{"name": "bottle", "box": [10, 10, 90, 90]}]'))
     result = engines.GroqVisionDetector().detect(jpeg())
-    assert [engines._coco_names()[d["class_id"]] for d in result["detections"]] == ["bottle"]
+    assert [d["concept"] for d in result["detections"]] == ["bottle"]
 
     install(FakeResponse(content="I cannot see anything."))
     assert engines.GroqVisionDetector().detect(jpeg())["detections"] == []
@@ -185,3 +185,11 @@ def test_FR_AR_01_features_report_live_labels_and_speech_languages(client_for, s
 
     settings.VOICE_ASR_ENABLED = False
     assert client_for(uuid.uuid4()).get("/api/features/").data["speech_languages"] == []
+
+
+def test_FR_AR_01_groq_detect_names_objects_beyond_coco(groq):
+    """Scan can name a wallet or a key, which the on-device COCO-80 model cannot."""
+    _, install = groq
+    install(reply({"objects": [{"name": "wallet", "box": [0, 0, 500, 500], "score": 0.8}]}))
+    result = engines.GroqVisionDetector().detect(jpeg())
+    assert [d["concept"] for d in result["detections"]] == ["wallet"]

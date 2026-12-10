@@ -30,7 +30,7 @@ export type TrackerState = { tracks: Track[]; nextId: number };
 
 export const TRACKER = {
   keepScore: 0.25, // a shown label keeps following its object down to this
-  startScore: 0.35, // a new label needs at least this
+  startScore: 0.5, // a new label needs at least this (fewer wrong guesses; Scan finds the rest)
   matchIou: 0.3, // a detection continues a track when they overlap at least this much
   smoothing: 0.45, // weight of the new box (lower = steadier, slower)
   minHits: 3, // frames in a row before a label appears (filters one-off ghosts)
