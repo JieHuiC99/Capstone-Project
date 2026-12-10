@@ -1,193 +1,322 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1120" width="1600" height="1120" font-family="Segoe UI, Helvetica, Arial, sans-serif">
-  <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#5B4A52"/>
-    </marker>
-    <style>
-      .box { fill:#FFFFFF; stroke:#D9C4CC; stroke-width:1.5; }
-      .core { fill:#FCE4EC; stroke:#B83A62; stroke-width:2; }
-      .h { font-size:20px; font-weight:700; fill:#3A2A31; }
-      .t { font-size:15px; fill:#3A2A31; }
-      .s { font-size:13px; fill:#6B5A61; }
-      .tag { font-size:12px; font-weight:700; fill:#FFFFFF; }
-      .line { stroke:#5B4A52; stroke-width:1.8; fill:none; marker-end:url(#arrow); }
-      .dash { stroke:#5B4A52; stroke-width:1.5; fill:none; stroke-dasharray:6 5; marker-end:url(#arrow); }
-    </style>
-  </defs>
-
-  <rect width="1600" height="1120" fill="#FFF7F9"/>
-
-  <!-- Title -->
-  <text x="60" y="52" font-size="30" font-weight="800" fill="#B83A62">Lotl: system architecture</text>
-  <text x="60" y="80" class="s" font-size="15">One codebase, two deployments. Engines are chosen by settings, so the same app runs on local models or cloud models.</text>
-
-  <!-- Clients -->
-  <rect x="60" y="105" width="250" height="90" rx="12" class="box"/>
-  <text x="80" y="137" class="h">Web app (main)</text>
-  <text x="80" y="162" class="t">Expo, react-native-web (TS)</text>
-  <text x="80" y="182" class="s">Any browser, no install (web-first)</text>
-
-  <rect x="330" y="105" width="250" height="90" rx="12" class="box"/>
-  <text x="350" y="137" class="h">On-device in the browser</text>
-  <text x="350" y="162" class="t">Camera AR: MediaPipe detection</text>
-  <text x="350" y="182" class="s">3D street and café (React Three Fiber)</text>
-
-  <rect x="600" y="105" width="250" height="90" rx="12" class="box"/>
-  <text x="620" y="137" class="h">Browser voice</text>
-  <text x="620" y="162" class="t">Web Speech API reads words aloud</text>
-  <text x="620" y="182" class="s">Flashcards, kana, Lotl's replies</text>
-
-  <rect x="900" y="105" width="340" height="90" rx="12" class="box"/>
-  <text x="920" y="137" class="h">Supabase Auth</text>
-  <text x="920" y="162" class="t">Sign-in only (email, Google)</text>
-  <text x="920" y="182" class="s">Issues the JWT the app sends to Django</text>
-  <path d="M850,150 L897,150" class="dash"/>
-  <text x="873" y="140" text-anchor="middle" class="s">sign in</text>
-
-  <!-- QR placeholder -->
-  <rect x="1290" y="105" width="250" height="190" rx="12" fill="#FFFFFF" stroke="#B83A62" stroke-width="2" stroke-dasharray="8 6"/>
-  <text x="1415" y="190" text-anchor="middle" class="h">QR code here</text>
-  <text x="1415" y="215" text-anchor="middle" class="s">Scan to try the live demo</text>
-  <text x="1415" y="235" text-anchor="middle" class="s">lotl-cp.vercel.app</text>
-
-  <!-- arrows clients -> API -->
-  <path d="M185,195 L185,245" class="line"/>
-  <path d="M455,195 L455,245" class="line"/>
-  <path d="M725,195 L725,245" class="line"/>
-  <text x="200" y="228" class="s">HTTPS + JWT</text>
-
-  <!-- Django API -->
-  <rect x="60" y="250" width="1180" height="300" rx="14" fill="#FFFFFF" stroke="#5B4A52" stroke-width="2"/>
-  <text x="80" y="282" class="h">Django 5.2 + DRF API</text>
-  <text x="330" y="282" class="s">Checks every JWT (signature, expiry, audience, issuer); every query filtered by the signed-in user</text>
-
-  <rect x="80" y="300" width="270" height="62" rx="10" class="box"/>
-  <text x="96" y="327" class="t" font-weight="700">1 Auth and profile</text>
-  <text x="96" y="347" class="s">Lazy profile from Supabase id</text>
-
-  <rect x="365" y="300" width="270" height="62" rx="10" class="core"/>
-  <text x="381" y="327" class="t" font-weight="700">2 Chatbot + voice</text>
-  <text x="381" y="347" class="s">Grammar feedback, level check</text>
-  <rect x="580" y="306" width="46" height="20" rx="10" fill="#B83A62"/>
-  <text x="603" y="320" text-anchor="middle" class="tag">CORE</text>
-
-  <rect x="650" y="300" width="270" height="62" rx="10" class="core"/>
-  <text x="666" y="327" class="t" font-weight="700">3 FSRS flashcards</text>
-  <text x="666" y="347" class="s">py-fsrs scheduling, review log</text>
-  <rect x="865" y="306" width="46" height="20" rx="10" fill="#B83A62"/>
-  <text x="888" y="320" text-anchor="middle" class="tag">CORE</text>
-
-  <rect x="935" y="300" width="285" height="62" rx="10" class="box"/>
-  <text x="951" y="327" class="t" font-weight="700">4 Roleplay</text>
-  <text x="951" y="347" class="s">Authored scenarios, state machine</text>
-
-  <rect x="80" y="374" width="270" height="62" rx="10" class="box"/>
-  <text x="96" y="401" class="t" font-weight="700">5 Certification prep</text>
-  <text x="96" y="421" class="s">JLPT-style practice, scoring</text>
-
-  <rect x="365" y="374" width="270" height="62" rx="10" class="box"/>
-  <text x="381" y="401" class="t" font-weight="700">6 Dashboard</text>
-  <text x="381" y="421" class="s">Progress derived from reviews</text>
-
-  <rect x="650" y="374" width="270" height="62" rx="10" class="box"/>
-  <text x="666" y="401" class="t" font-weight="700">Live rooms</text>
-  <text x="666" y="421" class="s">Supabase Realtime signals + REST</text>
-
-  <rect x="935" y="374" width="285" height="62" rx="10" class="box"/>
-  <text x="951" y="401" class="t" font-weight="700">Camera AR</text>
-  <text x="951" y="421" class="s">On device; Scan uses a vision model</text>
-
-  <rect x="80" y="452" width="1140" height="80" rx="10" fill="#3A2A31"/>
-  <text x="100" y="482" font-size="17" font-weight="700" fill="#FFFFFF">Engine settings (strategy pattern): swap engines with no code change</text>
-  <text x="100" y="510" font-size="15" fill="#F3DDE5">DIALOGUE_CLIENT  ·  VOICE_ASR  ·  VOICE_DECODER  ·  VOICE_TTS  ·  VISION_DETECTOR</text>
-
-  <!-- arrows API -> deployments -->
-  <path d="M350,532 L350,595" class="line"/>
-  <path d="M960,532 L960,595" class="line"/>
-
-  <!-- Local deployment -->
-  <rect x="60" y="600" width="580" height="250" rx="14" fill="#EEF6F0" stroke="#3E8E5A" stroke-width="2"/>
-  <text x="80" y="632" class="h">Laptop setup (evaluated)</text>
-  <rect x="415" y="614" width="205" height="24" rx="12" fill="#3E8E5A"/>
-  <text x="517" y="631" text-anchor="middle" class="tag">ALL RESULTS MEASURED HERE</text>
-  <text x="80" y="668" class="t">• Chat: Qwen2.5-1.5B via Ollama (CPU, no GPU)</text>
-  <text x="80" y="696" class="t">• Speech recognition: Whisper base (ONNX, Node service)</text>
-  <text x="80" y="724" class="t">• Speech output: Piper TTS</text>
-  <text x="80" y="752" class="t">• Grammar: curated rules + constrained LLM check</text>
-  <text x="80" y="780" class="t">• Camera AR: detection + CLIP in WebAssembly</text>
-  <text x="80" y="818" class="s">Free, open-source, private: no audio or text leaves the laptop</text>
-
-  <!-- Hosted deployment -->
-  <rect x="660" y="600" width="580" height="250" rx="14" fill="#EEF2FA" stroke="#3E63A8" stroke-width="2"/>
-  <text x="680" y="632" class="h">Hosted demo (for examiners)</text>
-  <rect x="1060" y="614" width="160" height="24" rx="12" fill="#3E63A8"/>
-  <text x="1140" y="631" text-anchor="middle" class="tag">NO LAPTOP NEEDED</text>
-  <text x="680" y="668" class="t">• Vercel: web app + Django API function</text>
-  <text x="680" y="696" class="t">• One origin; live rooms signal via Supabase Realtime</text>
-  <text x="680" y="724" class="t">• Chat + AR Scan: Qwen3.8 27B, gpt-oss-20b via Groq</text>
-  <text x="680" y="752" class="t">• Speech recognition: Whisper large-v3 via Groq</text>
-  <text x="680" y="780" class="t">• Translations and grammar via Groq; health check covers AI</text>
-  <text x="680" y="818" class="s">Serverless functions cannot hold local models, so cloud engines are swapped in</text>
-
-  <!-- Database -->
-  <rect x="1290" y="330" width="250" height="520" rx="14" fill="#FFFFFF" stroke="#5B4A52" stroke-width="2"/>
-  <text x="1310" y="364" class="h">Supabase Postgres</text>
-  <text x="1310" y="394" class="t">profiles · items · cards</text>
-  <text x="1310" y="418" class="t">review_logs (append-only)</text>
-  <text x="1310" y="442" class="t">conversations · messages</text>
-  <text x="1310" y="466" class="t">voice_attempts (latency, CER)</text>
-  <text x="1310" y="490" class="t">cert_attempts · live_rooms</text>
-  <line x1="1310" y1="512" x2="1520" y2="512" stroke="#D9C4CC"/>
-  <text x="1310" y="540" class="t" font-weight="700">Security</text>
-  <text x="1310" y="564" class="s">Data only through Django</text>
-  <text x="1310" y="584" class="s">Row-level security on, public</text>
-  <text x="1310" y="604" class="s">grants revoked (defence in depth)</text>
-  <text x="1310" y="624" class="s">Secrets only in server env</text>
-  <line x1="1310" y1="646" x2="1520" y2="646" stroke="#D9C4CC"/>
-  <text x="1310" y="674" class="t" font-weight="700">Both deployments</text>
-  <text x="1310" y="698" class="s">use the same schema and</text>
-  <text x="1310" y="718" class="s">migrations</text>
-  <path d="M1240,400 L1287,400" class="line"/>
-
-  <!-- Voice pipeline -->
-  <rect x="60" y="885" width="960" height="190" rx="14" fill="#FFFFFF" stroke="#D9C4CC" stroke-width="1.5"/>
-  <text x="80" y="917" class="h">Voice practice pipeline</text>
-  <text x="300" y="917" class="s">each stage timed and stored in voice_attempts</text>
-  <g class="t">
-    <rect x="80" y="940" width="140" height="60" rx="10" class="core"/>
-    <text x="150" y="966" text-anchor="middle" font-weight="700">Record</text>
-    <text x="150" y="986" text-anchor="middle" class="s">push-to-talk</text>
-    <rect x="265" y="940" width="140" height="60" rx="10" class="core"/>
-    <text x="335" y="966" text-anchor="middle" font-weight="700">Decode</text>
-    <text x="335" y="986" text-anchor="middle" class="s">16 kHz mono</text>
-    <rect x="450" y="940" width="140" height="60" rx="10" class="core"/>
-    <text x="520" y="966" text-anchor="middle" font-weight="700">Recognise</text>
-    <text x="520" y="986" text-anchor="middle" class="s">Whisper</text>
-    <rect x="635" y="940" width="140" height="60" rx="10" class="core"/>
-    <text x="705" y="966" text-anchor="middle" font-weight="700">Feedback</text>
-    <text x="705" y="986" text-anchor="middle" class="s">grammar + reply</text>
-    <rect x="820" y="940" width="180" height="60" rx="10" class="core"/>
-    <text x="910" y="966" text-anchor="middle" font-weight="700">Speak back</text>
-    <text x="910" y="986" text-anchor="middle" class="s">TTS</text>
-  </g>
-  <path d="M220,970 L262,970" class="line"/>
-  <path d="M405,970 L447,970" class="line"/>
-  <path d="M590,970 L632,970" class="line"/>
-  <path d="M775,970 L817,970" class="line"/>
-  <text x="80" y="1040" class="s">Evaluated by character error rate (kana-normalised) and per-stage latency (p50 / p95)</text>
-
-  <!-- FSRS loop -->
-  <rect x="1050" y="885" width="490" height="190" rx="14" fill="#FFFFFF" stroke="#D9C4CC" stroke-width="1.5"/>
-  <text x="1070" y="917" class="h">FSRS revision loop</text>
-  <rect x="1070" y="940" width="130" height="56" rx="10" class="core"/>
-  <text x="1135" y="973" text-anchor="middle" class="t" font-weight="700">Review card</text>
-  <rect x="1230" y="940" width="130" height="56" rx="10" class="core"/>
-  <text x="1295" y="973" text-anchor="middle" class="t" font-weight="700">Rate recall</text>
-  <rect x="1390" y="940" width="130" height="56" rx="10" class="core"/>
-  <text x="1455" y="965" text-anchor="middle" class="t" font-weight="700">py-fsrs</text>
-  <text x="1455" y="984" text-anchor="middle" class="s">next due date</text>
-  <path d="M1200,968 L1227,968" class="line"/>
-  <path d="M1360,968 L1387,968" class="line"/>
-  <path d="M1455,996 C1455,1030 1135,1030 1135,999" class="line"/>
-  <text x="1070" y="1058" class="s">One transaction with row lock; retention measured from the review log</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1130" width="1600" height="1130" font-family="Inter, 'Segoe UI', Arial, sans-serif">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FCE8F0"/><stop offset="0.55" stop-color="#F4EEFB"/><stop offset="1" stop-color="#E9EEFC"/></linearGradient>
+<linearGradient id="hero" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F07AA0"/><stop offset="1" stop-color="#E0457B"/></linearGradient>
+<linearGradient id="screen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF5F8"/><stop offset="1" stop-color="#F6F0FB"/></linearGradient>
+<filter id="soft" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#7A3E6A" flood-opacity="0.10"/></filter>
+<filter id="phoneShadow" x="-30%" y="-20%" width="160%" height="150%"><feDropShadow dx="18" dy="22" stdDeviation="16" flood-color="#5B2A55" flood-opacity="0.25"/></filter>
+<marker id="head-4F5BD5" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#4F5BD5"/></marker>
+<marker id="head-23946A" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#23946A"/></marker>
+<marker id="head-E36A2E" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#E36A2E"/></marker>
+<marker id="head-E0457B" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#E0457B"/></marker>
+</defs>
+<rect width="1600" height="1130" fill="url(#bg)"/>
+<text class="fit" x="40" y="58" font-size="34" font-weight="800" fill="#1F1B2E" text-anchor="start">Lotl: system architecture</text>
+<text class="fit" x="40" y="86" font-size="16" font-weight="400" fill="#5B566B" text-anchor="start">A web app for certification learners: AI conversation with voice, FSRS revision, 3D roleplay, live rooms and camera AR.</text>
+<g data-box="1">
+<rect x="30" y="110" width="470" height="790" rx="22" fill="#FFFFFFD9" stroke="#E0457B55" stroke-width="2" filter="url(#soft)"/>
+<circle cx="64" cy="148" r="18" fill="#E0457B"/>
+<text class="" x="64" y="154" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+<text class="fit" x="94" y="147" font-size="23" font-weight="800" fill="#1F1B2E" text-anchor="start">Lotl web app</text>
+<text class="fit" x="94" y="170" font-size="14" font-weight="400" fill="#5B566B" text-anchor="start">Expo + React Native Web · TypeScript · any browser</text>
+</g>
+<g transform="translate(62 214) rotate(-6) skewY(3)" filter="url(#phoneShadow)">
+<rect x="-8" y="-8" width="236" height="466" rx="40" fill="#F3D6E3"/>
+<rect x="0" y="0" width="220" height="450" rx="34" fill="#FFFFFF" stroke="#E9C6D6" stroke-width="2"/>
+<rect x="9" y="9" width="202" height="432" rx="27" fill="url(#screen)"/>
+<rect x="78" y="17" width="64" height="15" rx="7.5" fill="#1F1B2E"/>
+<text x="24" y="30" font-size="10" font-weight="700" fill="#1F1B2E">9:41</text>
+<text x="22" y="56" font-size="9.5" fill="#5B566B">おかえり · Welcome back</text>
+<text x="22" y="78" font-size="17" font-weight="800" fill="#1F1B2E">Hi, Familia!</text>
+<circle cx="186" cy="66" r="13" fill="url(#hero)"/><text x="186" y="70.5" font-size="11" font-weight="800" fill="#FFF" text-anchor="middle">F</text>
+<rect x="22" y="88" width="52" height="17" rx="8.5" fill="#FDE3EC"/><text x="48" y="100" font-size="8.5" font-weight="700" fill="#C2335F" text-anchor="middle">JLPT N4</text>
+<rect x="79" y="88" width="66" height="17" rx="8.5" fill="#E8EAFB"/><text x="112" y="100" font-size="8.5" font-weight="700" fill="#4F5BD5" text-anchor="middle">🔥 5-day streak</text>
+<rect x="20" y="114" width="180" height="86" rx="16" fill="url(#hero)"/>
+<text x="32" y="134" font-size="9" fill="#FFFFFFCC">Reviews due today</text>
+<text x="32" y="160" font-size="21" font-weight="800" fill="#FFFFFF">12 cards</text>
+<rect x="32" y="171" width="72" height="18" rx="9" fill="#FFFFFF"/><text x="68" y="183.5" font-size="8.5" font-weight="700" fill="#C2335F" text-anchor="middle">Start review →</text>
+<g transform="translate(160 158)"><ellipse cx="-17" cy="-14" rx="9" ry="4" fill="#F9B8CC" transform="rotate(-30 -17 -14)"/><ellipse cx="17" cy="-14" rx="9" ry="4" fill="#F9B8CC" transform="rotate(30 17 -14)"/><circle r="19" fill="#FDD3E0"/><circle cx="-6" cy="-2" r="2.6" fill="#1F1B2E"/><circle cx="6" cy="-2" r="2.6" fill="#1F1B2E"/><path d="M-5 6 Q0 10 5 6" stroke="#1F1B2E" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="-11" cy="4" r="3" fill="#F7A1BB"/><circle cx="11" cy="4" r="3" fill="#F7A1BB"/></g>
+<rect x="20" y="212" width="56" height="58" rx="12" fill="#FFFFFF" stroke="#F0E4EC"/>
+<rect x="37" y="221" width="22" height="22" rx="7" fill="#E0457B22"/><circle cx="48" cy="232" r="5" fill="#E0457B"/>
+<text x="48" y="259" font-size="7.6" font-weight="700" fill="#1F1B2E" text-anchor="middle">AI chat</text>
+<rect x="81" y="212" width="56" height="58" rx="12" fill="#FFFFFF" stroke="#F0E4EC"/>
+<rect x="98" y="221" width="22" height="22" rx="7" fill="#E36A2E22"/><circle cx="109" cy="232" r="5" fill="#E36A2E"/>
+<text x="109" y="259" font-size="7.6" font-weight="700" fill="#1F1B2E" text-anchor="middle">Voice</text>
+<rect x="142" y="212" width="56" height="58" rx="12" fill="#FFFFFF" stroke="#F0E4EC"/>
+<rect x="159" y="221" width="22" height="22" rx="7" fill="#4F5BD522"/><circle cx="170" cy="232" r="5" fill="#4F5BD5"/>
+<text x="170" y="259" font-size="7.6" font-weight="700" fill="#1F1B2E" text-anchor="middle">Flashcards</text>
+<rect x="20" y="278" width="56" height="58" rx="12" fill="#FFFFFF" stroke="#F0E4EC"/>
+<rect x="37" y="287" width="22" height="22" rx="7" fill="#23946A22"/><circle cx="48" cy="298" r="5" fill="#23946A"/>
+<text x="48" y="325" font-size="7.6" font-weight="700" fill="#1F1B2E" text-anchor="middle">3D roleplay</text>
+<rect x="81" y="278" width="56" height="58" rx="12" fill="#FFFFFF" stroke="#F0E4EC"/>
+<rect x="98" y="287" width="22" height="22" rx="7" fill="#9B4FD522"/><circle cx="109" cy="298" r="5" fill="#9B4FD5"/>
+<text x="109" y="325" font-size="7.6" font-weight="700" fill="#1F1B2E" text-anchor="middle">Live</text>
+<rect x="142" y="278" width="56" height="58" rx="12" fill="#FFFFFF" stroke="#F0E4EC"/>
+<rect x="159" y="287" width="22" height="22" rx="7" fill="#D5A11E22"/><circle cx="170" cy="298" r="5" fill="#D5A11E"/>
+<text x="170" y="325" font-size="7.6" font-weight="700" fill="#1F1B2E" text-anchor="middle">Camera AR</text>
+<circle cx="110" cy="372" r="22" fill="url(#hero)"/><rect x="105" y="360" width="10" height="16" rx="5" fill="#FFF"/><path d="M101 370 Q110 384 119 370" stroke="#FFF" stroke-width="2" fill="none"/>
+<text x="110" y="408" font-size="8.5" font-weight="700" fill="#C2335F" text-anchor="middle">Hold and speak to Lotl</text>
+<line x1="22" y1="418" x2="198" y2="418" stroke="#F0E4EC"/>
+<text x="40" y="433" font-size="8" font-weight="700" fill="#C2335F" text-anchor="middle">Home</text>
+<text x="87" y="433" font-size="8" font-weight="400" fill="#8A8499" text-anchor="middle">Learn</text>
+<text x="134" y="433" font-size="8" font-weight="400" fill="#8A8499" text-anchor="middle">Review</text>
+<text x="181" y="433" font-size="8" font-weight="400" fill="#8A8499" text-anchor="middle">Profile</text>
+</g>
+<text class="fit" x="56" y="680" font-size="16" font-weight="800" fill="#1F1B2E" text-anchor="start">Main features</text>
+<circle cx="62" cy="703" r="4" fill="#E0457B"/>
+<text class="fit" x="76" y="708" font-size="14" font-weight="500" fill="#1F1B2E" text-anchor="start">AI conversation partner (text and voice)</text>
+<circle cx="62" cy="728" r="4" fill="#E0457B"/>
+<text class="fit" x="76" y="733" font-size="14" font-weight="500" fill="#1F1B2E" text-anchor="start">Voice practice with pronunciation feedback</text>
+<circle cx="62" cy="753" r="4" fill="#E0457B"/>
+<text class="fit" x="76" y="758" font-size="14" font-weight="500" fill="#1F1B2E" text-anchor="start">FSRS flashcards (spaced repetition)</text>
+<circle cx="62" cy="778" r="4" fill="#E0457B"/>
+<text class="fit" x="76" y="783" font-size="14" font-weight="500" fill="#1F1B2E" text-anchor="start">3D roleplay: street and café</text>
+<circle cx="62" cy="803" r="4" fill="#E0457B"/>
+<text class="fit" x="76" y="808" font-size="14" font-weight="500" fill="#1F1B2E" text-anchor="start">Live rooms with another learner</text>
+<circle cx="62" cy="828" r="4" fill="#E0457B"/>
+<text class="fit" x="76" y="833" font-size="14" font-weight="500" fill="#1F1B2E" text-anchor="start">Camera AR: name objects around you</text>
+<circle cx="62" cy="853" r="4" fill="#E0457B"/>
+<text class="fit" x="76" y="858" font-size="14" font-weight="500" fill="#1F1B2E" text-anchor="start">Certification prep: mock tests and papers</text>
+<text class="fit" x="410" y="200" font-size="13" font-weight="800" fill="#C2335F" text-anchor="middle">Runs in the browser</text>
+<g data-box="1">
+<rect x="340" y="218" width="140" height="80" rx="12" fill="#FFFFFF" stroke="#ECE6F2" />
+<text class="fit" x="352" y="242" font-size="13.5" font-weight="700" fill="#1F1B2E" text-anchor="start">Camera AR</text>
+<text class="fit" x="352" y="262" font-size="12" font-weight="400" fill="#5B566B" text-anchor="start">MediaPipe</text>
+<text class="fit" x="352" y="279" font-size="12" font-weight="400" fill="#5B566B" text-anchor="start">EfficientDet-Lite2</text>
+</g>
+<g data-box="1">
+<rect x="340" y="310" width="140" height="80" rx="12" fill="#FFFFFF" stroke="#ECE6F2" />
+<text class="fit" x="352" y="334" font-size="13.5" font-weight="700" fill="#1F1B2E" text-anchor="start">3D world</text>
+<text class="fit" x="352" y="354" font-size="12" font-weight="400" fill="#5B566B" text-anchor="start">React Three</text>
+<text class="fit" x="352" y="371" font-size="12" font-weight="400" fill="#5B566B" text-anchor="start">Fiber (Three.js)</text>
+</g>
+<g data-box="1">
+<rect x="340" y="402" width="140" height="80" rx="12" fill="#FFFFFF" stroke="#ECE6F2" />
+<text class="fit" x="352" y="426" font-size="13.5" font-weight="700" fill="#1F1B2E" text-anchor="start">Speech output</text>
+<text class="fit" x="352" y="446" font-size="12" font-weight="400" fill="#5B566B" text-anchor="start">Web Speech</text>
+<text class="fit" x="352" y="463" font-size="12" font-weight="400" fill="#5B566B" text-anchor="start">API voice</text>
+</g>
+<g data-box="1">
+<rect x="340" y="494" width="140" height="80" rx="12" fill="#FFFFFF" stroke="#ECE6F2" />
+<text class="fit" x="352" y="518" font-size="13.5" font-weight="700" fill="#1F1B2E" text-anchor="start">Microphone</text>
+<text class="fit" x="352" y="538" font-size="12" font-weight="400" fill="#5B566B" text-anchor="start">push-to-talk,</text>
+<text class="fit" x="352" y="555" font-size="12" font-weight="400" fill="#5B566B" text-anchor="start">16 kHz WAV</text>
+</g>
+<g data-box="1">
+<rect x="560" y="110" width="500" height="790" rx="22" fill="#FFFFFFD9" stroke="#4F5BD555" stroke-width="2" filter="url(#soft)"/>
+<circle cx="594" cy="148" r="18" fill="#4F5BD5"/>
+<text class="" x="594" y="154" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+<text class="fit" x="624" y="147" font-size="23" font-weight="800" fill="#1F1B2E" text-anchor="start">Application backend</text>
+<text class="fit" x="624" y="170" font-size="14" font-weight="400" fill="#5B566B" text-anchor="start">Django 5.2 + Django REST Framework · Vercel function</text>
+</g>
+<g data-box="1">
+<rect x="580" y="184" width="460" height="92" rx="14" fill="#FFFFFF" stroke="#ECE6F2" />
+<rect x="592" y="196" width="34" height="34" rx="9" fill="#4F5BD51A"/>
+<text class="" x="609" y="219" font-size="16" font-weight="700" fill="#4F5BD5" text-anchor="middle">✓</text>
+<text class="fit" x="636" y="211" font-size="15.5" font-weight="700" fill="#1F1B2E" text-anchor="start">Auth guard</text>
+<text class="fit" x="636" y="230" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="start">Verifies the Supabase JWT on every request;</text>
+<text class="fit" x="636" y="247" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="start">each learner sees only their own data</text>
+<text class="fit" x="636" y="265" font-size="12.5" font-weight="700" fill="#4F5BD5" text-anchor="start">PyJWT · row-level security</text>
+</g>
+<g data-box="1">
+<rect x="580" y="284" width="460" height="92" rx="14" fill="#FFFFFF" stroke="#ECE6F2" />
+<rect x="592" y="296" width="34" height="34" rx="9" fill="#4F5BD51A"/>
+<text class="" x="609" y="319" font-size="16" font-weight="700" fill="#4F5BD5" text-anchor="middle">↻</text>
+<text class="fit" x="636" y="311" font-size="15.5" font-weight="700" fill="#1F1B2E" text-anchor="start">FSRS scheduler</text>
+<text class="fit" x="636" y="330" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="start">Updates memory state, builds the due queue,</text>
+<text class="fit" x="636" y="347" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="start">logs every review</text>
+<text class="fit" x="636" y="365" font-size="12.5" font-weight="700" fill="#4F5BD5" text-anchor="start">py-fsrs</text>
+</g>
+<g data-box="1">
+<rect x="580" y="384" width="460" height="92" rx="14" fill="#FFFFFF" stroke="#ECE6F2" />
+<rect x="592" y="396" width="34" height="34" rx="9" fill="#4F5BD51A"/>
+<text class="" x="609" y="419" font-size="16" font-weight="700" fill="#4F5BD5" text-anchor="middle">✎</text>
+<text class="fit" x="636" y="411" font-size="15.5" font-weight="700" fill="#1F1B2E" text-anchor="start">Conversation and grammar</text>
+<text class="fit" x="636" y="430" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="start">Level-aware replies with translations;</text>
+<text class="fit" x="636" y="447" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="start">curated grammar rules + LLM check</text>
+<text class="fit" x="636" y="465" font-size="12.5" font-weight="700" fill="#4F5BD5" text-anchor="start">Qwen3.8 27B via Groq</text>
+</g>
+<g data-box="1">
+<rect x="580" y="484" width="460" height="92" rx="14" fill="#FFFFFF" stroke="#ECE6F2" />
+<rect x="592" y="496" width="34" height="34" rx="9" fill="#4F5BD51A"/>
+<text class="" x="609" y="519" font-size="16" font-weight="700" fill="#4F5BD5" text-anchor="middle">♪</text>
+<text class="fit" x="636" y="511" font-size="15.5" font-weight="700" fill="#1F1B2E" text-anchor="start">Voice practice</text>
+<text class="fit" x="636" y="530" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="start">Decodes the recording, transcribes it,</text>
+<text class="fit" x="636" y="547" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="start">times every stage (latency, CER)</text>
+<text class="fit" x="636" y="565" font-size="12.5" font-weight="700" fill="#4F5BD5" text-anchor="start">Whisper large-v3 via Groq</text>
+</g>
+<g data-box="1">
+<rect x="580" y="584" width="460" height="92" rx="14" fill="#FFFFFF" stroke="#ECE6F2" />
+<rect x="592" y="596" width="34" height="34" rx="9" fill="#4F5BD51A"/>
+<text class="" x="609" y="619" font-size="16" font-weight="700" fill="#4F5BD5" text-anchor="middle">⇄</text>
+<text class="fit" x="636" y="611" font-size="15.5" font-weight="700" fill="#1F1B2E" text-anchor="start">Roleplay engine</text>
+<text class="fit" x="636" y="630" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="start">Authored scenario steps for the 3D café</text>
+<text class="fit" x="636" y="647" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="start">and the street drills</text>
+<text class="fit" x="636" y="665" font-size="12.5" font-weight="700" fill="#4F5BD5" text-anchor="start">transitions (state machine)</text>
+</g>
+<g data-box="1">
+<rect x="580" y="684" width="460" height="92" rx="14" fill="#FFFFFF" stroke="#ECE6F2" />
+<rect x="592" y="696" width="34" height="34" rx="9" fill="#4F5BD51A"/>
+<text class="" x="609" y="719" font-size="16" font-weight="700" fill="#4F5BD5" text-anchor="middle">◎</text>
+<text class="fit" x="636" y="711" font-size="15.5" font-weight="700" fill="#1F1B2E" text-anchor="start">Live rooms and camera words</text>
+<text class="fit" x="636" y="730" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="start">Room codes, turns and partner messages;</text>
+<text class="fit" x="636" y="747" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="start">object → word in the learner&#x27;s language</text>
+<text class="fit" x="636" y="765" font-size="12.5" font-weight="700" fill="#4F5BD5" text-anchor="start">REST + Supabase Realtime signals</text>
+</g>
+<g data-box="1">
+<rect x="580" y="784" width="460" height="92" rx="14" fill="#FFFFFF" stroke="#ECE6F2" />
+<rect x="592" y="796" width="34" height="34" rx="9" fill="#4F5BD51A"/>
+<text class="" x="609" y="819" font-size="16" font-weight="700" fill="#4F5BD5" text-anchor="middle">✔</text>
+<text class="fit" x="636" y="811" font-size="15.5" font-weight="700" fill="#1F1B2E" text-anchor="start">Certification prep and text tools</text>
+<text class="fit" x="636" y="830" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="start">Mock tests and papers scored against references;</text>
+<text class="fit" x="636" y="847" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="start">readings and word splitting</text>
+<text class="fit" x="636" y="865" font-size="12.5" font-weight="700" fill="#4F5BD5" text-anchor="start">Janome · jieba · pypinyin</text>
+</g>
+<g data-box="1">
+<rect x="1120" y="110" width="450" height="450" rx="22" fill="#FFFFFFD9" stroke="#E36A2E55" stroke-width="2" filter="url(#soft)"/>
+<circle cx="1154" cy="148" r="18" fill="#E36A2E"/>
+<text class="" x="1154" y="154" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+<text class="fit" x="1184" y="147" font-size="23" font-weight="800" fill="#1F1B2E" text-anchor="start">AI inference</text>
+<text class="fit" x="1184" y="170" font-size="14" font-weight="400" fill="#5B566B" text-anchor="start">Groq cloud API (free tier), called only by the server</text>
+</g>
+<g data-box="1">
+<rect x="1140" y="186" width="410" height="80" rx="14" fill="#FFFFFF" stroke="#ECE6F2" />
+<rect x="1152" y="198" width="34" height="34" rx="9" fill="#E36A2E1A"/>
+<text class="" x="1169" y="221" font-size="16" font-weight="700" fill="#E36A2E" text-anchor="middle">♪</text>
+<text class="fit" x="1196" y="213" font-size="15.5" font-weight="700" fill="#1F1B2E" text-anchor="start">Speech recognition</text>
+<text class="fit" x="1196" y="232" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="start">Learner speech → text</text>
+<text class="fit" x="1196" y="250" font-size="12.5" font-weight="700" fill="#E36A2E" text-anchor="start">Whisper large-v3</text>
+</g>
+<g data-box="1">
+<rect x="1140" y="277" width="410" height="80" rx="14" fill="#FFFFFF" stroke="#ECE6F2" />
+<rect x="1152" y="289" width="34" height="34" rx="9" fill="#E36A2E1A"/>
+<text class="" x="1169" y="312" font-size="16" font-weight="700" fill="#E36A2E" text-anchor="middle">✦</text>
+<text class="fit" x="1196" y="304" font-size="15.5" font-weight="700" fill="#1F1B2E" text-anchor="start">Dialogue model</text>
+<text class="fit" x="1196" y="323" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="start">Lotl&#x27;s replies, grammar check, translations</text>
+<text class="fit" x="1196" y="341" font-size="12.5" font-weight="700" fill="#E36A2E" text-anchor="start">Qwen3.8 27B</text>
+</g>
+<g data-box="1">
+<rect x="1140" y="368" width="410" height="80" rx="14" fill="#FFFFFF" stroke="#ECE6F2" />
+<rect x="1152" y="380" width="34" height="34" rx="9" fill="#E36A2E1A"/>
+<text class="" x="1169" y="403" font-size="16" font-weight="700" fill="#E36A2E" text-anchor="middle">➜</text>
+<text class="fit" x="1196" y="395" font-size="15.5" font-weight="700" fill="#1F1B2E" text-anchor="start">Fast replies</text>
+<text class="fit" x="1196" y="414" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="start">Short hints and quick checks</text>
+<text class="fit" x="1196" y="432" font-size="12.5" font-weight="700" fill="#E36A2E" text-anchor="start">gpt-oss-20b</text>
+</g>
+<g data-box="1">
+<rect x="1140" y="459" width="410" height="80" rx="14" fill="#FFFFFF" stroke="#ECE6F2" />
+<rect x="1152" y="471" width="34" height="34" rx="9" fill="#E36A2E1A"/>
+<text class="" x="1169" y="494" font-size="16" font-weight="700" fill="#E36A2E" text-anchor="middle">◉</text>
+<text class="fit" x="1196" y="486" font-size="15.5" font-weight="700" fill="#1F1B2E" text-anchor="start">Vision (AR Scan)</text>
+<text class="fit" x="1196" y="505" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="start">Names objects in one camera picture</text>
+<text class="fit" x="1196" y="523" font-size="12.5" font-weight="700" fill="#E36A2E" text-anchor="start">Qwen3.8 27B (image input)</text>
+</g>
+<g data-box="1">
+<rect x="1120" y="585" width="450" height="315" rx="22" fill="#FFFFFFD9" stroke="#23946A55" stroke-width="2" filter="url(#soft)"/>
+<circle cx="1154" cy="623" r="18" fill="#23946A"/>
+<text class="" x="1154" y="629" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+<text class="fit" x="1184" y="622" font-size="23" font-weight="800" fill="#1F1B2E" text-anchor="start">Supabase</text>
+<text class="fit" x="1184" y="645" font-size="14" font-weight="400" fill="#5B566B" text-anchor="start">Managed Postgres, sign-in and realtime</text>
+</g>
+<g data-box="1">
+<rect x="1140" y="655" width="410" height="72" rx="14" fill="#FFFFFF" stroke="#ECE6F2" />
+<rect x="1152" y="667" width="34" height="34" rx="9" fill="#23946A1A"/>
+<text class="" x="1169" y="690" font-size="16" font-weight="700" fill="#23946A" text-anchor="middle">⚿</text>
+<text class="fit" x="1196" y="682" font-size="15.5" font-weight="700" fill="#1F1B2E" text-anchor="start">Auth</text>
+<text class="fit" x="1196" y="701" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="start">Email and Google sign-in; issues the JWT</text>
+<text class="fit" x="1196" y="719" font-size="12.5" font-weight="700" fill="#23946A" text-anchor="start">Supabase Auth</text>
+</g>
+<g data-box="1">
+<rect x="1140" y="735" width="410" height="72" rx="14" fill="#FFFFFF" stroke="#ECE6F2" />
+<rect x="1152" y="747" width="34" height="34" rx="9" fill="#23946A1A"/>
+<text class="" x="1169" y="770" font-size="16" font-weight="700" fill="#23946A" text-anchor="middle">▤</text>
+<text class="fit" x="1196" y="762" font-size="15.5" font-weight="700" fill="#1F1B2E" text-anchor="start">PostgreSQL + RLS</text>
+<text class="fit" x="1196" y="781" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="start">Profiles, words, cards, review logs, attempts</text>
+<text class="fit" x="1196" y="799" font-size="12.5" font-weight="700" fill="#23946A" text-anchor="start">row-level security on every table</text>
+</g>
+<g data-box="1">
+<rect x="1140" y="815" width="410" height="72" rx="14" fill="#FFFFFF" stroke="#ECE6F2" />
+<rect x="1152" y="827" width="34" height="34" rx="9" fill="#23946A1A"/>
+<text class="" x="1169" y="850" font-size="16" font-weight="700" fill="#23946A" text-anchor="middle">⇆</text>
+<text class="fit" x="1196" y="842" font-size="15.5" font-weight="700" fill="#1F1B2E" text-anchor="start">Realtime</text>
+<text class="fit" x="1196" y="861" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="start">Tells live-room partners something changed</text>
+<text class="fit" x="1196" y="879" font-size="12.5" font-weight="700" fill="#23946A" text-anchor="start">broadcast channels</text>
+</g>
+<line x1="502" y1="430" x2="554" y2="430" stroke="#4F5BD5" stroke-width="3.5" stroke-linecap="round" marker-end="url(#head-4F5BD5)"/>
+<g data-box="1">
+<rect x="484.0" y="372.0" width="92" height="46" rx="9" fill="#FFFFFF" stroke="#ECE6F2" />
+<text class="fit" x="530" y="392.0" font-size="13" font-weight="700" fill="#1F1B2E" text-anchor="middle">Request</text>
+<text class="fit" x="530" y="409.0" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="middle">HTTPS + JWT</text>
+</g>
+<line x1="556" y1="560" x2="504" y2="560" stroke="#23946A" stroke-width="3.5" stroke-linecap="round" marker-end="url(#head-23946A)"/>
+<g data-box="1">
+<rect x="484.0" y="577.0" width="92" height="46" rx="9" fill="#FFFFFF" stroke="#ECE6F2" />
+<text class="fit" x="530" y="597.0" font-size="13" font-weight="700" fill="#1F1B2E" text-anchor="middle">Reply</text>
+<text class="fit" x="530" y="614.0" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="middle">text · scores</text>
+</g>
+<line x1="1062" y1="300" x2="1114" y2="300" stroke="#4F5BD5" stroke-width="3.5" stroke-linecap="round" marker-end="url(#head-4F5BD5)"/>
+<g data-box="1">
+<rect x="1048.0" y="239.0" width="84" height="46" rx="9" fill="#FFFFFF" stroke="#ECE6F2" />
+<text class="fit" x="1090" y="259.0" font-size="13" font-weight="700" fill="#1F1B2E" text-anchor="middle">Inference</text>
+<text class="fit" x="1090" y="276.0" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="middle">calls</text>
+</g>
+<line x1="1116" y1="420" x2="1064" y2="420" stroke="#E36A2E" stroke-width="3.5" stroke-linecap="round" marker-end="url(#head-E36A2E)"/>
+<g data-box="1">
+<rect x="1048.0" y="435.0" width="84" height="46" rx="9" fill="#FFFFFF" stroke="#ECE6F2" />
+<text class="fit" x="1090" y="455.0" font-size="13" font-weight="700" fill="#1F1B2E" text-anchor="middle">Model</text>
+<text class="fit" x="1090" y="472.0" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="middle">output</text>
+</g>
+<line x1="1062" y1="740" x2="1114" y2="740" stroke="#4F5BD5" stroke-width="3.5" stroke-linecap="round" marker-end="url(#head-4F5BD5)"/>
+<g data-box="1">
+<rect x="1048.0" y="677.0" width="84" height="46" rx="9" fill="#FFFFFF" stroke="#ECE6F2" />
+<text class="fit" x="1090" y="697.0" font-size="13" font-weight="700" fill="#1F1B2E" text-anchor="middle">Read /</text>
+<text class="fit" x="1090" y="714.0" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="middle">write SQL</text>
+</g>
+<path d="M200 902 V932 H1345 V906" fill="none" stroke="#23946A" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#head-23946A)"/>
+<g data-box="1">
+<rect x="595.0" y="909.0" width="420" height="46" rx="9" fill="#FFFFFF" stroke="#ECE6F2" />
+<text class="fit" x="805" y="929.0" font-size="13" font-weight="700" fill="#1F1B2E" text-anchor="middle">Sign-in (JWT) and live-room signals</text>
+<text class="fit" x="805" y="946.0" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="middle">the app talks to Supabase directly only for these</text>
+</g>
+<g data-box="1">
+<rect x="30" y="980" width="1540" height="120" rx="20" fill="#FFFFFFD9" stroke="#E0457B44" stroke-width="2"/>
+<rect x="46" y="996" width="190" height="88" rx="16" fill="url(#hero)"/>
+<text class="" x="141" y="1034" font-size="18" font-weight="800" fill="#FFFFFF" text-anchor="middle">Voice round-trip</text>
+<text class="" x="141" y="1058" font-size="13" font-weight="400" fill="#FFFFFFDD" text-anchor="middle">one spoken turn</text>
+</g>
+<g data-box="1">
+<rect x="256" y="996" width="248" height="88" rx="14" fill="#FFFFFF" stroke="#ECE6F2" />
+<circle cx="286" cy="1040" r="15" fill="#E0457B"/>
+<text class="" x="286" y="1045.5" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+<text class="fit" x="312" y="1034" font-size="16" font-weight="700" fill="#1F1B2E" text-anchor="start">Record</text>
+<text class="fit" x="312" y="1056" font-size="13" font-weight="400" fill="#5B566B" text-anchor="start">Browser mic, push-to-talk</text>
+</g>
+<g data-box="1">
+<rect x="519" y="996" width="248" height="88" rx="14" fill="#FFFFFF" stroke="#ECE6F2" />
+<circle cx="549" cy="1040" r="15" fill="#E0457B"/>
+<text class="" x="549" y="1045.5" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+<text class="fit" x="575" y="1034" font-size="16" font-weight="700" fill="#1F1B2E" text-anchor="start">Transcribe</text>
+<text class="fit" x="575" y="1056" font-size="13" font-weight="400" fill="#5B566B" text-anchor="start">Whisper large-v3 (Groq)</text>
+</g>
+<g data-box="1">
+<rect x="782" y="996" width="248" height="88" rx="14" fill="#FFFFFF" stroke="#ECE6F2" />
+<circle cx="812" cy="1040" r="15" fill="#E0457B"/>
+<text class="" x="812" y="1045.5" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+<text class="fit" x="838" y="1034" font-size="16" font-weight="700" fill="#1F1B2E" text-anchor="start">Reply + feedback</text>
+<text class="fit" x="838" y="1056" font-size="13" font-weight="400" fill="#5B566B" text-anchor="start">Qwen3.8, level-aware</text>
+</g>
+<g data-box="1">
+<rect x="1045" y="996" width="248" height="88" rx="14" fill="#FFFFFF" stroke="#ECE6F2" />
+<circle cx="1075" cy="1040" r="15" fill="#E0457B"/>
+<text class="" x="1075" y="1045.5" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+<text class="fit" x="1101" y="1034" font-size="16" font-weight="700" fill="#1F1B2E" text-anchor="start">Speak</text>
+<text class="fit" x="1101" y="1056" font-size="13" font-weight="400" fill="#5B566B" text-anchor="start">Browser voice reads it</text>
+</g>
+<g data-box="1">
+<rect x="1308" y="996" width="248" height="88" rx="14" fill="#FFFFFF" stroke="#ECE6F2" />
+<circle cx="1338" cy="1040" r="15" fill="#E0457B"/>
+<text class="" x="1338" y="1045.5" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">5</text>
+<text class="fit" x="1364" y="1034" font-size="16" font-weight="700" fill="#1F1B2E" text-anchor="start">Review</text>
+<text class="fit" x="1364" y="1056" font-size="13" font-weight="400" fill="#5B566B" text-anchor="start">New words → FSRS cards</text>
+</g>
 </svg>
