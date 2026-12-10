@@ -6,6 +6,8 @@ from html import escape
 W, H = 1600, 1130
 out = []
 A = out.append
+OPS = []  # the same drawing as editable shapes, for the PowerPoint export
+PHONE = (0, 0)  # slice of `out` that draws the phone (exported as one picture)
 
 PINK, PINK_D = "#E0457B", "#C2335F"
 INDIGO = "#4F5BD5"
@@ -15,7 +17,8 @@ INK, MUTED = "#1F1B2E", "#5B566B"
 FONT = "Inter, 'Segoe UI', Arial, sans-serif"
 
 
-def t(x, y, s, size=14, weight=400, fill=INK, anchor="start", cls="fit"):
+def t(x, y, s, size=14, weight=400, fill=INK, anchor="start", cls="fit", icon=False):
+    OPS.append(("text", x, y, s, size, weight, fill, anchor, icon))
     A(
         f'<text class="{cls}" x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" '
         f'fill="{fill}" text-anchor="{anchor}">{escape(s)}</text>'
@@ -23,13 +26,14 @@ def t(x, y, s, size=14, weight=400, fill=INK, anchor="start", cls="fit"):
 
 
 def box(x, y, w, h, fill="#FFFFFF", stroke="#ECE6F2", r=14, extra=""):
+    OPS.append(("rect", x, y, w, h, fill, stroke, r))
     A(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{fill}" stroke="{stroke}" {extra}/>')
 
 
 def section(x, y, w, h, num, title, sub, color):
     A(f'<g data-box="1">')
     box(x, y, w, h, fill="#FFFFFFD9", stroke=color + "55", r=22, extra='stroke-width="2" filter="url(#soft)"')
-    A(f'<circle cx="{x + 34}" cy="{y + 38}" r="18" fill="{color}"/>')
+    circ(x + 34, y + 38, 18, color)
     t(x + 34, y + 44, str(num), 18, 700, "#FFFFFF", "middle", cls="")
     t(x + 64, y + 37, title, 23, 800)
     t(x + 64, y + 60, sub, 14, 400, MUTED)
@@ -39,8 +43,8 @@ def section(x, y, w, h, num, title, sub, color):
 def item(x, y, w, h, title, desc, tech, color, icon):
     A('<g data-box="1">')
     box(x, y, w, h)
-    A(f'<rect x="{x + 12}" y="{y + 12}" width="34" height="34" rx="9" fill="{color}1A"/>')
-    t(x + 29, y + 35, icon, 16, 700, color, "middle", cls="")
+    box(x + 12, y + 12, 34, 34, fill=color + "1A", stroke="none", r=9)
+    t(x + 29, y + 35, icon, 16, 700, color, "middle", cls="", icon=True)
     t(x + 56, y + 27, title, 15.5, 700)
     lines = desc if isinstance(desc, list) else [desc]
     yy = y + 46
@@ -52,7 +56,13 @@ def item(x, y, w, h, title, desc, tech, color, icon):
     A("</g>")
 
 
+def circ(cx, cy, r, fill):
+    OPS.append(("circle", cx, cy, r, fill))
+    A(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{fill}"/>')
+
+
 def arrow(x1, y1, x2, y2, color, dashed=False):
+    OPS.append(("line", x1, y1, x2, y2, color, dashed, True))
     dash = ' stroke-dasharray="7 6"' if dashed else ""
     A(
         f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{color}" stroke-width="3.5"'
@@ -94,6 +104,7 @@ t(40, 86, "A web app for certification learners: AI conversation with voice, FSR
 section(30, 110, 470, 790, 1, "Lotl web app", "Expo + React Native Web · TypeScript · any browser", PINK)
 
 # 3D phone
+_phone_start = len(out)
 A('<g transform="translate(62 214) rotate(-6) skewY(3)" filter="url(#phoneShadow)">')
 A('<rect x="-8" y="-8" width="236" height="466" rx="40" fill="#F3D6E3"/>')
 A('<rect x="0" y="0" width="220" height="450" rx="34" fill="#FFFFFF" stroke="#E9C6D6" stroke-width="2"/>')
@@ -130,6 +141,8 @@ A('<line x1="22" y1="418" x2="198" y2="418" stroke="#F0E4EC"/>')
 for i, n in enumerate(["Home", "Learn", "Review", "Profile"]):
     A(f'<text x="{40 + i * 47}" y="433" font-size="8" font-weight="{700 if i == 0 else 400}" fill="{"#C2335F" if i == 0 else "#8A8499"}" text-anchor="middle">{n}</text>')
 A("</g>")
+PHONE = (_phone_start, len(out))
+OPS.append(("phone",))
 
 # Main features (left of section, below phone)
 t(56, 680, "Main features", 16, 800)
@@ -139,7 +152,7 @@ feats = ["AI conversation partner (text and voice)", "Voice practice with pronun
          "Certification prep: mock tests and papers"]
 for i, f in enumerate(feats):
     y = 708 + i * 25
-    A(f'<circle cx="62" cy="{y - 5}" r="4" fill="{PINK}"/>')
+    circ(62, y - 5, 4, PINK)
     t(76, y, f, 14, 500)
 
 # In the browser chips (right side of client section)
@@ -204,12 +217,14 @@ arrow(1062, 740, 1114, 740, INDIGO)
 label(1090, 700, 84, ["Read /", "write SQL"])
 # sign-in + realtime from client (dashed, under the boxes)
 A(f'<path d="M200 902 V932 H1345 V906" fill="none" stroke="{GREEN}" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#head-{GREEN[1:]})"/>')
+OPS += [("line", 200, 902, 200, 932, GREEN, True, False), ("line", 200, 932, 1345, 932, GREEN, True, False),
+        ("line", 1345, 932, 1345, 906, GREEN, True, True)]
 label(805, 932, 420, ["Sign-in (JWT) and live-room signals", "the app talks to Supabase directly only for these"])
 
 # ---------- Voice round-trip ----------
 A('<g data-box="1">')
 box(30, 980, 1540, 120, fill="#FFFFFFD9", stroke=PINK + "44", r=20, extra='stroke-width="2"')
-A(f'<rect x="46" y="996" width="190" height="88" rx="16" fill="url(#hero)"/>')
+box(46, 996, 190, 88, fill="url(#hero)", stroke="none", r=16)
 t(141, 1034, "Voice round-trip", 18, 800, "#FFFFFF", "middle", cls="")
 t(141, 1058, "one spoken turn", 13, 400, "#FFFFFFDD", "middle", cls="")
 A("</g>")
@@ -221,11 +236,12 @@ for i, (a, b) in enumerate(steps):
     x = 256 + i * (sw + 15)
     A('<g data-box="1">')
     box(x, 996, sw, 88, r=14)
-    A(f'<circle cx="{x + 30}" cy="1040" r="15" fill="{PINK}"/>')
+    circ(x + 30, 1040, 15, PINK)
     t(x + 30, 1045.5, str(i + 1), 15, 700, "#FFFFFF", "middle", cls="")
     t(x + 56, 1034, a, 16, 700)
     t(x + 56, 1056, b, 13, 400, MUTED)
     A("</g>")
 
 A("</svg>")
-open(sys.argv[1], "w", encoding="utf-8", newline="").write("\n".join(out))
+if len(sys.argv) > 1 and sys.argv[1].endswith(".svg"):
+    open(sys.argv[1], "w", encoding="utf-8", newline="").write("\n".join(out))

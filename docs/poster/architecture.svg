@@ -111,7 +111,7 @@
 </g>
 <g data-box="1">
 <rect x="580" y="184" width="460" height="92" rx="14" fill="#FFFFFF" stroke="#ECE6F2" />
-<rect x="592" y="196" width="34" height="34" rx="9" fill="#4F5BD51A"/>
+<rect x="592" y="196" width="34" height="34" rx="9" fill="#4F5BD51A" stroke="none" />
 <text class="" x="609" y="219" font-size="16" font-weight="700" fill="#4F5BD5" text-anchor="middle">✓</text>
 <text class="fit" x="636" y="211" font-size="15.5" font-weight="700" fill="#1F1B2E" text-anchor="start">Auth guard</text>
 <text class="fit" x="636" y="230" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="start">Verifies the Supabase JWT on every request;</text>
@@ -120,7 +120,7 @@
 </g>
 <g data-box="1">
 <rect x="580" y="284" width="460" height="92" rx="14" fill="#FFFFFF" stroke="#ECE6F2" />
-<rect x="592" y="296" width="34" height="34" rx="9" fill="#4F5BD51A"/>
+<rect x="592" y="296" width="34" height="34" rx="9" fill="#4F5BD51A" stroke="none" />
 <text class="" x="609" y="319" font-size="16" font-weight="700" fill="#4F5BD5" text-anchor="middle">↻</text>
 <text class="fit" x="636" y="311" font-size="15.5" font-weight="700" fill="#1F1B2E" text-anchor="start">FSRS scheduler</text>
 <text class="fit" x="636" y="330" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="start">Updates memory state, builds the due queue,</text>
@@ -129,7 +129,7 @@
 </g>
 <g data-box="1">
 <rect x="580" y="384" width="460" height="92" rx="14" fill="#FFFFFF" stroke="#ECE6F2" />
-<rect x="592" y="396" width="34" height="34" rx="9" fill="#4F5BD51A"/>
+<rect x="592" y="396" width="34" height="34" rx="9" fill="#4F5BD51A" stroke="none" />
 <text class="" x="609" y="419" font-size="16" font-weight="700" fill="#4F5BD5" text-anchor="middle">✎</text>
 <text class="fit" x="636" y="411" font-size="15.5" font-weight="700" fill="#1F1B2E" text-anchor="start">Conversation and grammar</text>
 <text class="fit" x="636" y="430" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="start">Level-aware replies with translations;</text>
@@ -138,7 +138,7 @@
 </g>
 <g data-box="1">
 <rect x="580" y="484" width="460" height="92" rx="14" fill="#FFFFFF" stroke="#ECE6F2" />
-<rect x="592" y="496" width="34" height="34" rx="9" fill="#4F5BD51A"/>
+<rect x="592" y="496" width="34" height="34" rx="9" fill="#4F5BD51A" stroke="none" />
 <text class="" x="609" y="519" font-size="16" font-weight="700" fill="#4F5BD5" text-anchor="middle">♪</text>
 <text class="fit" x="636" y="511" font-size="15.5" font-weight="700" fill="#1F1B2E" text-anchor="start">Voice practice</text>
 <text class="fit" x="636" y="530" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="start">Decodes the recording, transcribes it,</text>
@@ -147,7 +147,7 @@
 </g>
 <g data-box="1">
 <rect x="580" y="584" width="460" height="92" rx="14" fill="#FFFFFF" stroke="#ECE6F2" />
-<rect x="592" y="596" width="34" height="34" rx="9" fill="#4F5BD51A"/>
+<rect x="592" y="596" width="34" height="34" rx="9" fill="#4F5BD51A" stroke="none" />
 <text class="" x="609" y="619" font-size="16" font-weight="700" fill="#4F5BD5" text-anchor="middle">⇄</text>
 <text class="fit" x="636" y="611" font-size="15.5" font-weight="700" fill="#1F1B2E" text-anchor="start">Roleplay engine</text>
 <text class="fit" x="636" y="630" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="start">Authored scenario steps for the 3D café</text>
@@ -156,7 +156,7 @@
 </g>
 <g data-box="1">
 <rect x="580" y="684" width="460" height="92" rx="14" fill="#FFFFFF" stroke="#ECE6F2" />
-<rect x="592" y="696" width="34" height="34" rx="9" fill="#4F5BD51A"/>
+<rect x="592" y="696" width="34" height="34" rx="9" fill="#4F5BD51A" stroke="none" />
 <text class="" x="609" y="719" font-size="16" font-weight="700" fill="#4F5BD5" text-anchor="middle">◎</text>
 <text class="fit" x="636" y="711" font-size="15.5" font-weight="700" fill="#1F1B2E" text-anchor="start">Live rooms and camera words</text>
 <text class="fit" x="636" y="730" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="start">Room codes, turns and partner messages;</text>
@@ -165,7 +165,7 @@
 </g>
 <g data-box="1">
 <rect x="580" y="784" width="460" height="92" rx="14" fill="#FFFFFF" stroke="#ECE6F2" />
-<rect x="592" y="796" width="34" height="34" rx="9" fill="#4F5BD51A"/>
+<rect x="592" y="796" width="34" height="34" rx="9" fill="#4F5BD51A" stroke="none" />
 <text class="" x="609" y="819" font-size="16" font-weight="700" fill="#4F5BD5" text-anchor="middle">✔</text>
 <text class="fit" x="636" y="811" font-size="15.5" font-weight="700" fill="#1F1B2E" text-anchor="start">Certification prep and text tools</text>
 <text class="fit" x="636" y="830" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="start">Mock tests and papers scored against references;</text>
@@ -181,7 +181,7 @@
 </g>
 <g data-box="1">
 <rect x="1140" y="186" width="410" height="80" rx="14" fill="#FFFFFF" stroke="#ECE6F2" />
-<rect x="1152" y="198" width="34" height="34" rx="9" fill="#E36A2E1A"/>
+<rect x="1152" y="198" width="34" height="34" rx="9" fill="#E36A2E1A" stroke="none" />
 <text class="" x="1169" y="221" font-size="16" font-weight="700" fill="#E36A2E" text-anchor="middle">♪</text>
 <text class="fit" x="1196" y="213" font-size="15.5" font-weight="700" fill="#1F1B2E" text-anchor="start">Speech recognition</text>
 <text class="fit" x="1196" y="232" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="start">Learner speech → text</text>
@@ -189,7 +189,7 @@
 </g>
 <g data-box="1">
 <rect x="1140" y="277" width="410" height="80" rx="14" fill="#FFFFFF" stroke="#ECE6F2" />
-<rect x="1152" y="289" width="34" height="34" rx="9" fill="#E36A2E1A"/>
+<rect x="1152" y="289" width="34" height="34" rx="9" fill="#E36A2E1A" stroke="none" />
 <text class="" x="1169" y="312" font-size="16" font-weight="700" fill="#E36A2E" text-anchor="middle">✦</text>
 <text class="fit" x="1196" y="304" font-size="15.5" font-weight="700" fill="#1F1B2E" text-anchor="start">Dialogue model</text>
 <text class="fit" x="1196" y="323" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="start">Lotl&#x27;s replies, with a translation of each line</text>
@@ -197,7 +197,7 @@
 </g>
 <g data-box="1">
 <rect x="1140" y="368" width="410" height="80" rx="14" fill="#FFFFFF" stroke="#ECE6F2" />
-<rect x="1152" y="380" width="34" height="34" rx="9" fill="#E36A2E1A"/>
+<rect x="1152" y="380" width="34" height="34" rx="9" fill="#E36A2E1A" stroke="none" />
 <text class="" x="1169" y="403" font-size="16" font-weight="700" fill="#E36A2E" text-anchor="middle">✓</text>
 <text class="fit" x="1196" y="395" font-size="15.5" font-weight="700" fill="#1F1B2E" text-anchor="start">Language checks</text>
 <text class="fit" x="1196" y="414" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="start">Grammar check and roleplay answer matching</text>
@@ -205,7 +205,7 @@
 </g>
 <g data-box="1">
 <rect x="1140" y="459" width="410" height="80" rx="14" fill="#FFFFFF" stroke="#ECE6F2" />
-<rect x="1152" y="471" width="34" height="34" rx="9" fill="#E36A2E1A"/>
+<rect x="1152" y="471" width="34" height="34" rx="9" fill="#E36A2E1A" stroke="none" />
 <text class="" x="1169" y="494" font-size="16" font-weight="700" fill="#E36A2E" text-anchor="middle">◉</text>
 <text class="fit" x="1196" y="486" font-size="15.5" font-weight="700" fill="#1F1B2E" text-anchor="start">Vision (AR Scan)</text>
 <text class="fit" x="1196" y="505" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="start">Names objects in one camera picture</text>
@@ -220,7 +220,7 @@
 </g>
 <g data-box="1">
 <rect x="1140" y="655" width="410" height="72" rx="14" fill="#FFFFFF" stroke="#ECE6F2" />
-<rect x="1152" y="667" width="34" height="34" rx="9" fill="#23946A1A"/>
+<rect x="1152" y="667" width="34" height="34" rx="9" fill="#23946A1A" stroke="none" />
 <text class="" x="1169" y="690" font-size="16" font-weight="700" fill="#23946A" text-anchor="middle">⚿</text>
 <text class="fit" x="1196" y="682" font-size="15.5" font-weight="700" fill="#1F1B2E" text-anchor="start">Auth</text>
 <text class="fit" x="1196" y="701" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="start">Email and Google sign-in; issues the JWT</text>
@@ -228,7 +228,7 @@
 </g>
 <g data-box="1">
 <rect x="1140" y="735" width="410" height="72" rx="14" fill="#FFFFFF" stroke="#ECE6F2" />
-<rect x="1152" y="747" width="34" height="34" rx="9" fill="#23946A1A"/>
+<rect x="1152" y="747" width="34" height="34" rx="9" fill="#23946A1A" stroke="none" />
 <text class="" x="1169" y="770" font-size="16" font-weight="700" fill="#23946A" text-anchor="middle">▤</text>
 <text class="fit" x="1196" y="762" font-size="15.5" font-weight="700" fill="#1F1B2E" text-anchor="start">PostgreSQL + RLS</text>
 <text class="fit" x="1196" y="781" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="start">Profiles, words, cards, review logs, attempts</text>
@@ -236,7 +236,7 @@
 </g>
 <g data-box="1">
 <rect x="1140" y="815" width="410" height="72" rx="14" fill="#FFFFFF" stroke="#ECE6F2" />
-<rect x="1152" y="827" width="34" height="34" rx="9" fill="#23946A1A"/>
+<rect x="1152" y="827" width="34" height="34" rx="9" fill="#23946A1A" stroke="none" />
 <text class="" x="1169" y="850" font-size="16" font-weight="700" fill="#23946A" text-anchor="middle">⇆</text>
 <text class="fit" x="1196" y="842" font-size="15.5" font-weight="700" fill="#1F1B2E" text-anchor="start">Realtime</text>
 <text class="fit" x="1196" y="861" font-size="12.5" font-weight="400" fill="#5B566B" text-anchor="start">Tells live-room partners something changed</text>
@@ -280,7 +280,7 @@
 </g>
 <g data-box="1">
 <rect x="30" y="980" width="1540" height="120" rx="20" fill="#FFFFFFD9" stroke="#E0457B44" stroke-width="2"/>
-<rect x="46" y="996" width="190" height="88" rx="16" fill="url(#hero)"/>
+<rect x="46" y="996" width="190" height="88" rx="16" fill="url(#hero)" stroke="none" />
 <text class="" x="141" y="1034" font-size="18" font-weight="800" fill="#FFFFFF" text-anchor="middle">Voice round-trip</text>
 <text class="" x="141" y="1058" font-size="13" font-weight="400" fill="#FFFFFFDD" text-anchor="middle">one spoken turn</text>
 </g>
