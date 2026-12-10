@@ -33,9 +33,9 @@
   <text x="350" y="182" class="s">3D street and café (React Three Fiber)</text>
 
   <rect x="600" y="105" width="250" height="90" rx="12" class="box"/>
-  <text x="620" y="137" class="h">Expo Go</text>
-  <text x="620" y="162" class="t">Development and UAT on Wi-Fi</text>
-  <text x="620" y="182" class="s">Talks to the laptop setup</text>
+  <text x="620" y="137" class="h">Browser voice</text>
+  <text x="620" y="162" class="t">Web Speech API reads words aloud</text>
+  <text x="620" y="182" class="s">Flashcards, kana, Lotl's replies</text>
 
   <rect x="900" y="105" width="340" height="90" rx="12" class="box"/>
   <text x="920" y="137" class="h">Supabase Auth</text>
@@ -112,7 +112,7 @@
   <text x="517" y="631" text-anchor="middle" class="tag">ALL RESULTS MEASURED HERE</text>
   <text x="80" y="668" class="t">• Chat: Qwen2.5-1.5B via Ollama (CPU, no GPU)</text>
   <text x="80" y="696" class="t">• Speech recognition: Whisper base (ONNX, Node service)</text>
-  <text x="80" y="724" class="t">• Speech output: Piper TTS / device voice</text>
+  <text x="80" y="724" class="t">• Speech output: Piper TTS</text>
   <text x="80" y="752" class="t">• Grammar: curated rules + constrained LLM check</text>
   <text x="80" y="780" class="t">• Camera AR: detection + CLIP in WebAssembly</text>
   <text x="80" y="818" class="s">Free, open-source, private: no audio or text leaves the laptop</text>
