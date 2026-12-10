@@ -1,6 +1,3 @@
-import { readFileSync } from "fs";
-import { join } from "path";
-
 import { TALK_RANGE, moveWithCollisions, nearestNpc, type Point } from "@/world/cafe/layout";
 import { STREET_DRILLS, STREET_NAMES } from "@/world/street/drills";
 import {
@@ -14,6 +11,11 @@ import {
   THINGS,
 } from "@/world/street/layout";
 import { STREET_ROWS, signText, streetLanguage, streetWords, type StreetWordKey } from "@/world/street/words";
+
+// Node's file API in a test, typed locally as in story-art.test.tsx (the app has no Node types).
+declare const __dirname: string;
+const { readFileSync } = require("fs") as { readFileSync(file: string, encoding: string): string };
+const { join } = require("path") as { join(...parts: string[]): string };
 
 const LANGUAGES = ["ja", "zh", "ko", "en"] as const;
 const move = (p: Point, dx: number, dz: number, colliders = STREET_COLLIDERS) =>
