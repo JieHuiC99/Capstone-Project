@@ -1,4 +1,25 @@
-# Python packages for the Vercel API function (api/index.py, ADR-031): the backend's pinned
-# runtime dependencies plus the Postgres driver. Edit backend/requirements*.in, not this file.
--r backend/requirements.txt
--r backend/requirements-postgres.txt
+# Python packages for the Vercel API function (api/index.py, ADR-031), flattened from
+# backend/requirements.txt and backend/requirements-postgres.txt (Vercel cannot read -r includes).
+# Regenerate after changing backend/requirements*.in.
+asgiref==3.12.1
+certifi==2026.10.23
+charset-normalizer==3.5.2
+django-cors-headers==4.9.0
+django-environ==0.14.0
+django==5.2.18
+djangorestframework==3.18.3
+ecdsa==0.19.2
+fsrs==6.3.2
+idna==3.20
+janome==0.5.1
+jieba==0.42.1
+psycopg-binary==3.3.8
+psycopg==3.3.8
+pyjwt==2.15.1
+pypinyin==0.55.0
+requests==2.34.2
+six==1.17.0
+sqlparse==0.6.0
+transitions==0.9.3
+typing-extensions==4.16.0
+urllib3==2.8.0
