@@ -1,6 +1,8 @@
 """Generates docs/poster/architecture.svg (poster system architecture)."""
 
+import base64
 import sys
+from pathlib import Path
 from html import escape
 
 W, H = 1600, 1130
@@ -108,38 +110,11 @@ _phone_start = len(out)
 A('<g transform="translate(62 214) rotate(-6) skewY(3)" filter="url(#phoneShadow)">')
 A('<rect x="-8" y="-8" width="236" height="466" rx="40" fill="#F3D6E3"/>')
 A('<rect x="0" y="0" width="220" height="450" rx="34" fill="#FFFFFF" stroke="#E9C6D6" stroke-width="2"/>')
-A('<rect x="9" y="9" width="202" height="432" rx="27" fill="url(#screen)"/>')
-A('<rect x="78" y="17" width="64" height="15" rx="7.5" fill="#1F1B2E"/>')
-A('<text x="24" y="30" font-size="10" font-weight="700" fill="#1F1B2E">9:41</text>')
-A('<text x="22" y="56" font-size="9.5" fill="#5B566B">おかえり · Welcome back</text>')
-A('<text x="22" y="78" font-size="17" font-weight="800" fill="#1F1B2E">Ready to talk?</text>')
-A('<circle cx="186" cy="66" r="13" fill="url(#hero)"/><circle cx="186" cy="62" r="4.2" fill="#FFF"/><path d="M178.5 74 Q186 65 193.5 74" fill="#FFF"/>')
-A('<rect x="22" y="88" width="52" height="17" rx="8.5" fill="#FDE3EC"/><text x="48" y="100" font-size="8.5" font-weight="700" fill="#C2335F" text-anchor="middle">JLPT N4</text>')
-A('<rect x="79" y="88" width="66" height="17" rx="8.5" fill="#E8EAFB"/><text x="112" y="100" font-size="8.5" font-weight="700" fill="#4F5BD5" text-anchor="middle">🔥 5-day streak</text>')
-A('<rect x="20" y="114" width="180" height="86" rx="16" fill="url(#hero)"/>')
-A('<text x="32" y="134" font-size="9" fill="#FFFFFFCC">Reviews due today</text>')
-A('<text x="32" y="160" font-size="21" font-weight="800" fill="#FFFFFF">12 cards</text>')
-A('<rect x="32" y="171" width="72" height="18" rx="9" fill="#FFFFFF"/><text x="68" y="183.5" font-size="8.5" font-weight="700" fill="#C2335F" text-anchor="middle">Start review →</text>')
-# Lotl mascot
-A('<g transform="translate(160 158)"><ellipse cx="-17" cy="-14" rx="9" ry="4" fill="#F9B8CC" transform="rotate(-30 -17 -14)"/>'
-  '<ellipse cx="17" cy="-14" rx="9" ry="4" fill="#F9B8CC" transform="rotate(30 17 -14)"/>'
-  '<circle r="19" fill="#FDD3E0"/><circle cx="-6" cy="-2" r="2.6" fill="#1F1B2E"/><circle cx="6" cy="-2" r="2.6" fill="#1F1B2E"/>'
-  '<path d="M-5 6 Q0 10 5 6" stroke="#1F1B2E" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
-  '<circle cx="-11" cy="4" r="3" fill="#F7A1BB"/><circle cx="11" cy="4" r="3" fill="#F7A1BB"/></g>')
-tiles = [("AI chat", "#E0457B"), ("Voice", "#E36A2E"), ("Flashcards", "#4F5BD5"),
-         ("3D roleplay", "#23946A"), ("Live", "#9B4FD5"), ("Camera AR", "#D5A11E")]
-for i, (name, col) in enumerate(tiles):
-    cx = 20 + (i % 3) * 61
-    cy = 212 + (i // 3) * 66
-    A(f'<rect x="{cx}" y="{cy}" width="56" height="58" rx="12" fill="#FFFFFF" stroke="#F0E4EC"/>')
-    A(f'<rect x="{cx + 17}" y="{cy + 9}" width="22" height="22" rx="7" fill="{col}22"/><circle cx="{cx + 28}" cy="{cy + 20}" r="5" fill="{col}"/>')
-    A(f'<text x="{cx + 28}" y="{cy + 47}" font-size="7.6" font-weight="700" fill="#1F1B2E" text-anchor="middle">{name}</text>')
-A('<circle cx="110" cy="372" r="22" fill="url(#hero)"/><rect x="105" y="360" width="10" height="16" rx="5" fill="#FFF"/>'
-  '<path d="M101 370 Q110 384 119 370" stroke="#FFF" stroke-width="2" fill="none"/>')
-A('<text x="110" y="408" font-size="8.5" font-weight="700" fill="#C2335F" text-anchor="middle">Hold and speak to Lotl</text>')
-A('<line x1="22" y1="418" x2="198" y2="418" stroke="#F0E4EC"/>')
-for i, n in enumerate(["Home", "Learn", "Review", "Profile"]):
-    A(f'<text x="{40 + i * 47}" y="433" font-size="8" font-weight="{700 if i == 0 else 400}" fill="{"#C2335F" if i == 0 else "#8A8499"}" text-anchor="middle">{n}</text>')
+# The real home screen (a screenshot of the web app at phone size; the learner's name removed).
+_shot = base64.b64encode((Path(__file__).resolve().parent / "home-screen.jpg").read_bytes()).decode()
+A('<clipPath id="screenClip"><rect x="9" y="9" width="202" height="432" rx="27"/></clipPath>')
+A(f'<image href="data:image/jpeg;base64,{_shot}" x="9" y="9" width="202" height="432" '
+  'preserveAspectRatio="xMidYMin slice" clip-path="url(#screenClip)"/>')
 A("</g>")
 PHONE = (_phone_start, len(out))
 OPS.append(("phone",))
