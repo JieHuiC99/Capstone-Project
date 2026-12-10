@@ -6,6 +6,10 @@
  * a tag opens the word sheet; tapping anywhere else (or "What's this?") asks CLIP what is there.
  * Snapshots are deleted from the phone after upload and never stored on the server (NFR-PRIV-02).
  * The camera is unmounted whenever the screen is not focused (only one preview may be active).
+ *
+ * In a browser (ADR-030) the screen is live and automatic instead: the object detector runs on the
+ * learner's own device on every frame (components/live-ar.web.tsx), with no buttons. The server
+ * path below stays for the Android app and for browsers that cannot run the detector.
  */
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { CameraView, useCameraPermissions } from "expo-camera";
@@ -25,6 +29,7 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ArWordSheet, type SheetChoice } from "@/components/ar-word-sheet";
+import { LIVE_AR_SUPPORTED, LiveAr } from "@/components/live-ar";
 import { Lotl, type LotlEmotion } from "@/components/lotl";
 import { Backdrop, Body, Button, CenteredLoading, EmptyState, ErrorMessage } from "@/components/ui";
 import { useArLoop } from "@/hooks/use-ar-loop";
@@ -75,12 +80,25 @@ export default function ArScreen() {
   const [permission, requestPermission] = useCameraPermissions();
   const [features, setFeatures] = useState<Features | null>(null);
   const language = useProfile().profile?.target_language ?? "ja";
+  const focused = useIsFocused();
+  const insets = useSafeAreaInsets();
+  // Set when this browser cannot run the on-device detector; the server path takes over.
+  const [deviceFailed, setDeviceFailed] = useState(false);
+  const onUnavailable = useCallback(() => setDeviceFailed(true), []);
 
   useEffect(() => {
     void getFeatures().then(setFeatures);
   }, []);
 
-  if (!features || !permission) return <CenteredLoading label="Getting the camera ready…" />;
+  if (!features) return <CenteredLoading label="Getting the camera ready…" />;
+  if (LIVE_AR_SUPPORTED && features.ar_on_device && !deviceFailed) {
+    return focused ? (
+      <LiveAr topInset={insets.top + HEADER_HEIGHT} onUnavailable={onUnavailable} />
+    ) : (
+      <View style={styles.root} />
+    );
+  }
+  if (!permission) return <CenteredLoading label="Getting the camera ready…" />;
   if (!features.ar) {
     return (
       <Backdrop>

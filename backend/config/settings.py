@@ -210,6 +210,9 @@ GROQ_VISION_MODEL = env("GROQ_VISION_MODEL", default="qwen/qwen3.8-27b")
 # True: label the camera view about once a second. False (hosted demo): label only when the
 # learner taps Scan, because each frame costs about 2,000 of Groq's 7,000 tokens a minute.
 AR_LIVE_LABELS = env.bool("AR_LIVE_LABELS", default=True)
+# ADR-030: the web app detects objects in the learner's browser (MediaPipe, no frame leaves the
+# device), so its word list and Save to cards work even when the server has no detector.
+AR_ON_DEVICE = env.bool("AR_ON_DEVICE", default=True)
 AR_MAX_FRAME_BYTES = env.int("AR_MAX_FRAME_BYTES", default=500_000)
 AR_MIN_SCORE = env.float("AR_MIN_SCORE", default=0.4)  # tag threshold (photo spike, ADR-016)
 TURN_RATE = env("TURN_RATE", default="30/min")  # per-user model turns (core/throttling.py)

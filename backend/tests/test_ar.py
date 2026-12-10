@@ -557,6 +557,7 @@ def test_NFR_PRIV_02_frames_are_rate_limited_per_learner(ja_items, client_for, s
 
 def test_NFR_PRIV_02_ar_off_returns_503_everywhere(ja_items, client_for, settings):
     settings.VISION_AR_ENABLED = False
+    settings.AR_ON_DEVICE = False  # all camera AR off (ADR-030 adds the on-device switch)
     me = learner()
     client = client_for(me.user_id)
     card = Card.objects.create(user=me, item=ja_items["cat"], step=0, due=timezone.now())
@@ -577,6 +578,7 @@ def test_NFR_PRIV_02_features_report_ar_and_say_languages(client_for, settings):
     client = client_for(learner().user_id)
     data = client.get("/api/features/").data
     assert data["ar"] is True and data["ar_say_languages"] == ["ja", "zh"]
+    assert data["ar_on_device"] is True  # ADR-030
     settings.VISION_AR_ENABLED = False
     settings.VOICE_ASR_ENABLED = False
     data = client.get("/api/features/").data
@@ -644,3 +646,81 @@ def test_FR_AR_01_live_round_trip_through_the_vision_service(ja_items, client_fo
     assert response.data["model"].startswith("onnxruntime-web-wasm:")
     assert response.data["timings"]["infer_ms"] >= 0
     print("live:", len(frame), "bytes", response.data["model"], response.data["timings"])
+
+
+# --- ADR-030: on-device detection gets the word list once -------------------------------------
+
+VOCAB = "/api/ar/vocabulary/"
+
+
+def test_FR_AR_01_vocabulary_names_every_seeded_object_but_never_people(ja_items, client_for):
+    bank("N5", "人|ひと")
+    me = learner()
+    data = client_for(me.user_id).get(VOCAB).data
+    assert data["language"] == "ja"
+    by_concept = {w["concept"]: w for w in data["words"]}
+    assert set(by_concept) == {"cat", "cup"}  # people are never labelled in the live view
+    cat = by_concept["cat"]
+    assert cat["class_id"] == CAT and cat["english"] == "cat" and "cat" in cat["names"]
+    assert cat["item"]["expression"] == "猫" and cat["status"] == "new" and cat["card_id"] is None
+
+
+def test_FR_AR_01_vocabulary_shows_the_learners_own_card_status(ja_items, client_for):
+    me = learner()
+    client = client_for(me.user_id)
+    client.post("/api/ar/cards/", {"item_id": ja_items["cup"].pk}, format="json")
+    cup = next(w for w in client.get(VOCAB).data["words"] if w["concept"] == "cup")
+    assert cup["card_id"] is not None and cup["status"] == "learning"
+    # Another learner's view is unaffected.
+    other = next(
+        w for w in client_for(learner().user_id).get(VOCAB).data["words"] if w["concept"] == "cup"
+    )
+    assert other["card_id"] is None and other["status"] == "new"
+
+
+def test_FR_AR_01_vocabulary_works_on_device_without_the_server_detector(
+    ja_items, client_for, settings
+):
+    settings.VISION_AR_ENABLED = False
+    settings.AR_ON_DEVICE = True
+    client = client_for(learner().user_id)
+    assert client.get(VOCAB).status_code == 200
+    assert client.post(
+        "/api/ar/cards/", {"item_id": ja_items["cat"].pk}, format="json"
+    ).status_code in (200, 201)
+    assert post_frame(client).status_code == 503  # the server detector itself stays off
+
+
+def test_FR_AR_01_vocabulary_is_off_when_all_ar_is_off(ja_items, client_for, settings):
+    settings.VISION_AR_ENABLED = False
+    settings.AR_ON_DEVICE = False
+    assert client_for(learner().user_id).get(VOCAB).status_code == 503
+
+
+# Every class the on-device model (EfficientDet-Lite2, COCO labels.txt) can report; one per line.
+MEDIAPIPE_LABELS = """person bicycle car motorcycle airplane bus train truck boat
+traffic light,fire hydrant,stop sign,parking meter
+bench bird cat dog horse sheep cow elephant bear zebra giraffe backpack umbrella handbag tie
+suitcase frisbee skis snowboard
+sports ball,kite,baseball bat,baseball glove,skateboard,surfboard,tennis racket,bottle,wine glass
+cup fork knife spoon bowl banana apple sandwich orange broccoli carrot
+hot dog,pizza,donut,cake,chair,couch,potted plant,bed,dining table,toilet,tv,laptop,mouse,remote
+keyboard,cell phone,microwave,oven,toaster,sink,refrigerator,book,clock,vase,scissors,teddy bear
+hair drier,toothbrush"""
+
+
+def _labels():
+    for line in MEDIAPIPE_LABELS.splitlines():
+        yield from (line.split(",") if "," in line else line.split())
+
+
+def test_FR_AR_01_every_on_device_label_has_a_concept():
+    labels = list(_labels())
+    assert len(labels) == 80 == len(set(labels))
+    aliases = {
+        services._alias(n)
+        for c in content.concepts().values()
+        if "coco" in c
+        for n in [c["id"], c.get("en", ""), *c.get("names", [])]
+    }
+    assert [label for label in labels if label not in aliases] == []

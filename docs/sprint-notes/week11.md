@@ -59,3 +59,8 @@ blocker: every view is scoped to the caller, RLS covers every table, and nothing
 - **Checked on screen:** a throwaway local backend (SQLite, a self-signed test token) and a headless Chrome at 375, 1280 and 1920 px found three layout problems that the tests had not: the Exam centre's path cards overlapped on a laptop, the Review headline disagreed with Home's count, and the mock cover's pass-mark box wrapped.
 
 - **Phase 6 checks (10 Dec):** backend 979 passed, 5 skipped (PostgreSQL-only); app 521 passing in 77 suites; TypeScript clean; ruff clean; no migration needed; web export builds.
+## 10 Dec 2026: Phase 5, live camera AR in the browser (ADR-030)
+
+- MediaPipe Tasks Vision 1.3.0 (npm, Apache-2.0) and EfficientDet-Lite2 int8 (7,515,971 bytes, SHA-256 in `mobile/public/models/README.md`) downloaded with the developer's approval; both served by the app itself.
+- The AR screen in a browser labels objects by itself on every frame; a tracker smooths boxes, needs 3 frames before a label shows and never labels people. New `GET /api/ar/vocabulary/` and `AR_ON_DEVICE` setting.
+- Measured in the app's browser pane on Iris Xe: model load 0.8 s, detection p50 78 / p90 100 ms (about 13 fps). On the 10 developer photos the right object scored at least 0.3 in 4 of 7 (YOLOX: 5 of 7 at 0.4), so two thresholds and frame confirmation are used. A live camera check is still to do.

@@ -173,6 +173,45 @@ def detect(profile: Profile, frame: bytes, device: dict | None = None) -> dict:
     }
 
 
+def _alias(name: str) -> str:
+    return " ".join(name.lower().replace("_", " ").split())
+
+
+def vocabulary(profile: Profile) -> dict:
+    """Every object the on-device detector can name, with its word for this learner (ADR-030).
+
+    The browser detects objects itself (no frame leaves the device); this list turns a detected
+    class into the word, its card status and the names the detector may use for it. People are
+    left out: the live view never labels them (busy rooms, privacy).
+    """
+    from core.languages import content
+
+    by_class = mapping.items_by_class(profile.target_language)
+    concept_of = mapping.coco_concepts()
+    cards = recognition_cards(profile, set(by_class.values()))
+    concepts = content.concepts()
+    words = []
+    for class_id, item in sorted(by_class.items()):
+        concept = concept_of[class_id]
+        if concept == "person":
+            continue
+        meta = concepts.get(concept, {})
+        names = {_alias(n) for n in [concept, meta.get("en", ""), *meta.get("names", [])] if n}
+        card = cards.get(item.pk)
+        words.append(
+            {
+                "class_id": class_id,
+                "concept": concept,
+                "english": mapping.english(concept),
+                "names": sorted(names),
+                "item": item_json(item, concept),
+                "status": status_of(card),
+                "card_id": card.pk if card else None,
+            }
+        )
+    return {"language": profile.target_language, "words": words}
+
+
 def identify(profile: Profile, frame: bytes, crop: dict | None, device: dict | None = None) -> dict:
     """What's this? (FR-AR-04): the best matching words for the chosen spot.
 

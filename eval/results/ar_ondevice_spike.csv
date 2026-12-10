@@ -1,0 +1,2 @@
+model,input,runtime,delegate,date,load_ms,infer_p50_ms,infer_p90_ms,runs,photos,labels,recall_at_0.3,recall_at_0.4,recall_at_0.5,note,licence
+efficientdet-lite2-int8,448 (frames 1280x720 / photos 640 long side),MediaPipe Tasks Vision 1.3.0 (browser WebAssembly+WebGL),GPU,2026-12-10,783,78,100,60,10,7,0.571,0.286,0.143,"same 10 developer photos as ar_detector_spike.csv; timing on Intel Iris Xe in the app's browser pane","Apache-2.0 (Google MediaPipe)"

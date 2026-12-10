@@ -7,6 +7,7 @@ import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-n
 import { PressableScale } from "@/components/motion";
 import { Grid, type IconName } from "@/components/ui";
 import type { Features } from "@/lib/features";
+import { offers } from "@/lib/offers";
 import { tap } from "@/lib/haptics";
 import { fonts, palette, radius, shadows } from "@/theme";
 
@@ -80,7 +81,7 @@ export const EXPLORE: FeatureTile[] = [
 ];
 
 export function visibleTiles(tiles: FeatureTile[], features: Features): FeatureTile[] {
-  return tiles.filter((t) => !t.needs || features[t.needs]);
+  return tiles.filter((t) => !t.needs || offers(features, t.needs));
 }
 
 function Tile({ tile, style }: { tile: FeatureTile; style?: object }) {

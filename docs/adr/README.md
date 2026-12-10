@@ -35,3 +35,4 @@ sign-off.
 | [027](027-vercel-web-front-end.md) | Web app served from Vercel, backend kept on Render | Accepted |
 | [028](028-web-first-product.md) | Web-first product; native Android build descoped | Accepted |
 | [029](029-decks-and-study-sessions.md) | Decks, own flashcards and Anki-style study sessions on the existing FSRS tables | Accepted |
+| [030](030-on-device-camera-ar.md) | Live camera AR detected on the learner's device (MediaPipe) | Accepted |

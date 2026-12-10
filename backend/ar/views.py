@@ -63,6 +63,13 @@ def ar_off() -> Response | None:
     return None if settings.VISION_AR_ENABLED else Response(AR_UNAVAILABLE, status=503)
 
 
+def words_off() -> Response | None:
+    """Word list and Save to cards also serve on-device detection (ADR-030)."""
+    if settings.VISION_AR_ENABLED or settings.AR_ON_DEVICE:
+        return None
+    return Response(AR_UNAVAILABLE, status=503)
+
+
 def frame_too_large(request) -> Response | None:
     """413 before parsing, so an oversized frame never reaches Django's temporary files."""
     try:
@@ -146,11 +153,20 @@ class IdentifyView(APIView):
         return Response(result)
 
 
+class VocabularyView(APIView):
+    """GET the words for every object the on-device detector can name (FR-AR-01, ADR-030)."""
+
+    def get(self, request):
+        if off := words_off():
+            return off
+        return Response(services.vocabulary(profile_of(request)))
+
+
 class CardView(APIView):
     """POST {item_id}: add the learner's card for a tapped tag (FR-AR-01); never a duplicate."""
 
     def post(self, request):
-        if off := ar_off():
+        if off := words_off():
             return off
         data = CardRequestSerializer(data=request.data)
         data.is_valid(raise_exception=True)

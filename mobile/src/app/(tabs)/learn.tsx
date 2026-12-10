@@ -6,6 +6,7 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { FadeUp } from "@/components/motion";
 import { useFeatures } from "@/lib/features";
+import { offers } from "@/lib/offers";
 import { useProfile } from "@/providers/profile-provider";
 import { Body, Chip, Eyebrow, Grid, PageHeader, PressCard, Screen } from "@/components/ui";
 import { useLayout } from "@/hooks/use-layout";
@@ -52,7 +53,7 @@ const ACTIVITIES: Activity[] = [
     group: "explore",
     minutes: 5,
     title: "Look & label",
-    description: "Point your camera at things: Lotl names them, hunts due words and hears you say them.",
+    description: "Point your camera at things and Lotl names them live, in the language you are learning.",
     icon: "camera-outline",
     colors: [palette.rose, palette.turquoise],
     feature: "ar",
@@ -154,7 +155,7 @@ export default function LearnScreen() {
   // The alphabet entry follows the language: kana for Japanese, Hangul for Korean, none for
   // languages written in the Latin alphabet.
   const activities = ACTIVITIES.flatMap((a) => {
-    if (a.feature && !features[a.feature]) return []; // camera AR or live rooms off on this server
+    if (a.feature && !offers(features, a.feature)) return []; // camera AR or live rooms off on this server
     if (a.title !== "Hiragana & katakana" || language === "ja") return [a];
     const alphabet = ALPHABETS[language];
     return alphabet ? [{ ...a, ...alphabet }] : [];
