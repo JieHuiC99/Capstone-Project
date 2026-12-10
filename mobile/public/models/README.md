@@ -1,9 +1,10 @@
 # On-device camera AR model (ADR-030)
 
-`efficientdet_lite2.tflite`: MediaPipe Object Detector, EfficientDet-Lite2, int8, COCO-80 classes.
+`efficientdet_lite2.tflite`: MediaPipe Object Detector, EfficientDet-Lite2, **float32**, COCO-80 classes
+(replaced the int8 file on 10 Dec: higher scores on the right objects and faster on the GPU, see ADR-030).
 
-- Source: https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite2/int8/latest/efficientdet_lite2.tflite
-- Downloaded: 10 Dec 2026, 7,515,971 bytes, SHA-256 `b3f50554cb0ea559e90328845f7d9ba4d13c8bff372914d24e06bc8bb72fa896`
+- Source: https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite2/float32/latest/efficientdet_lite2.tflite
+- Downloaded: 10 Dec 2026, 23,096,891 bytes, SHA-256 `ad2abbf2b4e10585e15176fd7b5ef03c28dda959ae26fc142549fdd1814db91d`
 - Licence: Apache License 2.0 (Google MediaPipe model card)
 
 The web app serves this file itself, so detection runs in the learner's browser with no outside

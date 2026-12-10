@@ -3,11 +3,13 @@ import {
   emptyTracker,
   fps,
   fromMediaPipe,
+  fromZoom,
   iou,
   keepDetections,
   shownTracks,
   TRACKER,
   updateTracks,
+  zoomRegion,
   type Detection,
   type TrackerState,
 } from "../ar-tracker";
@@ -35,9 +37,10 @@ describe("FR_AR_01 on-device live labels (ADR-030)", () => {
     const two = run([[cup([10, 10, 100, 100])], [cup([10, 10, 100, 100])]]);
     expect(shownTracks(two)).toEqual([]);
     expect(shownTracks(run([[cup([10, 10, 100, 100])]], two))).toHaveLength(1);
-    // A gap before it is confirmed starts it over.
-    const broken = run([[cup([10, 10, 100, 100])], [cup([10, 10, 100, 100])], [], [cup([10, 10, 100, 100])]]);
-    expect(shownTracks(broken)).toEqual([]);
+    // One missed frame (the other pass) is allowed; a longer gap starts it over.
+    const c = cup([10, 10, 100, 100]);
+    expect(shownTracks(run([[c], [], [c], [], [c]]))).toHaveLength(1);
+    expect(shownTracks(run([[c], [c], [], [], [c]]))).toEqual([]);
   });
 
   test("a new label needs a clear score; a shown one follows its object through weaker frames", () => {
@@ -95,5 +98,11 @@ describe("FR_AR_01 on-device live labels (ADR-030)", () => {
         { categories: [{ categoryName: "book", score: 0.9 }] },
       ]),
     ).toEqual([{ label: "cup", score: 0.9, box: [1, 2, 3, 4] }]);
+  });
+
+  test("the zoom pass looks at the middle and its boxes map back to the full view", () => {
+    const region = zoomRegion({ width: 1280, height: 720 });
+    expect(region).toEqual({ x: 256, y: 144, width: 768, height: 432 });
+    expect(fromZoom([cup([10, 20, 30, 40])], region)[0].box).toEqual([266, 164, 30, 40]);
   });
 });

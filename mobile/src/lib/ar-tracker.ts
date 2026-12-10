@@ -36,6 +36,8 @@ export const TRACKER = {
   minHits: 3, // frames in a row before a label appears (filters one-off ghosts)
   maxMisses: 8, // frames a label stays after the object is lost (~0.5 s at 15 fps)
   maxShown: 8, // the clearest few labels only, so a crowded view stays readable
+  pendingMisses: 1, // a label not yet shown may miss one frame (the zoom pass alternates)
+  zoom: 0.6, // every other frame looks at the middle 60 % of the view, enlarged
 } as const;
 
 const NEVER_LABELLED = new Set(["person"]);
@@ -100,8 +102,9 @@ export function updateTracks(state: TrackerState, detections: Detection[]): Trac
   }
   state.tracks.forEach((track, t) => {
     if (trackTaken.has(t)) return;
-    // A label not yet shown is dropped at once; a shown one lingers briefly.
-    if (track.hits >= TRACKER.minHits && track.misses + 1 <= TRACKER.maxMisses) {
+    // A label not yet shown may miss one frame; a shown one lingers a little longer.
+    const allowed = track.hits >= TRACKER.minHits ? TRACKER.maxMisses : TRACKER.pendingMisses;
+    if (track.misses + 1 <= allowed) {
       next.push({ ...track, misses: track.misses + 1 });
     }
   });
@@ -144,4 +147,20 @@ export function fromMediaPipe(detections: MediaPipeDetection[]): Detection[] {
     out.push({ label: best.categoryName, score: best.score, box: [b.originX, b.originY, b.width, b.height] });
   }
   return out;
+}
+
+/**
+ * The middle of the view that the zoom pass looks at (video pixels). EfficientDet sees a 448 px
+ * picture, so a far cup in a 1280 px frame is tiny; enlarging the middle, where the learner points,
+ * raised the right object's score in the 10-photo check (bottle 0.18 -> 0.63, vase 0.39 -> 0.50).
+ */
+export function zoomRegion(video: { width: number; height: number }, fraction: number = TRACKER.zoom) {
+  const width = Math.round(video.width * fraction);
+  const height = Math.round(video.height * fraction);
+  return { x: Math.round((video.width - width) / 2), y: Math.round((video.height - height) / 2), width, height };
+}
+
+/** Zoom-pass detections back in full-view pixels. */
+export function fromZoom(detections: Detection[], region: { x: number; y: number }): Detection[] {
+  return detections.map((d) => ({ ...d, box: [d.box[0] + region.x, d.box[1] + region.y, d.box[2], d.box[3]] }));
 }

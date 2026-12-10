@@ -24,9 +24,11 @@ import {
   emptyTracker,
   fps,
   fromMediaPipe,
+  fromZoom,
   keepDetections,
   shownTracks,
   updateTracks,
+  zoomRegion,
   type MediaPipeDetection,
   type Track,
   type TrackerState,
@@ -43,7 +45,7 @@ const MAX_FPS = 15; // ~13 fps measured on Iris Xe (10 Dec); the cap leaves the 
 const LABEL: Size = { width: 168, height: 50 };
 
 type Detector = {
-  detectForVideo: (video: HTMLVideoElement, ms: number) => { detections: MediaPipeDetection[] };
+  detectForVideo: (source: HTMLVideoElement | HTMLCanvasElement, ms: number) => { detections: MediaPipeDetection[] };
   close: () => void;
 };
 
@@ -87,6 +89,7 @@ export function LiveAr({ topInset, onUnavailable }: LiveArProps) {
   const [sheet, setSheet] = useState<SheetChoice[] | null>(null);
   const [spotted, setSpotted] = useState<Set<string>>(new Set());
   const [attempt, setAttempt] = useState(0);
+  const [wordsMissing, setWordsMissing] = useState(false);
   const paused = useRef(false);
   paused.current = sheet !== null;
 
@@ -97,7 +100,7 @@ export function LiveAr({ topInset, onUnavailable }: LiveArProps) {
   useEffect(() => {
     getArVocabulary()
       .then((r) => setWords(r.words))
-      .catch(() => setWords([]));
+      .catch(() => setWordsMissing(true)); // an older server without the word list
   }, []);
 
   useEffect(() => {
@@ -107,7 +110,20 @@ export function LiveAr({ topInset, onUnavailable }: LiveArProps) {
     let stopped = false;
     let state: TrackerState = emptyTracker();
     let last = 0;
+    let pass = 0;
+    const zoomCanvas = document.createElement("canvas");
     const times: number[] = [];
+
+    /** Every other frame: the middle of the view, enlarged, so far or small things are found too. */
+    const zoomed = (el: HTMLVideoElement, ms: number) => {
+      const region = zoomRegion({ width: el.videoWidth, height: el.videoHeight });
+      zoomCanvas.width = region.width;
+      zoomCanvas.height = region.height;
+      const g = zoomCanvas.getContext("2d");
+      if (!g || !detector) return [];
+      g.drawImage(el, region.x, region.y, region.width, region.height, 0, 0, region.width, region.height);
+      return fromZoom(fromMediaPipe(detector.detectForVideo(zoomCanvas, ms).detections), region);
+    };
 
     const tick = (now: number) => {
       if (stopped) return;
@@ -116,14 +132,15 @@ export function LiveAr({ topInset, onUnavailable }: LiveArProps) {
       if (!detector || !el || el.readyState < 2 || paused.current || document.hidden) return;
       if (now - last < 1000 / MAX_FPS) return;
       last = now;
-      let raw: MediaPipeDetection[] = [];
+      let found;
       try {
-        raw = detector.detectForVideo(el, now).detections;
+        pass += 1;
+        found = pass % 2 ? fromMediaPipe(detector.detectForVideo(el, now).detections) : zoomed(el, now);
       } catch {
         return; // a dropped frame; the next one is tried
       }
       const known = (label: string) => byNameRef.current.has(label);
-      state = updateTracks(state, keepDetections(fromMediaPipe(raw), known));
+      state = updateTracks(state, keepDetections(found, known));
       const shown = shownTracks(state);
       setTracks(shown);
       times.push(now);
@@ -265,7 +282,11 @@ export function LiveAr({ topInset, onUnavailable }: LiveArProps) {
       <View style={styles.panel}>
         <Lotl emotion={phase === "blocked" ? "encouraging" : tracks.length ? "happy" : "listening"} size="sm" say={line} />
         <View style={styles.panelBody}>
-          {blocked ? (
+          {wordsMissing ? (
+            <Text style={styles.help}>
+              Lotl can see, but the server has no word list yet. It needs the latest update.
+            </Text>
+          ) : blocked ? (
             <>
               <Text style={styles.help}>{blocked}</Text>
               <Button title="Try again" icon="refresh" onPress={() => setAttempt((n) => n + 1)} />

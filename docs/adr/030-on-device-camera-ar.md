@@ -21,7 +21,7 @@ Neither can label every frame. The hosted path also sends camera frames to an ou
 |---|---|---|
 | A. Keep server snapshots | No new dependency | About 1 frame a second at best; Scan button on the hosted demo; frames leave the device |
 | B. YOLOX in the browser with onnxruntime-web | Best recall in the 23 Nov photo spike (0.71 at 0.4) | Needs its own pre- and post-processing (NMS) in the app; no GPU path; another runtime to ship |
-| C. MediaPipe Tasks Vision object detector, EfficientDet-Lite2 int8 | Maintained API with a video mode; WebGL GPU delegate; COCO labels built in; Apache-2.0; 7.5 MB model | Lower scores on still photos (see Verification); about 30 MB of WebAssembly to serve |
+| C. MediaPipe Tasks Vision object detector, EfficientDet-Lite2 | Maintained API with a video mode; WebGL GPU delegate; COCO labels built in; Apache-2.0; 7.5 MB (int8) or 23 MB (float32) model | Lower scores on still photos (see Verification); about 30 MB of WebAssembly to serve |
 
 ## Decision
 
@@ -47,9 +47,23 @@ Option C. In a browser the AR screen (`components/live-ar.web.tsx`) does the fol
 On the web, Lotl's hunt, What's this? and Say it stay only on the server path. The live screen has
 no buttons, as the feedback asked.
 
+### Update, 10 Dec (feedback: still not automatic, not accurate enough)
+
+- The hosted page kept showing the old screen because the hosted server had not been redeployed and so never reported `ar_on_device`. A browser now uses the live view unless the server explicitly turns it off. If the server has no word list yet, the screen says so.
+- **Zoom pass.** Every other frame, the detector looks at the middle 60 % of the view, enlarged, where the learner points. A label that is not yet shown may miss one frame. In the 10-photo check (letterboxed into a 1280x720 frame) this raised the bottle from 0.18 to 0.63 and the vase from 0.39 to 0.50.
+- **Float32 model.** The int8 model was replaced by float32 (approved download, 23 MB):
+
+  | | int8 | float32 |
+  |---|---|---|
+  | Right object at 0.25 (of 7) | 3 | 4 |
+  | Mean score of the right object | 0.28 | 0.35 |
+  | Time per frame on the GPU | 94 ms | 72 ms |
+
+- In a browser, the server fallback screen now only labels (one Scan button at most). Lotl's hunt, What's this? and Say it are not offered there.
+
 ## Consequences
 
-- **Performance:** detection takes about 78 ms (p50) on Intel Iris Xe, about 13 detections a second; the model loads in under 1 s after the first download. The first visit downloads about 22 MB (model plus one WebAssembly build); later visits use the browser cache.
+- **Performance:** detection takes about 72–78 ms (p50) per frame on Intel Iris Xe, about 13 frames a second, alternating full view and zoom pass. The first visit downloads about 38 MB (float32 model plus one WebAssembly build); later visits use the browser cache.
 - **Security:** no new endpoint takes uploads; the word list is per learner, read-only, and filtered by `request.user`.
 - **Ethics and privacy:** camera frames never leave the device (stronger than NFR-PRIV-02 needs); people are never labelled.
 - **Usability:** labels appear and follow objects by themselves; no Scan button and no waiting on the server.

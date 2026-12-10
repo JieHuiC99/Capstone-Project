@@ -16,7 +16,7 @@ import { CameraView, useCameraPermissions } from "expo-camera";
 import * as Linking from "expo-linking";
 import { useIsFocused } from "expo-router";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View, type LayoutChangeEvent } from "react-native";
+import { Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View, type LayoutChangeEvent } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Animated, {
   Easing,
@@ -64,7 +64,10 @@ const MODES: { value: Mode; label: string; icon: "pricetag-outline" | "search-ou
   { value: "hunt", label: "Lotl's hunt", icon: "search-outline" },
   { value: "say", label: "Say it", icon: "mic-outline" },
 ];
-const LABEL_SIZE: Size = { width: 170, height: 50 }; // used to keep labels on screen
+const LABEL_SIZE: Size = { width: 170, height: 50 };
+// 10 Dec feedback: in a browser the camera only labels things (one Scan at most); Lotl's hunt,
+// What's this? and Say it are left out there.
+const LABEL_ONLY = Platform.OS === "web"; // used to keep labels on screen
 const CENTRE_FRACTION = 0.5;
 const HEADER_HEIGHT = 56; // the transparent stack header above the floating mode chips // What's this? without a tap looks at the middle half of the view
 
@@ -91,7 +94,7 @@ export default function ArScreen() {
   }, []);
 
   if (!features) return <CenteredLoading label="Getting the camera ready…" />;
-  if (LIVE_AR_SUPPORTED && features.ar_on_device && !deviceFailed) {
+  if (LIVE_AR_SUPPORTED && features.ar_on_device !== false && !deviceFailed) {
     return focused ? (
       <LiveAr topInset={insets.top + HEADER_HEIGHT} onUnavailable={onUnavailable} />
     ) : (
@@ -313,7 +316,7 @@ function ArCamera({ sayAvailable, live }: { sayAvailable: boolean; live: boolean
         style={StyleSheet.absoluteFill}
         onLayout={onLayout}
         onPress={(e) => void identifyAt({ x: e.nativeEvent.locationX, y: e.nativeEvent.locationY })}
-        disabled={mode === "say"}
+        disabled={mode === "say" || LABEL_ONLY}
         accessibilityRole="button"
         accessibilityLabel="Camera view. Double tap to ask Lotl what is in the middle."
         accessibilityHint="Lotl names the object and shows its word."
@@ -330,7 +333,7 @@ function ArCamera({ sayAvailable, live }: { sayAvailable: boolean; live: boolean
           />
         ) : null}
         {loop.scanning || identifying ? <ScanSweep height={view.height} /> : null}
-        {mode !== "say" ? (
+        {mode !== "say" && !LABEL_ONLY ? (
           <View pointerEvents="none" style={styles.reticleWrap}>
             <View style={[styles.reticle, identifying && styles.reticleBusy]} />
           </View>
@@ -385,7 +388,10 @@ function ArCamera({ sayAvailable, live }: { sayAvailable: boolean; live: boolean
       {sheet ? <ArWordSheet choices={sheet} onClose={() => setSheet(null)} onSaved={onSaved} /> : null}
 
       {/* Full-screen camera (4 Dec feedback): modes float at the top, controls in a bottom sheet. */}
-      <View pointerEvents="box-none" style={[styles.topBar, { paddingTop: insets.top + HEADER_HEIGHT }]}>
+      <View
+        pointerEvents="box-none"
+        style={[styles.topBar, { paddingTop: insets.top + HEADER_HEIGHT }, LABEL_ONLY && { display: "none" }]}
+      >
         <View style={styles.modes} accessibilityRole="tablist">
           {MODES.filter((m) => m.value !== "say" || sayAvailable).map((m) => {
             const selected = m.value === mode;
@@ -413,7 +419,13 @@ function ArCamera({ sayAvailable, live }: { sayAvailable: boolean; live: boolean
             {mode === "label" ? (
               <>
                 <Text style={styles.help}>
-                  {tags.length
+                  {LABEL_ONLY
+                    ? tags.length
+                      ? "Tap a word for details."
+                      : loop.scanning
+                        ? "Lotl is looking…"
+                        : "Point at something and press Scan."
+                    : tags.length
                     ? "Tap a word for details. Tap anything else to ask Lotl."
                     : live
                       ? "Point at something, then tap it or press What's this?"
@@ -422,14 +434,16 @@ function ArCamera({ sayAvailable, live }: { sayAvailable: boolean; live: boolean
                         : "Lotl scans on its own every 20 seconds. Press Scan to look now, or tap one thing to ask Lotl."}
                 </Text>
                 <View style={styles.actions}>
-                  {scanButton}
-                  <Button
-                    title={identifying ? "Looking…" : "What's this?"}
-                    icon="scan-outline"
-                    onPress={() => void identifyAt(null)}
-                    loading={identifying}
-                    disabled={!ready}
-                  />
+                  {LABEL_ONLY && live ? null : scanButton}
+                  {LABEL_ONLY ? null : (
+                    <Button
+                      title={identifying ? "Looking…" : "What's this?"}
+                      icon="scan-outline"
+                      onPress={() => void identifyAt(null)}
+                      loading={identifying}
+                      disabled={!ready}
+                    />
+                  )}
                 </View>
               </>
             ) : null}
