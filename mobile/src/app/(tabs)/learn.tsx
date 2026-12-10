@@ -106,22 +106,14 @@ const ACTIVITIES: Activity[] = [
     colors: [palette.roseDeep, palette.rose],
   },
   {
-    href: "/roleplay",
-    group: "speak",
-    minutes: 8,
-    title: "Roleplay & 3D café",
-    description: "Walk into Lotl's 3D café and order at the counter, step by step.",
-    icon: "cafe-outline",
-    colors: [palette.lotlCoral, palette.blush],
-  },
-  {
+    // One 3D roleplay (10 Dec): the street, with the café entered through its door.
     href: "/street" as Href,
     group: "speak",
-    minutes: 6,
-    title: "Lotl Street (3D)",
-    description: "Read the shop signs, save their words and ask passers-by the way.",
-    icon: "storefront-outline",
-    colors: [palette.turquoise, palette.lotlCoral],
+    minutes: 10,
+    title: "3D roleplay",
+    description: "Walk Lotl Street, read the signs, ask the way, then step into the café to order.",
+    icon: "cafe-outline",
+    colors: [palette.lotlCoral, palette.turquoise],
   },
   {
     href: "/shadowing" as Href,

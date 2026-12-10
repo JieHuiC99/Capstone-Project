@@ -54,7 +54,7 @@ export default function SessionSummaryScreen() {
       ? { title: "Review my mistake cards", href: "/study?custom=tag&tag=mistake" }
       : next.kind === "weak_points"
         ? { title: "Open weak points", href: "/weak-points" }
-        : { title: "Try a role-play", href: "/roleplay" };
+        : { title: "Try the 3D roleplay", href: "/street" as Href };
   const clean = report.grammar_errors === 0;
 
   return (

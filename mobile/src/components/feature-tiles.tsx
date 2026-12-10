@@ -36,7 +36,7 @@ export const EXPLORE: FeatureTile[] = [
   },
   {
     key: "cafe",
-    title: "Lotl Street & café",
+    title: "3D roleplay",
     line: "Read the shop signs, ask the way, then walk into the café to order.",
     icon: "cafe",
     href: "/street" as Href,
