@@ -12,14 +12,15 @@ import { listSentences, practise, type PracticeSentence } from "@/lib/voice";
 import { fonts } from "@/theme";
 
 import type { CafeLanguage } from "../cafe-state";
-import { NPC_NAMES, normalisePhrase, phraseMatches, type Drill, type DrillNpc } from "./drills";
+import { normalisePhrase, phraseMatches, type Drill } from "./drills";
 
 const PASS_SCORE = 70;
 
 type Result = { ok: boolean; said: string; spoken: boolean; score?: number };
 
 type Props = {
-  npc: DrillNpc;
+  /** Who is talking, as shown in the sheet's title ("Ken", "a passer-by"). */
+  name: string;
   drill: Drill;
   language: CafeLanguage;
   onClose: () => void;
@@ -32,7 +33,7 @@ type Props = {
  * Speech is scored by the server's practice-sentence scorer when it has speech input and the
  * phrase is one of its sentences; otherwise the typed answer is compared.
  */
-export function DrillSheet({ npc, drill, language, onClose, landscape = false }: Props) {
+export function DrillSheet({ name, drill, language, onClose, landscape = false }: Props) {
   const features = useFeatures();
   const [sentence, setSentence] = useState<PracticeSentence | null>(null);
   const [typed, setTyped] = useState("");
@@ -81,7 +82,7 @@ export function DrillSheet({ npc, drill, language, onClose, landscape = false }:
   return (
     <View style={landscape ? panelStyle : sheetStyle} accessibilityViewIsModal testID="drill-sheet">
       <View style={styles.head}>
-        <Text style={styles.name}>{NPC_NAMES[npc]}</Text>
+        <Text style={styles.name}>{name}</Text>
         <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" hitSlop={12}>
           <Ionicons name="close" size={24} color={colors.text} />
         </Pressable>

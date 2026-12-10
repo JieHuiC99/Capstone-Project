@@ -20,8 +20,8 @@ describe("NFR_USAB_01 explore tiles", () => {
     await render(<FeatureTiles tiles={tiles} columns={3} />);
     await fireEvent.press(screen.getByLabelText(/^Camera AR\./));
     expect(router.push).toHaveBeenCalledWith("/ar");
-    await fireEvent.press(screen.getByLabelText(/^Lotl's 3D café\./));
-    expect(router.push).toHaveBeenCalledWith("/roleplay?start=cafe");
+    await fireEvent.press(screen.getByLabelText(/^Lotl Street & café\./));
+    expect(router.push).toHaveBeenCalledWith("/street");
   });
 });
 

@@ -170,13 +170,18 @@ class ScenarioListView(generics.ListAPIView):
     pagination_class = None
 
     def get_queryset(self):
-        return Scenario.objects.filter(level__in=learner_levels(self.request.user.id))
+        return Scenario.objects.filter(
+            published=True, level__in=learner_levels(self.request.user.id)
+        )
 
 
 class ScenarioStartView(generics.GenericAPIView):
-    """POST to start a new roleplay conversation; the partner speaks first."""
+    """POST to start a new roleplay conversation; the partner speaks first.
 
-    queryset = Scenario.objects.all()
+    An unpublished scenario cannot be started (404); its past conversations still open.
+    """
+
+    queryset = Scenario.objects.filter(published=True)
 
     def post(self, request, pk):
         scenario = self.get_object()

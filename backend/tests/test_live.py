@@ -310,11 +310,20 @@ def test_FR_LIVE_03_roleplay_card_uses_a_scenario_of_the_level(client_for):
     call_command("seed_scenarios")
     from dialogue.models import Scenario
 
-    scenario = Scenario.objects.filter(level="N5").first()
+    scenario = Scenario.objects.filter(level="N5", published=True).first()
     host, guest, room_id, _, _ = started_room(client_for, scenario=scenario.slug)
     card = guest.get(f"/api/live/rooms/{room_id}/").data["topic"]
     assert card["kind"] == "roleplay" and card["title"] == scenario.title
     assert host.get(f"/api/live/rooms/{room_id}/hint/").data["en"]
+
+
+def test_FR_LIVE_03_unpublished_roleplay_is_not_offered(client_for):
+    call_command("seed_scenarios")
+    host, _ = person(client_for)
+    offered = {r["slug"] for r in host.get("/api/live/topics/").data["roleplays"]}
+    assert "asking-directions" not in offered and "cafe-order" in offered
+    response = host.post("/api/live/rooms/", {"scenario": "asking-directions"}, format="json")
+    assert response.status_code == 400
 
 
 def test_FR_LIVE_03_grammar_feedback_is_for_the_author_only(client_for):

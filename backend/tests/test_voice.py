@@ -240,6 +240,7 @@ def test_FR_VOICE_01_spoken_roleplay_turn_advances_the_scenario(client_for, fake
 
     client = client_for(uuid.uuid4())
     scenario = Scenario.objects.get(slug="asking-directions")
+    Scenario.objects.filter(pk=scenario.pk).update(published=True)  # hidden since Phase 4
     cid = client.post(f"/api/scenarios/{scenario.pk}/start/").data["id"]
     fake_asr.text = "駅はどこですか。"
     response = client.post(

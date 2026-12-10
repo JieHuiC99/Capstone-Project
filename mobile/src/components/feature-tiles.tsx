@@ -35,10 +35,10 @@ export const EXPLORE: FeatureTile[] = [
   },
   {
     key: "cafe",
-    title: "Lotl's 3D café",
-    line: "Walk up to the counter and order in your new language.",
+    title: "Lotl Street & café",
+    line: "Read the shop signs, ask the way, then walk into the café to order.",
     icon: "cafe",
-    href: "/roleplay?start=cafe" as Href,
+    href: "/street" as Href,
     colors: ["#F28C6B", "#FFC857"],
     badge: "3D",
   },

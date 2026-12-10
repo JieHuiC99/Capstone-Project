@@ -1,18 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Canvas, useThree } from "@react-three/fiber";
-import {
-  Component,
-  forwardRef,
-  Suspense,
-  useCallback,
-  useEffect,
-  useImperativeHandle,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { Canvas } from "@react-three/fiber";
+import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
-import type { PerspectiveCamera } from "three";
 import { useReducedMotion } from "react-native-reanimated";
 
 import { colors } from "@/components/ui";
@@ -20,6 +9,7 @@ import { useFullScalePage } from "@/hooks/use-full-scale-page";
 import { fonts } from "@/theme";
 
 import { cafeLanguage, cafeWords, type WorldObject } from "../cafe-state";
+import { FieldOfView, HoverTip, SceneBoundary, WordCard, type TipHandle } from "../hud";
 import { CafeScene, type Pick } from "./cafe-scene";
 import { DrillSheet, panelStyle, sheetStyle } from "./drill-sheet";
 import { DRILLS, NPC_NAMES } from "./drills";
@@ -28,23 +18,6 @@ import { SPAWN, type NpcId, type Point } from "./layout";
 import { preloadModels } from "./models";
 import { Player } from "./player";
 import { TouchControls } from "./touch-controls";
-
-/** Catches a canvas, GL or model-loading failure so the screen can fall back to 2D. */
-class SceneBoundary extends Component<{ onError: (error: unknown) => void; children: ReactNode }> {
-  state = { failed: false };
-
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-
-  componentDidCatch(error: unknown) {
-    this.props.onError(error);
-  }
-
-  render() {
-    return this.state.failed ? null : this.props.children;
-  }
-}
 
 type Props = {
   slug: string;
@@ -59,37 +32,6 @@ type Props = {
 
 /** Touch screens have no hover: tapped things flash and nearby ones pulse instead. */
 const TOUCH = Platform.OS !== "web";
-
-/**
- * Keeps about a 90° view across, whatever the screen's shape: a wide landscape phone needs a
- * smaller vertical angle, a tall portrait window a bigger one (clamped so it never fish-eyes).
- */
-function FieldOfView() {
-  const { camera, size } = useThree();
-  useEffect(() => {
-    const aspect = size.width / Math.max(1, size.height);
-    const vertical = (2 * Math.atan(Math.tan(Math.PI / 4) / aspect) * 180) / Math.PI;
-    const cam = camera as PerspectiveCamera;
-    cam.fov = Math.max(50, Math.min(80, vertical));
-    cam.updateProjectionMatrix();
-  }, [camera, size.width, size.height]);
-  return null;
-}
-
-type TipHandle = { move: (point: { x: number; y: number } | null) => void };
-
-/** The little label that follows the mouse over something clickable (web). */
-const HoverTip = forwardRef<TipHandle, { text: string | null }>(function HoverTip({ text }, ref) {
-  const [point, setPoint] = useState<{ x: number; y: number } | null>(null);
-  useImperativeHandle(ref, () => ({ move: setPoint }), []);
-  if (!text || !point) return null;
-  return (
-    <View style={[styles.tip, { left: point.x + 16, top: point.y + 12 }]} pointerEvents="none" testID="cafe-hover-tip">
-      <Ionicons name="sparkles" size={13} color={colors.primary} />
-      <Text style={styles.tipText}>{text}</Text>
-    </View>
-  );
-});
 
 const HELP =
   Platform.OS === "web"
@@ -184,7 +126,7 @@ export function CafeWorld({ slug, partnerTurns, completed, conversation, onError
           camera={{ fov: 70, near: 0.05, far: 40 }}
         >
           <FieldOfView />
-          <Player input={input} staticView={reduceMotion} position={player} onNearNpc={setNear} />
+          <Player<NpcId> input={input} staticView={reduceMotion} position={player} onNearNpc={setNear} />
           <Suspense fallback={null}>
             <CafeScene
               input={input}
@@ -233,20 +175,7 @@ export function CafeWorld({ slug, partnerTurns, completed, conversation, onError
       {talking === null ? (
         <View style={[styles.top, onLeave && styles.topBesideBack]} pointerEvents="box-none">
           {word ? (
-            <Pressable
-              style={styles.word}
-              onPress={() => setWord(null)}
-              accessibilityRole="button"
-              accessibilityLabel={`${word.expression}, ${word.meaning}. Tap to close.`}
-              accessibilityLiveRegion="polite"
-              testID="cafe-word"
-            >
-              <Text style={styles.expression}>{word.expression}</Text>
-              {word.reading && word.reading !== word.expression ? (
-                <Text style={styles.reading}>{word.reading}</Text>
-              ) : null}
-              <Text style={styles.meaning}>{word.meaning}</Text>
-            </Pressable>
+            <WordCard key={word.id} word={word} onClose={() => setWord(null)} testID="cafe-word" />
           ) : help && loaded ? (
             <Text style={styles.chip}>{HELP}</Text>
           ) : notice ? (
@@ -281,7 +210,7 @@ export function CafeWorld({ slug, partnerTurns, completed, conversation, onError
         </View>
       ) : talking ? (
         <DrillSheet
-          npc={talking}
+          name={NPC_NAMES[talking]}
           drill={DRILLS[language][talking]}
           language={language}
           onClose={close}
@@ -320,17 +249,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: "rgba(255,255,255,0.88)",
   },
-  tip: {
-    position: "absolute",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    backgroundColor: "rgba(255,255,255,0.95)",
-    borderRadius: 10,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-  },
-  tipText: { fontSize: 12, fontFamily: fonts.bold, color: colors.text },
   chip: {
     fontSize: 13,
     fontFamily: fonts.bold,
@@ -342,17 +260,6 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     textAlign: "center",
   },
-  word: {
-    minWidth: 170,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 18,
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    alignItems: "center",
-  },
-  expression: { fontSize: 32, fontFamily: fonts.black, color: colors.text },
-  reading: { fontSize: 15, color: colors.text },
-  meaning: { fontSize: 14, color: colors.muted },
   talk: {
     position: "absolute",
     right: 20,

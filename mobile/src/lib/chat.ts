@@ -192,11 +192,14 @@ export const reportMessage = (conversationId: number, messageIndex: number, note
     body: JSON.stringify({ message_index: messageIndex, note }),
   });
 
-/** FR-CHAT-03: add a word to the learner's flashcards. */
-export const addWord = (expression: string, reading: string) =>
+/**
+ * FR-CHAT-03: add a word to the learner's flashcards. A word the course's bank does not know
+ * keeps the `meaning` given here (the 3D worlds pass theirs; chat words have none).
+ */
+export const addWord = (expression: string, reading: string, meaning?: string) =>
   apiFetch<{ created: boolean; from_bank: boolean; card: { meaning: string } }>(
     "/api/cards/from-word/",
-    { method: "POST", body: JSON.stringify({ expression, reading }) },
+    { method: "POST", body: JSON.stringify(meaning ? { expression, reading, meaning } : { expression, reading }) },
   );
 
 /** FR-RP-01: the authored roleplay scenarios. */

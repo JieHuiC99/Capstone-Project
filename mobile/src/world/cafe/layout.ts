@@ -6,6 +6,8 @@
 
 export type Box = { minX: number; maxX: number; minZ: number; maxZ: number };
 export type Point = { x: number; z: number };
+/** The walkable rectangle: the room's walls, or the ends and fronts of the street. */
+export type Bounds = { minX: number; maxX: number; minZ: number; maxZ: number };
 
 export const ROOM = { minX: -6, maxX: 6, minZ: -5, maxZ: 5, height: 3.2 };
 export const EYE_HEIGHT = 1.6;
@@ -35,7 +37,8 @@ export const TABLES: Point[] = [
 export const KEN_DESK: Point = { x: -5.78, z: 2.6 };
 
 export type NpcId = "barista" | "yuki" | "ken" | "lotl";
-export type Npc = { id: NpcId; x: number; z: number; facing: number };
+/** A person standing in a world; `Id` is the world's own set of names. */
+export type Npc<Id extends string = NpcId> = { id: Id; x: number; z: number; facing: number };
 
 export const NPCS: Npc[] = [
   { id: "barista", x: -2, z: -3.3, facing: 0 },
@@ -83,12 +86,12 @@ function overlaps(p: Point, radius: number, box: Box): boolean {
   );
 }
 
-function blocked(p: Point, radius: number, colliders: readonly Box[]): boolean {
+function blocked(p: Point, radius: number, colliders: readonly Box[], bounds: Bounds): boolean {
   if (
-    p.x - radius < ROOM.minX ||
-    p.x + radius > ROOM.maxX ||
-    p.z - radius < ROOM.minZ ||
-    p.z + radius > ROOM.maxZ
+    p.x - radius < bounds.minX ||
+    p.x + radius > bounds.maxX ||
+    p.z - radius < bounds.minZ ||
+    p.z + radius > bounds.maxZ
   ) {
     return true;
   }
@@ -105,22 +108,23 @@ export function moveWithCollisions(
   dz: number,
   colliders: readonly Box[] = COLLIDERS,
   radius = PLAYER_RADIUS,
+  bounds: Bounds = ROOM,
 ): Point {
   let next = { ...from };
   const tryX = { x: next.x + dx, z: next.z };
-  if (!blocked(tryX, radius, colliders)) next = tryX;
+  if (!blocked(tryX, radius, colliders, bounds)) next = tryX;
   const tryZ = { x: next.x, z: next.z + dz };
-  if (!blocked(tryZ, radius, colliders)) next = tryZ;
+  if (!blocked(tryZ, radius, colliders, bounds)) next = tryZ;
   return next;
 }
 
 /** The closest NPC within talking range, or null. */
-export function nearestNpc(
+export function nearestNpc<Id extends string = NpcId>(
   p: Point,
-  npcs: readonly Npc[] = NPCS,
+  npcs: readonly Npc<Id>[] = NPCS as unknown as Npc<Id>[],
   range = TALK_RANGE,
-): Npc | null {
-  let best: Npc | null = null;
+): Npc<Id> | null {
+  let best: Npc<Id> | null = null;
   let bestDistance = range;
   for (const npc of npcs) {
     const d = Math.hypot(npc.x - p.x, npc.z - p.z);

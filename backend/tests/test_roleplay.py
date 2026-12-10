@@ -127,6 +127,15 @@ def scenarios(db):
     return {s.slug: s for s in Scenario.objects.all()}
 
 
+@pytest.fixture
+def directions(scenarios):
+    """The unpublished directions script, published again so its state machine stays tested."""
+    scenario = scenarios["asking-directions"]
+    scenario.published = True
+    scenario.save(update_fields=["published"])
+    return scenario
+
+
 def play(client, scenario, lines):
     started = client.post(f"/api/scenarios/{scenario.pk}/start/", format="json")
     assert started.status_code == 201
@@ -160,10 +169,10 @@ def test_FR_RP_01_cafe_scenario_completes_end_to_end(client_for, scenarios, line
 
 
 @pytest.mark.django_db
-def test_FR_RP_01_directions_scenario_completes(client_for, scenarios):
+def test_FR_RP_01_directions_scenario_completes(client_for, directions):
     _, _, responses = play(
         client_for(uuid.uuid4()),
-        scenarios["asking-directions"],
+        directions,
         ["すみません、駅はどこですか。", "遠いですか。", "ありがとうございます。"],
     )
     assert [r.data["messages"][1]["state"] for r in responses] == [
@@ -174,26 +183,24 @@ def test_FR_RP_01_directions_scenario_completes(client_for, scenarios):
 
 
 @pytest.mark.django_db
-def test_FR_RP_01_finished_roleplay_rejects_more_messages(client_for, scenarios):
+def test_FR_RP_01_finished_roleplay_rejects_more_messages(client_for, directions):
     client = client_for(uuid.uuid4())
-    cid, _, _ = play(
-        client, scenarios["asking-directions"], ["トイレはどこですか。", "ありがとう。"]
-    )
+    cid, _, _ = play(client, directions, ["トイレはどこですか。", "ありがとう。"])
     more = client.post(f"/api/conversations/{cid}/messages/", {"text": "はい"}, format="json")
     assert more.status_code == 400
 
 
 @pytest.mark.django_db
-def test_FR_RP_02_completion_adds_vocabulary_once(client_for, scenarios):
+def test_FR_RP_02_completion_adds_vocabulary_once(client_for, directions):
     user_id = uuid.uuid4()
     client = client_for(user_id)
     lines = ["郵便局はどこですか。", "ありがとうございます。"]
-    _, _, first = play(client, scenarios["asking-directions"], lines)
+    _, _, first = play(client, directions, lines)
     vocab = SCRIPTS["asking-directions"]["vocabulary"]
     assert first[-1].data["messages"][1]["vocabulary_added"] == [w["expression"] for w in vocab]
     assert Card.objects.filter(user_id=user_id).count() == len(vocab)
 
-    _, _, second = play(client, scenarios["asking-directions"], lines)
+    _, _, second = play(client, directions, lines)
     assert second[-1].data["messages"][1]["vocabulary_added"] == []
     assert Card.objects.filter(user_id=user_id).count() == len(vocab)
 
@@ -210,8 +217,37 @@ def test_NFR_SEC_01_other_learners_roleplay_is_not_found(client_for, scenarios):
 @pytest.mark.django_db
 def test_FR_RP_01_scenario_list(client_for, scenarios):
     listed = client_for(uuid.uuid4()).get("/api/scenarios/").data
-    assert {s["slug"] for s in listed} == set(SCRIPTS)
+    published = {slug for slug, script in SCRIPTS.items() if script.get("published", True)}
+    assert {s["slug"] for s in listed} == published == {"cafe-order"}
     assert all(s["description"] for s in listed)
+
+
+@pytest.mark.django_db
+def test_FR_RP_01_unpublished_scenario_is_hidden_and_cannot_start(client_for, scenarios):
+    hidden = scenarios["asking-directions"]
+    assert hidden.published is False and scenarios["cafe-order"].published is True
+    client = client_for(uuid.uuid4())
+    assert hidden.slug not in {s["slug"] for s in client.get("/api/scenarios/").data}
+    assert client.post(f"/api/scenarios/{hidden.pk}/start/").status_code == 404
+
+
+@pytest.mark.django_db
+def test_FR_RP_01_past_conversation_of_unpublished_scenario_still_opens(client_for, directions):
+    client = client_for(uuid.uuid4())
+    cid, _, _ = play(client, directions, ["駅はどこですか。"])
+    directions.published = False
+    directions.save(update_fields=["published"])
+    opened = client.get(f"/api/conversations/{cid}/")
+    assert opened.status_code == 200 and opened.data["scenario"]["slug"] == "asking-directions"
+    assert Scenario.objects.filter(slug="asking-directions").exists()  # the row is kept
+
+
+@pytest.mark.django_db
+def test_FR_RP_01_reseeding_keeps_the_scenario_hidden_without_a_version_bump(scenarios):
+    call_command("seed_scenarios")
+    hidden = Scenario.objects.get(slug="asking-directions")
+    assert hidden.published is False and hidden.version == 1
+    assert "published" not in hidden.script
 
 
 @pytest.mark.django_db
@@ -258,14 +294,12 @@ def test_FR_RP_01_model_fallback_is_off_by_default(fake_llm):
 
 
 @pytest.mark.django_db
-def test_FR_RP_01_no_message_is_added_after_completion_even_if_racing(client_for, scenarios):
+def test_FR_RP_01_no_message_is_added_after_completion_even_if_racing(client_for, directions):
     """Review fix F5: completion is re-checked under the row lock."""
     from dialogue.conversation import ConversationFinished, append
 
     client = client_for(uuid.uuid4())
-    cid, _, _ = play(
-        client, scenarios["asking-directions"], ["トイレはどこですか。", "ありがとう。"]
-    )
+    cid, _, _ = play(client, directions, ["トイレはどこですか。", "ありがとう。"])
     before = len(Conversation.objects.get(pk=cid).transcript)
     with pytest.raises(ConversationFinished):
         append(cid, [{"role": "user", "text": "late"}])

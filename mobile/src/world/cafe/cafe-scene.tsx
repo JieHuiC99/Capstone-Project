@@ -1,22 +1,18 @@
-import { useFrame, useThree } from "@react-three/fiber";
-import { useLayoutEffect, useMemo, useRef, type MutableRefObject } from "react";
+import { useMemo, useRef, type MutableRefObject } from "react";
 import {
-  Box3,
   Color,
   DataTexture,
   RepeatWrapping,
-  Raycaster,
   RGBAFormat,
   SRGBColorSpace,
-  Vector2,
-  Vector3,
   type Object3D,
 } from "three";
 
 import type { CafeWordKey } from "../cafe-state";
 import { CeilingFans, CounterItems, Pictures, StringLights, TableSettings } from "./decor";
 import { CakeCase, ChalkMenu, CosyDecor, CounterSign } from "./cosy-decor";
-import { pulseSoftGlow, setGlow, tappableRoot } from "./highlight";
+import { useWorldPicking } from "../picking";
+import { StatsProbe } from "../stats-probe";
 import type { CafeInput } from "./input";
 import { KEN_DESK, ROOM, TABLES, type NpcId, type Point } from "./layout";
 import { CafeNpcs } from "./npcs";
@@ -41,7 +37,7 @@ type Props = {
   completed: boolean;
   staticScene: boolean;
   player: MutableRefObject<Point>;
-  pickRef: MutableRefObject<((nx: number, ny: number) => Pick) | null>;
+  pickRef: MutableRefObject<((nx: number, ny: number) => NonNullable<Pick> | null) | null>;
   onFirstFrame?: () => void;
 };
 
@@ -216,18 +212,14 @@ function Counter({ completed }: { completed: boolean }) {
       <Prop model="stool" position={[-4.5, 0, -1.95]} />
       <Prop model="stool" position={[-3.8, 0, -1.95]} />
 
-      {/* back cabinets with the coffee machine, blender and toaster */}
+      {/* back cabinets with the coffee machine */}
       {[-5.4, -4.54, -2.82, -1.96, -1.1, -0.24].map((x) => (
         <Prop key={x} model="cabinet" position={[x, 0, -4.72]} />
       ))}
       <Prop model="sink" position={[-3.68, 0, -4.72]} />
       <Prop model="microwave" position={[-5.4, 0.9, -4.75]} word="microwave" />
-      <Prop model="box" position={[-5.25, 0, -3.5]} rotation={0.3} />
       <Prop model="plantSmall3" position={[-0.5, 0.86, -2.62]} word="plant" />
       <Prop model="coffeeMachine" position={[-2.6, 0.9, -4.75]} word="coffee" />
-      <Prop model="coffeeMachine" position={[-1.6, 0.9, -4.75]} word="coffee" />
-      <Prop model="blender" position={[-4.4, 0.9, -4.75]} />
-      <Prop model="toaster" position={[-0.4, 0.9, -4.75]} />
       {[-5.4, -4.54].map((x) => (
         <Prop key={x} model="cabinetUpper" position={[x, 1.55, -4.8]} />
       ))}
@@ -291,13 +283,10 @@ function Seating() {
       {/* sofa corner by the right wall */}
       <Prop model="sofa" position={[5.5, 0, 1]} rotation={-Math.PI / 2} word="sofa" />
       <Prop model="coffeeTable" position={[4.42, 0, 1]} rotation={Math.PI / 2} word="table" />
-      <Prop model="radio" position={[4.42, 0.46, 1.25]} rotation={-Math.PI / 2} scale={1.1} />
 
       {/* bookcase on the left wall */}
       <Prop model="bookcase" position={[-5.72, 0, 0]} rotation={Math.PI / 2} />
       <Prop model="books" position={[-5.72, 0.8, -0.2]} rotation={Math.PI / 2} word="book" />
-      <Prop model="books" position={[-5.72, 0.42, 0.25]} rotation={Math.PI / 2} word="book" />
-      <Prop model="speaker" position={[-5.72, 0.8, 0.35]} rotation={Math.PI / 2} />
 
       {/* cushions on the sofa, wall lamps either side of the picture above it */}
       <Prop model="pillow" position={[5.62, 0.42, 0.45]} rotation={-Math.PI / 2} word="pillow" />
@@ -330,7 +319,6 @@ function Seating() {
       <Prop model="doormat" position={[4, 0.004, 4.55]} />
       <Prop model="bookcaseTall" position={[-3.0, 0, 4.72]} rotation={Math.PI} />
       <Prop model="books" position={[-3.1, 0.88, 4.7]} rotation={Math.PI} word="book" />
-      <Prop model="books" position={[-2.85, 1.3, 4.7]} rotation={Math.PI} word="book" />
       <Prop model="plantSmall" position={[-3.0, 1.76, 4.72]} word="plant" />
 
       {/* plants and the coat rack */}
@@ -341,20 +329,9 @@ function Seating() {
   );
 }
 
-function pickOf(root: Object3D | null): Pick {
-  if (!root) return null;
+function pickOf(root: Object3D): NonNullable<Pick> {
   if (root.userData.npc) return { npc: root.userData.npc as NpcId };
   return { word: root.userData.word as CafeWordKey };
-}
-
-/** Every word-teaching object (not NPCs) with its centre, for the touch-screen pulse. */
-function wordObjects(scene: Object3D) {
-  const found: { root: Object3D; centre: Vector3 }[] = [];
-  scene.traverse((o) => {
-    if (!o.userData.word || tappableRoot(o.parent) !== null) return; // outermost only
-    found.push({ root: o, centre: new Box3().setFromObject(o).getCenter(new Vector3()) });
-  });
-  return found;
 }
 
 export function CafeScene({
@@ -368,87 +345,24 @@ export function CafeScene({
   pickRef,
   onFirstFrame,
 }: Props) {
-  const { camera, scene } = useThree();
-  const raycaster = useMemo(() => new Raycaster(), []);
-  const pointer = useMemo(() => new Vector2(), []);
-
-  /** The tappable thing under a point of the view (-1..1 each way), within reach. */
-  const objectAt = useMemo(
-    () => (nx: number, ny: number) => {
-      pointer.set(nx, ny);
-      raycaster.setFromCamera(pointer, camera);
-      raycaster.far = PICK_DISTANCE;
-      const [hit] = raycaster.intersectObjects(scene.children, true);
-      return tappableRoot(hit?.object ?? null);
-    },
-    [camera, scene, raycaster, pointer],
-  );
-
-  useLayoutEffect(() => {
-    pickRef.current = (nx, ny) => pickOf(objectAt(nx, ny));
-    return () => {
-      pickRef.current = null;
-    };
-  }, [objectAt, pickRef]);
-
-  const first = useRef(false);
-  const glow = useRef({
-    frame: 0,
-    time: 0,
-    hovered: null as Object3D | null,
-    flashed: null as { root: Object3D; until: number } | null,
-    nearby: [] as { root: Object3D; centre: Vector3 }[],
-  });
-
-  useFrame((_, delta) => {
-    if (!first.current) {
-      first.current = true;
-      onFirstFrame?.();
-    }
-    const g = glow.current;
-    g.frame += 1;
-    g.time += Math.min(delta, 0.1);
-
-    if (!touch) {
-      // Web: the thing under the mouse glows (checked every few frames; the view moves too).
-      if (g.frame % 3 !== 0) return;
-      const root = input.hover && !input.paused ? objectAt(input.hover.x, input.hover.y) : null;
-      if (root === g.hovered) return;
-      if (g.hovered) setGlow(g.hovered, "off");
-      if (root) setGlow(root, "strong");
-      g.hovered = root;
-      onHover?.(pickOf(root));
-      return;
-    }
-
-    // Touch: a tapped thing flashes, and things within reach pulse softly.
-    if (input.flash) {
-      const root = objectAt(input.flash.x, input.flash.y);
-      input.flash = null;
-      if (g.flashed) setGlow(g.flashed.root, "off");
-      g.flashed = root ? { root, until: g.time + 0.6 } : null;
-      if (root) setGlow(root, "strong");
-    }
-    if (g.flashed && g.time > g.flashed.until) {
-      setGlow(g.flashed.root, "off");
-      g.flashed = null;
-    }
-    if (staticScene) return;
-    if (g.frame % 120 === 1) g.nearby = wordObjects(scene);
-    if (g.frame % 10 === 0) {
-      const p = player.current;
-      for (const { root, centre } of g.nearby) {
-        if (root === g.flashed?.root) continue;
-        const close = Math.hypot(centre.x - p.x, centre.z - p.z) < PULSE_RANGE;
-        setGlow(root, close && !input.paused ? "soft" : "off");
-      }
-    }
-    pulseSoftGlow(g.time);
+  const mountedAt = useRef(performance.now()).current;
+  useWorldPicking<NonNullable<Pick>>({
+    input,
+    touch,
+    onHover,
+    staticScene,
+    player,
+    pickRef,
+    onFirstFrame,
+    pickOf,
+    pickDistance: PICK_DISTANCE,
+    pulseRange: PULSE_RANGE,
   });
 
   return (
     <>
       <color attach="background" args={[new Color(C.sky)]} />
+      <StatsProbe world="cafe" mountedAt={mountedAt} />
       <hemisphereLight args={["#FFFFFF", "#C9A27E", 1.25]} />
       <ambientLight intensity={0.35} />
       <directionalLight position={[-6, 8, 4]} intensity={1.3} />

@@ -68,10 +68,13 @@ export function pulseSoftGlow(t: number) {
   for (const m of softMaterials) m.emissiveIntensity = level;
 }
 
-/** The nearest ancestor (or the object itself) that is tappable: it teaches a word or is an NPC. */
+/**
+ * The nearest ancestor (or the object itself) that is tappable: it teaches a word, is an NPC,
+ * or is a door to another place (the street's café door).
+ */
 export function tappableRoot(object: Object3D | null): Object3D | null {
   for (let o = object; o; o = o.parent) {
-    if (o.userData.word || o.userData.npc) return o;
+    if (o.userData.word || o.userData.npc || o.userData.door) return o;
   }
   return null;
 }

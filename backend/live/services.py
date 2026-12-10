@@ -169,7 +169,7 @@ def create_room(
     language = languages.language_of_level(level)
     scenario_row = None
     if scenario:
-        scenario_row = Scenario.objects.filter(slug=scenario, level=level).first()
+        scenario_row = Scenario.objects.filter(slug=scenario, level=level, published=True).first()
         if scenario_row is None:
             raise BadRequest("That roleplay is not available for this level.")
         topic = ""

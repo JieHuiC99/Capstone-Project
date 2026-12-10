@@ -3,6 +3,7 @@
   "title": "道を聞く (Asking for directions)",
   "level": "N5",
   "version": 1,
+  "published": false,
   "description": "You stopped someone in the street. Ask where the station, the post office or a toilet is, check how far it is, and thank them.",
   "partner_role": "通行人 (a passer-by)",
   "start": "approach",

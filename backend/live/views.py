@@ -105,7 +105,7 @@ class TopicsView(LiveView):
                 ],
                 "roleplays": [
                     {"slug": s.slug, "title": s.title}
-                    for s in Scenario.objects.filter(level=level).order_by("id")
+                    for s in Scenario.objects.filter(level=level, published=True).order_by("id")
                 ],
             }
         )

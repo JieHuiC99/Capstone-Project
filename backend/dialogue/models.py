@@ -19,6 +19,9 @@ class Scenario(models.Model):
     level = models.CharField(max_length=2, choices=Profile.Level.choices)
     script = models.JSONField()
     version = models.PositiveIntegerField(default=1)
+    # An unpublished scenario is hidden from the lists and cannot be started; the row stays,
+    # because past conversations point at it (PROTECT) and must keep opening.
+    published = models.BooleanField(default=True)
 
     class Meta:
         db_table = "scenarios"

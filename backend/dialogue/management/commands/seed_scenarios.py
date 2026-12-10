@@ -27,6 +27,8 @@ class Command(BaseCommand):
         with transaction.atomic():
             for path in files:
                 script = json.loads(path.read_text(encoding="utf-8"))
+                # Listing is not part of the script, so hiding one needs no version bump.
+                published = script.pop("published", True)
                 try:
                     validate_script(script)
                 except ScriptError as exc:
@@ -44,8 +46,9 @@ class Command(BaseCommand):
                         "level": script["level"],
                         "script": script,
                         "version": script["version"],
+                        "published": published,
                     },
                 )
-                verb = "created" if created else "up to date"
+                verb = ("created" if created else "up to date") + ("" if published else ", hidden")
                 self.stdout.write(f"{script['slug']} v{script['version']}: {verb}")
         self.stdout.write(self.style.SUCCESS(f"{len(files)} scenario(s) loaded."))

@@ -133,13 +133,15 @@ function Vase({ at, colour = 0 }: { at: XZ; colour?: number }) {
 
 type Setting = { cups?: XZ[]; plate?: XZ; sugar?: XZ; napkins?: XZ; vase?: XZ; colour?: number };
 
-/** What is on each table, in the same order as TABLES (Lotl's table already has its water). */
+/**
+ * What is on each table, in the same order as TABLES (Lotl's table already has its water).
+ * The last two tables were cleared in Phase 4 to cut draw calls; their cups, plates, sugar and
+ * flowers repeated words the first three tables already teach.
+ */
 const SETTINGS: Setting[] = [
   { cups: [[-0.3, 0.1]], plate: [0.05, 0.2], sugar: [0.25, -0.2], napkins: [0, -0.25] },
   { cups: [[-0.3, 0.05], [0.3, -0.05]], vase: [0, 0], sugar: [0.05, 0.3], colour: 1 },
   { plate: [-0.2, -0.15], vase: [0, 0.3], colour: 2 },
-  { cups: [[0.3, 0]], plate: [-0.2, 0.15], napkins: [0, -0.3], sugar: [-0.25, -0.15] },
-  { cups: [[-0.3, 0], [0.3, 0.05]], vase: [0, -0.2], plate: [0.05, 0.2] },
 ];
 
 const TABLE_TOP = 0.735;

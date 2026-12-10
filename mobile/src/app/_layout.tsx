@@ -149,6 +149,7 @@ function RootNavigator() {
         <Stack.Screen name="cert/[id]" options={{ title: "Mock test" }} />
         <Stack.Screen name="roleplay/index" options={{ title: "Roleplay" }} />
         <Stack.Screen name="roleplay/[id]" options={{ title: "Roleplay" }} />
+        <Stack.Screen name="street" options={{ title: "Lotl Street", headerShown: false }} />
       </Stack.Protected>
 
       {/* Available in every state: verifying a code signs the user in part-way through. */}

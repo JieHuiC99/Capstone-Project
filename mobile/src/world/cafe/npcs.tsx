@@ -1,6 +1,16 @@
 import { useFrame, useLoader } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo, useRef, type MutableRefObject } from "react";
-import { AnimationMixer, Box3, LoopOnce, Vector3, type AnimationAction, type Group } from "three";
+import {
+  AnimationMixer,
+  Box3,
+  Color,
+  LoopOnce,
+  Vector3,
+  type AnimationAction,
+  type Group,
+  type Material,
+  type Mesh,
+} from "three";
 import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 import { LotlModel } from "../lotl-model";
@@ -20,7 +30,7 @@ const TURN_RANGE = 3.2; // m
 
 type Shared = { player: MutableRefObject<Point>; staticScene: boolean };
 
-function turnTowards(group: Group, npc: Npc, player: Point, delta: number) {
+export function turnTowards(group: Group, npc: Npc<string>, player: Point, delta: number) {
   const dx = player.x - npc.x;
   const dz = player.z - npc.z;
   const target = Math.hypot(dx, dz) < TURN_RANGE ? Math.atan2(dx, dz) : npc.facing;
@@ -29,20 +39,40 @@ function turnTowards(group: Group, npc: Npc, player: Point, delta: number) {
   group.rotation.y += diff * Math.min(1, delta * 4);
 }
 
-function Character({
+export type CharacterModel = "barista" | "yuki" | "ken";
+
+/** Gives a copy its own tinted materials, so the same model can dress a different person. */
+function tint(root: Group, colour: string) {
+  const shade = new Color(colour);
+  root.traverse((o) => {
+    const mesh = o as Mesh;
+    if (!mesh.isMesh) return;
+    const own = (m: Material) => {
+      const copy = m.clone() as Material & { color?: Color };
+      copy.color?.multiply(shade);
+      return copy;
+    };
+    mesh.material = Array.isArray(mesh.material) ? mesh.material.map(own) : own(mesh.material);
+  });
+}
+
+/** A Kenney character standing at `npc`: idle animation, a one-off gesture, turns to the player. */
+export function Character({
   npc,
   model,
   player,
   staticScene,
   gesture = 0,
-}: Shared & { npc: Npc; model: "barista" | "yuki" | "ken"; gesture?: number }) {
+  colour,
+}: Shared & { npc: Npc<string>; model: CharacterModel; gesture?: number; colour?: string }) {
   const gltf = useLoader(GLTFLoader, modelSource(MODELS[model])) as GLTF;
   const body = useMemo(() => {
     const raw = placeable(gltf.scene, 1, true);
     const height = new Box3().setFromObject(raw).getSize(new Vector3()).y || 1;
     raw.scale.setScalar(HEIGHT / height);
+    if (colour) tint(raw, colour);
     return raw;
-  }, [gltf]);
+  }, [gltf, colour]);
   const holder = useRef<Group>(null);
   const mixer = useMemo(() => new AnimationMixer(body), [body]);
   const actions = useMemo(() => {
@@ -89,7 +119,12 @@ function Character({
 }
 
 /** Lotl sits on the floor by its table, bobbing, and cheers when the order is done. */
-function LotlNpc({ npc, player, staticScene, completed }: Shared & { npc: Npc; completed: boolean }) {
+export function LotlNpc({
+  npc,
+  player,
+  staticScene,
+  completed,
+}: Shared & { npc: Npc<string>; completed: boolean }) {
   const holder = useRef<Group>(null);
   const body = useRef<Group>(null);
   const t = useRef(0);
