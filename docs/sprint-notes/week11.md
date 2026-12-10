@@ -75,3 +75,12 @@ blocker: every view is scoped to the caller, RLS covers every table, and nothing
 - Migrations and seeding: manual workflow "Migrate hosted database" (`deploy/vercel/migrate.sh`)
 - Removed: `deploy/render/`, `render.yaml`, the `deploy-render` workflow, `services/realtime` and its CI job; `eas.json` points at Vercel
 - Docs: ADR-031; ADR-023/027 marked superseded; L-66 closed; L-85 added; requirements v0.30; README hosting steps
+
+## 10 Dec 2026: Phase 4, 3D Lotl Street merged (FR-WORLD-01..05)
+
+- The street work (started on branch `phase-4-street`) was committed, merged with main and finished
+- Lotl Street: a 3D shopping street with signs and objects in all four courses; tapping one shows the word and can save it as a card; passers-by give drills, including asking the way; the café is entered through its door
+- The 2D asking-for-directions roleplay is removed from the app: `Scenario.published` (migration `dialogue/0003`) hides it from lists, starting it and live rooms, and the row is kept for old conversations. Developer decision: FR-RP-01 lowered to one scenario per course (requirements v0.31, L-86)
+- Five heavy café props removed; Home's 3D tile and Learn open the street
+- Checks: pytest, jest and tsc pass (counts in the merge commit). Browser check: street renders, and tapping 本屋 shows ほんや · bookshop. Walking is covered by the layout tests only
+- New: FR-WORLD-01..05 requirements, TC-WORLD-01, trace rows; ADR-021 update

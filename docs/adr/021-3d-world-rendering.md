@@ -4,6 +4,11 @@
 - **Update 5 Dec 2026:** the Phase 1 spike (station plaza, `/world-spike`, frame and device
   helpers) was removed to keep the app focused; only the 3D café used by roleplay remains. The
   spike code stays in git history (up to bca914b).
+- **Update 10 Dec 2026:** the world comes back as Lotl Street (Phase 4, FR-WORLD-01..05): a
+  first-person shopping street built from primitives in the same React Three Fiber stack, with the
+  café entered through its door. Signs follow the learner's course (ja, zh, ko, en). The heaviest
+  café props (blender, toaster, radio, speaker, box) were removed to keep memory similar. The 2D
+  asking-for-directions roleplay is hidden (`Scenario.published`, migration `dialogue/0003`).
 - **Date:** 2026-11-27
 - **Deciders:** Developer (no separate supervisor sign-off, requirements v0.18)
 - **Related requirements:** FR-WORLD-01..07, FR-WORLD-08 (Could), NFR-PERF-06 (drafts, requested

@@ -23,8 +23,16 @@ TRANSITIONS = [
 ]
 
 
-def test_FR_RP_01_at_least_two_valid_branching_scenarios():
-    assert len(SCRIPTS) >= 2
+def test_FR_RP_01_every_course_has_a_published_branching_scenario():
+    """v0.31: one listed branching roleplay per course (the café, reached in the 3D street);
+    the hidden directions script stays as a second script the engine is tested on."""
+    from pathlib import Path
+
+    content = Path(__file__).resolve().parent.parent / "content"
+    published = [s for s in SCRIPTS.values() if s.get("published", True)]
+    assert [s["slug"] for s in published] == ["cafe-order"]
+    for code in ("en", "ko", "zh"):
+        assert list((content / code / "scenarios").glob("*.json")), code
     for script in SCRIPTS.values():
         roleplay.validate_script(script)
         # Branching: some state offers more than one destination.

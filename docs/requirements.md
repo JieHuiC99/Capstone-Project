@@ -1,6 +1,6 @@
 # Requirements Baseline
 
-> **Status: Baseline v0.30 (10 Dec 2026).** The developer decided that no separate supervisor
+> **Status: Baseline v0.31 (10 Dec 2026).** The developer decided that no separate supervisor
 > sign-off of this list is needed. This is the list that Verification & Validation is measured
 > against; changes are recorded in the change log at the bottom.
 
@@ -86,8 +86,13 @@ motivates the requirement.
 
 | ID | Requirement | Priority | Acceptance criterion | Prop. |
 |---|---|---|---|---|
-| FR-RP-01 | At least 2 human-authored, branching roleplay scenarios run as finite-state machines. | **Must** *(seed list had Should; see Q1)* | Each scenario can be completed end to end; off-script input is redirected without leaving the scenario's defined states; unit tests cover every transition. | 3.5.4, 3.7.4, 4.4.3 |
+| FR-RP-01 | At least 1 human-authored, branching roleplay scenario per course runs as a finite-state machine, reached from the 3D street's café (v0.31; was at least 2). | **Must** *(seed list had Should; see Q1)* | Each scenario can be completed end to end; off-script input is redirected without leaving the scenario's defined states; unit tests cover every transition. | 3.5.4, 3.7.4, 4.4.3 |
 | FR-RP-02 | Completing a scenario adds the practised vocabulary to the flashcards. | Should | On completion, the scenario's vocabulary list becomes cards for the user, without duplicates. | 3.5.4 |
+| FR-WORLD-01 | A 3D shopping street (Lotl Street) the learner walks through, in the course's language. | Should | Opens from Learn and Home; walking is blocked by buildings; every spot is reachable from the start; a static scene is used when reduced motion is on. | 3.5.4 |
+| FR-WORLD-02 | The street's signs and objects show their word in the learner's course (ja, zh, ko, en). | Should | Every sign and object has a word, reading or meaning in all four courses. | 3.5.4 |
+| FR-WORLD-03 | Tapping a sign or object shows its word, reading and meaning, and can save it as a flashcard. | Should | Saving creates one card in the learner's course; saving again does not duplicate it. | 3.5.4 |
+| FR-WORLD-04 | Passers-by give short speaking drills at the learner's level, including asking the way. | Could | Each drill's target is one of the course's seeded practice sentences. | 3.5.4 |
+| FR-WORLD-05 | The café door leads into the café roleplay (FR-RP-01). | Should | Walking through the door opens the café scene with the same controls. | 3.5.4 |
 
 ### Certification preparation (reducible)
 
@@ -265,6 +270,7 @@ transcript. Off by default (`LIVE_ROOMS_ENABLED`); every live endpoint is 404 wh
 
 | Version | Date | Change |
 |---|---|---|
+| 0.31 | 10 Dec 2026 | Phase 4: the 3D Lotl Street (FR-WORLD-01..05) in all four courses, with the café inside it. The 2D asking-for-directions roleplay is removed from the app (developer decision 10 Dec), so FR-RP-01 now asks for at least 1 branching scenario per course instead of 2; asking the way lives on as passers-by drills (FR-WORLD-04). L-86 added. |
 | 0.30 | 10 Dec 2026 | Hosting moves entirely to Vercel (ADR-031): the API is a Vercel function, live rooms signal through Supabase Realtime instead of a WebSocket service, and Render is removed. No requirement wording changes; L-66 closed, L-85 added. |
 | 0.29 | 10 Dec 2026 | Camera AR in a browser is live and automatic, detected on the device (ADR-030): FR-AR-01 and NFR-PERF-04 updated; `AR_ON_DEVICE` switch; word list endpoint. |
 | 0.28 | 9 Dec 2026 | Demo polish (Phase 6): the mock test becomes an exam (FR-CERT-01: cover page, timer, sections including reading comprehension, one question at a time, pass or fail, score history, missed questions as flashcards), the Exam centre a preparation dashboard (FR-CERT-04), Review opens on a deck picker and one study screen serves every deck (FR-FSRS-14, FR-FSRS-16), Profile is grouped with inline saving (FR-AUTH-02), Progress opens on a weekly summary (FR-DASH-01), every story has a picture (FR-READ-01), and Shadowing, Listening and Kana have the shared hero, result summaries and lesson thumbnails (FR-VOICE-05, FR-VOICE-06, FR-CONT-03). |
