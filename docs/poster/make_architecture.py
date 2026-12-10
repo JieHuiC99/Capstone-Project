@@ -101,8 +101,8 @@ A('<rect x="9" y="9" width="202" height="432" rx="27" fill="url(#screen)"/>')
 A('<rect x="78" y="17" width="64" height="15" rx="7.5" fill="#1F1B2E"/>')
 A('<text x="24" y="30" font-size="10" font-weight="700" fill="#1F1B2E">9:41</text>')
 A('<text x="22" y="56" font-size="9.5" fill="#5B566B">おかえり · Welcome back</text>')
-A('<text x="22" y="78" font-size="17" font-weight="800" fill="#1F1B2E">Hi, Familia!</text>')
-A('<circle cx="186" cy="66" r="13" fill="url(#hero)"/><text x="186" y="70.5" font-size="11" font-weight="800" fill="#FFF" text-anchor="middle">F</text>')
+A('<text x="22" y="78" font-size="17" font-weight="800" fill="#1F1B2E">Ready to talk?</text>')
+A('<circle cx="186" cy="66" r="13" fill="url(#hero)"/><circle cx="186" cy="62" r="4.2" fill="#FFF"/><path d="M178.5 74 Q186 65 193.5 74" fill="#FFF"/>')
 A('<rect x="22" y="88" width="52" height="17" rx="8.5" fill="#FDE3EC"/><text x="48" y="100" font-size="8.5" font-weight="700" fill="#C2335F" text-anchor="middle">JLPT N4</text>')
 A('<rect x="79" y="88" width="66" height="17" rx="8.5" fill="#E8EAFB"/><text x="112" y="100" font-size="8.5" font-weight="700" fill="#4F5BD5" text-anchor="middle">🔥 5-day streak</text>')
 A('<rect x="20" y="114" width="180" height="86" rx="16" fill="url(#hero)"/>')
@@ -161,7 +161,7 @@ bx, bw, bh = 580, 460, 78
 items = [
     ("Auth guard", ["Verifies the Supabase JWT on every request;", "each learner sees only their own data"], "PyJWT · row-level security", "✓"),
     ("FSRS scheduler", ["Updates memory state, builds the due queue,", "logs every review"], "py-fsrs", "↻"),
-    ("Conversation and grammar", ["Level-aware replies with translations;", "curated grammar rules + LLM check"], "Qwen3.8 27B via Groq", "✎"),
+    ("Conversation and grammar", ["Level-aware replies with translations;", "curated grammar rules + LLM check"], "Qwen3.8 27B + gpt-oss-20b via Groq", "✎"),
     ("Voice practice", ["Decodes the recording, transcribes it,", "times every stage (latency, CER)"], "Whisper large-v3 via Groq", "♪"),
     ("Roleplay engine", ["Authored scenario steps for the 3D café", "and the street drills"], "transitions (state machine)", "⇄"),
     ("Live rooms and camera words", ["Room codes, turns and partner messages;", "object → word in the learner's language"], "REST + Supabase Realtime signals", "◎"),
@@ -174,8 +174,8 @@ for i, (ti, d, te, ic) in enumerate(items):
 section(1120, 110, 450, 450, 3, "AI inference", "Groq cloud API (free tier), called only by the server", CORAL)
 ai = [
     ("Speech recognition", "Learner speech → text", "Whisper large-v3", "♪"),
-    ("Dialogue model", "Lotl's replies, grammar check, translations", "Qwen3.8 27B", "✦"),
-    ("Fast replies", "Short hints and quick checks", "gpt-oss-20b", "➜"),
+    ("Dialogue model", "Lotl's replies, with a translation of each line", "Qwen3.8 27B", "✦"),
+    ("Language checks", "Grammar check and roleplay answer matching", "gpt-oss-20b", "✓"),
     ("Vision (AR Scan)", "Names objects in one camera picture", "Qwen3.8 27B (image input)", "◉"),
 ]
 for i, (ti, d, te, ic) in enumerate(ai):
