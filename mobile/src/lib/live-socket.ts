@@ -1,12 +1,18 @@
 /**
- * The live-room connection to services/realtime through the relay (FR-LIVE-02, ADR-020).
+ * The live-room connection (FR-LIVE-02, ADR-031: Supabase Realtime replaces services/realtime).
  *
- * - The access token goes in the first frame, never in the URL.
- * - The first join starts at the room's current position; a reconnect sends the last sequence
- *   number it has, and the service replays exactly the gap.
- * - Dropped connections reconnect with backoff (0.5 s up to 8 s). A close for an expired token
- *   reconnects at once with a fresh token; "not a member" stops.
+ * Django stays the authority: every join, send and catch-up is an HTTP call with the member's
+ * own token, so membership and deleted accounts are checked on every action. A Supabase Realtime
+ * broadcast channel, whose name only members get from Django, carries two signals and nothing
+ * else: "changed" (pull from Django now) and "typing". No message text ever crosses the channel,
+ * so grammar feedback stays private to its author. If Realtime is unreachable, the room still
+ * works by polling Django.
+ *
+ * - The first join starts at the room's current position; a reconnect asks only for the gap.
+ * - Pulls are serialised, so a burst of signals can never deliver a message twice.
+ * - Network failures retry with backoff (0.5 s up to 8 s); "not a member" stops for good.
  */
+import { ApiError } from "./api";
 import type { LiveMessage } from "./live";
 
 export type SocketEvent =
@@ -18,40 +24,51 @@ export type SocketEvent =
   | { type: "room_status"; status: string }
   | { type: "error"; code: string; client_msg_id?: string; detail?: string };
 
-type WebSocketLike = {
-  readyState: number;
-  send(data: string): void;
-  close(code?: number, reason?: string): void;
-  onopen: (() => void) | null;
-  onmessage: ((e: { data: unknown }) => void) | null;
-  onclose: ((e: { code: number }) => void) | null;
-  onerror: ((e: unknown) => void) | null;
+export type Signal = "changed" | "typing";
+
+/** What the channel needs from Django (lib/live.ts in the app, fakes in tests). */
+export type LiveApi = {
+  room(id: number): Promise<{ status: string; last_seq: number; channel: string | null }>;
+  messages(id: number, after: number): Promise<{ status: string; last_seq: number; messages: LiveMessage[] }>;
+  post(id: number, text: string, clientMsgId: string): Promise<LiveMessage & { partner?: LiveMessage }>;
 };
 
-export type SocketOptions = {
-  url: string;
+/** A broadcast channel (Supabase Realtime in the app, a fake in tests). */
+export type Transport = {
+  /** Returns an unsubscribe function. `onOpen(false)` when the channel drops. */
+  subscribe(name: string, onSignal: (s: Signal) => void, onOpen: (open: boolean) => void): () => void;
+  broadcast(name: string, signal: Signal): void;
+};
+
+export type ChannelOptions = {
   room: number;
-  getToken: () => Promise<string | null>;
+  api: LiveApi;
+  transport: Transport | null;
   /** The last sequence number the screen already has (undefined before the first join). */
   getLastSeq: () => number | undefined;
   onEvent: (event: SocketEvent) => void;
-  WebSocketImpl?: new (url: string) => WebSocketLike;
   backoffMs?: number[];
+  /** Catch-up poll while the channel is open, and while it is not. */
+  pollMs?: { open: number; closed: number };
 };
 
-export const CLOSE = { AUTH: 4001, EXPIRED: 4002, NOT_MEMBER: 4004 } as const;
 const BACKOFF_MS = [500, 1000, 2000, 4000, 8000];
-const OPEN = 1;
+const POLL_MS = { open: 15_000, closed: 3_000 };
 
-export class LiveSocket {
-  private ws: WebSocketLike | null = null;
+export class LiveChannel {
   private stopped = false;
-  private attempt = 0;
   private joined = false;
-  private authFailures = 0;
-  private timer: ReturnType<typeof setTimeout> | null = null;
+  private attempt = 0;
+  private lastSeq = 0;
+  private status: string | null = null;
+  private channel: string | null = null;
+  private channelOpen = false;
+  private unsubscribe: (() => void) | null = null;
+  private chain: Promise<void> = Promise.resolve();
+  private retryTimer: ReturnType<typeof setTimeout> | null = null;
+  private pollTimer: ReturnType<typeof setTimeout> | null = null;
 
-  constructor(private readonly opts: SocketOptions) {}
+  constructor(private readonly opts: ChannelOptions) {}
 
   get isJoined() {
     return this.joined;
@@ -59,120 +76,176 @@ export class LiveSocket {
 
   start() {
     this.stopped = false;
-    void this.connect();
+    void this.join();
   }
 
   stop() {
     this.stopped = true;
-    if (this.timer) clearTimeout(this.timer);
-    this.ws?.close(1000, "left");
-    this.ws = null;
+    this.joined = false;
+    this.clearTimers();
+    this.unsubscribe?.();
+    this.unsubscribe = null;
     this.opts.onEvent({ type: "status", connection: "stopped" });
   }
 
   /** Returns false when not joined; the caller keeps the message in its outbox. */
   send(text: string, clientMsgId: string): boolean {
-    return this.frame({ type: "send", text, client_msg_id: clientMsgId });
-  }
-
-  typing() {
-    this.frame({ type: "typing" });
-  }
-
-  /** After a push-to-talk upload over HTTP: ask the service to deliver it. */
-  nudge() {
-    this.frame({ type: "nudge" });
-  }
-
-  private frame(body: object): boolean {
-    if (!this.ws || this.ws.readyState !== OPEN || !this.joined) return false;
-    this.ws.send(JSON.stringify(body));
+    if (!this.joined) return false;
+    void this.opts.api.post(this.opts.room, text, clientMsgId).then(
+      (res) => {
+        this.emit({ type: "ack", client_msg_id: clientMsgId, seq: res.seq });
+        const { partner: _partner, ...own } = res;
+        this.deliver(own);
+        this.signal("changed");
+      },
+      (e: unknown) => {
+        if (this.isNotMember(e)) return this.notMember();
+        const code = e instanceof ApiError && e.status > 0 && e.status < 500 ? (e.code ?? "send_rejected") : "send_failed";
+        this.emit({
+          type: "error",
+          code,
+          client_msg_id: clientMsgId,
+          detail: e instanceof Error ? e.message : undefined,
+        });
+      },
+    );
     return true;
   }
 
-  private async connect() {
-    if (this.stopped) return;
-    this.joined = false;
-    this.opts.onEvent({ type: "status", connection: "connecting" });
-    const Impl = this.opts.WebSocketImpl ?? (globalThis.WebSocket as unknown as new (url: string) => WebSocketLike);
-    const token = await this.opts.getToken();
-    if (this.stopped) return;
-    const ws = new Impl(this.opts.url);
-    this.ws = ws;
-    ws.onopen = () => ws.send(JSON.stringify({ type: "auth", token }));
-    ws.onmessage = (e) => this.onFrame(ws, e.data);
-    ws.onerror = () => undefined; // onclose follows and schedules the retry
-    ws.onclose = (e) => this.onClose(ws, e.code);
+  typing() {
+    if (this.joined) this.signal("typing");
   }
 
-  private onFrame(ws: WebSocketLike, data: unknown) {
-    let msg: Record<string, unknown>;
+  /** After a push-to-talk upload over HTTP: fetch it and tell the partner. */
+  nudge() {
+    if (!this.joined) return;
+    void this.pull();
+    this.signal("changed");
+  }
+
+  private emit(e: SocketEvent) {
+    if (!this.stopped) this.opts.onEvent(e);
+  }
+
+  private signal(s: Signal) {
+    if (this.channel && this.opts.transport) this.opts.transport.broadcast(this.channel, s);
+  }
+
+  private isNotMember(e: unknown) {
+    return e instanceof ApiError && e.status === 404;
+  }
+
+  private notMember() {
+    this.emit({ type: "error", code: "not_member" });
+    this.stop();
+  }
+
+  private async join() {
+    if (this.stopped) return;
+    this.emit({ type: "status", connection: "connecting" });
     try {
-      msg = JSON.parse(String(data));
-    } catch {
-      return;
+      const room = await this.opts.api.room(this.opts.room);
+      if (this.stopped) return;
+      const after = this.opts.getLastSeq() ?? room.last_seq;
+      let missed: LiveMessage[] = [];
+      if (after < room.last_seq) {
+        const page = await this.opts.api.messages(this.opts.room, after);
+        missed = page.messages.filter((m) => m.seq > after);
+      }
+      if (this.stopped) return;
+      this.lastSeq = missed.length ? missed[missed.length - 1].seq : after;
+      this.status = room.status;
+      this.joined = true;
+      this.attempt = 0;
+      this.listen(room.channel);
+      this.emit({ type: "status", connection: "open" });
+      this.emit({ type: "joined", status: room.status, last_seq: this.lastSeq, messages: missed });
+      this.schedulePoll();
+    } catch (e) {
+      if (this.isNotMember(e)) return this.notMember();
+      this.retry();
     }
-    switch (msg.type) {
-      case "ready": {
-        const after = this.opts.getLastSeq();
-        ws.send(JSON.stringify({ type: "join", room: this.opts.room, ...(after === undefined ? {} : { after }) }));
+  }
+
+  private listen(name: string | null) {
+    if (!name || !this.opts.transport || name === this.channel) return;
+    this.unsubscribe?.();
+    this.channel = name;
+    this.unsubscribe = this.opts.transport.subscribe(
+      name,
+      (s) => {
+        if (s === "typing") this.emit({ type: "typing" });
+        else void this.pull();
+      },
+      (open) => {
+        const reopened = open && !this.channelOpen;
+        this.channelOpen = open;
+        if (reopened) void this.pull(); // catch up on anything signalled while it was down
+        this.schedulePoll();
+      },
+    );
+  }
+
+  private retry() {
+    this.joined = false;
+    this.emit({ type: "status", connection: "closed" });
+    if (this.stopped) return;
+    const steps = this.opts.backoffMs ?? BACKOFF_MS;
+    const delay = steps[Math.min(this.attempt, steps.length - 1)];
+    this.attempt++;
+    this.retryTimer = setTimeout(() => void this.join(), delay);
+  }
+
+  private schedulePoll() {
+    if (this.pollTimer) clearTimeout(this.pollTimer);
+    if (this.stopped || !this.joined) return;
+    const poll = this.opts.pollMs ?? POLL_MS;
+    this.pollTimer = setTimeout(
+      () => void this.pull().then(() => this.schedulePoll()),
+      this.channelOpen ? poll.open : poll.closed,
+    );
+  }
+
+  /** In order: show it now; after a gap: pull the gap; already seen: drop it. */
+  private deliver(message: LiveMessage) {
+    this.chain = this.chain.then(async () => {
+      if (message.seq <= this.lastSeq) return;
+      if (message.seq === this.lastSeq + 1) {
+        this.lastSeq = message.seq;
+        this.emit({ type: "message", message });
         return;
       }
-      case "joined":
-        this.joined = true;
-        this.attempt = 0;
-        this.authFailures = 0;
-        this.opts.onEvent({ type: "status", connection: "open" });
-        this.opts.onEvent({
-          type: "joined",
-          status: String(msg.status),
-          last_seq: Number(msg.last_seq),
-          messages: (msg.messages as LiveMessage[]) ?? [],
-        });
-        return;
-      case "message":
-        this.opts.onEvent({ type: "message", message: msg.message as LiveMessage });
-        return;
-      case "ack":
-        this.opts.onEvent({ type: "ack", client_msg_id: String(msg.client_msg_id), seq: Number(msg.seq) });
-        return;
-      case "typing":
-        this.opts.onEvent({ type: "typing" });
-        return;
-      case "status":
-        this.opts.onEvent({ type: "room_status", status: String(msg.status) });
-        return;
-      case "error":
-        this.opts.onEvent({
-          type: "error",
-          code: String(msg.code),
-          client_msg_id: msg.client_msg_id as string | undefined,
-          detail: msg.detail as string | undefined,
-        });
-        return;
+      await this.fetchNew();
+    });
+  }
+
+  private pull(): Promise<void> {
+    this.chain = this.chain.then(() => this.fetchNew());
+    return this.chain;
+  }
+
+  private async fetchNew() {
+    if (this.stopped || !this.joined) return;
+    try {
+      const page = await this.opts.api.messages(this.opts.room, this.lastSeq);
+      for (const message of page.messages) {
+        if (message.seq <= this.lastSeq) continue;
+        this.lastSeq = message.seq;
+        this.emit({ type: "message", message });
+      }
+      if (page.status !== this.status) {
+        this.status = page.status;
+        this.emit({ type: "room_status", status: page.status });
+      }
+    } catch (e) {
+      if (this.isNotMember(e)) this.notMember();
+      // Otherwise the next poll or signal tries again.
     }
   }
 
-  private onClose(ws: WebSocketLike, code: number) {
-    if (ws !== this.ws) return; // an old socket
-    this.joined = false;
-    this.ws = null;
-    this.opts.onEvent({ type: "status", connection: "closed" });
-    if (this.stopped) return;
-    if (code === CLOSE.NOT_MEMBER) {
-      this.stopped = true;
-      this.opts.onEvent({ type: "status", connection: "stopped" });
-      return;
-    }
-    if (code === CLOSE.AUTH && ++this.authFailures > 2) {
-      this.stopped = true; // the token keeps failing: sign in again
-      this.opts.onEvent({ type: "error", code: "auth_failed" });
-      this.opts.onEvent({ type: "status", connection: "stopped" });
-      return;
-    }
-    const steps = this.opts.backoffMs ?? BACKOFF_MS;
-    const delay = code === CLOSE.EXPIRED ? 0 : steps[Math.min(this.attempt, steps.length - 1)];
-    this.attempt++;
-    this.timer = setTimeout(() => void this.connect(), delay);
+  private clearTimers() {
+    if (this.retryTimer) clearTimeout(this.retryTimer);
+    if (this.pollTimer) clearTimeout(this.pollTimer);
+    this.retryTimer = this.pollTimer = null;
   }
 }

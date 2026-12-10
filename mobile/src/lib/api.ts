@@ -13,6 +13,8 @@ export class ApiError extends Error {
     readonly status: number,
     message: string,
     readonly fieldErrors: FieldErrors = {},
+    /** The API's machine-readable reason, e.g. "room_ended", when it gave one. */
+    readonly code?: string,
   ) {
     super(message);
     this.name = "ApiError";
@@ -102,7 +104,8 @@ export function errorMessage(error: unknown, fallback = "Something went wrong. P
 function toApiError(status: number, body: unknown): ApiError {
   if (body && typeof body === "object") {
     if ("detail" in body && typeof body.detail === "string") {
-      return new ApiError(status, body.detail);
+      const code = "code" in body && typeof body.code === "string" ? body.code : undefined;
+      return new ApiError(status, body.detail, {}, code);
     }
     // DRF validation errors: { field: ["message", ...] }
     return new ApiError(status, "Please correct the highlighted fields.", body as FieldErrors);

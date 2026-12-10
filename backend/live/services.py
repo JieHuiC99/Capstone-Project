@@ -5,6 +5,8 @@ Lotl is a facilitator, not a third speaker: hints, grammar feedback and summarie
 to one member and never become messages in the room's transcript.
 """
 
+import hashlib
+import hmac
 import json
 import time
 from datetime import timedelta
@@ -257,8 +259,22 @@ def consent(room: LiveRoom, user_id) -> LiveRoom:
     return room
 
 
+def channel_name(room: LiveRoom) -> str:
+    """The room's Supabase Realtime broadcast channel (ADR-031).
+
+    Derived from the room and the server's secret, so only members (who get it from this
+    endpoint) can find it. The channel only carries "something changed" signals and typing,
+    never message text: every member still pulls messages from Django with their own token.
+    """
+    digest = hmac.new(
+        settings.SECRET_KEY.encode(), f"live-room:{room.pk}".encode(), hashlib.sha256
+    ).hexdigest()
+    return f"live-{digest[:32]}"
+
+
 def state(room: LiveRoom, user_id) -> dict:
     members = list(room.members.select_related("user").order_by("joined_at"))
+    is_member = any(m.user_id == user_id for m in members)
     return {
         "id": room.pk,
         "code": room.code if room.status == LiveRoom.Status.WAITING else None,
@@ -271,6 +287,7 @@ def state(room: LiveRoom, user_id) -> dict:
         "started_at": room.started_at,
         "ended_at": room.ended_at,
         "last_seq": room.last_seq,
+        "channel": channel_name(room) if is_member else None,
         "topic": topic_card(room),
         "hint_after_seconds": settings.LIVE_HINT_SECONDS,
         "voice_available": voice_available(room),

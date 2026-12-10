@@ -29,10 +29,4 @@ export const config = {
     Platform.OS,
     typeof window !== "undefined" ? window.location?.origin : undefined,
   ),
-  /**
-   * Optional: where live rooms connect when the web app is served by a host that cannot forward
-   * WebSockets (the Vercel front end, ADR-027), e.g. "wss://lotl-demo.onrender.com". Unset: the
-   * same host as the API.
-   */
-  liveSocketBase: process.env.EXPO_PUBLIC_LIVE_WS_URL ?? "",
 };

@@ -220,8 +220,8 @@ AR_RATE = env("AR_RATE", default="90/min")  # per-user frame limit (~1 fps plus 
 AR_SEEN_SECONDS = 30  # a hunt "found" counts only if the object was detected this recently
 # Say it to catch it (FR-AR-03): packs whose speech the ASR engine can transcribe.
 AR_SAY_LANGUAGES = env.list("AR_SAY_LANGUAGES", default=["ja", "zh"])
-# Live rooms (FR-LIVE-01..04, ADR-020): off by default. Django stores everything; the
-# localhost realtime service (services/realtime) only fans messages out.
+# Live rooms (FR-LIVE-01..04, ADR-020): off by default. Django stores everything; a Supabase
+# Realtime channel only tells members to fetch (ADR-031).
 LIVE_ROOMS_ENABLED = env.bool("LIVE_ROOMS_ENABLED", default=False)
 # The courses learners can pick. All four packs are offered (9 Dec); a deployment can list fewer
 # to hide a course without removing its content.

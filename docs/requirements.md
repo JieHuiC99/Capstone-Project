@@ -1,6 +1,6 @@
 # Requirements Baseline
 
-> **Status: Baseline v0.29 (10 Dec 2026).** The developer decided that no separate supervisor
+> **Status: Baseline v0.30 (10 Dec 2026).** The developer decided that no separate supervisor
 > sign-off of this list is needed. This is the list that Verification & Validation is measured
 > against; changes are recorded in the change log at the bottom.
 
@@ -265,6 +265,7 @@ transcript. Off by default (`LIVE_ROOMS_ENABLED`); every live endpoint is 404 wh
 
 | Version | Date | Change |
 |---|---|---|
+| 0.30 | 10 Dec 2026 | Hosting moves entirely to Vercel (ADR-031): the API is a Vercel function, live rooms signal through Supabase Realtime instead of a WebSocket service, and Render is removed. No requirement wording changes; L-66 closed, L-85 added. |
 | 0.29 | 10 Dec 2026 | Camera AR in a browser is live and automatic, detected on the device (ADR-030): FR-AR-01 and NFR-PERF-04 updated; `AR_ON_DEVICE` switch; word list endpoint. |
 | 0.28 | 9 Dec 2026 | Demo polish (Phase 6): the mock test becomes an exam (FR-CERT-01: cover page, timer, sections including reading comprehension, one question at a time, pass or fail, score history, missed questions as flashcards), the Exam centre a preparation dashboard (FR-CERT-04), Review opens on a deck picker and one study screen serves every deck (FR-FSRS-14, FR-FSRS-16), Profile is grouped with inline saving (FR-AUTH-02), Progress opens on a weekly summary (FR-DASH-01), every story has a picture (FR-READ-01), and Shadowing, Listening and Kana have the shared hero, result summaries and lesson thumbnails (FR-VOICE-05, FR-VOICE-06, FR-CONT-03). |
 | 0.27 | 9 Dec 2026 | Chat and speaking practice are one feature, Talk with Lotl, with a Voice / Type switch; FR-VOICE-07 is now push-to-talk (hold to speak, release to send) instead of listening by itself. Added FR-CHAT-11 (translation and reading subtitles). |

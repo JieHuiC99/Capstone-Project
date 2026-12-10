@@ -1,14 +1,20 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "npm ci --no-audit --no-fund",
-  "buildCommand": "npx expo export --platform web --output-dir dist",
-  "outputDirectory": "dist",
+  "installCommand": "cd mobile && npm ci --no-audit --no-fund",
+  "buildCommand": "cd mobile && npx expo export --platform web --output-dir dist",
+  "outputDirectory": "mobile/dist",
   "cleanUrls": true,
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 60,
+      "excludeFiles": "{mobile/**,services/**,docs/**,eval/**,scripts/**,deploy/**,backend/tests/**,**/__pycache__/**,**/*.sqlite3,Mascot Images/**}"
+    }
+  },
   "rewrites": [
     {
       "source": "/api/:path(.*)",
-      "destination": "https://lotl-demo.onrender.com/api/:path"
+      "destination": "/api/index"
     },
     {
       "source": "/card/:id",

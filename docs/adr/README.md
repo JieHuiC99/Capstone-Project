@@ -29,10 +29,11 @@ sign-off.
 | [020](020-live-room-transport.md) | Live-room transport | Accepted |
 | [021](021-3d-world-rendering.md) | 3D rendering for the roleplay café (spike removed 5 Dec) | Proposed |
 | [022](022-hosted-evaluator-demo.md) | Evaluator access through a tunnel to the laptop | Superseded by 023 |
-| [023](023-hosted-demo-cloud-engines.md) | Hosted evaluator demo on Render with cloud engines (Groq) | Proposed (in use) |
+| [023](023-hosted-demo-cloud-engines.md) | Hosted evaluator demo on Render with cloud engines (Groq) | Hosting superseded by 031 (engines kept) |
 | [024](024-android-apk-and-always-on-demo.md) | Android APK and an always-on hosted demo | Proposed (in use) |
 | [025](025-hosted-ar-cloud-vision.md) | Camera AR on the hosted demo with a cloud vision model | Accepted |
-| [027](027-vercel-web-front-end.md) | Web app served from Vercel, backend kept on Render | Accepted |
+| [027](027-vercel-web-front-end.md) | Web app served from Vercel, backend kept on Render | Superseded by 031 |
 | [028](028-web-first-product.md) | Web-first product; native Android build descoped | Accepted |
 | [029](029-decks-and-study-sessions.md) | Decks, own flashcards and Anki-style study sessions on the existing FSRS tables | Accepted |
 | [030](030-on-device-camera-ar.md) | Live camera AR detected on the learner's device (MediaPipe) | Accepted |
+| [031](031-vercel-api-and-supabase-realtime.md) | API on Vercel; live rooms signal through Supabase Realtime; Render removed | Accepted |

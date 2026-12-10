@@ -9,7 +9,7 @@ Pass/Fail, date). The phone-only cases are gathered on one page:
 Of 83 manual test cases, 3 have passed, 4 partly passed and 1 failed and was fixed (10 Nov run). The
 order below puts the protected core and the demo path first.
 
-**Where to test:** the hosted demo (`https://lotl-demo.onrender.com` in Chrome or Edge, and the
+**Where to test:** the hosted demo (`https://lotl-cp.vercel.app` in Chrome or Edge, and the
 APK once built). Use the laptop setup only where marked.
 
 ## A. Before the poster and demo (core, about 1.5 hours)

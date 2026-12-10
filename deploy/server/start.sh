@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# SUPERSEDED (ADR-023): the hosted demo now runs on Render with deploy/render/start.sh, which
-# also migrates and seeds. Kept for the ADR-022 record; it is not used and is not kept up to date.
+# SUPERSEDED (ADR-023, ADR-031): the hosted demo now runs on Vercel (api/index.py, vercel.json), which
+# migrates and seeds through a GitHub workflow. Kept for the ADR-022 record; not used or kept up to date.
 # Start the hosted evaluator demo (ADR-022) inside the `lotl` container on the server.
 # Every part listens on 127.0.0.1 except the relay on 8080, which only Caddy (HTTPS) reaches.
 # If any part exits, the script exits too, and Docker restarts the container

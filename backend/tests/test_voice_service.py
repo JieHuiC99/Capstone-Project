@@ -158,3 +158,40 @@ def test_NFR_PRIV_01_service_url_defaults_to_localhost():
 
     assert base.VOICE_ASR_URL.startswith("http://127.0.0.1:")
     assert django_settings.VOICE_DECODER == "voice.engines.FakeDecoder"  # tests never call out
+
+
+# --- ADR-031: the hosted server reads browser WAV itself ------------------------------------
+
+
+def _wav(samples, rate=16_000, channels=1):
+    import io
+    import struct
+    import wave
+
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as w:
+        w.setnchannels(channels)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(struct.pack(f"<{len(samples)}h", *samples))
+    return buf.getvalue()
+
+
+def test_FR_VOICE_01_wav_decoder_reads_browser_recordings():
+    samples = engines.WavDecoder().decode(_wav([0, 16384, -16384, 32767]))
+    assert list(samples) == pytest.approx([0.0, 0.5, -0.5, 32767 / 32768])
+
+
+def test_FR_VOICE_01_wav_decoder_mixes_stereo_and_resamples_to_16k():
+    one_second_48k = [1000] * 48_000
+    samples = engines.WavDecoder().decode(_wav(one_second_48k, rate=48_000))
+    assert len(samples) == 16_000 and samples[0] == pytest.approx(1000 / 32768)
+    stereo = engines.WavDecoder().decode(_wav([1000, 3000] * 10, channels=2))
+    assert len(stereo) == 10 and stereo[0] == pytest.approx(2000 / 32768)
+
+
+def test_FR_VOICE_01_wav_decoder_refuses_other_formats():
+    with pytest.raises(engines.AudioError):
+        engines.WavDecoder().decode(b"\x00\x00\x00 ftypM4A not a wav")
+    with pytest.raises(engines.AudioError):
+        engines.WavDecoder().decode(_wav([]))

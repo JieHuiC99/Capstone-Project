@@ -1,7 +1,8 @@
 // FR-LIVE-01..03 client logic: ordering, duplicates, outbox, codes, hints, reconnects.
-import { liveSocketUrl, type LiveMessage } from "../live";
+import { ApiError } from "../api";
+import type { LiveMessage } from "../live";
 import { emptyLog, fail, hintDue, newClientId, parseRoomCode, queue, receive, retry, toResend } from "../live-room";
-import { CLOSE, LiveSocket, type SocketEvent } from "../live-socket";
+import { LiveChannel, type LiveApi, type Signal, type SocketEvent, type Transport } from "../live-socket";
 
 jest.mock("../supabase", () => ({ supabase: { auth: { getSession: jest.fn() } } }));
 jest.mock("../config", () => ({ config: { apiBaseUrl: "http://192.168.0.101:8000" } }));
@@ -66,15 +67,6 @@ describe("FR_LIVE_01 room codes", () => {
     expect(parseRoomCode("AB2CD0")).toBeNull(); // 0 is never used
     expect(parseRoomCode("https://example.com")).toBeNull();
   });
-
-  test("the socket URL is the relay's /live/ws on the API host", () => {
-    expect(liveSocketUrl()).toBe("ws://192.168.0.101:8000/live/ws");
-    expect(liveSocketUrl("https://api.test/")).toBe("wss://api.test/live/ws");
-    // ADR-027: the Vercel front end names the socket host explicitly.
-    expect(liveSocketUrl("https://lotl.vercel.app", "wss://lotl-demo.onrender.com/")).toBe(
-      "wss://lotl-demo.onrender.com/live/ws",
-    );
-  });
 });
 
 describe("FR_LIVE_03 hints", () => {
@@ -86,104 +78,186 @@ describe("FR_LIVE_03 hints", () => {
   });
 });
 
-// A scripted fake of the realtime service.
-class FakeWs {
-  static all: FakeWs[] = [];
-  readyState = 0;
-  sent: Record<string, unknown>[] = [];
-  onopen: (() => void) | null = null;
-  onmessage: ((e: { data: unknown }) => void) | null = null;
-  onclose: ((e: { code: number }) => void) | null = null;
-  onerror: ((e: unknown) => void) | null = null;
-  constructor(readonly url: string) {
-    FakeWs.all.push(this);
-  }
-  open() {
-    this.readyState = 1;
-    this.onopen?.();
-  }
-  send(data: string) {
-    this.sent.push(JSON.parse(data));
-  }
-  push(body: object) {
-    this.onmessage?.({ data: JSON.stringify(body) });
-  }
-  close() {
-    this.drop(1000);
-  }
-  drop(code: number) {
-    this.readyState = 3;
-    this.onclose?.({ code });
-  }
-}
+// --- FR-LIVE-02 channel (ADR-031): Django is the authority, Realtime only signals -----------
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
-describe("FR_LIVE_02 socket", () => {
-  beforeEach(() => {
-    FakeWs.all = [];
+function fakeRoom(state = { status: "active", last_seq: 2 }) {
+  let seq = state.last_seq;
+  const stored: LiveMessage[] = [msg(1), msg(2)];
+  const calls: string[] = [];
+  const api: LiveApi = {
+    room: async () => {
+      calls.push("room");
+      return { status: state.status, last_seq: seq, channel: "live-abc" };
+    },
+    messages: async (_id, after) => {
+      calls.push(`messages>${after}`);
+      return { status: state.status, last_seq: seq, messages: stored.filter((m) => m.seq > after) };
+    },
+    post: async (_id, text, cid) => {
+      calls.push(`post ${text}`);
+      const own = msg(++seq, { author: "me", text, client_msg_id: cid });
+      stored.push({ ...own, author: "partner", client_msg_id: null });
+      return { ...own, partner: { ...own, author: "partner" } };
+    },
+  };
+  const partnerSays = (text: string) => stored.push(msg(++seq, { text }));
+  return { api, calls, partnerSays, state };
+}
+
+function fakeTransport() {
+  const sent: Signal[] = [];
+  let deliver: ((s: Signal) => void) | null = null;
+  let setOpen: ((open: boolean) => void) | null = null;
+  const transport: Transport = {
+    subscribe(name, onSignal, onOpen) {
+      expect(name).toBe("live-abc");
+      deliver = onSignal;
+      setOpen = onOpen;
+      return () => (deliver = null);
+    },
+    broadcast: (_name, s) => sent.push(s),
+  };
+  return { transport, sent, signal: (s: Signal) => deliver?.(s), open: (o: boolean) => setOpen?.(o) };
+}
+
+function channel(room: ReturnType<typeof fakeRoom>, t: Transport | null, lastSeq: () => number | undefined) {
+  const events: SocketEvent[] = [];
+  const c = new LiveChannel({
+    room: 7,
+    api: room.api,
+    transport: t,
+    getLastSeq: lastSeq,
+    onEvent: (e) => events.push(e),
+    backoffMs: [0],
+    pollMs: { open: 60_000, closed: 60_000 },
+  });
+  const texts = () => events.flatMap((e) => (e.type === "message" ? [e.message.text] : []));
+  return { c, events, texts };
+}
+
+describe("FR_LIVE_02 channel", () => {
+  test("first join starts at the room's position; a rejoin replays exactly the gap", async () => {
+    const room = fakeRoom();
+    const first = channel(room, null, () => undefined);
+    first.c.start();
+    await flush();
+    expect(first.events).toContainEqual({ type: "joined", status: "active", last_seq: 2, messages: [] });
+    first.c.stop();
+
+    const again = channel(room, null, () => 1);
+    again.c.start();
+    await flush();
+    const joined = again.events.find((e) => e.type === "joined") as { messages: LiveMessage[] };
+    expect(joined.messages.map((m) => m.seq)).toEqual([2]);
+    again.c.stop();
   });
 
-  function socket(lastSeq: () => number | undefined) {
+  test("send goes to Django, is acked once, and signals the partner without the text", async () => {
+    const room = fakeRoom();
+    const t = fakeTransport();
+    const { c, events, texts } = channel(room, t.transport, () => undefined);
+    expect(c.send("early", "c0")).toBe(false); // not joined yet: stays in the outbox
+    c.start();
+    await flush();
+    expect(c.send("hi", "c1")).toBe(true);
+    await flush();
+    await flush();
+    expect(events).toContainEqual({ type: "ack", client_msg_id: "c1", seq: 3 });
+    expect(texts()).toEqual(["hi"]);
+    expect(t.sent).toEqual(["changed"]); // a signal only: no message text on the channel
+    t.signal("changed"); // an echo of our own change delivers nothing twice
+    await flush();
+    expect(texts()).toEqual(["hi"]);
+    c.stop();
+  });
+
+  test("a partner's signal pulls new messages in order with the member's own view", async () => {
+    const room = fakeRoom();
+    const t = fakeTransport();
+    const { c, events, texts } = channel(room, t.transport, () => undefined);
+    c.start();
+    await flush();
+    room.partnerSays("konnichiwa");
+    room.partnerSays("genki?");
+    t.signal("changed");
+    t.signal("changed"); // a burst never delivers twice
+    await flush();
+    await flush();
+    expect(texts()).toEqual(["konnichiwa", "genki?"]);
+    t.signal("typing");
+    expect(events.at(-1)).toEqual({ type: "typing" });
+    room.state.status = "ended";
+    t.signal("changed");
+    await flush();
+    expect(events.at(-1)).toEqual({ type: "room_status", status: "ended" });
+    c.stop();
+  });
+
+  test("without Realtime the room still updates by polling Django", async () => {
+    jest.useFakeTimers();
+    try {
+      const room = fakeRoom();
+      const events: SocketEvent[] = [];
+      const c = new LiveChannel({
+        room: 7,
+        api: room.api,
+        transport: null,
+        getLastSeq: () => undefined,
+        onEvent: (e) => events.push(e),
+        pollMs: { open: 15_000, closed: 3_000 },
+      });
+      c.start();
+      await jest.advanceTimersByTimeAsync(0);
+      room.partnerSays("polled");
+      await jest.advanceTimersByTimeAsync(3_000);
+      expect(events.some((e) => e.type === "message" && e.message.text === "polled")).toBe(true);
+      c.stop();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  test("a failed join retries; not a member stops for good", async () => {
+    const room = fakeRoom();
+    let failures = 1;
+    const flaky: LiveApi = {
+      ...room.api,
+      room: async (id) => {
+        if (failures-- > 0) throw new ApiError(0, "offline");
+        return room.api.room(id);
+      },
+    };
     const events: SocketEvent[] = [];
-    const s = new LiveSocket({
-      url: "ws://x/live/ws",
-      room: 7,
-      getToken: async () => "tok",
-      getLastSeq: lastSeq,
-      onEvent: (e) => events.push(e),
-      WebSocketImpl: FakeWs,
-      backoffMs: [0],
-    });
-    return { s, events };
-  }
+    const c = new LiveChannel({ room: 7, api: flaky, transport: null, getLastSeq: () => undefined, onEvent: (e) => events.push(e), backoffMs: [0] });
+    c.start();
+    await new Promise((r) => setTimeout(r, 5));
+    const states = events.flatMap((e) => (e.type === "status" ? [e.connection] : []));
+    expect(states).toEqual(["connecting", "closed", "connecting", "open"]);
+    c.stop();
 
-  test("token in the first frame, first join without after, reconnect with after", async () => {
-    let last: number | undefined;
-    const { s, events } = socket(() => last);
+    const stranger: LiveApi = { ...room.api, room: async () => Promise.reject(new ApiError(404, "Not found.")) };
+    const seen: SocketEvent[] = [];
+    const s = new LiveChannel({ room: 7, api: stranger, transport: null, getLastSeq: () => undefined, onEvent: (e) => seen.push(e) });
     s.start();
     await flush();
-    const first = FakeWs.all[0];
-    first.open();
-    expect(first.sent[0]).toEqual({ type: "auth", token: "tok" });
-    expect(first.url).not.toContain("tok");
-    first.push({ type: "ready" });
-    expect(first.sent[1]).toEqual({ type: "join", room: 7 });
-    first.push({ type: "joined", status: "active", last_seq: 4, messages: [] });
-    expect(s.send("hi", "c1")).toBe(true);
-    last = 4;
-    first.drop(1006);
-    expect(s.send("offline", "c2")).toBe(false); // stays in the screen's outbox
-    await new Promise((r) => setTimeout(r, 5));
-    const second = FakeWs.all[1];
-    second.open();
-    second.push({ type: "ready" });
-    expect(second.sent[1]).toEqual({ type: "join", room: 7, after: 4 });
-    expect(events.filter((e) => e.type === "status").map((e) => (e as { connection: string }).connection)).toContain(
-      "closed",
-    );
-    s.stop();
+    expect(seen).toContainEqual({ type: "error", code: "not_member" });
+    expect(seen.at(-1)).toEqual({ type: "status", connection: "stopped" });
   });
 
-  test("not a member stops for good", async () => {
-    const { s, events } = socket(() => undefined);
-    s.start();
+  test("a refused send fails that message with Django's reason", async () => {
+    const room = fakeRoom();
+    const refusing: LiveApi = {
+      ...room.api,
+      post: async () => Promise.reject(new ApiError(409, "The room has ended.", {}, "room_ended")),
+    };
+    const { c, events } = channel({ ...room, api: refusing }, null, () => undefined);
+    c.start();
     await flush();
-    FakeWs.all[0].open();
-    FakeWs.all[0].drop(CLOSE.NOT_MEMBER);
-    await new Promise((r) => setTimeout(r, 5));
-    expect(FakeWs.all).toHaveLength(1);
-    expect(events.at(-1)).toEqual({ type: "status", connection: "stopped" });
-  });
-
-  test("an expired token reconnects at once", async () => {
-    const { s } = socket(() => 2);
-    s.start();
+    c.send("late", "c9");
     await flush();
-    FakeWs.all[0].open();
-    FakeWs.all[0].drop(CLOSE.EXPIRED);
-    await new Promise((r) => setTimeout(r, 5));
-    expect(FakeWs.all).toHaveLength(2);
-    s.stop();
+    expect(events.at(-1)).toMatchObject({ type: "error", code: "room_ended", client_msg_id: "c9" });
+    c.stop();
   });
 });

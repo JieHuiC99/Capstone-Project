@@ -234,6 +234,50 @@ class FFmpegDecoder:
         return np.frombuffer(result.stdout, dtype=np.float32)
 
 
+class WavDecoder:
+    """Browser WAV (16-bit PCM) -> 16 kHz mono float32, in pure Python (ADR-031).
+
+    The web app records 16 kHz mono WAV itself (ADR-022), so the hosted server needs no audio
+    service: stereo is mixed down and another rate is resampled linearly. The upload is read in
+    memory and never written to disk (NFR-PRIV-01). Other formats (a phone's m4a) are refused.
+    """
+
+    name = "wav (python stdlib)"
+
+    def decode(self, data: bytes):
+        try:
+            with wave.open(io.BytesIO(data)) as w:
+                channels, width, rate = w.getnchannels(), w.getsampwidth(), w.getframerate()
+                raw = w.readframes(w.getnframes())
+        except (wave.Error, EOFError) as exc:
+            raise AudioError("The recording could not be read (WAV expected).") from exc
+        if width != 2 or channels < 1 or rate < 1:
+            raise AudioError("The recording could not be read (16-bit PCM WAV expected).")
+        pcm = array("h")
+        pcm.frombytes(raw[: len(raw) // 2 * 2])
+        if sys.byteorder != "little":
+            pcm.byteswap()
+        if channels > 1:
+            mono = [sum(pcm[i : i + channels]) / channels for i in range(0, len(pcm), channels)]
+        else:
+            mono = pcm
+        if not len(mono):
+            raise AudioError("The recording is empty.")
+        if rate == SAMPLE_RATE:
+            return array("f", (v / 32768.0 for v in mono))
+        step = rate / SAMPLE_RATE
+        count = int(len(mono) / step)
+        last = len(mono) - 1
+        out = array("f", bytes(4 * count))
+        for i in range(count):
+            pos = i * step
+            j = int(pos)
+            frac = pos - j
+            nxt = mono[j + 1] if j < last else mono[j]
+            out[i] = (mono[j] + (nxt - mono[j]) * frac) / 32768.0
+        return out
+
+
 class FakeDecoder:
     """Test stand-in: any non-empty upload decodes to ``seconds`` of silence."""
 

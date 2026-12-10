@@ -62,8 +62,11 @@ jobs:
       - name: No missing migrations
         run: python manage.py makemigrations --check --dry-run
 
-      - name: Deploy script parses
-        run: bash -n ../deploy/render/start.sh
+      - name: Hosted migrate script parses
+        run: bash -n ../deploy/vercel/migrate.sh
+
+      - name: Vercel API function imports (ADR-031)
+        run: python -c "import runpy; runpy.run_path('../api/index.py')"
 
       # Supabase's Data API roles, so the RLS hardening revokes their grants here too (NFR-SEC-03).
       - name: Create the Supabase API roles
@@ -155,30 +158,6 @@ jobs:
 
       - name: Tests (node --test)
         run: node --test scripts/test/api-relay.test.mjs scripts/test/serve-web.test.mjs scripts/test/relay-one-origin.test.mjs
-
-  realtime-service:
-    name: Realtime service (Node tests, pure JS)
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: services/realtime
-    steps:
-      - uses: actions/checkout@v5
-
-      - uses: actions/setup-node@v5
-        with:
-          node-version: "24"
-          cache: npm
-          cache-dependency-path: services/realtime/package-lock.json
-
-      - name: Install dependencies (pure JS, no install scripts)
-        run: npm ci --ignore-scripts
-
-      - name: No native modules installed (ADR-006, ADR-020)
-        run: test -z "$(find node_modules -name '*.node')"
-
-      - name: Tests (node --test, shared JWT vectors with Django)
-        run: npm test
 
   commit-message-hygiene:
     name: commit-message hygiene

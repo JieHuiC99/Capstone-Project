@@ -21,7 +21,7 @@ import { QrCode } from "@/components/qr-code";
 import { RecordButton } from "@/components/record-button";
 import { Backdrop, Body, Button, Card, CenteredLoading, Chip, ErrorMessage, Eyebrow } from "@/components/ui";
 import { useVoiceRecorder } from "@/hooks/use-voice-recorder";
-import { accessToken, errorMessage } from "@/lib/api";
+import { errorMessage } from "@/lib/api";
 import { addWord } from "@/lib/chat";
 import { useFeatures } from "@/lib/features";
 import {
@@ -29,7 +29,7 @@ import {
   endRoom,
   getHint,
   getRoom,
-  liveSocketUrl,
+  liveApi,
   postLatency,
   recogniseVoice,
   sendVoiceTurn,
@@ -62,7 +62,8 @@ import {
   summarize,
   WARM_UP,
 } from "@/lib/live-measure";
-import { LiveSocket } from "@/lib/live-socket";
+import { supabaseTransport } from "@/lib/live-realtime";
+import { LiveChannel } from "@/lib/live-socket";
 import { deviceInfo, reportTiming } from "@/lib/voice";
 import { readTokens, type ReadToken } from "@/lib/reading";
 import { LOCALES, speakIn } from "@/lib/speech";
@@ -210,7 +211,7 @@ function Conversation({ room, onEnded }: { room: RoomState; onEnded: () => void 
   const [error, setError] = useState<string | null>(null);
   const [voiceBusy, setVoiceBusy] = useState(false);
   const [heard, setHeard] = useState<{ attemptId: number; text: string } | null>(null);
-  const socket = useRef<LiveSocket | null>(null);
+  const socket = useRef<LiveChannel | null>(null);
   const lastActivity = useRef(Date.now());
   const lastHintAt = useRef(-1);
   const hintIndex = useRef(0);
@@ -262,10 +263,10 @@ function Conversation({ room, onEnded }: { room: RoomState; onEnded: () => void 
   }, [navigation, partner]);
 
   useEffect(() => {
-    const s = new LiveSocket({
-      url: liveSocketUrl(),
+    const s = new LiveChannel({
       room: room.id,
-      getToken: accessToken,
+      api: liveApi,
+      transport: supabaseTransport(),
       // The whole transcript on the first join (at most 200 messages), the gap after that.
       getLastSeq: () => logRef.current.lastSeq,
       onEvent: (e) => {
@@ -391,7 +392,7 @@ function Conversation({ room, onEnded }: { room: RoomState; onEnded: () => void 
     }
   });
 
-  /** Step 2: send exactly what was heard; the partner gets it through the realtime service. */
+  /** Step 2: send exactly what was heard; the channel tells the partner to fetch it. */
   async function sendHeard() {
     if (!heard) return;
     setVoiceBusy(true);
@@ -441,6 +442,7 @@ function Conversation({ room, onEnded }: { room: RoomState; onEnded: () => void 
   async function end() {
     try {
       await endRoom(room.id);
+      socket.current?.nudge(); // the partner sees the room end straight away
       onEnded();
     } catch (e) {
       setError(errorMessage(e));
