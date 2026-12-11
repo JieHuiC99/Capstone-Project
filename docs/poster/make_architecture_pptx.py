@@ -2,7 +2,7 @@
 
 Usage: python make_architecture_pptx.py OUT.pptx
 Every box, text, circle and arrow from make_architecture.py becomes a native shape; the tilted
-phone mockup (which PowerPoint cannot draw) is rendered to a PNG with headless Edge.
+phone mockup and the line icons are rendered to PNG pictures with headless Edge.
 """
 
 import os
@@ -12,6 +12,8 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+
+from PIL import Image
 
 from lxml import etree
 from pptx import Presentation
@@ -29,6 +31,8 @@ PX = 9525  # EMU per CSS pixel (96 dpi)
 
 g = runpy.run_path(str(HERE / "make_architecture.py"), run_name="poster")
 W, H, OPS, out, PHONE, PHONE_BOX = g["W"], g["H"], g["OPS"], g["out"], g["PHONE"], g["PHONE_BOX"]
+ICONS = g["ICONS"]
+CELL, SCALE = 32, 4  # icon sheet: 32 px cells, rendered at 4x
 
 
 def px(v):
@@ -59,6 +63,54 @@ def hero_fill(shape):
     stops[1].color.rgb = RGBColor.from_string("E0457B")
 
 
+def screenshot(page, path, w, h, scale):
+    profile = tempfile.mkdtemp(prefix="edge-")
+    subprocess.run(
+        [EDGE, "--headless=new", "--disable-gpu", f"--user-data-dir={profile}",
+         "--default-background-color=00000000", "--hide-scrollbars", f"--force-device-scale-factor={scale}",
+         f"--window-size={w},{h}", f"--screenshot={path}", page.as_uri()],
+        check=True, timeout=120,
+    )
+    # Edge can return before the screenshot is on disk.
+    for _ in range(60):
+        if Path(path).exists() and Path(path).stat().st_size > 0:
+            time.sleep(0.5)
+            return
+        time.sleep(0.5)
+    raise RuntimeError("Edge did not write " + str(path))
+
+
+def render_icons(folder):
+    """Renders every (icon, colour) pair once on a sheet and cuts it into PNG files."""
+    pairs = sorted({(op[1], op[5]) for op in OPS if op[0] == "icon"})
+    cols = 10
+    rows = (len(pairs) + cols - 1) // cols
+    parts = []
+    for i, (name, col) in enumerate(pairs):
+        x, y = (i % cols) * CELL, (i // cols) * CELL
+        parts.append(
+            f'<path transform="translate({x + 4} {y + 4})" d="{ICONS[name]}" fill="none" stroke="{col}" '
+            'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
+        )
+    w, h = cols * CELL, rows * CELL
+    page = Path(folder) / "icons.html"
+    page.write_text(
+        '<!doctype html><style>html,body{margin:0;background:transparent}svg{display:block}</style>'
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}">{"".join(parts)}</svg>',
+        encoding="utf-8",
+    )
+    sheet_path = Path(folder) / "icons.png"
+    screenshot(page, sheet_path, max(w, 500), max(h, 200), SCALE)
+    sheet = Image.open(sheet_path)
+    files = {}
+    for i, pair in enumerate(pairs):
+        x, y = (i % cols) * CELL * SCALE, (i // cols) * CELL * SCALE
+        f = Path(folder) / f"icon{i}.png"
+        sheet.crop((x, y, x + CELL * SCALE, y + CELL * SCALE)).save(f)
+        files[pair] = str(f)
+    return files
+
+
 def render_phone(path):
     x, y, w, h = PHONE_BOX
     defs = out[1 : out.index("</defs>") + 1]  # gradients and the phone shadow filter
@@ -72,19 +124,7 @@ def render_phone(path):
         f"svg{{display:block}}</style>{svg}",
         encoding="utf-8",
     )
-    profile = tempfile.mkdtemp(prefix="edge-")
-    subprocess.run(
-        [EDGE, "--headless=new", "--disable-gpu", f"--user-data-dir={profile}",
-         "--default-background-color=00000000", "--hide-scrollbars", "--force-device-scale-factor=3",
-         f"--window-size={w},{h}", f"--screenshot={path}", page.as_uri()],
-        check=True, timeout=120,
-    )
-    # Edge can return before the screenshot is on disk.
-    for _ in range(60):
-        if Path(path).exists() and Path(path).stat().st_size > 0:
-            return
-        time.sleep(0.5)
-    raise RuntimeError("Edge did not write the phone picture")
+    screenshot(page, path, w, h, 3)
 
 
 def main(target):
@@ -100,6 +140,7 @@ def main(target):
     stops[1].color.rgb = RGBColor.from_string("E9EEFC")
 
     shapes = slide.shapes
+    icon_files = render_icons(tempfile.mkdtemp(prefix="icons-"))
     for op in OPS:
         kind = op[0]
         if kind == "rect":
@@ -122,12 +163,16 @@ def main(target):
                 shp.line.width = Pt(1.5 if a < 1 else 0.75)
             shp.text_frame.text = ""
         elif kind == "circle":
-            _, cx, cy, r, fill = op
+            _, cx, cy, r, fill, stroke = op
             shp = shapes.add_shape(MSO_SHAPE.OVAL, px(cx - r), px(cy - r), px(2 * r), px(2 * r))
             shp.shadow.inherit = False
             shp.fill.solid()
             shp.fill.fore_color.rgb = color(fill)[0]
-            shp.line.fill.background()
+            if stroke == "none":
+                shp.line.fill.background()
+            else:
+                shp.line.color.rgb = color(stroke)[0]
+                shp.line.width = Pt(1.5)
         elif kind == "line":
             _, x1, y1, x2, y2, col, dashed, head = op
             ln = shapes.add_connector(MSO_CONNECTOR.STRAIGHT, px(x1), px(y1), px(x2), px(y2))
@@ -135,20 +180,21 @@ def main(target):
             ln.line.width = Pt(2.5)
             if dashed:
                 ln.line.dash_style = MSO_LINE.DASH
+            if head == "both":
+                start = etree.SubElement(ln.line._get_or_add_ln(), qn("a:headEnd"))
+                start.set("type", "triangle")
             if head:
                 tail = etree.SubElement(ln.line._get_or_add_ln(), qn("a:tailEnd"))
                 tail.set("type", "triangle")
+        elif kind == "icon":
+            _, name, x, y, size, col = op
+            # the sheet cell has a 4 px margin around the 24 px icon
+            k = size / 24
+            pic = shapes.add_picture(icon_files[(name, col)], px(x - 4 * k), px(y - 4 * k), px(CELL * k), px(CELL * k))
+            pic.name = f"Icon {name}"
         elif kind == "text":
-            _, x, y, s, size, weight, fill, anchor, icon = op
-            if icon:
-                # Symbol glyphs are not in every font (Canva, PowerPoint): a dot instead.
-                shp = shapes.add_shape(MSO_SHAPE.OVAL, px(x - 6), px(y - 12), px(12), px(12))
-                shp.shadow.inherit = False
-                shp.fill.solid()
-                shp.fill.fore_color.rgb = color(fill)[0]
-                shp.line.fill.background()
-                continue
-            width = len(s) * size * 0.62 + 24
+            _, x, y, s, size, weight, fill, anchor = op
+            width = sum(size * (1.05 if ord(ch) > 0x2FFF else 0.62) for ch in s) + 24
             left = {"middle": x - width / 2, "end": x - width}.get(anchor, x)
             top = y - size * 1.0
             tb = shapes.add_textbox(px(left), px(top), px(width), px(size * 1.35))
@@ -164,6 +210,9 @@ def main(target):
             run.font.size = Pt(size * 0.75)
             run.font.bold = weight >= 600
             run.font.color.rgb = color(fill)[0]
+            if any(ord(ch) > 0x2FFF for ch in s):
+                ea = etree.SubElement(run._r.get_or_add_rPr(), qn("a:ea"))
+                ea.set("typeface", "Noto Sans JP")
         elif kind == "phone":
             png = os.path.join(tempfile.mkdtemp(prefix="phone-"), "phone.png")
             render_phone(png)
