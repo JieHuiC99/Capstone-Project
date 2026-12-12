@@ -229,8 +229,8 @@ export default function TalkScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1 },
-  body: { flex: 1 },
+  root: { flex: 1, minHeight: 0 },
+  body: { flex: 1, minHeight: 0 },
   top: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 10,
     paddingHorizontal: 16,
-    paddingVertical: 10,
+    paddingVertical: 8,
     borderBottomWidth: 1,
     borderBottomColor: palette.line,
     backgroundColor: palette.paper,
@@ -248,9 +248,9 @@ const styles = StyleSheet.create({
   headerActions: { flexDirection: "row", gap: 6, alignItems: "center" },
   headerButton: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
   tip: { fontFamily: fonts.medium, fontSize: 13, color: palette.muted, textAlign: "center" },
-  split: { flex: 1, flexDirection: "row" },
-  callPane: { flex: 1, borderRightWidth: 1, borderRightColor: palette.line },
-  chatPane: { flex: 1.15 },
+  split: { flex: 1, flexDirection: "row", minHeight: 0 },
+  callPane: { flex: 1, minWidth: 0, overflow: "hidden", borderRightWidth: 1, borderRightColor: palette.line },
+  chatPane: { flex: 1.15, minWidth: 0, overflow: "hidden" },
   back: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingVertical: 4 },
   backText: { fontFamily: fonts.bold, fontSize: 14, color: palette.roseDeep },
 });

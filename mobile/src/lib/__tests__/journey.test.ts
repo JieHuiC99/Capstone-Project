@@ -1,4 +1,4 @@
-import { journeyStage } from "../journey";
+import { journeyStage, resumeHref } from "../journey";
 import type { Profile } from "../profile";
 
 const base: Profile = {
@@ -57,5 +57,19 @@ describe("journeyStage (NFR-PRIV-01, FR-AUTH-03, FR-UI-04)", () => {
   it("never shows the walkthrough before consent or the level", () => {
     expect(journeyStage(true, { ...base, consent_required: true }, false)).toBe("consent");
     expect(journeyStage(true, { ...base, level: "" }, false)).toBe("onboarding");
+  });
+});
+
+describe("opening a link reopens it after sign-in", () => {
+  test("a feature link and a live-room QR link are kept", () => {
+    expect(resumeHref("/chat")).toBe("/chat");
+    expect(resumeHref("/live", "?code=AB12")).toBe("/live?code=AB12");
+    expect(resumeHref("/chat/")).toBe("/chat");
+  });
+
+  test("Home and the sign-in and first-run screens are not", () => {
+    for (const path of ["/", "", "/sign-in", "/auth-callback", "/consent", "/onboarding", "/intro"]) {
+      expect(resumeHref(path)).toBeNull();
+    }
   });
 });

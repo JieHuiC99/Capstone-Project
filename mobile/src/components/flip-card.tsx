@@ -66,11 +66,12 @@ export function FlipCard({
     : card.meaning;
 
   return (
+    // Once revealed the card only stops flipping: a `disabled` Pressable on the web also swallows
+    // taps on the Listen and example buttons inside it (12 Dec: flashcard audio was silent).
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole={revealed ? undefined : "button"}
       accessibilityHint={revealed ? undefined : "Shows the reading and meaning"}
-      onPress={onReveal}
-      disabled={revealed}
+      onPress={revealed ? undefined : onReveal}
       style={[styles.cardArea, { height: faceHeight }]}
     >
       <Animated.View

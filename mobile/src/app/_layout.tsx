@@ -6,16 +6,17 @@ import {
   Urbanist_800ExtraBold,
   useFonts,
 } from "@expo-google-fonts/urbanist";
-import { Stack } from "expo-router";
+import { router, Stack, type Href } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
-import { useEffect } from "react";
-import { View } from "react-native";
+import { useEffect, useRef } from "react";
+import { Platform, View } from "react-native";
 
 import { ServerWakeBanner } from "@/components/server-wake-banner";
 import { CenteredLoading, colors } from "@/components/ui";
 import { VoiceMissingBanner } from "@/components/voice-missing-banner";
-import { journeyStage } from "@/lib/journey";
+import { serverWaker } from "@/lib/api";
+import { journeyStage, resumeHref } from "@/lib/journey";
 import { AuthProvider, useAuth } from "@/providers/auth-provider";
 import { IntroProvider, useIntro } from "@/providers/intro-provider";
 import { ProfileProvider, useProfile } from "@/providers/profile-provider";
@@ -36,6 +37,12 @@ export default function RootLayout() {
   useEffect(() => {
     if (loaded || failed) void SplashScreen.hideAsync().catch(() => undefined);
   }, [loaded, failed]);
+
+  // Wake the hosted API while the learner is still signing in, so the first screen after sign-in
+  // does not wait for a cold start (12 Dec: a new account sometimes took long to load).
+  useEffect(() => {
+    void serverWaker.ensureAwake();
+  }, []);
 
   // If the font cannot load, carry on with the system font rather than blocking the app.
   if (!loaded && !failed) return null;
@@ -65,10 +72,26 @@ function RootNavigator() {
   const { session, isLoading } = useAuth();
   const { profile } = useProfile();
   const { seen } = useIntro();
+  // Web: the address the visit opened with, reopened once the learner is in the app.
+  const opened = useRef(
+    Platform.OS === "web" && typeof window !== "undefined"
+      ? resumeHref(window.location.pathname, window.location.search)
+      : null,
+  );
+
+  const stage = isLoading ? "loading" : journeyStage(session !== null, profile, seen);
+
+  useEffect(() => {
+    if (stage !== "ready" || !opened.current) return;
+    const href = opened.current;
+    opened.current = null;
+    // After the ready screens have mounted.
+    const timer = setTimeout(() => router.replace(href as Href), 0);
+    return () => clearTimeout(timer);
+  }, [stage]);
 
   if (isLoading) return <CenteredLoading />; // reading the stored session
 
-  const stage = journeyStage(session !== null, profile, seen);
   const alphabet = ALPHABET[profile?.target_language ?? "ja"];
 
   return (

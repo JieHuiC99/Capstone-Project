@@ -22,3 +22,27 @@ export function journeyStage(
   if (!introSeen) return "intro";
   return "ready";
 }
+
+/** Screens of the first-run journey and sign-in: never a place to come back to. */
+const JOURNEY_PATHS = new Set([
+  "/",
+  "/sign-in",
+  "/sign-up",
+  "/forgot-password",
+  "/verify-code",
+  "/auth-callback",
+  "/loading",
+  "/consent",
+  "/onboarding",
+  "/intro",
+]);
+
+/**
+ * The address a web visit opened with, to reopen once the learner reaches the app (12 Dec: a typed
+ * or QR link such as /live?code=AB12 landed on Home, because the screen did not exist while the
+ * profile was loading). Null when there is nothing to come back to.
+ */
+export function resumeHref(pathname: string, search = ""): string | null {
+  const path = pathname.replace(/\/+$/, "") || "/";
+  return JOURNEY_PATHS.has(path) ? null : path + search;
+}

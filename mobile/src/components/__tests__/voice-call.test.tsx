@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 
-import { canHold, holdOutcome, MIN_HOLD_MS, VoiceCall } from "@/components/voice-call";
+import { canHold, holdOutcome, MIN_HOLD_MS, orbSize, VoiceCall } from "@/components/voice-call";
 import type { Conversation } from "@/lib/chat";
 import { speakLearning } from "@/lib/speech";
 
@@ -78,5 +78,14 @@ describe("FR-VOICE-07 talking with Lotl by voice, push-to-talk", () => {
     );
     expect(screen.getByText("Lotl is speaking…")).toBeTruthy();
     expect(screen.getByText("Pause")).toBeTruthy();
+  });
+});
+
+describe("FR-VOICE-07 the call fits laptop screens", () => {
+  test("the orb shrinks on short windows and is capped on tall ones", () => {
+    expect(orbSize(600)).toBe(90);
+    expect(orbSize(768)).toBe(108);
+    expect(orbSize(1080)).toBe(150);
+    expect(orbSize(1600)).toBe(150);
   });
 });

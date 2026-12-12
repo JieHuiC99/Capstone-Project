@@ -1,7 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import Animated, {
   cancelAnimation,
   Easing,
@@ -43,6 +43,17 @@ export function holdOutcome(heldMs: number, heardSpeech: boolean): "send" | "too
   return heardSpeech ? "send" : "silent";
 }
 
+/**
+ * Pure helper (tested): the orb diameter for a window height, so the whole call fits on a laptop
+ * (12 Dec: elements were cut off at 1366x768) and stays generous on tall screens.
+ */
+export function orbSize(windowHeight: number): number {
+  return Math.round(Math.min(150, Math.max(90, windowHeight * 0.14)));
+}
+
+/** Below this window height the call uses tighter spacing. */
+export const COMPACT_HEIGHT = 820;
+
 /** Phases in which holding the button starts the learner's answer (holding cuts Lotl off). */
 export function canHold(phase: CallPhase): boolean {
   return phase === "turn" || phase === "lotl";
@@ -63,7 +74,7 @@ const NOTICE = {
 } as const;
 
 /** A glowing orb: it ripples while Lotl talks, follows your voice while you talk, breathes otherwise. */
-export function VoiceOrb({ phase, level }: { phase: CallPhase; level: number }) {
+export function VoiceOrb({ phase, level, size = 150 }: { phase: CallPhase; level: number; size?: number }) {
   const reduced = useReducedMotion();
   const pulse = useSharedValue(0);
   const mic = useSharedValue(0);
@@ -109,18 +120,27 @@ export function VoiceOrb({ phase, level }: { phase: CallPhase; level: number }) 
   }));
 
   const listening = phase === "listening";
+  const round = { width: size, height: size, borderRadius: size / 2 };
   const colors = listening
     ? ([palette.turquoise, palette.turquoiseDeep] as const)
     : ([palette.lotlCoral, palette.rose] as const);
   return (
-    <View style={styles.orbBox} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Animated.View style={[styles.ring, { backgroundColor: listening ? palette.turquoiseLight : palette.lotlPink }, ring2]} />
-      <Animated.View style={[styles.ring, { backgroundColor: listening ? palette.turquoise : palette.lotlCoral }, ring1]} />
-      <Animated.View style={[styles.core, core]}>
+    <View
+      style={[styles.orbBox, { width: size * 1.8, height: size * 1.8 }]}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      <Animated.View
+        style={[styles.ring, round, { backgroundColor: listening ? palette.turquoiseLight : palette.lotlPink }, ring2]}
+      />
+      <Animated.View
+        style={[styles.ring, round, { backgroundColor: listening ? palette.turquoise : palette.lotlCoral }, ring1]}
+      />
+      <Animated.View style={[styles.core, round, core]}>
         <LinearGradient colors={colors} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={styles.coreFill}>
           <Ionicons
             name={listening ? "mic" : phase === "thinking" ? "ellipsis-horizontal" : "chatbubble-ellipses"}
-            size={40}
+            size={Math.round(size * 0.27)}
             color="#FFFFFF"
           />
         </LinearGradient>
@@ -148,6 +168,8 @@ export function VoiceCall({
   showTranslation = true,
   showReading = false,
 }: Props) {
+  const { height, width } = useWindowDimensions();
+  const compact = height < COMPACT_HEIGHT;
   const [phase, setPhase] = useState<CallPhase>("ready");
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -276,6 +298,23 @@ export function VoiceCall({
     };
   }, [beginHold, endHold]);
 
+  // Laptop: letting go of the mouse anywhere (or leaving the window) ends the hold, so a release
+  // outside the button never leaves the microphone stuck open.
+  useEffect(() => {
+    if (Platform.OS !== "web" || typeof window === "undefined") return;
+    const release = () => {
+      if (phaseRef.current === "listening") endHold();
+    };
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", release);
+    window.addEventListener("blur", release);
+    return () => {
+      window.removeEventListener("pointerup", release);
+      window.removeEventListener("pointercancel", release);
+      window.removeEventListener("blur", release);
+    };
+  }, [endHold]);
+
   // Leaving the screen stops Lotl's voice.
   useEffect(() => () => void stopSpeaking(), []);
 
@@ -305,8 +344,12 @@ export function VoiceCall({
   const holdable = canHold(phase) || holding;
 
   return (
-    <View style={styles.root}>
-      <VoiceOrb phase={phase} level={recorder.level} />
+    <ScrollView
+      style={styles.scroll}
+      contentContainerStyle={[styles.root, compact && styles.rootCompact]}
+      keyboardShouldPersistTaps="handled"
+    >
+      <VoiceOrb phase={phase} level={recorder.level} size={orbSize(height)} />
       <Text style={styles.phase} accessibilityLiveRegion="polite">
         {LABEL[phase]}
       </Text>
@@ -376,26 +419,28 @@ export function VoiceCall({
         ) : null}
       </View>
       <Text style={styles.hint}>
-        {Platform.OS === "web"
-          ? "Press and hold the button (or the Space bar) while you speak, then let go to send."
+        {Platform.OS === "web" && width >= 768
+          ? compact
+            ? "Tip: you can also hold the Space bar."
+            : "Press and hold the button (or the Space bar) while you speak, then let go to send."
           : "Press and hold the button while you speak, then let go to send."}
       </Text>
-    </View>
+    </ScrollView>
   );
 }
 
-const ORB = 150;
-
 const styles = StyleSheet.create({
-  root: { flex: 1, alignItems: "center", justifyContent: "center", gap: 16, padding: 24 },
-  orbBox: { width: ORB * 2, height: ORB * 2, alignItems: "center", justifyContent: "center" },
-  ring: { position: "absolute", width: ORB, height: ORB, borderRadius: ORB / 2 },
-  core: { width: ORB, height: ORB, borderRadius: ORB / 2, overflow: "hidden", ...shadows.lift },
+  scroll: { flex: 1 },
+  root: { flexGrow: 1, alignItems: "center", justifyContent: "center", gap: 16, padding: 24 },
+  rootCompact: { gap: 10, paddingVertical: 14 },
+  orbBox: { alignItems: "center", justifyContent: "center" },
+  ring: { position: "absolute" },
+  core: { overflow: "hidden", ...shadows.lift },
   coreFill: { flex: 1, alignItems: "center", justifyContent: "center" },
   phase: { fontFamily: fonts.bold, fontSize: 17, color: palette.ink, textAlign: "center" },
   line: {
+    width: "100%",
     maxWidth: 520,
-    alignSelf: "stretch",
     backgroundColor: "rgba(255,255,255,0.9)",
     borderRadius: 20,
     padding: 16,

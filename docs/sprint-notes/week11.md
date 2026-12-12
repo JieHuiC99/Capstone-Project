@@ -84,3 +84,12 @@ blocker: every view is scoped to the caller, RLS covers every table, and nothing
 - Five heavy café props removed; Home's 3D tile and Learn open the street
 - Checks: pytest, jest and tsc pass (counts in the merge commit). Browser check: street renders, and tapping 本屋 shows ほんや · bookshop. Walking is covered by the layout tests only
 - New: FR-WORLD-01..05 requirements, TC-WORLD-01, trace rows; ADR-021 update
+
+## 12 Dec 2026: finishing fixes (Talk with Lotl, flashcard audio, links)
+
+- Talk with Lotl on laptops: the voice call no longer spills out of its pane. The orb is sized to the window height (90–150 px), the call scrolls on short windows, the panes cannot push the page past the screen, and releasing the mouse anywhere ends a hold. The Space-bar tip shows only on wide screens
+- Flashcard audio: Listen and the example sentence made no sound in the browser because the revealed card's outer tap area swallowed the taps; the card now only stops flipping. The speech code itself was fine
+- Links: an address opened directly (for example `/chat?mode=voice` or a live-room QR link) now opens its screen after sign-in loads, instead of Home
+- Cold start: the app asks the hosted API to wake as soon as it opens, while the learner signs in
+- Poster: the phone picture keeps its whole shadow (commit `ede8901`)
+- Checks: tsc and jest pass (counts in the commit); browser checks at 1280×720, 1366×768, 1920×1080 and 375×812 on a local build against the hosted API; TC-VOICE-07b, TC-FSRS-08 and TC-UI-12 recorded as Pass
