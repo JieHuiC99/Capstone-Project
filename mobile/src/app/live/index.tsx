@@ -1,7 +1,7 @@
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { router, useLocalSearchParams, type Href } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { Platform, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { FadeUp } from "@/components/motion";
 import { Body, Button, Card, Chip, ErrorMessage, Eyebrow, Field, Screen } from "@/components/ui";
@@ -151,13 +151,11 @@ export default function LiveStartScreen() {
             placeholder="AB2CD3"
           />
           <Button title="Join" variant="secondary" onPress={() => void join(code)} disabled={!code.trim() || busy} />
-          {Platform.OS !== "web" ? (
-            scanning ? (
-              <Scanner onCode={(text) => { setScanning(false); void join(text); }} onCancel={() => setScanning(false)} />
-            ) : (
-              <Button title="Scan the QR code" variant="secondary" icon="qr-code-outline" onPress={() => setScanning(true)} />
-            )
-          ) : null}
+          {scanning ? (
+            <Scanner onCode={(text) => { setScanning(false); void join(text); }} onCancel={() => setScanning(false)} />
+          ) : (
+            <Button title="Scan the QR code" variant="secondary" icon="qr-code-outline" onPress={() => setScanning(true)} />
+          )}
         </Card>
       )}
     </Screen>
