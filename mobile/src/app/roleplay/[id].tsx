@@ -8,6 +8,7 @@ import { fonts } from "@/theme";
 import { errorMessage } from "@/lib/api";
 import { getConversation, type Conversation, type PartnerMessage } from "@/lib/chat";
 import { cafeProgress, glAvailable, isCafeScenario } from "@/world/cafe-state";
+import { Sideways } from "@/world/sideways";
 import { praise } from "@/lib/partner-text";
 import { CafeWorld } from "@/world/cafe/cafe-world";
 
@@ -92,6 +93,7 @@ export default function RoleplayScreen() {
   return (
     <>
       <Stack.Screen options={{ orientation: "landscape", headerShown: false }} />
+      <Sideways>
       <CafeWorld
       slug={slug}
       partnerTurns={partnerTurns}
@@ -103,6 +105,7 @@ export default function RoleplayScreen() {
       }}
       onLeave={() => router.back()}
       />
+      </Sideways>
     </>
   );
 }

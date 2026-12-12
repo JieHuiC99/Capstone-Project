@@ -150,3 +150,12 @@ describe("FR-WORLD-04 passers-by drills", () => {
     expect(Object.keys(STREET_NAMES).sort()).toEqual(STREET_NPCS.map((n) => n.id).sort());
   });
 });
+
+describe("3D worlds on phones are played sideways", () => {
+  const { needsSideways } = require("@/world/sideways") as typeof import("@/world/sideways");
+  test("an upright touch screen is asked to turn; landscape phones and laptops are not", () => {
+    expect(needsSideways(390, 844, true)).toBe(true);
+    expect(needsSideways(844, 390, true)).toBe(false);
+    expect(needsSideways(800, 1200, false)).toBe(false);
+  });
+});

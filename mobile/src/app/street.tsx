@@ -6,6 +6,7 @@ import { errorMessage } from "@/lib/api";
 import { listScenarios, startScenario } from "@/lib/chat";
 import { useProfile } from "@/providers/profile-provider";
 import { glAvailable, isCafeScenario } from "@/world/cafe-state";
+import { Sideways } from "@/world/sideways";
 import { StreetWorld } from "@/world/street/street-world";
 import { streetLanguage } from "@/world/street/words";
 
@@ -53,6 +54,7 @@ export default function StreetScreen() {
   return (
     <>
       <Stack.Screen options={{ orientation: "landscape", headerShown: false }} />
+      <Sideways>
       <StreetWorld
         language={language}
         active={focused}
@@ -65,6 +67,7 @@ export default function StreetScreen() {
         }}
         onLeave={() => (router.canGoBack() ? router.back() : router.replace("/"))}
       />
+      </Sideways>
     </>
   );
 }
