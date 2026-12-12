@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 
-import { canHold, holdOutcome, MIN_HOLD_MS, orbSize, VoiceCall } from "@/components/voice-call";
+import { canHold, holdOutcome, MIN_HOLD_MS, orbSize, releaseAction, VoiceCall } from "@/components/voice-call";
 import type { Conversation } from "@/lib/chat";
 import { speakLearning } from "@/lib/speech";
 
@@ -62,7 +62,7 @@ describe("FR-VOICE-07 talking with Lotl by voice, push-to-talk", () => {
     });
     await render(<VoiceCall conversation={conversation} onChange={jest.fn()} />);
     fireEvent.press(screen.getByText("Start talking"));
-    await waitFor(() => expect(screen.getByText("Your turn: hold the button and speak")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("Your turn: hold the button (or tap it) and speak")).toBeTruthy());
     expect(mockToggle).not.toHaveBeenCalled();
     fireEvent(screen.getByLabelText("Hold to speak"), "pressIn");
     await waitFor(() => expect(mockToggle).toHaveBeenCalledTimes(1));
@@ -87,5 +87,13 @@ describe("FR-VOICE-07 the call fits laptop screens", () => {
     expect(orbSize(768)).toBe(108);
     expect(orbSize(1080)).toBe(150);
     expect(orbSize(1600)).toBe(150);
+  });
+});
+
+describe("FR-VOICE-07 talking on phones", () => {
+  test("a long hold sends on release; a quick tap or a release before the microphone opened keeps listening", () => {
+    expect(releaseAction(1200, true)).toBe("send");
+    expect(releaseAction(200, true)).toBe("tap-mode");
+    expect(releaseAction(1200, false)).toBe("tap-mode"); // the permission prompt took the touch
   });
 });

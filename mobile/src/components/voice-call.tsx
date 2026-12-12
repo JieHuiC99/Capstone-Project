@@ -43,6 +43,18 @@ export function holdOutcome(heldMs: number, heardSpeech: boolean): "send" | "too
   return heardSpeech ? "send" : "silent";
 }
 
+/** A press shorter than this is a tap: listening carries on until the next tap. */
+export const TAP_MS = 350;
+
+/**
+ * Pure helper (tested): what letting go of the button does (13 Dec, phones). A long hold sends on
+ * release; a quick tap, or a release before the microphone had opened (the browser's permission
+ * prompt took the touch), switches to tap mode, where the next tap sends.
+ */
+export function releaseAction(heldMs: number, micOpen: boolean): "send" | "tap-mode" {
+  return heldMs < TAP_MS || !micOpen ? "tap-mode" : "send";
+}
+
 /**
  * Pure helper (tested): the orb diameter for a window height, so the whole call fits on a laptop
  * (12 Dec: elements were cut off at 1366x768) and stays generous on tall screens.
@@ -62,7 +74,7 @@ export function canHold(phase: CallPhase): boolean {
 const LABEL: Record<CallPhase, string> = {
   ready: "Tap Start and Lotl will ask you a question",
   lotl: "Lotl is speaking…",
-  turn: "Your turn: hold the button and speak",
+  turn: "Your turn: hold the button (or tap it) and speak",
   listening: "Listening… release to send",
   thinking: "Lotl is thinking…",
   paused: "Paused",
@@ -72,6 +84,11 @@ const NOTICE = {
   "too-short": "Keep holding while you speak, then let go.",
   silent: "I didn't hear anything. Hold the button and speak a little louder.",
 } as const;
+
+/** Web: no scrolling, text selection or callout starting on the hold button. */
+const NO_TOUCH_GESTURES = (Platform.OS === "web"
+  ? { touchAction: "none", userSelect: "none", WebkitUserSelect: "none", WebkitTouchCallout: "none" }
+  : {}) as object;
 
 /** A glowing orb: it ripples while Lotl talks, follows your voice while you talk, breathes otherwise. */
 export function VoiceOrb({ phase, level, size = 150 }: { phase: CallPhase; level: number; size?: number }) {
@@ -178,6 +195,14 @@ export function VoiceCall({
   const holdStart = useRef(0);
   const holdEnd = useRef(0);
   const releasePending = useRef(false);
+  // Tap mode: listening goes on after a quick tap, and the next tap sends.
+  const tapMode = useRef(false);
+  const [tapping, setTapping] = useState(false);
+  const sendingTap = useRef(false);
+  const setTap = useCallback((on: boolean) => {
+    tapMode.current = on;
+    setTapping(on);
+  }, []);
   const conversationRef = useRef(conversation);
   conversationRef.current = conversation;
 
@@ -238,6 +263,7 @@ export function VoiceCall({
     setNotice(null);
     heard.current = false;
     releasePending.current = false;
+    setTap(false);
     holdStart.current = Date.now();
     holdEnd.current = 0;
     go("listening");
@@ -248,14 +274,36 @@ export function VoiceCall({
       setError(errorMessage(e));
       go("turn");
     }
-  }, [go]);
+  }, [go, setTap]);
 
   const endHold = useCallback(() => {
     if (phaseRef.current !== "listening") return;
+    setTap(false);
     holdEnd.current = Date.now();
     if (recorderRef.current.isRecording) void recorderRef.current.toggle(); // stop -> onTake
     else releasePending.current = true; // still opening the microphone: stop once it is open
-  }, []);
+  }, [setTap]);
+
+  /** The button pressed: in tap mode this is the tap that sends; otherwise a hold begins. */
+  const pressIn = useCallback(() => {
+    if (phaseRef.current === "listening" && tapMode.current) {
+      sendingTap.current = true;
+      endHold();
+      return;
+    }
+    void beginHold();
+  }, [beginHold, endHold]);
+
+  /** The button let go: send after a real hold; after a quick tap keep listening (tap mode). */
+  const pressOut = useCallback(() => {
+    if (sendingTap.current) {
+      sendingTap.current = false;
+      return;
+    }
+    if (phaseRef.current !== "listening") return;
+    if (releaseAction(Date.now() - holdStart.current, recorderRef.current.isRecording) === "tap-mode") setTap(true);
+    else endHold();
+  }, [endHold, setTap]);
 
   // Released before the microphone had opened: stop as soon as it is recording.
   useEffect(() => {
@@ -298,22 +346,40 @@ export function VoiceCall({
     };
   }, [beginHold, endHold]);
 
-  // Laptop: letting go of the mouse anywhere (or leaving the window) ends the hold, so a release
-  // outside the button never leaves the microphone stuck open.
+  // Laptop: letting go of the mouse anywhere (or leaving the window) ends a hold, so a release
+  // outside the button never leaves the microphone stuck open. Touch releases and cancels are
+  // left to the button (a phone's scroll, text menu or permission prompt must not end a turn),
+  // and tap mode is ended only by the next tap.
   useEffect(() => {
     if (Platform.OS !== "web" || typeof window === "undefined") return;
-    const release = () => {
-      if (phaseRef.current === "listening") endHold();
+    const holdingWithMouse = () => phaseRef.current === "listening" && !tapMode.current;
+    const up = (e: PointerEvent) => {
+      if (e.pointerType === "mouse" && holdingWithMouse() && Date.now() - holdStart.current >= TAP_MS) endHold();
     };
-    window.addEventListener("pointerup", release);
-    window.addEventListener("pointercancel", release);
-    window.addEventListener("blur", release);
+    const blur = () => {
+      if (holdingWithMouse() && recorderRef.current.isRecording) endHold();
+    };
+    window.addEventListener("pointerup", up);
+    window.addEventListener("blur", blur);
     return () => {
-      window.removeEventListener("pointerup", release);
-      window.removeEventListener("pointercancel", release);
-      window.removeEventListener("blur", release);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("blur", blur);
     };
   }, [endHold]);
+
+  // Phones: the button must not start a scroll, select text or open the long-press menu.
+  const holdRef = useRef<unknown>(null);
+  useEffect(() => {
+    const el = holdRef.current as unknown as HTMLElement | null;
+    if (Platform.OS !== "web" || !el?.addEventListener) return;
+    const block = (e: Event) => e.preventDefault();
+    el.addEventListener("contextmenu", block);
+    el.addEventListener("selectstart", block);
+    return () => {
+      el.removeEventListener("contextmenu", block);
+      el.removeEventListener("selectstart", block);
+    };
+  });
 
   // Leaving the screen stops Lotl's voice.
   useEffect(() => () => void stopSpeaking(), []);
@@ -332,6 +398,7 @@ export function VoiceCall({
 
   function pause() {
     releasePending.current = false;
+    setTap(false);
     go("paused");
     void stopSpeaking();
     if (recorderRef.current.isRecording) {
@@ -351,7 +418,7 @@ export function VoiceCall({
     >
       <VoiceOrb phase={phase} level={recorder.level} size={orbSize(height)} />
       <Text style={styles.phase} accessibilityLiveRegion="polite">
-        {LABEL[phase]}
+        {phase === "listening" && tapping ? "Listening… tap to send" : LABEL[phase]}
       </Text>
       {lastLotl ? (
         <View style={styles.line}>
@@ -370,15 +437,16 @@ export function VoiceCall({
       ) : (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={holding ? "Release to send" : "Hold to speak"}
+          ref={holdRef as never}
+          accessibilityLabel={holding ? (tapping ? "Tap to send" : "Release to send") : "Hold to speak"}
           accessibilityState={{ disabled: !holdable }}
           disabled={!holdable}
-          onPressIn={() => void beginHold()}
-          onPressOut={endHold}
-          style={[styles.hold, holding && styles.holdOn, !holdable && styles.holdOff]}
+          onPressIn={pressIn}
+          onPressOut={pressOut}
+          style={[styles.hold, holding && styles.holdOn, !holdable && styles.holdOff, NO_TOUCH_GESTURES]}
         >
-          <Ionicons name="mic" size={26} color="#FFFFFF" />
-          <Text style={styles.holdText}>{holding ? "Release to send" : "Hold to speak"}</Text>
+          <Ionicons name={tapping ? "send" : "mic"} size={26} color="#FFFFFF" />
+          <Text style={styles.holdText}>{holding ? (tapping ? "Tap to send" : "Release to send") : "Hold to speak"}</Text>
         </Pressable>
       )}
       <View style={styles.controls}>
@@ -423,7 +491,7 @@ export function VoiceCall({
           ? compact
             ? "Tip: you can also hold the Space bar."
             : "Press and hold the button (or the Space bar) while you speak, then let go to send."
-          : "Press and hold the button while you speak, then let go to send."}
+          : "Hold the button while you speak and let go to send, or tap once to start and tap again to send."}
       </Text>
     </ScrollView>
   );
