@@ -12,22 +12,32 @@ import type { StreetWordKey } from "./words";
 export const STREET: Bounds & { shopDepth: number } = { minX: -16, maxX: 16, minZ: -3.6, maxZ: 3.6, shopDepth: 6 };
 
 export type Side = "north" | "south";
-export type Shop = { key: StreetWordKey; side: Side; x: number; height: number; wall: string; accent: string };
+/** `roof: "tile"` is an older shop with a grey tiled eave; "flat" is a modern front. */
+export type Shop = {
+  key: StreetWordKey;
+  side: Side;
+  x: number;
+  height: number;
+  wall: string;
+  accent: string;
+  roof: "tile" | "flat";
+  noren?: string;
+};
 
 export const SHOP_WIDTH = 6;
 
 /** Five shops a side, 6 m each, from x = -15 to 15. The café is in the middle of the north side. */
 export const SHOPS: Shop[] = [
-  { key: "bakery", side: "north", x: -12, height: 4.6, wall: "#F6E3C8", accent: "#C8874A" },
-  { key: "bookshop", side: "north", x: -6, height: 5.4, wall: "#E4ECF4", accent: "#3E6FA8" },
-  { key: "cafe", side: "north", x: 0, height: 4.8, wall: "#FBE4EA", accent: "#B83A62" },
-  { key: "florist", side: "north", x: 6, height: 4.4, wall: "#F1F6E6", accent: "#5F9E58" },
-  { key: "convenience", side: "north", x: 12, height: 4.2, wall: "#FFFFFF", accent: "#2EC4B6" },
-  { key: "post_office", side: "south", x: -12, height: 5.2, wall: "#FDEDEA", accent: "#D9473B" },
-  { key: "bank", side: "south", x: -6, height: 6, wall: "#ECE9E4", accent: "#5B5F73" },
-  { key: "restaurant", side: "south", x: 0, height: 4.6, wall: "#FFF3DD", accent: "#E07B39" },
-  { key: "greengrocer", side: "south", x: 6, height: 4.2, wall: "#EEF6EC", accent: "#3D8B4F" },
-  { key: "pharmacy", side: "south", x: 12, height: 5, wall: "#EAF5F7", accent: "#2A9D8F" },
+  { key: "bakery", side: "north", x: -12, height: 6.4, wall: "#F6E3C8", accent: "#C8874A", roof: "tile", noren: "#2C3E6B" },
+  { key: "bookshop", side: "north", x: -6, height: 7.2, wall: "#E4ECF4", accent: "#3E6FA8", roof: "flat" },
+  { key: "cafe", side: "north", x: 0, height: 6.6, wall: "#FBE4EA", accent: "#B83A62", roof: "tile", noren: "#7A2E45" },
+  { key: "florist", side: "north", x: 6, height: 6.2, wall: "#F1F6E6", accent: "#5F9E58", roof: "tile" },
+  { key: "convenience", side: "north", x: 12, height: 6.0, wall: "#FFFFFF", accent: "#2EC4B6", roof: "flat" },
+  { key: "post_office", side: "south", x: -12, height: 7.0, wall: "#FDEDEA", accent: "#D9473B", roof: "flat" },
+  { key: "bank", side: "south", x: -6, height: 7.6, wall: "#ECE9E4", accent: "#5B5F73", roof: "flat" },
+  { key: "restaurant", side: "south", x: 0, height: 6.4, wall: "#FFF3DD", accent: "#E07B39", roof: "tile", noren: "#2C3E6B" },
+  { key: "greengrocer", side: "south", x: 6, height: 6.0, wall: "#EEF6EC", accent: "#3D8B4F", roof: "tile" },
+  { key: "pharmacy", side: "south", x: 12, height: 6.8, wall: "#EAF5F7", accent: "#2A9D8F", roof: "flat" },
 ];
 
 /** The café's door, in the middle of its shop front. Walking up to it offers to go in. */
@@ -51,13 +61,37 @@ export const STREET_NPCS: Npc<StreetNpcId>[] = [
 /** Tappable things on the pavement that teach a word, with where they stand. */
 export type StreetThing = { key: StreetWordKey; x: number; z: number };
 export const THINGS: StreetThing[] = [
-  { key: "vending_machine", x: 9.2, z: -3.15 },
+  { key: "vending_machine", x: 12.6, z: -3.15 }, // three in a row outside the convenience store
   { key: "postbox", x: -9.1, z: 3.2 },
   { key: "bus_stop", x: -8.4, z: -3.2 },
   { key: "bicycle", x: -14.4, z: 2.9 },
   { key: "apple", x: 6, z: 2.95 },
   { key: "tree", x: 15, z: -2.4 },
   { key: "tree", x: 15, z: 2.4 },
+  { key: "traffic_light", x: -13.2, z: -3.25 }, // at the zebra crossing by the station
+  { key: "lantern", x: 0, z: STREET.maxZ }, // a pair hung outside the restaurant
+  { key: "shrine", x: 21, z: 0 }, // a torii and a small shrine past the park gate
+];
+
+/** Nobori: tall shop banners on a pole against the shop front. */
+export const NOBORI: (Point & { colour: string; text: string })[] = [
+  { x: -14.6, z: -3.3, colour: "#C8874A", text: "焼きたて" }, // bakery: fresh from the oven
+  { x: 3.4, z: -3.3, colour: "#5F9E58", text: "季節の花" }, // florist: flowers of the season
+  { x: 2.6, z: 3.3, colour: "#C0392B", text: "ランチ" }, // restaurant: lunch
+  { x: 8.8, z: 3.3, colour: "#3D8B4F", text: "新鮮" }, // greengrocer: fresh
+];
+
+/** Flower buckets out in front of the florist. */
+export const FLOWER_STAND: Box = { minX: 4.5, maxX: 7.5, minZ: STREET.minZ, maxZ: -3.05 };
+
+/** The zebra crossing near the station, and the 止まれ (stop) marking before it. */
+export const CROSSING_X = -12.6;
+
+/** The shopping-street arch over the west end, in front of the station; its two pillars. */
+export const ARCH_X = -15.4;
+export const ARCH_PILLARS: Point[] = [
+  { x: ARCH_X, z: STREET.minZ + 0.2 },
+  { x: ARCH_X, z: STREET.maxZ - 0.2 },
 ];
 
 const around = (x: number, z: number, half: number, halfZ = half): Box => ({
@@ -67,21 +101,25 @@ const around = (x: number, z: number, half: number, halfZ = half): Box => ({
   maxZ: z + halfZ,
 });
 
-/** Street lamps down both pavements. */
+/** Utility poles, each with a street lamp, down both pavements. */
 export const LAMPS: Point[] = [-9, -3, 3, 9].flatMap((x) => [
   { x, z: STREET.minZ + 0.35 },
   { x, z: STREET.maxZ - 0.35 },
 ]);
 
 export const STREET_COLLIDERS: Box[] = [
-  around(9.2, -3.2, 0.5, 0.45), // vending machine
+  around(12.6, -3.2, 1.45, 0.45), // a row of three vending machines
   around(-9.1, 3.25, 0.3), // postbox
   { minX: -9.4, maxX: -7.2, minZ: STREET.minZ, maxZ: -2.75 }, // bus stop bench and sign
   around(-14.4, 2.95, 0.95, 0.4), // bicycles at the rack
   { minX: 4.7, maxX: 7.3, minZ: 2.35, maxZ: STREET.maxZ }, // the fruit stall
   around(15, -2.4, 0.55),
   around(15, 2.4, 0.55), // the park's trees
-  ...LAMPS.map((p) => around(p.x, p.z, 0.15)),
+  ...LAMPS.map((p) => around(p.x, p.z, 0.18)), // utility poles with their street lamps
+  ...NOBORI.map((p) => around(p.x, p.z, 0.12)),
+  FLOWER_STAND,
+  around(-13.2, -3.25, 0.15), // the traffic light
+  ...ARCH_PILLARS.map((p) => around(p.x, p.z, 0.2)),
   // people stand still
   ...STREET_NPCS.map((n) => around(n.x, n.z, 0.3)),
 ];

@@ -93,3 +93,16 @@ blocker: every view is scoped to the caller, RLS covers every table, and nothing
 - Cold start: the app asks the hosted API to wake as soon as it opens, while the learner signs in
 - Poster: the phone picture keeps its whole shadow (commit `ede8901`)
 - Checks: tsc and jest pass (counts in the commit); browser checks at 1280×720, 1366×768, 1920×1080 and 375×812 on a local build against the hosted API; TC-VOICE-07b, TC-FSRS-08 and TC-UI-12 recorded as Pass
+
+## 13 Dec 2026: QR join in the browser, Lotl Street made Japanese
+
+- Live rooms: the Scan the QR code button was hidden on the web, and the app is now web-only, so guests could only type the code. The scanner (expo-camera's web QR reader) now shows everywhere (commit `b8ad8a7`). A real scan on a phone is still to try (TC-LIVE-08)
+- Lotl Street restyled as a Japanese shopping street (shōtengai):
+  - an arch reading ロトル商店街, two-storey shops with tiled eaves or balconies and air conditioners, vertical signboards, noren at the bakery, café and restaurant
+  - utility poles with lamps, transformers and power lines, two lantern strings across the street, nobori banners
+  - a grey lane with white lines, yellow tactile paving, a zebra crossing with 止まれ, manholes; three vending machines outside the konbini
+  - sakura trees, and a torii with a small shrine past the park; flats behind the shops; warmer afternoon light
+- Japanese writing on decorations appears only in the Japanese course; shop signs keep the course's own word
+- New tappable words in all four courses: 神社 (shrine), 信号 (traffic light), 提灯 (lantern)
+- Draw calls 35 → 61 and triangles about 5,200 → 15,000 at the spawn point; the browser pane cannot give a reliable frame rate, so frame time on the demo laptop is still to check
+- Checks: tsc, street tests (65 world tests pass), full jest (3 voice/intro suites timed out under load and pass when run alone); browser check of both ends of the street and a word tap

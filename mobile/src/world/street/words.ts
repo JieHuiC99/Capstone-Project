@@ -25,7 +25,10 @@ export type StreetWordKey =
   | "bus_stop"
   | "bicycle"
   | "tree"
-  | "apple";
+  | "apple"
+  | "shrine"
+  | "traffic_light"
+  | "lantern";
 
 /** [expression, reading] per language; for English, [word, Malay meaning]. */
 type Row = { meaning: string; ja: [string, string]; zh: [string, string]; ko: [string, string]; en: [string, string] };
@@ -49,6 +52,9 @@ export const STREET_ROWS: Record<StreetWordKey, Row> = {
   bicycle: { meaning: "bicycle", ja: ["自転車", "じてんしゃ"], zh: ["自行车", "zìxíngchē"], ko: ["자전거", "jajeongeo"], en: ["bicycle", "basikal"] },
   tree: { meaning: "tree", ja: ["木", "き"], zh: ["树", "shù"], ko: ["나무", "namu"], en: ["tree", "pokok"] },
   apple: { meaning: "apple", ja: ["りんご", "りんご"], zh: ["苹果", "píngguǒ"], ko: ["사과", "sagwa"], en: ["apple", "epal"] },
+  shrine: { meaning: "shrine", ja: ["神社", "じんじゃ"], zh: ["神社", "shénshè"], ko: ["신사", "sinsa"], en: ["shrine", "kuil"] },
+  traffic_light: { meaning: "traffic light", ja: ["信号", "しんごう"], zh: ["红绿灯", "hónglǜdēng"], ko: ["신호등", "sinhodeung"], en: ["traffic light", "lampu isyarat"] },
+  lantern: { meaning: "paper lantern", ja: ["提灯", "ちょうちん"], zh: ["灯笼", "dēnglong"], ko: ["초롱", "chorong"], en: ["lantern", "tanglung"] },
 };
 
 /** The course's language for the street; any other code falls back to Japanese. */
