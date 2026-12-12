@@ -126,3 +126,16 @@ def test_FR_CHAT_02_rules_still_work_when_model_is_down(monkeypatch):
     monkeypatch.setattr(grammar.llm, "get_client", lambda: Down())
     feedback = grammar.check("私は学生だです。")
     assert [f["rule"] for f in feedback.findings] == ["COPULA_DOUBLE"]
+
+
+def test_FR_CHAT_09_fixes_and_the_natural_wording_carry_their_meaning():
+    raw = (
+        '{"errors": [{"span": "妹は、じゃない", "fix": "妹はいません", "explain": "Use いません.",'
+        ' "meaning": "I have no younger sister"}], "natural": "妹はいません。",'
+        ' "natural_meaning": "I don\'t have a younger sister."}'
+    )
+    findings = grammar.parse_llm_findings("妹は、じゃない。", raw)
+    assert findings[0]["meaning"] == "I have no younger sister"
+    assert grammar.parse_natural_meaning(raw) == "I don't have a younger sister."
+    assert grammar.parse_natural_meaning("not json") == ""
+    assert "Malay" in grammar.meaning_note("Malay")

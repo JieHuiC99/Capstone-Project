@@ -66,7 +66,11 @@ export function chooseVoice(voices: VoiceLike[], locale: string): VoiceLike | nu
   const region = locale.toLowerCase().replace("_", "-").split("-")[1];
   const matching = voices.filter((v) => languagePart(v.language) === lang);
   if (!matching.length) return null;
+  // 13 Dec: the browser's natural voices first (Edge "… Online (Natural)", then Chrome's Google
+  // voices), as they sound far friendlier than the installed ones; Android's network voices last.
   const score = (v: VoiceLike) =>
+    (/natural/i.test(v.name ?? "") ? 16 : 0) +
+    (/^google/i.test(v.name ?? "") ? 8 : 0) +
     (region && v.language.toLowerCase().replace("_", "-").endsWith(region) ? 4 : 0) +
     (isNetwork(v) ? 0 : 2) +
     (v.quality === "Enhanced" ? 1 : 0);
@@ -146,6 +150,9 @@ export function onVoiceMissing(listener: MissingListener) {
   };
 }
 
+/** A touch brighter than the default voice, so Lotl sounds friendly (13 Dec). */
+export const VOICE_PITCH = 1.08;
+
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
@@ -170,6 +177,7 @@ export async function speakIn(locale: string, text: string, onDone?: () => void)
     language: locale,
     ...(voice.identifier ? { voice: voice.identifier } : {}),
     rate: await speechRate(),
+    pitch: VOICE_PITCH,
     onDone,
     onStopped: onDone,
     onError: onDone,
@@ -193,18 +201,26 @@ async function speakInBrowser(locale: string, text: string, onDone?: () => void)
     onDone?.();
     return false;
   }
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = locale;
   const match = voice ? voices.find((v) => v.voiceURI === voice.identifier) : undefined;
-  if (match) utterance.voice = match;
-  utterance.rate = await speechRate();
-  if (onDone) {
-    utterance.onend = () => onDone();
-    utterance.onerror = () => onDone();
-  }
+  const rate = await speechRate();
+  const say = (v: SpeechSynthesisVoice | undefined, fallback: boolean) => {
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = locale;
+    if (v) utterance.voice = v;
+    utterance.rate = rate;
+    utterance.pitch = VOICE_PITCH;
+    utterance.onend = () => onDone?.();
+    utterance.onerror = (e) => {
+      // An online natural voice can fail (offline, blocked): say it again with an installed one.
+      const local = voices.find((x) => x.localService && x.lang.toLowerCase().startsWith(locale.slice(0, 2).toLowerCase()));
+      if (fallback && local && e.error !== "interrupted" && e.error !== "canceled") say(local, false);
+      else onDone?.();
+    };
+    synth.speak(utterance);
+  };
   synth.cancel();
   synth.resume(); // Chrome can stay paused after a cancel
-  synth.speak(utterance);
+  say(match, !!match && !match.localService);
   return true;
 }
 

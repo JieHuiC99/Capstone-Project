@@ -132,3 +132,14 @@ describe("FR-VOICE-02 Listen is never silent without a reason", () => {
     setLearningLanguage("ja");
   });
 });
+
+describe("a friendlier voice (13 Dec)", () => {
+  test("natural browser voices come first, then Google's, then installed ones", () => {
+    const installed = { identifier: "ayumi", language: "ja-JP", name: "Microsoft Ayumi - Japanese (Japan)" };
+    const google = { identifier: "google", language: "ja-JP", name: "Google 日本語" };
+    const natural = { identifier: "nanami", language: "ja-JP", name: "Microsoft Nanami Online (Natural) - Japanese (Japan)" };
+    expect(chooseVoice([installed, google, natural], "ja-JP")?.identifier).toBe("nanami");
+    expect(chooseVoice([installed, google], "ja-JP")?.identifier).toBe("google");
+    expect(chooseVoice([installed], "ja-JP")?.identifier).toBe("ayumi");
+  });
+});

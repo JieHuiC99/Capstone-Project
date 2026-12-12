@@ -391,6 +391,7 @@ def parse_llm_findings(text: str, raw: str) -> list[dict]:
         if not isinstance(item, dict):
             continue
         span, fix, explain = item.get("span"), item.get("fix"), item.get("explain", "")
+        meaning = item.get("meaning", "")
         if not isinstance(span, str) or not isinstance(fix, str) or not span.strip():
             continue
         span = span.strip()
@@ -406,6 +407,8 @@ def parse_llm_findings(text: str, raw: str) -> list[dict]:
                 "span": span,
                 "fix": fix,
                 "explain": explain.strip() if isinstance(explain, str) else "",
+                # 13 Dec: what the corrected words mean, in the learner's own language.
+                "meaning": meaning.strip()[:MAX_MEANING] if isinstance(meaning, str) else "",
                 "source": "llm",
                 "start": start,
                 "end": start + len(span),
@@ -423,6 +426,17 @@ NATURAL_NOTE = (
     'simple enough for the same beginner, in the same language as the sentence; use "" if '
     "the sentence is already natural."
 )
+
+
+def meaning_note(into: str = "English") -> str:
+    """13 Dec: ask for meanings in the same call, so the learner sees what the fix says."""
+    return (
+        f' For each error also add the key "meaning": what the corrected words mean in {into}. '
+        f'Add the key "natural_meaning": the {into} meaning of "natural" ("" if "natural" is "").'
+    )
+
+
+MAX_MEANING = 300
 MAX_NATURAL_FACTOR = 3  # a rewording much longer than the learner's sentence is not a rewording
 
 
@@ -447,15 +461,28 @@ def parse_natural(text: str, raw: str) -> str:
     return natural
 
 
+def parse_natural_meaning(raw: str) -> str:
+    """The meaning of the natural wording, or "" when missing."""
+    try:
+        data = json.loads(raw)
+    except (TypeError, ValueError):
+        return ""
+    value = data.get("natural_meaning") if isinstance(data, dict) else None
+    return value.strip()[:MAX_MEANING] if isinstance(value, str) else ""
+
+
 @dataclass
 class LlmCheck:
     findings: list[dict] = field(default_factory=list)
     latency_ms: int = 0
     ok: bool = False  # False when the model could not be reached (rules only)
     natural: str = ""
+    natural_meaning: str = ""
 
 
-def llm_findings(text: str, prompt: str = GRAMMAR_SYSTEM_PROMPT, code: str = "ja") -> LlmCheck:
+def llm_findings(
+    text: str, prompt: str = GRAMMAR_SYSTEM_PROMPT, code: str = "ja", into: str = "English"
+) -> LlmCheck:
     """The model's suggested corrections, a more natural wording, and the time taken (ms).
 
     Uses the language's model (FR-CHAT-08): the tuned model when installed, so the base
@@ -465,12 +492,12 @@ def llm_findings(text: str, prompt: str = GRAMMAR_SYSTEM_PROMPT, code: str = "ja
         completion = llm.chat(
             code,
             [
-                {"role": "system", "content": prompt + NATURAL_NOTE},
+                {"role": "system", "content": prompt + NATURAL_NOTE + meaning_note(into)},
                 {"role": "user", "content": text},
             ],
             temperature=0.0,
             json_output=True,
-            max_tokens=280,
+            max_tokens=380,
         )
     except DialogueUnavailable:
         logger.warning("Grammar LLM check skipped: dialogue model unavailable")
@@ -480,6 +507,7 @@ def llm_findings(text: str, prompt: str = GRAMMAR_SYSTEM_PROMPT, code: str = "ja
         completion.latency_ms,
         True,
         parse_natural(text, completion.text),
+        parse_natural_meaning(completion.text),
     )
 
 
@@ -519,6 +547,7 @@ class Feedback:
     # FR-CHAT-02: which checks ran, so the app never says "no issues" when only rules ran.
     checked_by: str = CHECKED_RULES
     natural: str = ""
+    natural_meaning: str = ""
 
 
 def check(text: str, *, use_llm: bool = True, pack=None) -> Feedback:
@@ -530,11 +559,17 @@ def check(text: str, *, use_llm: bool = True, pack=None) -> Feedback:
     rules = pack.grammar(text)
     if not use_llm:
         return Feedback(rules, 0)
-    result = llm_findings(text, pack.grammar_llm_prompt(), pack.code)
+    # The English course is glossed in Malay (FR-LANG-04), the others in English.
+    result = llm_findings(
+        text, pack.grammar_llm_prompt(), pack.code, "Malay" if pack.code == "en" else "English"
+    )
     if not result.ok:
         return Feedback(rules, result.latency_ms, CHECKED_RULES)
     natural = result.natural
     if natural and pack.reply_problem(natural) is not None:
         natural = ""  # not in the course language
     suggestions = [f for f in result.findings if not spelling_only(f, pack.code)]
-    return Feedback(merge(rules, suggestions), result.latency_ms, CHECKED_RULES_AI, natural)
+    meaning = result.natural_meaning if natural else ""
+    return Feedback(
+        merge(rules, suggestions), result.latency_ms, CHECKED_RULES_AI, natural, meaning
+    )

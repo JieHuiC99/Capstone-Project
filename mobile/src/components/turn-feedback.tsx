@@ -95,6 +95,7 @@ export function TurnFeedback({ message, latest, children }: Props) {
                   <Ionicons name="volume-high" size={18} color={palette.roseDeep} />
                 </Pressable>
               </View>
+              {message.natural_meaning ? <Text style={styles.meaning}>{message.natural_meaning}</Text> : null}
               <Text style={styles.small}>Suggested by the AI, so treat it as a tip.</Text>
             </Section>
           ) : null}
@@ -169,6 +170,7 @@ export function FeedbackItem({ finding }: { finding: Finding }) {
           <Text style={styles.strike}>{finding.span}</Text> → {finding.fix}
         </Text>
       ) : null}
+      {finding.severity === "error" && finding.meaning ? <Text style={styles.meaning}>“{finding.meaning}”</Text> : null}
       {finding.explain ? <Text style={styles.findingExplain}>{finding.explain}</Text> : null}
     </View>
   );
@@ -210,6 +212,7 @@ const styles = StyleSheet.create({
     color: palette.roseDeep,
     textTransform: "uppercase",
   },
+  meaning: { fontSize: 14, lineHeight: 20, color: palette.turquoiseDeep, fontFamily: fonts.medium },
   naturalRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   natural: { flex: 1, fontSize: 16, lineHeight: 23, color: palette.ink, fontFamily: fonts.semibold },
   small: { fontSize: 12, color: palette.muted, fontFamily: fonts.medium },

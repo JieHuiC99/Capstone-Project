@@ -10,6 +10,8 @@ export type Finding = {
   span: string;
   fix: string;
   explain: string;
+  /** 13 Dec: what an AI fix means, in the learner's own language (English; Malay for English). */
+  meaning?: string;
   source: "rule" | "llm";
   start: number;
   end: number;
@@ -56,6 +58,8 @@ export type LearnerMessage = {
   checked_by?: "rules" | "rules+ai";
   /** FR-CHAT-09: a more natural wording at the learner's level, from the same AI check. */
   natural?: string;
+  /** 13 Dec: the meaning of `natural`, in the learner's own language. */
+  natural_meaning?: string;
   /** FR-CHAT-09: listed words the learner used, stretch words first. */
   words?: LearnerWord[];
   /** FR-FSRS-06: "Fix the sentence" cards made from this message. */

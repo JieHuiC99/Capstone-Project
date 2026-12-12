@@ -69,6 +69,8 @@ def learner_entry(
     }
     if natural:
         entry["natural"] = natural
+        if feedback.natural_meaning:
+            entry["natural_meaning"] = feedback.natural_meaning
     if pack is not None:
         if words := level.learner_words(text, level_code, pack):
             entry["words"] = words
