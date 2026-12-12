@@ -14,7 +14,7 @@ out = []
 A = out.append
 OPS = []  # the same drawing as editable shapes, for the PowerPoint export
 PHONE = (0, 0)  # slice of `out` that draws the phone (exported as one picture)
-PHONE_BOX = (14, 150, 330, 570)  # x, y, w, h of the phone picture (with its shadow)
+PHONE_BOX = (0, 140, 400, 630)  # x, y, w, h of the phone picture (with its shadow)
 
 PINK, PINK_D = "#E0457B", "#C2335F"
 INDIGO = "#4F5BD5"
