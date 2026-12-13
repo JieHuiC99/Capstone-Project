@@ -1,14 +1,13 @@
 import { useFrame, useThree } from "@react-three/fiber";
-import { useMemo, useRef, type MutableRefObject } from "react";
+import { useMemo, useRef } from "react";
 import { Platform } from "react-native";
-import { CircleGeometry, Group, MeshBasicMaterial, type Object3D } from "three";
+import { CircleGeometry, Group, MeshBasicMaterial } from "three";
 
-import type { Point } from "../cafe/layout";
 import { STREET_NPCS } from "./layout";
 import type { ItemKey } from "./items";
 
 /**
- * Street life and shadows (13 Dec): people walking by, a cyclist, soft shadows under everyone,
+ * Street life and shadows (13 Dec): soft shadows under everyone,
  * and the item in the learner's hand. Plain shapes, nothing to download, and nothing here can be
  * tapped, so picking is unchanged.
  */
@@ -52,89 +51,6 @@ export function walkerAt(w: Walker, t: number): { x: number; dir: 1 | -1 } {
   const span = w.to - w.from;
   const d = (w.offset + t * w.speed) % (2 * span);
   return d < span ? { x: w.from + d, dir: 1 } : { x: w.to - (d - span), dir: -1 };
-}
-
-function Figure({ walker, legs }: { walker: Walker; legs: MutableRefObject<(Object3D | null)[]> }) {
-  const seated = walker.bike;
-  return (
-    <group position={[0, seated ? 0.35 : 0, 0]}>
-      {[-0.09, 0.09].map((z, i) => (
-        <group key={z} position={[0, 0.8, z]} ref={(o) => void (legs.current[i] = o)}>
-          <mesh position={[0, -0.4, 0]} castShadow raycast={noRaycast}>
-            <boxGeometry args={[0.13, 0.8, 0.13]} />
-            <meshLambertMaterial color={walker.trousers} />
-          </mesh>
-        </group>
-      ))}
-      <mesh position={[0, 1.12, 0]} castShadow raycast={noRaycast}>
-        <boxGeometry args={[0.26, 0.62, 0.4]} />
-        <meshLambertMaterial color={walker.coat} />
-      </mesh>
-      <mesh position={[0, 1.58, 0]} castShadow raycast={noRaycast}>
-        <sphereGeometry args={[0.15, 14, 10]} />
-        <meshLambertMaterial color={walker.skin} />
-      </mesh>
-    </group>
-  );
-}
-
-function Bike() {
-  return (
-    <group>
-      {[-0.52, 0.52].map((x) => (
-        <mesh key={x} position={[x, 0.33, 0]} castShadow raycast={noRaycast}>
-          <torusGeometry args={[0.31, 0.035, 6, 20]} />
-          <meshLambertMaterial color="#222222" />
-        </mesh>
-      ))}
-      <mesh position={[0, 0.62, 0]} rotation={[0, 0, 0.1]} castShadow raycast={noRaycast}>
-        <boxGeometry args={[1.0, 0.06, 0.06]} />
-        <meshLambertMaterial color="#D1495B" />
-      </mesh>
-      <mesh position={[0.45, 0.95, 0]} raycast={noRaycast}>
-        <boxGeometry args={[0.05, 0.05, 0.5]} />
-        <meshLambertMaterial color="#333333" />
-      </mesh>
-    </group>
-  );
-}
-
-/** People walking up and down, and a cyclist; each waits if the learner is in the way. */
-export function Passersby({ player, staticScene }: { player: MutableRefObject<Point>; staticScene: boolean }) {
-  const groups = useRef<(Group | null)[]>([]);
-  const legs = useRef(WALKERS.map(() => ({ current: [] as (Object3D | null)[] })));
-  const clock = useRef(WALKERS.map(() => 0));
-
-  useFrame((_, raw) => {
-    const delta = Math.min(raw, 0.1);
-    WALKERS.forEach((w, i) => {
-      const g = groups.current[i];
-      if (!g) return;
-      const here = walkerAt(w, clock.current[i]);
-      const ahead = (player.current.x - here.x) * here.dir;
-      const blocked = Math.abs(player.current.z - w.lane) < 0.9 && ahead > 0 && ahead < (w.bike ? 2.4 : 1.4);
-      if (!staticScene && !blocked) clock.current[i] += delta;
-      const now = walkerAt(w, clock.current[i]);
-      g.position.set(now.x, 0, w.lane);
-      g.rotation.y = now.dir > 0 ? 0 : Math.PI;
-      const swing = staticScene || blocked || w.bike ? 0 : Math.sin(clock.current[i] * w.speed * 5.2) * 0.45;
-      const [a, b] = legs.current[i].current;
-      if (a) a.rotation.z = swing;
-      if (b) b.rotation.z = -swing;
-    });
-  });
-
-  return (
-    <>
-      {WALKERS.map((w, i) => (
-        <group key={i} ref={(g) => void (groups.current[i] = g)}>
-          {w.bike ? <Bike /> : null}
-          <Figure walker={w} legs={legs.current[i]} />
-          <Blob scale={w.bike ? 1.6 : 1} />
-        </group>
-      ))}
-    </>
-  );
 }
 
 /** The low afternoon sun; on laptops it casts real shadows over the whole street. */

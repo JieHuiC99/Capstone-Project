@@ -375,7 +375,8 @@ export function CafeScene({
       <StringLights />
       <CeilingFans spin={!staticScene} />
       <CosyDecor animate={!staticScene} />
-      <CafeNpcs partnerTurns={partnerTurns} completed={completed} staticScene={staticScene} player={player} />
+      {/* People keep their idle animations under reduce motion (14 Dec): only the camera bob stops. */}
+      <CafeNpcs partnerTurns={partnerTurns} completed={completed} staticScene={false} player={player} />
     </>
   );
 }

@@ -198,7 +198,7 @@ export function StreetWorld({
           camera={{ fov: 70, near: 0.05, far: 70 }}
           shadows={REAL_SHADOWS}
         >
-          <HeldItem item={free ? held : null} />
+          <HeldItem item={free && loaded ? held : null} />
           <FieldOfView />
           <Player<StreetSpot> input={input} staticView={reduceMotion} position={player} onNearNpc={setNear} area={STREET_AREA} />
           <Suspense fallback={null}>
@@ -255,7 +255,7 @@ export function StreetWorld({
         </View>
       ) : null}
 
-      {free ? (
+      {free && loaded ? (
         <View style={styles.hotbarRow} pointerEvents="box-none">
         <View style={styles.hotbar} accessibilityRole="tablist" accessibilityLabel="Things you can hold" testID="street-hotbar">
           {HOTBAR.map((key, i) => (

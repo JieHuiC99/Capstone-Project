@@ -24,7 +24,7 @@ import type { CafeLanguage, WorldObject } from "../cafe-state";
 import type { CafeInput } from "../cafe/input";
 import type { Point } from "../cafe/layout";
 import { Character, LotlNpc } from "../cafe/npcs";
-import { Passersby, StandingShadows, Sun } from "./life";
+import { StandingShadows, Sun } from "./life";
 import { useWorldPicking } from "../picking";
 import { StatsProbe } from "../stats-probe";
 import {
@@ -729,9 +729,9 @@ export function StreetScene({ input, touch, onHover, staticScene, player, pickRe
       {THINGS.map((thing, i) => (
         <Thing key={`${thing.key}-${i}`} thing={thing} />
       ))}
-      <People player={player} staticScene={staticScene} />
+      {/* People keep moving under reduce motion (14 Dec): only the camera bob stops. */}
+      <People player={player} staticScene={false} />
       <StandingShadows />
-      <Passersby player={player} staticScene={staticScene} />
     </>
   );
 }

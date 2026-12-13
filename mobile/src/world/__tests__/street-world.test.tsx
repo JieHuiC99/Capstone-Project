@@ -180,6 +180,7 @@ describe("FR-WORLD-04 passers-by drills", () => {
 describe("street hotbar (13 Dec)", () => {
   test("tapping an item holds it and shows its word; tapping again puts it away", async () => {
     (glAvailable as jest.Mock).mockReturnValue(true);
+    mockProfile.target_language = "ja";
     await render(<StreetScreen />);
     await fireEvent.press(await screen.findByTestId("hotbar-wallet"));
     expect(screen.getByText("財布")).toBeTruthy();
