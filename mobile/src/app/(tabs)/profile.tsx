@@ -216,6 +216,7 @@ export default function ProfileScreen() {
             {...switchProps}
           />
         </Row>
+        <Button title="Getting started guide" variant="secondary" icon="help-circle-outline" onPress={() => router.push("/guide" as Href)} />
         <Button title="Sign out" variant="secondary" icon="log-out-outline" onPress={() => void supabase.auth.signOut()} />
       </Group>
 

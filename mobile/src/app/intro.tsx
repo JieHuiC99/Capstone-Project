@@ -35,7 +35,7 @@ export const SLIDES: {
   {
     eyebrow: "Review",
     title: "A few cards a day, at the right time",
-    body: "The scheduler shows each word just before you would forget it. Rate how well you remembered and it plans the next review.",
+    body: "Lotl shows each word just before you would forget it. Say how well you remembered and it plans the next review.",
     emotion: "happy",
     icon: "albums-outline",
     stage: ["#FFB3C7", "#FFE3EC"],

@@ -1,6 +1,6 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router, useFocusEffect, type Href } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { LinearGradient } from "expo-linear-gradient";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -14,6 +14,7 @@ import { EXPLORE, FeatureTiles, visibleTiles } from "@/components/feature-tiles"
 import { Card, Eyebrow, PageHeader, PressCard, Screen } from "@/components/ui";
 import { useLayout } from "@/hooks/use-layout";
 import { useFeatures } from "@/lib/features";
+import { hasSeenGuide } from "@/lib/guide";
 import { cacheQueue, syncPending } from "@/lib/offline";
 import { scheduleReviewReminder } from "@/lib/reminders";
 import { getDueQueue } from "@/lib/reviews";
@@ -42,7 +43,12 @@ export default function HomeScreen() {
   const [fresh, setFresh] = useState<Badge[]>([]);
   const [fromTutor, setFromTutor] = useState(0);
   const [readyHelp, setReadyHelp] = useState(false);
+  const [showGuide, setShowGuide] = useState(false); // "New here?" until the guide has been opened
   const userId = profile?.user_id;
+
+  useEffect(() => {
+    void hasSeenGuide().then((seen) => setShowGuide(!seen));
+  }, []);
 
   // Refresh whenever the learner returns to this screen.
   useFocusEffect(
@@ -140,6 +146,25 @@ export default function HomeScreen() {
         </PressCard>
       </FadeUp>
     ) : null;
+
+  // 15 Dec: "I did not know where to start": a way into the guide until it has been opened.
+  const guide = showGuide ? (
+    <FadeUp index={1}>
+      <PressCard
+        onPress={() => router.push("/guide" as Href)}
+        tint={palette.turquoiseSoft}
+        accessibilityLabel="Open the getting started guide"
+        style={styles.row}
+      >
+        <Ionicons name="map-outline" size={30} color={palette.turquoiseDeep} />
+        <View style={{ flex: 1 }}>
+          <Text style={type.h3}>New here? Start with the guide</Text>
+          <Text style={type.body}>A two-minute tour: what to do first, and how each part helps you learn.</Text>
+        </View>
+        <Ionicons name="chevron-forward" size={20} color={palette.ink} />
+      </PressCard>
+    </FadeUp>
+  ) : null;
 
   // Headline features as inviting tiles (4 Dec feedback: make features more interesting to explore).
   const explore = (
@@ -256,6 +281,7 @@ export default function HomeScreen() {
         }
       />
       {hero}
+      {guide}
       {tutorCards}
       {freshBadge}
       {compact}
