@@ -77,6 +77,8 @@ export type PartnerMessage = {
   created_at: string;
   /** FR-VOICE-07: the English (Malay for the English course) of an authored opening question. */
   translation?: string;
+  /** 13 Dec: the topic of an authored opening question (see TALK_TOPICS). */
+  topic?: string;
   /** FR-CHAT-05: weak words the partner was asked to reuse, and those it used. */
   targets?: string[];
   targets_used?: string[];
@@ -131,11 +133,28 @@ export const startChat = ({ fresh = false }: { fresh?: boolean } = {}) =>
     body: JSON.stringify({ mode: "chat", resume: !fresh }),
   });
 
-/** FR-VOICE-07: a new spoken practice conversation; Lotl's question is already in it. */
-export const startVoicePractice = () =>
+/** The topics Lotl can open a spoken practice with (keys match the server's TOPICS). */
+export const TALK_TOPICS = [
+  { key: "today", label: "Your day" },
+  { key: "food", label: "Food" },
+  { key: "weekend", label: "Weekends" },
+  { key: "family", label: "Family" },
+  { key: "hobby", label: "Hobbies" },
+  { key: "shopping", label: "Shopping" },
+  { key: "weather", label: "Weather" },
+  { key: "travel", label: "Travel" },
+  { key: "school_work", label: "School & work" },
+  { key: "drinks", label: "Drinks" },
+] as const;
+
+/**
+ * FR-VOICE-07: a new spoken practice conversation; Lotl's question is already in it. Without a
+ * topic the server picks one the learner has not had recently (13 Dec).
+ */
+export const startVoicePractice = (topic?: string) =>
   apiFetch<Conversation>("/api/conversations/", {
     method: "POST",
-    body: JSON.stringify({ mode: "voice" }),
+    body: JSON.stringify(topic ? { mode: "voice", topic } : { mode: "voice" }),
   });
 
 /** FR-CHAT-11: the translation of Lotl's message `index` (translated once, then stored). */

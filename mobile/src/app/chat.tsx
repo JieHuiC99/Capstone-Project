@@ -38,6 +38,7 @@ export default function TalkScreen() {
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [fresh, setFresh] = useState(false);
+  const [topic, setTopic] = useState<string | undefined>(undefined); // chosen by the learner
   const [transcriptOpen, setTranscriptOpen] = useState(false); // phone, voice mode
 
   // Open in the mode from the link, else the learner's last choice.
@@ -56,7 +57,7 @@ export default function TalkScreen() {
     if (!mode) return;
     let active = true;
     setError(null);
-    const load = mode === "voice" ? startVoicePractice() : startChat({ fresh });
+    const load = mode === "voice" ? startVoicePractice(topic) : startChat({ fresh });
     load.then((c) => active && setConversation(c)).catch((e) => active && setError(errorMessage(e)));
     return () => {
       active = false;
@@ -76,6 +77,14 @@ export default function TalkScreen() {
     setTranscriptOpen(false);
     setMode(next);
     void AsyncStorage.setItem(MODE_KEY, next).catch(() => undefined);
+  }
+
+  /** A new spoken practice on the topic the learner picked. */
+  function pickTopic(key: string) {
+    void stopSpeaking();
+    setTopic(key);
+    setConversation(null);
+    setAttempt((n) => n + 1);
   }
 
   function startNew() {
@@ -165,6 +174,7 @@ export default function TalkScreen() {
             onChange={setConversation}
             showTranslation={showTranslation}
             showReading={showReading}
+            onTopic={pickTopic}
           />
         </View>
         <View style={styles.chatPane}>{chat()}</View>
@@ -184,6 +194,7 @@ export default function TalkScreen() {
         onChange={setConversation}
         showTranslation={showTranslation}
         showReading={showReading}
+        onTopic={pickTopic}
         onShowTranscript={() => setTranscriptOpen(true)}
         onTypeInstead={() => choose("type")}
       />

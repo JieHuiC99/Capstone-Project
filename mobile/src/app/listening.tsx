@@ -9,6 +9,7 @@ import { VoiceNotice } from "@/components/voice-notice";
 import { errorMessage } from "@/lib/api";
 import { HEADLINE, sessionLine, toneFor } from "@/lib/practice-summary";
 import { speakLearning, SPEECH_RATES, setSpeechRate, speechRate } from "@/lib/speech";
+import { useResume } from "@/lib/resume";
 import { listen, listSentences, type ListeningResult, type PracticeSentence } from "@/lib/voice";
 import { useProfile } from "@/providers/profile-provider";
 import { fonts, palette, radius, type } from "@/theme";
@@ -21,7 +22,6 @@ import { LISTEN_PLACEHOLDER, showReadings, WRITE_IN } from "@/lib/languages";
  */
 export default function ListeningScreen() {
   const [sentences, setSentences] = useState<PracticeSentence[] | null>(null);
-  const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState("");
   const [result, setResult] = useState<ListeningResult | null>(null);
   const [scores, setScores] = useState<number[]>([]); // this visit's scores, for the session line
@@ -42,7 +42,9 @@ export default function ListeningScreen() {
       .catch((e) => setError(errorMessage(e)));
   }, [retry]);
 
-  if (!sentences) {
+  const place = useResume(`lotl.listening.${language}`, sentences?.length ?? 0);
+  const index = place.index;
+  if (!sentences || !place.ready) {
     return error ? (
       <Screen>
         <ErrorMessage message={error} onRetry={() => { setError(null); setRetry((n) => n + 1); }} />
@@ -73,6 +75,7 @@ export default function ListeningScreen() {
     try {
       const scored = await listen(sentence.id, answer.trim());
       setResult(scored);
+      place.markDone(sentence.id);
       setScores((s) => [...s, scored.score]);
     } catch (e) {
       setError(errorMessage(e));
@@ -85,7 +88,7 @@ export default function ListeningScreen() {
     setResult(null);
     setAnswer("");
     setShowMeaning(false);
-    setIndex((i) => (i + 1) % sentences!.length);
+    place.move(1);
   }
 
   async function chooseRate(value: number) {
@@ -103,7 +106,7 @@ export default function ListeningScreen() {
       <HeroBand
         eyebrow="Listening"
         title="Listen and type"
-        body={`Sentence ${index + 1} of ${sentences.length}. Play it as often as you like, then write what you heard ${WRITE_IN[language]}.`}
+        body={`Sentence ${index + 1} of ${sentences.length} (${place.doneCount} done). Play it as often as you like, then write what you heard ${WRITE_IN[language]}.`}
         emotion="listening"
         action={action}
         testID="listening-hero"

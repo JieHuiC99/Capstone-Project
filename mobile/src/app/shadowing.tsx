@@ -13,6 +13,7 @@ import { canSpeak, useFeatures } from "@/lib/features";
 import { LOTL_LINES } from "@/lib/lotl-lines";
 import { shadowSummary } from "@/lib/practice-summary";
 import { speakLearning } from "@/lib/speech";
+import { useResume } from "@/lib/resume";
 import { listSentences, practise, shadowSeconds, type PracticeResult, type PracticeSentence } from "@/lib/voice";
 import { useProfile } from "@/providers/profile-provider";
 import { fonts, palette, type } from "@/theme";
@@ -33,12 +34,13 @@ export default function ShadowingScreen() {
   const features = useFeatures();
   const micAvailable = canSpeak(features, profile?.target_language ?? "ja");
   const [sentences, setSentences] = useState<PracticeSentence[] | null>(null);
-  const [index, setIndex] = useState(0);
   const [rounds, setRounds] = useState<PracticeResult[]>([]);
   const [phase, setPhase] = useState<"idle" | "listening" | "repeating" | "scoring">("idle");
   const [error, setError] = useState<string | null>(null);
   const [retry, setRetry] = useState(0); // "Try again" loads the screen again
-  const sentence = sentences?.[index];
+  const place = useResume(`lotl.shadowing.${profile?.target_language ?? "ja"}`, sentences?.length ?? 0);
+  const index = place.index;
+  const sentence = place.ready ? sentences?.[index] : undefined;
   const sentenceId = useRef<number | null>(null);
   const stopTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -68,6 +70,13 @@ export default function ShadowingScreen() {
     sentenceId.current = sentence?.id ?? null;
   }, [sentence]);
 
+  // Three rounds finish a sentence: it counts as done on this device.
+  const finished = rounds.length >= ROUNDS ? sentence?.id : undefined;
+  useEffect(() => {
+    if (finished !== undefined) place.markDone(finished);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [finished]);
+
   // Recording stops by itself after the sentence's time (the learner can also tap to stop).
   useEffect(() => {
     if (phase === "repeating" && sentence) {
@@ -80,7 +89,7 @@ export default function ShadowingScreen() {
     };
   }, [phase, sentence, recorder]);
 
-  if (!sentences) {
+  if (!sentences || !place.ready) {
     return error ? (
       <Screen>
         <ErrorMessage message={error} onRetry={() => { setError(null); setRetry((n) => n + 1); }} />
@@ -110,7 +119,7 @@ export default function ShadowingScreen() {
   function next(step: number) {
     setRounds([]);
     setPhase("idle");
-    setIndex((i) => (i + step + sentences!.length) % sentences!.length);
+    place.move(step);
   }
 
   const last = rounds.at(-1);
@@ -153,7 +162,7 @@ export default function ShadowingScreen() {
       <Card style={styles.practice}>
         <View style={styles.progressRow}>
           <Text style={type.micro}>
-            Sentence {index + 1} of {sentences.length}
+            Sentence {index + 1} of {sentences.length} · {place.doneCount} done
           </Text>
           <View style={styles.dots} accessibilityLabel={`Round ${Math.min(rounds.length + 1, ROUNDS)} of ${ROUNDS}`}>
             {Array.from({ length: ROUNDS }, (_, i) => (

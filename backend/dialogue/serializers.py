@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from dialogue.voice_practice import TOPICS
+
 from .models import Conversation, Scenario
 
 MAX_MESSAGE_CHARS = 300
@@ -52,6 +54,8 @@ class ConversationCreateSerializer(serializers.Serializer):
     )
     # True: return the learner's latest free chat instead of starting a new one.
     resume = serializers.BooleanField(default=False)
+    # Voice only: what Lotl opens with (13 Dec); omitted, the least recently used topic.
+    topic = serializers.ChoiceField(choices=TOPICS, required=False)
 
 
 class MessageInputSerializer(serializers.Serializer):

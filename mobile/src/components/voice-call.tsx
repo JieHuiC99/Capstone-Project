@@ -16,7 +16,7 @@ import Animated, {
 import { ErrorMessage } from "@/components/ui";
 import { useVoiceRecorder } from "@/hooks/use-voice-recorder";
 import { errorMessage, isTimeout } from "@/lib/api";
-import { getConversation, hasTurn, newTurnId, type Conversation, type PartnerMessage } from "@/lib/chat";
+import { getConversation, hasTurn, newTurnId, TALK_TOPICS, type Conversation, type PartnerMessage } from "@/lib/chat";
 import { HEARD_LEVEL } from "@/lib/mic-level";
 import { romanizedLine } from "@/lib/partner-text";
 import { speakLearning, stopSpeaking } from "@/lib/speech";
@@ -174,6 +174,8 @@ type Props = {
   /** FR-CHAT-11 subtitles: the translation and the reading (romaji / romaja / pinyin) line. */
   showTranslation?: boolean;
   showReading?: boolean;
+  /** 13 Dec: start again on another topic (shown before the call starts). */
+  onTopic?: (topic: string) => void;
 };
 
 /** The voice-call panel: orb, Lotl's current line, the hold-to-speak button and call controls. */
@@ -184,6 +186,7 @@ export function VoiceCall({
   onTypeInstead,
   showTranslation = true,
   showReading = false,
+  onTopic,
 }: Props) {
   const { height, width } = useWindowDimensions();
   const compact = height < COMPACT_HEIGHT;
@@ -427,6 +430,28 @@ export function VoiceCall({
           {showTranslation && lastLotl.translation ? <Text style={styles.lineEn}>{lastLotl.translation}</Text> : null}
         </View>
       ) : null}
+      {onTopic && phase === "ready" ? (
+        <View style={styles.topics} accessibilityRole="radiogroup" accessibilityLabel="Talk about">
+          <Text style={styles.topicsLabel}>Talk about</Text>
+          <View style={styles.topicRow}>
+            {TALK_TOPICS.map((t) => {
+              const first = conversation.transcript[0];
+              const on = first?.role === "assistant" && t.key === first.topic;
+              return (
+                <Pressable
+                  key={t.key}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: on }}
+                  onPress={() => !on && onTopic(t.key)}
+                  style={[styles.topic, on && styles.topicOn]}
+                >
+                  <Text style={[styles.topicText, on && styles.topicTextOn]}>{t.label}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+      ) : null}
       {notice ? <Text style={styles.notice}>{notice}</Text> : null}
       <ErrorMessage message={error ?? recorder.error} />
       {phase === "ready" || phase === "paused" ? (
@@ -550,5 +575,12 @@ const styles = StyleSheet.create({
   primaryText: { fontFamily: fonts.bold, fontSize: 16, color: "#FFFFFF" },
   secondary: { backgroundColor: palette.roseSoft },
   secondaryText: { fontFamily: fonts.bold, fontSize: 15, color: palette.roseDeep },
+  topics: { width: "100%", maxWidth: 520, gap: 6, alignItems: "center" },
+  topicsLabel: { fontFamily: fonts.bold, fontSize: 12, color: palette.muted, textTransform: "uppercase", letterSpacing: 0.6 },
+  topicRow: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 6 },
+  topic: { paddingHorizontal: 11, paddingVertical: 6, borderRadius: 999, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: palette.roseSoft },
+  topicOn: { backgroundColor: palette.roseDeep, borderColor: palette.roseDeep },
+  topicText: { fontFamily: fonts.semibold, fontSize: 13, color: palette.roseDeep },
+  topicTextOn: { color: "#FFFFFF" },
   hint: { fontFamily: fonts.medium, fontSize: 13, color: palette.muted, textAlign: "center", maxWidth: 420 },
 });

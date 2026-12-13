@@ -8,7 +8,7 @@ from accounts.models import Profile
 from core import languages
 from dialogue import level
 from dialogue.models import Conversation
-from dialogue.voice_practice import OPENERS
+from dialogue.voice_practice import OPENERS, TOPIC_LINES, TOPICS, next_topic
 
 pytestmark = pytest.mark.django_db
 
@@ -66,3 +66,25 @@ def test_FR_VOICE_07_openers_stay_within_the_lowest_level(code):
     for text, _ in OPENERS[code]:
         result = level.check(text, LOWEST[code], pack)
         assert result.ok, (text, result.words())
+
+
+def test_FR_VOICE_07_new_practices_rotate_through_topics(client_for):
+    client = client_for(uuid.uuid4())
+    topics = [start_voice(client)["transcript"][0]["topic"] for _ in range(len(TOPICS))]
+    assert sorted(topics) == sorted(TOPICS)  # no topic twice before all ten were used
+
+
+def test_FR_VOICE_07_the_learner_can_pick_the_topic(client_for):
+    client = client_for(uuid.uuid4())
+    response = client.post(LIST_URL, {"mode": "voice", "topic": "weather"}, format="json")
+    assert response.status_code == 201
+    assert response.data["transcript"][0]["topic"] == "weather"
+    assert (
+        client.post(LIST_URL, {"mode": "voice", "topic": "nope"}, format="json").status_code == 400
+    )
+
+
+def test_FR_VOICE_07_every_topic_has_a_line_in_every_course():
+    for code, lines in TOPIC_LINES.items():
+        assert set(lines) == set(TOPICS), code
+    assert next_topic(TOPICS[1:]) == TOPICS[0]

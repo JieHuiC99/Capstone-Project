@@ -64,11 +64,27 @@ class ConversationListCreateView(UserScopedQuerysetMixin, generics.GenericAPIVie
                 return Response(ConversationSerializer(latest).data)
         transcript = []
         if mode == Conversation.Mode.VOICE:
-            transcript = [voice_practice.opening_entry(profile.target_language)]
+            topic = data.validated_data.get("topic") or voice_practice.next_topic(
+                recent_topics(self.get_queryset(), profile.target_language)
+            )
+            transcript = [voice_practice.opening_entry(profile.target_language, topic=topic)]
         conversation = Conversation.objects.create(
             user=profile, mode=mode, language=profile.target_language, transcript=transcript
         )
         return Response(ConversationSerializer(conversation).data, status=status.HTTP_201_CREATED)
+
+
+def recent_topics(conversations, language: str, limit: int = 9) -> list[str]:
+    """The topics of the learner's latest spoken practices in this course, newest first."""
+    out = []
+    recent = conversations.filter(mode=Conversation.Mode.VOICE, language=language).order_by(
+        "-created_at"
+    )
+    for transcript in recent.values_list("transcript", flat=True)[:limit]:
+        first = transcript[0] if transcript else {}
+        if isinstance(first, dict) and first.get("topic"):
+            out.append(first["topic"])
+    return out
 
 
 class ConversationDetailView(UserScopedQuerysetMixin, generics.RetrieveAPIView):
