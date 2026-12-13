@@ -1,7 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { router, Stack, useLocalSearchParams, type Href } from "expo-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { router, Stack, useFocusEffect, useLocalSearchParams, type Href } from "expo-router";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { ConversationView } from "@/components/conversation-view";
@@ -9,7 +9,8 @@ import { Button, CenteredLoading, Chip, ErrorMessage, Screen, Segmented } from "
 import { VoiceCall } from "@/components/voice-call";
 import { useLayout } from "@/hooks/use-layout";
 import { errorMessage } from "@/lib/api";
-import { startChat, startVoicePractice, type Conversation } from "@/lib/chat";
+import { getConversation, startChat, startVoicePractice, type Conversation } from "@/lib/chat";
+import { takeOpenChatRequest } from "@/lib/saved-chats";
 import { canSpeak, useFeatures } from "@/lib/features";
 import { chatPlaceholder } from "@/lib/partner-text";
 import { stopSpeaking } from "@/lib/speech";
@@ -60,7 +61,9 @@ export default function TalkScreen() {
     let active = true;
     setError(null);
     const load = mode === "voice" ? startVoicePractice(topic) : startChat({ fresh });
-    load.then((c) => active && setConversation(c)).catch((e) => active && setError(errorMessage(e)));
+    load
+      .then((c) => active && !chosenFromList.current && setConversation(c))
+      .catch((e) => active && setError(errorMessage(e)));
     return () => {
       active = false;
     };
@@ -69,6 +72,25 @@ export default function TalkScreen() {
   }, [attempt, mode === null]);
 
   useEffect(() => () => void stopSpeaking(), []);
+
+  // FR-CHAT-12: coming back from "Your chats" with one picked opens that conversation.
+  const chosenFromList = useRef(false);
+  useFocusEffect(
+    useCallback(() => {
+      const id = takeOpenChatRequest();
+      if (id === null) return;
+      chosenFromList.current = true;
+      void stopSpeaking();
+      setTranscriptOpen(false);
+      setConversation(null);
+      getConversation(id)
+        .then((c) => {
+          setMode(c.mode === "voice" ? "voice" : "type");
+          setConversation(c);
+        })
+        .catch((e) => setError(errorMessage(e)));
+    }, []),
+  );
 
   const showTranslation = profile?.show_translation !== false;
   useSubtitles(conversation, setConversation, showTranslation);
@@ -84,6 +106,7 @@ export default function TalkScreen() {
   /** A new spoken practice on the topic the learner picked. */
   function pickTopic(key: string) {
     void stopSpeaking();
+    chosenFromList.current = false;
     setTopic(key);
     setConversation(null);
     setAttempt((n) => n + 1);
@@ -91,6 +114,7 @@ export default function TalkScreen() {
 
   function startNew() {
     void stopSpeaking();
+    chosenFromList.current = false;
     setConversation(null);
     setFresh(true);
     setAttempt((n) => n + 1);
@@ -222,6 +246,16 @@ export default function TalkScreen() {
           headerRight: () => (
             <View style={styles.headerActions}>
               {/* FR-CHAT-10: what this conversation showed, and what to do next. */}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Your chats"
+                onPress={() => router.push("/chats" as Href)}
+                hitSlop={8}
+                style={styles.headerButton}
+                testID="open-saved-chats"
+              >
+                <Ionicons name="time-outline" size={23} color={palette.roseDeep} />
+              </Pressable>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="See a summary of this conversation"

@@ -31,6 +31,7 @@ UNAVAILABLE = {
     "code": "dialogue_unavailable",
 }
 RECENT_CONVERSATIONS = 20
+SAVED_CHATS = 30  # the saved-chats list
 
 
 class ConversationListCreateView(UserScopedQuerysetMixin, generics.GenericAPIView):
@@ -47,7 +48,22 @@ class ConversationListCreateView(UserScopedQuerysetMixin, generics.GenericAPIVie
     queryset = Conversation.objects.all()
 
     def get(self, request):
-        recent = self.get_queryset().order_by("-updated_at")[:RECENT_CONVERSATIONS]
+        """Newest first. ``?talks=1`` narrows this to the saved-chats list: free chats and
+        spoken practices in the learner's current course that they actually took part in."""
+        queryset = self.get_queryset().order_by("-updated_at")
+        if request.query_params.get("talks"):
+            profile, _ = Profile.objects.get_or_create(user_id=request.user.id)
+            queryset = queryset.filter(
+                mode__in=[Conversation.Mode.CHAT, Conversation.Mode.VOICE],
+                language=profile.target_language,
+            )
+            started = [
+                c
+                for c in queryset[: SAVED_CHATS * 3]
+                if any(m.get("role") == "user" for m in c.transcript)
+            ]
+            return Response(ConversationSummarySerializer(started[:SAVED_CHATS], many=True).data)
+        recent = queryset[:RECENT_CONVERSATIONS]
         return Response(ConversationSummarySerializer(recent, many=True).data)
 
     def post(self, request):

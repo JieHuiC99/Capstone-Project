@@ -198,3 +198,34 @@ def test_FR_CHAT_01_recent_answers_stay_in_the_history():
         {"role": "assistant", "text": "そうですか。"},
     ]
     assert learner_facts(short) == ""  # still in the history itself
+
+
+def test_FR_CHAT_12_saved_chats_list_titles_orders_and_hides_untouched_chats(client_for, fake_llm):
+    """The saved-chats list (14 Dec): chats the learner took part in, newest first, each with a
+    title taken from what they said; empty chats and other learners' chats stay out."""
+    client = client_for(uuid.uuid4())
+    other = client_for(uuid.uuid4())
+    first = start_chat(client)
+    fake_llm.replies = ['{"errors": []}', "いいですね。", '{"errors": []}', "そうですか。"]
+    send(client, first, "週末に映画を見ました。")
+    second = client.post(LIST_URL, {"resume": False}, format="json").data["id"]
+    send(client, second, "x" * 90)
+    client.post(LIST_URL, {"resume": False}, format="json")  # opened, never used
+    start_chat(other)
+
+    rows = client.get(LIST_URL + "?talks=1").data
+
+    assert [r["id"] for r in rows] == [second, first]
+    assert rows[1]["title"] == "週末に映画を見ました。"
+    assert rows[0]["title"] == "x" * 59 + "…"
+    assert [r["message_count"] for r in rows] == [1, 1]
+    assert all(r["language"] == "ja" for r in rows)
+
+
+def test_FR_CHAT_12_saved_chats_list_is_only_the_current_course(client_for, fake_llm):
+    client = client_for(uuid.uuid4())
+    cid = start_chat(client)
+    fake_llm.replies = ['{"errors": []}', "いいですね。"]
+    send(client, cid, "こんにちは")
+    Conversation.objects.filter(pk=cid).update(language="ko")  # a chat from another course
+    assert client.get(LIST_URL + "?talks=1").data == []

@@ -35,16 +35,45 @@ class ConversationSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+TITLE_CHARS = 60
+
+
 class ConversationSummarySerializer(serializers.ModelSerializer):
     last_message = serializers.SerializerMethodField()
+    title = serializers.SerializerMethodField()
+    message_count = serializers.SerializerMethodField()
 
     class Meta:
         model = Conversation
-        fields = ["id", "mode", "scenario_id", "completed_at", "updated_at", "last_message"]
+        fields = [
+            "id",
+            "mode",
+            "language",
+            "scenario_id",
+            "completed_at",
+            "updated_at",
+            "last_message",
+            "title",
+            "message_count",
+        ]
         read_only_fields = fields
 
     def get_last_message(self, conversation) -> str:
         return conversation.transcript[-1]["text"] if conversation.transcript else ""
+
+    def get_message_count(self, conversation) -> int:
+        """How many things the learner said (their messages, typed or spoken)."""
+        return sum(1 for m in conversation.transcript if m.get("role") == "user")
+
+    def get_title(self, conversation) -> str:
+        """What the chat is about, for the saved-chats list: the learner's first message, else
+        Lotl's opening line."""
+        for role in ("user", "assistant"):
+            for message in conversation.transcript:
+                text = (message.get("text") or "").strip()
+                if message.get("role") == role and text:
+                    return text if len(text) <= TITLE_CHARS else text[: TITLE_CHARS - 1] + "…"
+        return "New chat"
 
 
 class ConversationCreateSerializer(serializers.Serializer):
