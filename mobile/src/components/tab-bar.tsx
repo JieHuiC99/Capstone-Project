@@ -7,7 +7,6 @@ import Animated, {
   useReducedMotion,
   useSharedValue,
   withSequence,
-  withSpring,
   withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -44,7 +43,8 @@ function TabButton({
   const scale = useSharedValue(1);
   useEffect(() => {
     if (active && !reduced) {
-      scale.value = withSequence(withTiming(0.8, { duration: 80 }), withSpring(1, { damping: 8, stiffness: 260 }));
+      // 14 Dec: a quick, quiet tap (was a springy wobble)
+      scale.value = withSequence(withTiming(0.92, { duration: 60 }), withTiming(1, { duration: 90 }));
     }
   }, [active, reduced, scale]);
   const icon = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
@@ -80,7 +80,7 @@ export function AnimatedTabBar({ tabs, activeIndex, onSelect }: Props) {
 
   useEffect(() => {
     const target = slot * activeIndex;
-    x.value = reduced ? target : withSpring(target, { damping: 18, stiffness: 180 });
+    x.value = reduced ? target : withTiming(target, { duration: 140 }); // 14 Dec: quick slide, no overshoot
   }, [slot, activeIndex, reduced, x]);
 
   const pill = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));

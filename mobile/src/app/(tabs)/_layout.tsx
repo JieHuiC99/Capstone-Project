@@ -25,6 +25,7 @@ export default function TabsLayout() {
       <Tabs
         screenOptions={{
           tabBarPosition: wide ? "top" : "bottom",
+          animation: "none", // no sliding or fading between tabs (14 Dec: it felt too flowy)
           headerShown: false, // phones: each tab draws its own PageHeader; laptops: the top bar
           headerTitleAlign: "center",
           headerShadowVisible: false,

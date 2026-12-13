@@ -18,7 +18,7 @@ import {
 } from "react-native";
 import Animated, {
   Easing,
-  FadeInDown,
+  FadeIn,
   useAnimatedProps,
   useAnimatedStyle,
   useReducedMotion,
@@ -38,7 +38,10 @@ const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const EASE = Easing.bezier(0.2, 0.9, 0.3, 1);
 
-/** Fades and slides children up on mount; `index` staggers lists (60 ms apart). */
+/**
+ * Fades children in on mount; `index` staggers lists a little. 14 Dec: shortened and no longer
+ * slides (it was 420 ms with a 60 ms stagger, which felt flowy when moving between tabs).
+ */
 export function FadeUp({
   children,
   index = 0,
@@ -48,7 +51,7 @@ export function FadeUp({
   const reduced = useReducedMotion();
   return (
     <Animated.View
-      entering={reduced ? undefined : FadeInDown.duration(420).delay(delay + index * 60).easing(EASE)}
+      entering={reduced ? undefined : FadeIn.duration(160).delay(delay + Math.min(index, 6) * 20)}
       style={style}
     >
       {children}
