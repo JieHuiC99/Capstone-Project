@@ -1,11 +1,8 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
 
 import { AuthLayout } from "@/components/auth-layout";
 import { Button, ErrorMessage, Field, LinkText } from "@/components/ui";
-import { fonts, palette } from "@/theme";
-import { signInWithGoogle } from "@/lib/oauth";
 import { supabase } from "@/lib/supabase";
 
 /** FR-AUTH-01: sign in with email and password (Supabase Auth). */
@@ -14,19 +11,6 @@ export default function SignInScreen() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-
-  /** FR-AUTH-04: Google via Supabase; the navigator moves on when the session arrives. */
-  async function google() {
-    setError(null);
-    setBusy(true);
-    try {
-      await signInWithGoogle();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Google sign-in failed.");
-    } finally {
-      setBusy(false);
-    }
-  }
 
   async function signIn() {
     setError(null);
@@ -55,12 +39,6 @@ export default function SignInScreen() {
         </>
       }
     >
-      <Button title="Continue with Google" icon="logo-google" variant="secondary" onPress={google} disabled={busy} />
-      <View style={styles.or}>
-        <View style={styles.rule} />
-        <Text style={styles.orText}>or with email</Text>
-        <View style={styles.rule} />
-      </View>
       <Field
         label="Email"
         value={email}
@@ -84,9 +62,3 @@ export default function SignInScreen() {
     </AuthLayout>
   );
 }
-
-const styles = StyleSheet.create({
-  or: { flexDirection: "row", alignItems: "center", gap: 10 },
-  rule: { flex: 1, height: 1, backgroundColor: palette.line },
-  orText: { fontFamily: fonts.medium, fontSize: 12, color: palette.muted },
-});

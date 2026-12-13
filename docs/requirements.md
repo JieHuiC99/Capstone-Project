@@ -23,7 +23,7 @@ motivates the requirement.
 | FR-AUTH-01 | Register, sign in, sign out and reset password by email (Supabase Auth). | Must | On a mid-range Android phone, a new user can register, sign out, sign in again and complete a password reset with the emailed code; wrong credentials show an error. TC-AUTH-01..04 pass. | 3.5.1 |
 | FR-AUTH-02 | Profile with display name, target certification (default JLPT), level (N5/N4) and desired retention. | Must | `GET /api/me/` returns only the signed-in user's profile; `PATCH` saves valid changes, which persist across app restarts; an invalid level (e.g. `N3`) or retention outside 0.70–0.97 returns HTTP 400. Profile is laid out in groups (Account, Course and level, Learning preferences, Voice, Privacy) under a header card with the learner's name, course, level and streak; each preference saves as it changes with an inline Saving / Saved / error state, the display name saves on blur or with Save name, and the email is shown read-only. *(Phase 6, 9 Dec.)* | 3.5.1 |
 | FR-AUTH-03 | First-run onboarding asks for the learner's level. | Must | A user without a level is routed to onboarding; after choosing, the level is saved through `/api/me/` and onboarding does not appear again. | 3.5.1 |
-| FR-AUTH-04 | Sign in with an OAuth provider (e.g. Google). | Could | The provider sign-in creates or reuses the same Supabase user and reaches the home screen. | 3.4, 3.5.1 |
+| FR-AUTH-04 | Sign in with an OAuth provider (e.g. Google). | Won't (removed 14 Dec) | The provider sign-in creates or reuses the same Supabase user and reaches the home screen. | 3.4, 3.5.1 |
 
 ### Learning content
 
