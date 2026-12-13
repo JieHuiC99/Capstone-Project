@@ -53,3 +53,21 @@ describe("listening session", () => {
     expect(sessionLine([100, 50, 75])).toBe("This session: 3 sentences · average 75");
   });
 });
+
+describe("shadowing feedback each round (13 Dec)", () => {
+  const { roundFeedback } = require("@/lib/practice-summary") as typeof import("@/lib/practice-summary");
+  const words = [
+    { surface: "妹", reading: "いもうと", ok: false },
+    { surface: "は", reading: "は", ok: true },
+  ];
+  test("marks the words whose sounds did not come through, with a tip", () => {
+    const fb = roundFeedback({ transcript: "いもとは", score: 72, words });
+    expect(fb.heard).toBe("いもとは");
+    expect(fb.focus).toEqual([{ surface: "妹", reading: "いもうと" }]);
+    expect(fb.tip).toMatch(/marked words/);
+  });
+  test("a clean round and an empty one get their own tips", () => {
+    expect(roundFeedback({ transcript: "妹は", score: 100, words: words.map((w) => ({ ...w, ok: true })) }).tip).toMatch(/clearly/);
+    expect(roundFeedback({ transcript: " ", score: 0, words }).tip).toMatch(/Nothing came through/);
+  });
+});

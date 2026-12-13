@@ -11,7 +11,7 @@ import { useVoiceRecorder } from "@/hooks/use-voice-recorder";
 import { errorMessage } from "@/lib/api";
 import { canSpeak, useFeatures } from "@/lib/features";
 import { LOTL_LINES } from "@/lib/lotl-lines";
-import { shadowSummary } from "@/lib/practice-summary";
+import { roundFeedback, shadowSummary } from "@/lib/practice-summary";
 import { speakLearning } from "@/lib/speech";
 import { useResume } from "@/lib/resume";
 import { listSentences, practise, shadowSeconds, type PracticeResult, type PracticeSentence } from "@/lib/voice";
@@ -200,6 +200,8 @@ export default function ShadowingScreen() {
       )}
       <ErrorMessage message={error ?? recorder.error} />
 
+      {last && !done ? <RoundFeedbackCard round={rounds.length} result={last} /> : null}
+
       {summary ? (
         <PracticeSummary score={summary.last} title={summary.title} detail={summary.line} testID="shadowing-summary">
           {trend}
@@ -232,7 +234,38 @@ export default function ShadowingScreen() {
   );
 }
 
+/** After each round: what was heard, the words to work on, and one tip. */
+function RoundFeedbackCard({ round, result }: { round: number; result: PracticeResult }) {
+  const fb = roundFeedback(result);
+  return (
+    <Card style={{ gap: 6 }}>
+      <Text style={styles.section}>Round {round}: {result.score}</Text>
+      {fb.heard ? (
+        <Text style={styles.heard}>
+          We heard: <Text style={styles.heardText}>{fb.heard}</Text>
+        </Text>
+      ) : null}
+      {fb.focus.length ? (
+        <View style={styles.focusRow}>
+          {fb.focus.map((w, i) => (
+            <Text key={i} style={styles.focus}>
+              {w.surface}
+              {w.reading && w.reading !== w.surface ? ` (${w.reading})` : ""}
+            </Text>
+          ))}
+        </View>
+      ) : null}
+      <Text style={styles.tip}>{fb.tip}</Text>
+    </Card>
+  );
+}
+
 const styles = StyleSheet.create({
+  heard: { fontFamily: fonts.medium, fontSize: 14, color: palette.muted },
+  heardText: { fontFamily: fonts.semibold, color: palette.ink },
+  focusRow: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
+  focus: { fontFamily: fonts.bold, fontSize: 14, color: palette.roseDeep, backgroundColor: palette.roseSoft, paddingHorizontal: 9, paddingVertical: 4, borderRadius: 999, overflow: "hidden" },
+  tip: { fontFamily: fonts.medium, fontSize: 14, color: palette.turquoiseDeep },
   practice: { gap: 14, paddingVertical: 26, paddingHorizontal: 22 },
   progressRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
   dots: { flexDirection: "row", gap: 6 },

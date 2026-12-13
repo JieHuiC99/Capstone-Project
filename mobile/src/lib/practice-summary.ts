@@ -51,3 +51,21 @@ export function sessionLine(scores: number[]): string | null {
   if (!scores.length) return null;
   return `This session: ${scores.length} sentence${scores.length === 1 ? "" : "s"} · average ${average(scores)}`;
 }
+
+/** What one shadowing round tells the learner about their pronunciation (13 Dec). */
+export type RoundFeedback = { heard: string; focus: { surface: string; reading: string }[]; tip: string };
+
+/**
+ * Pure helper (tested): feedback for one shadowing round from the server's word-level scoring:
+ * what was heard, the words whose sounds did not come through, and one tip for the next round.
+ */
+export function roundFeedback(result: { transcript: string; score: number; words: { surface: string; reading: string; ok: boolean }[] }): RoundFeedback {
+  const focus = result.words.filter((w) => !w.ok && w.surface.trim()).map(({ surface, reading }) => ({ surface, reading }));
+  const heard = result.transcript.trim();
+  let tip: string;
+  if (!heard) tip = "Nothing came through. Start speaking as soon as the voice stops, a little louder.";
+  else if (!focus.length) tip = "Every word came through clearly. Now match the voice's speed and melody.";
+  else if (result.score >= 70) tip = "Nearly there: say the marked words more slowly, sound by sound.";
+  else tip = "Listen once more, then copy the marked words first before the whole sentence.";
+  return { heard, focus: focus.slice(0, 5), tip };
+}
