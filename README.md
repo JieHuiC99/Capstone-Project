@@ -1,6 +1,6 @@
 # Lotl
 
-*Speak it. Keep it.* Lotl is the app built for this project. Its axolotl mascot regrows what
+*Talk more. Forget less.* Lotl is the app built for this project. Its axolotl mascot regrows what
 it loses, the way FSRS brings words back before you forget them ([brand guide](docs/brand/README.md)).
 
 **A Multimodal Conversational AI Approach for Language Learning with Voice Practice and FSRS-Based Revision**

@@ -5,8 +5,8 @@
 forget them, because FSRS schedules each review at the point of forgetting. The mascot is a
 pastel-pink baby axolotl, also called Lotl, wearing a teal speech-bubble badge for conversation.
 
-**Tagline:** *Speak it. Keep it.* "Speak it" is the conversation and voice practice; "keep it" is
-the spaced revision.
+**Tagline:** *Talk more. Forget less.* "Talk more" is the conversation and voice practice; "forget
+less" is the spaced revision. (Changed 14 Dec 2026 from "Speak it. Keep it."; ADR-012 records the original.)
 
 The app teaches several languages, so the brand stays language-neutral: no flags, scripts or
 exam names in the logo, name or tagline.

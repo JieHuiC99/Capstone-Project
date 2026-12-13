@@ -64,7 +64,7 @@ export function AuthLayout({ title, subtitle, footer, onBack, say = "Hi! Ready t
           <View style={styles.storyInner}>
             <FadeUp style={styles.storyBrand}>
               <Wordmark size={76} color={palette.ink} />
-              <Text style={styles.tagline}>Speak it. Keep it.</Text>
+              <Text style={styles.tagline}>Talk more. Forget less.</Text>
             </FadeUp>
             <FadeUp index={1}>
               <Lotl emotion="happy" size="lg" say={say} />
@@ -107,7 +107,7 @@ export function AuthLayout({ title, subtitle, footer, onBack, say = "Hi! Ready t
           <FadeUp style={styles.heroRow}>
             <View style={{ flex: 1, gap: 4 }}>
               <Wordmark size={52} color={palette.ink} />
-              <Text style={styles.tagline}>Speak it. Keep it.</Text>
+              <Text style={styles.tagline}>Talk more. Forget less.</Text>
             </View>
             <Lotl emotion="happy" size="md" decorative />
           </FadeUp>

@@ -77,7 +77,7 @@ export function WebFooter() {
         </View>
         <View style={styles.bottom}>
           <Wordmark size={20} />
-          <Text style={styles.small}>© 2026 Lotl · Speak it. Keep it.</Text>
+          <Text style={styles.small}>© 2026 Lotl · Talk more. Forget less.</Text>
           <Text style={styles.small}>Free and open source</Text>
         </View>
       </View>

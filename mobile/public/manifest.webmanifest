@@ -1,7 +1,7 @@
 {
   "name": "Lotl",
   "short_name": "Lotl",
-  "description": "Speak it. Keep it. Conversation, voice practice and spaced revision.",
+  "description": "Talk more. Forget less. Conversation, voice practice and spaced revision.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#FFE9EF",
