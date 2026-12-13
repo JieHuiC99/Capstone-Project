@@ -25,6 +25,7 @@ jest.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
 
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router } from "expo-router";
 
 import { StudySession } from "../study-session";
@@ -79,8 +80,36 @@ const press = async (name: string | RegExp) => {
   });
 };
 
-beforeEach(() => {
+beforeEach(async () => {
   jest.clearAllMocks();
+  await AsyncStorage.clear();
+  await AsyncStorage.setItem("lotl.study-intro-seen", "1"); // most tests are about the cards
+});
+
+describe("how flashcards work (15 Dec)", () => {
+  test("test_FR_FSRS_18_the_first_session_starts_with_how_it_works_and_only_once", async () => {
+    await AsyncStorage.removeItem("lotl.study-intro-seen");
+    await open(source([{ cards: [card(1)] }]));
+    expect(screen.getByText("How flashcards work")).toBeTruthy();
+    expect(screen.getByText("Why do cards repeat?")).toBeTruthy();
+    for (const label of ["Again", "Hard", "Good", "Easy"]) expect(screen.getAllByText(label).length).toBeGreaterThan(0);
+    expect(screen.queryByLabelText("Show answer")).toBeNull(); // not yet: read first
+
+    await act(async () => {
+      await fireEvent.press(screen.getByText("Got it, start studying"));
+    });
+    expect(screen.getByLabelText("Show answer")).toBeTruthy();
+    expect(await AsyncStorage.getItem("lotl.study-intro-seen")).toBe("1");
+  });
+
+  test("test_FR_FSRS_18_the_explanation_can_be_opened_again_during_a_session", async () => {
+    await open(source([{ cards: [card(1)] }]));
+    expect(screen.queryByText("How flashcards work")).toBeNull();
+    await act(async () => {
+      await fireEvent.press(screen.getByTestId("study-how-it-works"));
+    });
+    expect(screen.getByText("How flashcards work")).toBeTruthy();
+  });
 });
 
 describe("a session", () => {
@@ -102,15 +131,6 @@ describe("a session", () => {
     expect(screen.getByLabelText("Hard, next in 6m")).toBeTruthy();
     expect(screen.getByLabelText("Good, next in 1d")).toBeTruthy();
     expect(screen.getByLabelText("Easy, next in 5d")).toBeTruthy();
-  });
-
-  test("test_FR_FSRS_08_the_four_buttons_say_what_they_mean_in_plain_words", async () => {
-    await open(source([{ cards: [card(1)] }]));
-    expect(screen.getByText(/Try to remember the meaning first/)).toBeTruthy();
-    await reveal();
-    expect(screen.getByText("How well did you remember it?")).toBeTruthy();
-    for (const hint of ["Forgot it", "Struggled", "Got it", "Too easy"]) expect(screen.getByText(hint)).toBeTruthy();
-    expect(screen.getByText(/when you will see this card again/)).toBeTruthy();
   });
 
   test("test_FR_FSRS_02_the_rating_is_sent_with_the_cards_id_and_the_answer_cannot_be_rated_before_it_is_shown", async () => {

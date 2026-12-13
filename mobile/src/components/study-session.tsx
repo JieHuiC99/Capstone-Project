@@ -7,6 +7,7 @@ import { FlipCard } from "@/components/flip-card";
 import { Lotl } from "@/components/lotl";
 import { AnimatedBar, Confetti, FadeUp, PressableScale } from "@/components/motion";
 import { Body, Button, Card, CenteredLoading, Chip, ErrorMessage, Screen } from "@/components/ui";
+import { hasSeenStudyIntro, markStudyIntroSeen, StudyIntro } from "@/components/study-intro";
 import { VoiceNotice } from "@/components/voice-notice";
 import { useLayout } from "@/hooks/use-layout";
 import { errorMessage } from "@/lib/api";
@@ -35,7 +36,7 @@ type Props = {
 
 /**
  * The one flashcard study screen (Phase 6), used for "Study all due", custom study and every
- * deck. Question → Show answer → Again / Hard / Good / Easy, with the FSRS interval under each
+ * deck. Question → Show answer → Again / Hard / Good / Easy, with the next-review time under each
  * button. Ratings go through `rateOrQueue`, so a rating survives the server being down or waking
  * up (FR-FSRS-05); a learning card rated Again or Hard comes back later in the same session
  * (learn-ahead). Where the cards come from is the `source`; nothing else differs.
@@ -60,6 +61,8 @@ export function StudySession({ source, backLabel, onBack }: Props) {
   const [result, setResult] = useState<SessionResult>({ reviewed: 0, again: 0, correct: 0, seconds: 0 });
   const [ending, setEnding] = useState<Ending | null>(null);
   const [showKeys, setShowKeys] = useState(false);
+  // 15 Dec: "how does this work?" before the very first session, and again on request.
+  const [showIntro, setShowIntro] = useState(false);
   const started = useRef(Date.now());
   const shownAt = useRef(Date.now());
 
@@ -69,7 +72,9 @@ export function StudySession({ source, backLabel, onBack }: Props) {
     setQueue(null);
     source
       .load()
-      .then((batch) => {
+      .then(async (batch) => {
+        const seenIntro = await hasSeenStudyIntro(); // read before the first card shows: no flash
+        setShowIntro(batch.cards.length > 0 && !seenIntro);
         setBanner(batch.banner);
         setOffline(Boolean(batch.offline));
         setDeckName(batch.deck?.name);
@@ -226,6 +231,17 @@ export function StudySession({ source, backLabel, onBack }: Props) {
     );
   }
 
+  if (showIntro) {
+    return (
+      <StudyIntro
+        onStart={() => {
+          setShowIntro(false);
+          void markStudyIntroSeen();
+        }}
+      />
+    );
+  }
+
   const left = queue.length - index;
   const progress = sessionProgress(done, left);
   return (
@@ -256,10 +272,15 @@ export function StudySession({ source, backLabel, onBack }: Props) {
           </Text>
         </View>
         <AnimatedBar value={progress.percent / 100} height={8} />
-        <Text style={type.micro}>
-          Card {progress.position} of {progress.total}
-          {card.last_review ? "" : " · new"}
-        </Text>
+        <View style={styles.progressRow}>
+          <Text style={type.micro}>
+            Card {progress.position} of {progress.total}
+            {card.last_review ? "" : " · new"}
+          </Text>
+          <Pressable accessibilityRole="button" onPress={() => setShowIntro(true)} hitSlop={8} testID="study-how-it-works">
+            <Text style={styles.how}>How does this work?</Text>
+          </Pressable>
+        </View>
       </View>
 
       {lastRating === 1 ? (
@@ -275,9 +296,7 @@ export function StudySession({ source, backLabel, onBack }: Props) {
       <ErrorMessage message={error} />
 
       {revealed ? (
-        <FadeUp style={{ gap: 10 }}>
-          <Text style={styles.ratingPrompt}>How well did you remember it?</Text>
-          <View style={styles.ratings}>
+        <FadeUp style={styles.ratings}>
           {RATINGS.map((r) => {
             const next = card.preview?.[String(r.value) as "1" | "2" | "3" | "4"];
             return (
@@ -290,18 +309,15 @@ export function StudySession({ source, backLabel, onBack }: Props) {
                   style={[styles.rating, { backgroundColor: RATING_COLORS[r.value].bg }, busy && { opacity: 0.5 }]}
                 >
                   <Text style={[styles.ratingText, { color: RATING_COLORS[r.value].fg }]}>{r.label}</Text>
-                  <Text style={[styles.ratingHint, { color: RATING_COLORS[r.value].fg }]}>{r.hint}</Text>
                   {next ? <Text style={[styles.interval, { color: RATING_COLORS[r.value].fg }]}>{formatInterval(next)}</Text> : null}
                 </PressableScale>
               </View>
             );
           })}
-          </View>
-          <Text style={type.micro}>The time under each button is when you will see this card again.</Text>
         </FadeUp>
       ) : (
         <View style={{ gap: 10 }}>
-          <Body>Try to remember the meaning first, then tap Show answer and tell Lotl how it went.</Body>
+          <Body>How well do you remember it? Think of the reading and meaning, then show the answer.</Body>
           <Button title="Show answer" onPress={() => setRevealed(true)} />
         </View>
       )}
@@ -423,8 +439,7 @@ const styles = StyleSheet.create({
   rating: { borderRadius: 16, paddingVertical: 15, alignItems: "center" },
   ratingText: { fontFamily: fonts.bold, fontSize: 15 },
   interval: { fontFamily: fonts.medium, fontSize: 12, marginTop: 2 },
-  ratingPrompt: { fontFamily: fonts.semibold, fontSize: 14, color: palette.ink },
-  ratingHint: { fontFamily: fonts.medium, fontSize: 11, opacity: 0.85 },
+  how: { fontFamily: fonts.semibold, fontSize: 12, color: palette.rose },
   keysWrap: { alignItems: "center", gap: 6 },
   keysToggle: { flexDirection: "row", alignItems: "center", gap: 6, padding: 6 },
   keysList: {

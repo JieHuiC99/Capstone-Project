@@ -57,12 +57,11 @@ export type DueQueue = {
   cards: ReviewCard[];
 };
 
-/** `hint` is the plain-words meaning shown under each button (learners asked what they mean). */
-export const RATINGS: { value: Rating; label: string; hint: string }[] = [
-  { value: 1, label: "Again", hint: "Forgot it" },
-  { value: 2, label: "Hard", hint: "Struggled" },
-  { value: 3, label: "Good", hint: "Got it" },
-  { value: 4, label: "Easy", hint: "Too easy" },
+export const RATINGS: { value: Rating; label: string }[] = [
+  { value: 1, label: "Again" },
+  { value: 2, label: "Hard" },
+  { value: 3, label: "Good" },
+  { value: 4, label: "Easy" },
 ];
 
 /** FR-FSRS-01: cards due now (also introduces today's new cards). */

@@ -61,6 +61,7 @@ const counts = { new: 0, learning: 0, review: 0, due_now: 0, due_today: 0, total
 
 beforeEach(async () => {
   await AsyncStorage.clear();
+  await AsyncStorage.setItem("lotl.study-intro-seen", "1"); // these tests are about the cards
   submit.mockReset();
   (getDueQueue as jest.Mock).mockResolvedValue({
     due_count: 2,
