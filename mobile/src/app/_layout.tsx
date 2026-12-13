@@ -10,7 +10,8 @@ import { router, Stack, type Href } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef } from "react";
-import { Platform, View } from "react-native";
+import { Platform, Pressable, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 
 import { ServerWakeBanner } from "@/components/server-wake-banner";
 import { CenteredLoading, colors } from "@/components/ui";
@@ -24,6 +25,26 @@ import { fonts, palette } from "@/theme";
 import { ALPHABET } from "@/lib/languages";
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
+
+/**
+ * One back arrow for every screen. With history it goes back to the actual previous screen; a page
+ * opened directly or refreshed has no history (the stack would show no arrow at all and the learner
+ * would be stuck), so there it goes Home.
+ */
+export function backArrow({ canGoBack, tintColor }: { canGoBack?: boolean; tintColor?: unknown }) {
+  return (
+    <Pressable
+      onPress={() => (canGoBack && router.canGoBack() ? router.back() : router.replace("/"))}
+      accessibilityRole="link"
+      accessibilityLabel={canGoBack ? "Back" : "Home, back"}
+      hitSlop={12}
+      style={{ padding: 6 }}
+      testID="header-back"
+    >
+      <Ionicons name="arrow-back" size={24} color={typeof tintColor === "string" ? tintColor : palette.roseDeep} />
+    </Pressable>
+  );
+}
 
 export default function RootLayout() {
   const [loaded, failed] = useFonts({
@@ -104,6 +125,7 @@ function RootNavigator() {
         headerTitleStyle: { fontFamily: fonts.bold, color: palette.ink },
         contentStyle: { backgroundColor: colors.background },
         animation: "slide_from_right",
+        headerLeft: backArrow,
       }}
     >
       <Stack.Protected guard={stage === "signed-out"}>
@@ -117,11 +139,11 @@ function RootNavigator() {
       </Stack.Protected>
 
       <Stack.Protected guard={stage === "consent"}>
-        <Stack.Screen name="consent" options={{ title: "Study consent", headerBackVisible: false }} />
+        <Stack.Screen name="consent" options={{ title: "Study consent", headerBackVisible: false, headerLeft: () => null }} />
       </Stack.Protected>
 
       <Stack.Protected guard={stage === "onboarding"}>
-        <Stack.Screen name="onboarding" options={{ title: "Welcome", headerBackVisible: false }} />
+        <Stack.Screen name="onboarding" options={{ title: "Welcome", headerBackVisible: false, headerLeft: () => null }} />
       </Stack.Protected>
 
       <Stack.Protected guard={stage === "intro"}>
@@ -165,7 +187,7 @@ function RootNavigator() {
         <Stack.Screen name="tutor-dashboard" options={{ title: "Tutor dashboard" }} />
         <Stack.Screen name="live/index" options={{ title: "Talk live" }} />
         <Stack.Screen name="live/[id]" options={{ title: "Live room" }} />
-        <Stack.Screen name="live/summary/[id]" options={{ title: "Summary", headerBackVisible: false }} />
+        <Stack.Screen name="live/summary/[id]" options={{ title: "Summary", headerBackVisible: false, headerLeft: () => null }} />
         <Stack.Screen name="kana" options={{ title: alphabet.title }} />
         <Stack.Screen name="kana-lesson/[id]" options={{ title: alphabet.lesson }} />
         <Stack.Screen name="cert/index" options={{ title: "Mock test" }} />

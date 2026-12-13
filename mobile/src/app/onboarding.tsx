@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 
 import { Lotl } from "@/components/lotl";
 import { FadeUp } from "@/components/motion";
 import { Body, Button, Card, ChoiceGroup, ErrorMessage, Eyebrow, Field, Screen } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
-import { ALPHABET } from "@/lib/languages";
+import { ALPHABET, getLanguages, NATIVE_NAME, type LanguageInfo } from "@/lib/languages";
 import { LEVELS_BY_LANGUAGE, type LanguageCode, type Level } from "@/lib/profile";
 import { useProfile } from "@/providers/profile-provider";
 import { type } from "@/theme";
@@ -36,7 +36,20 @@ function alphabetOptions(language: LanguageCode) {
 export default function OnboardingScreen() {
   const { profile, update } = useProfile();
   const [level, setLevel] = useState<Level | undefined>(undefined);
-  const language = profile?.target_language ?? "ja";
+  // The learner picks the language first; nothing is assumed (14 Dec feedback).
+  const [chosen, setChosen] = useState<LanguageCode | undefined>(undefined);
+  const [offered, setOffered] = useState<LanguageInfo[] | null>(null);
+  useEffect(() => {
+    getLanguages()
+      .then(setOffered)
+      .catch(() => setOffered(null));
+  }, []);
+  const languageChoices = (offered?.filter((l) => l.available) ?? [{ code: "ja", name: "Japanese" }]).map((l) => ({
+    value: l.code as LanguageCode,
+    label: NATIVE_NAME[l.code as LanguageCode] ?? l.name,
+    description: l.name,
+  }));
+  const language: LanguageCode = chosen ?? "ja";
   const levels = LEVELS_BY_LANGUAGE[language];
   const asksAlphabet = language !== "en"; // English has no alphabet lessons
   const [readsKana, setReadsKana] = useState<"yes" | "no" | undefined>(undefined);
@@ -46,6 +59,7 @@ export default function OnboardingScreen() {
 
   async function save() {
     setError(null);
+    if (!chosen) return setError("Choose the language you want to learn.");
     if (!level) return setError("Choose your level to continue.");
     if (asksAlphabet && !readsKana) {
       return setError(`Tell us whether you can read ${language === "ja" ? "hiragana" : ALPHABET[language].title} yet.`);
@@ -53,7 +67,7 @@ export default function OnboardingScreen() {
     setBusy(true);
     try {
       // Once the profile has a level, the navigator moves on to the walkthrough.
-      await update({ level, display_name: name.trim(), study_kana: readsKana === "no" });
+      await update({ target_language: chosen, level, display_name: name.trim(), study_kana: readsKana === "no" });
     } catch (e) {
       setError(errorMessage(e));
       setBusy(false);
@@ -69,16 +83,30 @@ export default function OnboardingScreen() {
         </View>
         <Lotl emotion="happy" size="md" decorative />
       </FadeUp>
-      <Body>
-        Choose the level you are working towards. Your practice and flashcards will match it. You can
-        change this later in your profile.
-      </Body>
+      <Text style={type.h2}>Which language do you want to learn?</Text>
+      <ChoiceGroup
+        options={languageChoices}
+        value={chosen}
+        onChange={(code) => {
+          setChosen(code);
+          setLevel(undefined);
+          setReadsKana(undefined);
+        }}
+      />
+      {chosen ? (
+        <Body>
+          Choose the level you are working towards. Your practice and flashcards will match it. You can
+          change this later in your profile.
+        </Body>
+      ) : null}
+      {chosen ? (
       <ChoiceGroup
         options={levels.map((l, i) => ({ ...l, icon: LEVEL_ICON[i] ?? LEVEL_ICON[1] }))}
         value={level}
         onChange={setLevel}
       />
-      {asksAlphabet ? (
+      ) : null}
+      {chosen && asksAlphabet ? (
         <>
           <FadeUp index={3}>
             <Text style={type.h2}>Can you read {language === "ja" ? "hiragana" : ALPHABET[language].title} yet?</Text>
