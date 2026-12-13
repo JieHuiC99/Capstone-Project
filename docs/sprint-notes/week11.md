@@ -106,3 +106,14 @@ blocker: every view is scoped to the caller, RLS covers every table, and nothing
 - New tappable words in all four courses: 神社 (shrine), 信号 (traffic light), 提灯 (lantern)
 - Draw calls 35 → 61 and triangles about 5,200 → 15,000 at the spawn point; the browser pane cannot give a reliable frame rate, so frame time on the demo laptop is still to check
 - Checks: tsc, street tests (65 world tests pass), full jest (3 voice/intro suites timed out under load and pass when run alone); browser check of both ends of the street and a word tap
+
+## 13 Dec 2026: feedback round (phones, meanings, topics, café, tutors, street)
+
+- Talk with Lotl on phones: hold the button while speaking, or tap once to start and tap again to send; the long-press menu and text selection no longer interrupt a hold (commit `7bc67e0`)
+- 3D café and street on phones: a "Turn your phone sideways" card with Play full screen, which locks landscape where the browser allows it (`e0c1450`)
+- Corrections now carry an English meaning for each fix and for the more natural wording (Malay in the English course); the browser voice prefers the "Natural" or Google voices, at a slightly higher pitch, and falls back to an installed voice if the natural one fails (`1a28cd4`)
+- Talk with Lotl opens with one of ten topics, choosing the least recently used one; the learner can pick a topic on the call's start screen. Shadowing and Listening reopen at the last sentence and show how many are done, per course and device (`b90d69e`)
+- Shadowing: after every round, what was heard, the words to work on (with their reading) and one tip (`7cf6bed`)
+- 3D café: soft procedural piano music (Web Audio, no audio file) that dips while anyone speaks, starts on the first tap, and can be muted (`919cf52`)
+- Tutors: a labelled Example of a tutor session from the learner's side, with a button to a live room; the real linking is unchanged (`19db817`)
+- Lotl Street: a six-item hotbar (財布, スマホ, 傘, 鍵, 切符, かばん) chosen with 1–6, the wheel or a tap, shown in hand with its word and Save to cards; two walkers and a cyclist who wait if the learner is in the way; soft shadows under people; real sun shadows on laptops. Laptop check (1280×720): about 60 fps; draw calls 61 → 133 and triangles about 15k → 37.5k, mostly from the shadow pass. The head bob already existed and stays off with reduced motion. A crossing bell was planned and left out

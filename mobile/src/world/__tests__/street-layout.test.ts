@@ -159,3 +159,38 @@ describe("3D worlds on phones are played sideways", () => {
     expect(needsSideways(800, 1200, false)).toBe(false);
   });
 });
+
+describe("street hotbar and passers-by (13 Dec)", () => {
+  const items = require("@/world/street/items") as typeof import("@/world/street/items");
+  const life = require("@/world/street/life") as typeof import("@/world/street/life");
+  const { STREET } = require("@/world/street/layout") as typeof import("@/world/street/layout");
+
+  test("six items, each a word in every course; keys 1-6 and the wheel pick them", () => {
+    expect(items.HOTBAR).toHaveLength(6);
+    for (const lang of ["ja", "zh", "ko", "en"] as const) {
+      const words = items.itemWords(lang);
+      for (const key of items.HOTBAR) expect(words[key].expression).toBeTruthy();
+    }
+    expect(items.itemWords("ja").wallet).toMatchObject({ expression: "財布", reading: "さいふ" });
+    expect(items.slotForKey("Digit1")).toBe(0);
+    expect(items.slotForKey("Numpad6")).toBe(5);
+    expect(items.slotForKey("KeyW")).toBeNull();
+    expect(items.stepSlot(null, 1)).toBe(0);
+    expect(items.stepSlot(5, 1)).toBe(0);
+    expect(items.stepSlot(0, -1)).toBe(5);
+  });
+
+  test("passers-by walk there and back inside the street", () => {
+    for (const w of life.WALKERS) {
+      for (let t = 0; t < 120; t += 0.7) {
+        const { x } = life.walkerAt(w, t);
+        expect(x).toBeGreaterThanOrEqual(STREET.minX);
+        expect(x).toBeLessThanOrEqual(STREET.maxX);
+      }
+      expect(Math.abs(w.lane)).toBeLessThan(STREET.maxZ);
+    }
+    const w = life.WALKERS[0];
+    const span = w.to - w.from;
+    expect(life.walkerAt(w, (span - w.offset + span / 2) / w.speed).dir).toBe(-1);
+  });
+});

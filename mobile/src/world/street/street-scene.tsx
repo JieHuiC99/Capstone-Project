@@ -24,6 +24,7 @@ import type { CafeLanguage, WorldObject } from "../cafe-state";
 import type { CafeInput } from "../cafe/input";
 import type { Point } from "../cafe/layout";
 import { Character, LotlNpc } from "../cafe/npcs";
+import { Passersby, StandingShadows, Sun } from "./life";
 import { useWorldPicking } from "../picking";
 import { StatsProbe } from "../stats-probe";
 import {
@@ -174,7 +175,7 @@ const BAKED = new MeshLambertMaterial({ vertexColors: true });
 function Baked({ parts, inert = false }: { parts: () => Part[]; inert?: boolean }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const geometry = useMemo(() => bake(parts()), []);
-  return <mesh geometry={geometry} material={BAKED} raycast={inert ? () => undefined : undefined} />;
+  return <mesh geometry={geometry} material={BAKED} castShadow receiveShadow raycast={inert ? () => undefined : undefined} />;
 }
 
 const FONT = `"Hiragino Sans", "Yu Gothic", "Microsoft YaHei", "Malgun Gothic", sans-serif`;
@@ -636,11 +637,11 @@ function Ground({ japanese }: { japanese: boolean }) {
   };
   return (
     <>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} raycast={() => undefined}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow raycast={() => undefined}>
         <planeGeometry args={[length, width]} />
         <meshLambertMaterial color={C.pavement} />
       </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 0]} raycast={() => undefined}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 0]} receiveShadow raycast={() => undefined}>
         <planeGeometry args={[length, 2.6]} />
         <meshLambertMaterial color={C.road} />
       </mesh>
@@ -715,7 +716,7 @@ export function StreetScene({ input, touch, onHover, staticScene, player, pickRe
       <fog attach="fog" args={[C.sky, 30, 60]} />
       <StatsProbe world="street" mountedAt={mountedAt} />
       <hemisphereLight args={["#FFF4E6", "#B9A58C", 1.25]} />
-      <directionalLight position={[-12, 10, 7]} intensity={1.55} color="#FFE0B8" />
+      <Sun />
       <Ground japanese={language === "ja"} />
       <Backdrop />
       <Arch name={language === "ja" ? "ロトル商店街" : "Lotl"} />
@@ -729,6 +730,8 @@ export function StreetScene({ input, touch, onHover, staticScene, player, pickRe
         <Thing key={`${thing.key}-${i}`} thing={thing} />
       ))}
       <People player={player} staticScene={staticScene} />
+      <StandingShadows />
+      <Passersby player={player} staticScene={staticScene} />
     </>
   );
 }

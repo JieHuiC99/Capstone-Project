@@ -15,6 +15,8 @@ import type { Point } from "../cafe/layout";
 import { preloadModels } from "../cafe/models";
 import { Player } from "../cafe/player";
 import { TouchControls } from "../cafe/touch-controls";
+import { HOTBAR, ITEM_ROWS, itemWords, slotForKey, stepSlot } from "./items";
+import { HeldItem, REAL_SHADOWS } from "./life";
 import { FieldOfView, HoverTip, SceneBoundary, WordCard, type TipHandle } from "../hud";
 import { STREET_DRILLS, STREET_NAMES } from "./drills";
 import { SPAWN, STREET_AREA, type StreetNpcId, type StreetSpot } from "./layout";
@@ -37,11 +39,13 @@ type Props = {
 
 /** Touch screens have no hover: tapped things flash and nearby ones pulse instead. */
 const TOUCH = Platform.OS !== "web";
+/** No 1–6 key labels on the hotbar where there is no keyboard. */
+const TOUCH_HINTS = TOUCH || !REAL_SHADOWS;
 
 const HELP =
   Platform.OS === "web"
-    ? "WASD or arrows to walk · drag to look · click a sign to read it · walk up to people to talk"
-    : "Left stick to walk · drag to look · tap a sign to read it · walk up to people to talk";
+    ? "WASD or arrows to walk · drag to look · click a sign to read it · 1–6 to hold things"
+    : "Left stick to walk · drag to look · tap a sign to read it · tap the bar to hold things";
 
 const isPerson = (spot: StreetSpot | null): spot is StreetNpcId => spot !== null && spot !== "cafe-door";
 
@@ -75,6 +79,49 @@ export function StreetWorld({
   const [notice, setNotice] = useState<string | null>(null);
   const [help, setHelp] = useState(true);
   const words = streetWords(language);
+  const items = itemWords(language);
+  const [slot, setSlot] = useState<number | null>(null);
+  const held = slot === null ? null : HOTBAR[slot];
+
+  /** Holding an item shows its word; choosing it again puts it away. */
+  const choose = useCallback(
+    (next: number | null) => {
+      setSlot((current) => {
+        const value = next === current ? null : next;
+        setWord(value === null ? null : items[HOTBAR[value]]);
+        return value;
+      });
+      setHelp(false);
+    },
+    [items],
+  );
+
+  // Laptop: keys 1–6 and the mouse wheel pick an item, as in a game's hotbar.
+  useEffect(() => {
+    if (Platform.OS !== "web" || typeof window === "undefined" || !active) return;
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
+      const n = slotForKey(e.code);
+      if (n !== null) choose(n);
+    };
+    let last = 0;
+    const onWheel = (e: WheelEvent) => {
+      if (!e.deltaY || performance.now() - last < 120) return;
+      last = performance.now();
+      setSlot((current) => {
+        const value = stepSlot(current, e.deltaY > 0 ? 1 : -1);
+        setWord(items[HOTBAR[value]]);
+        return value;
+      });
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("wheel", onWheel, { passive: true });
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("wheel", onWheel);
+    };
+  }, [active, choose, items]);
 
   input.paused = talking !== null || entering;
   useKeyboardWalk(input, active && talking === null && !entering);
@@ -149,7 +196,9 @@ export function StreetWorld({
           gl={{ antialias: Platform.OS === "web" }}
           dpr={[1, 1.5]}
           camera={{ fov: 70, near: 0.05, far: 70 }}
+          shadows={REAL_SHADOWS}
         >
+          <HeldItem item={free ? held : null} />
           <FieldOfView />
           <Player<StreetSpot> input={input} staticView={reduceMotion} position={player} onNearNpc={setNear} area={STREET_AREA} />
           <Suspense fallback={null}>
@@ -203,6 +252,27 @@ export function StreetWorld({
           ) : help && loaded ? (
             <Text style={styles.chip}>{HELP}</Text>
           ) : null}
+        </View>
+      ) : null}
+
+      {free ? (
+        <View style={styles.hotbarRow} pointerEvents="box-none">
+        <View style={styles.hotbar} accessibilityRole="tablist" accessibilityLabel="Things you can hold" testID="street-hotbar">
+          {HOTBAR.map((key, i) => (
+            <Pressable
+              key={key}
+              onPress={() => choose(i)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: slot === i }}
+              accessibilityLabel={`${i + 1}: ${items[key].expression}, ${items[key].meaning}`}
+              style={[styles.slot, slot === i && styles.slotOn]}
+              testID={`hotbar-${key}`}
+            >
+              <Ionicons name={ITEM_ROWS[key].icon as never} size={20} color={slot === i ? "#FFFFFF" : colors.text} />
+              {TOUCH_HINTS ? null : <Text style={[styles.slotKey, slot === i && styles.slotKeyOn]}>{i + 1}</Text>}
+            </Pressable>
+          ))}
+        </View>
         </View>
       ) : null}
 
@@ -279,10 +349,31 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     textAlign: "center",
   },
+  hotbarRow: { position: "absolute", left: 0, right: 0, bottom: 12, alignItems: "center" },
+  hotbar: {
+    flexDirection: "row",
+    gap: 4,
+    padding: 4,
+    borderRadius: 12,
+    backgroundColor: "rgba(40,30,30,0.35)",
+  },
+  slot: {
+    width: 42,
+    height: 42,
+    borderRadius: 9,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(255,255,255,0.85)",
+    borderWidth: 2,
+    borderColor: "transparent",
+  },
+  slotOn: { backgroundColor: colors.primary, borderColor: "#FFFFFF" },
+  slotKey: { position: "absolute", top: 1, left: 4, fontSize: 9, fontFamily: fonts.bold, color: colors.text },
+  slotKeyOn: { color: "#FFFFFF" },
   action: {
     position: "absolute",
     right: 20,
-    bottom: 40,
+    bottom: 72,
     flexDirection: "row",
     alignItems: "center",
     gap: 8,

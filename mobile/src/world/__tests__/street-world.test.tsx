@@ -62,6 +62,7 @@ jest.mock("@/world/cafe/player", () => ({
     return null;
   },
 }));
+jest.mock("@/world/street/life", () => ({ HeldItem: () => null, REAL_SHADOWS: false }));
 jest.mock("@/world/cafe/models", () => ({ preloadModels: jest.fn() }));
 jest.mock("@/lib/features", () => ({ useFeatures: () => mockFeatures }));
 jest.mock("@/lib/speech", () => ({
@@ -173,5 +174,16 @@ describe("FR-WORLD-04 passers-by drills", () => {
     await render(<StreetScreen />);
     await fireEvent.press(await screen.findByText("Talk to the shopkeeper"));
     expect(screen.getByText("이거 얼마예요?")).toBeTruthy();
+  });
+});
+
+describe("street hotbar (13 Dec)", () => {
+  test("tapping an item holds it and shows its word; tapping again puts it away", async () => {
+    (glAvailable as jest.Mock).mockReturnValue(true);
+    await render(<StreetScreen />);
+    await fireEvent.press(await screen.findByTestId("hotbar-wallet"));
+    expect(screen.getByText("財布")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("hotbar-wallet"));
+    expect(screen.queryByText("財布")).toBeNull();
   });
 });
