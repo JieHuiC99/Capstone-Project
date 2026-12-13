@@ -243,6 +243,9 @@ def roleplay_turn(
         "total_ms": round((time.perf_counter() - started) * 1000),
         "created_at": _now_iso(),
     }
+    # Guided café (FR-RP-01): every barista line carries its step, goal and example phrases.
+    if script["states"].get(step.state_after, {}).get("goal"):
+        partner.update(roleplay.guide(script, step.state_after))
     updated = append(conversation.pk, [user, partner], **fields)
     return updated, [user, partner]
 

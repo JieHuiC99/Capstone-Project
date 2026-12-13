@@ -85,3 +85,18 @@ def test_FR_RP_01_started_cafe_conversation_carries_the_guide(client_for):
     assert pay["line"] == scenario.script["states"]["pay"]["line"]
     assert pay["step"] == 6 and pay["goal"] and pay["redirect_meaning"]
     assert [e["text"] for e in pay["examples"]] == ["カードでお願いします。", "現金で。"]
+
+
+@pytest.mark.django_db
+def test_FR_RP_01_every_barista_turn_carries_its_guide(client_for, fake_llm):
+    """14 Dec: later lines carry the guide themselves, not only the opening line."""
+    call_command("seed_scenarios")
+    client = client_for(uuid.uuid4())
+    scenario = Scenario.objects.get(slug="cafe-order")
+    cid = client.post(f"/api/scenarios/{scenario.pk}/start/", {}, format="json").data["id"]
+    fake_llm.replies = ['{"errors": []}']
+    response = client.post(
+        f"/api/conversations/{cid}/messages/", {"text": "一人です。"}, format="json"
+    )
+    partner = response.data["messages"][1]
+    assert partner["goal"] and partner["step"] >= 2 and partner["examples"]
