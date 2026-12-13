@@ -17,6 +17,7 @@ import { ActionSheet, type SheetAction } from "@/components/action-sheet";
 import { FuriganaText } from "@/components/furigana";
 import { Lotl } from "@/components/lotl";
 import { FadeUp, PressableScale, TypingDots } from "@/components/motion";
+import { NativeTip } from "@/components/native-tip";
 import { RecordButton } from "@/components/record-button";
 import { SayItAgain } from "@/components/say-it-again";
 import { TurnFeedback } from "@/components/turn-feedback";
@@ -312,6 +313,13 @@ export function ConversationView({
       />
       <View style={[styles.bottom, { paddingBottom: 12 + insets.bottom }]}>
         {notice ? <Text style={styles.notice}>{notice}</Text> : null}
+        {!footer && !(voiceFirst && micAvailable && !typing) ? (
+          <NativeTip
+            language={profile?.target_language ?? "ja"}
+            languageName={languageName}
+            used={conversation.transcript.some((m) => m.role === "user" && Boolean(m.original))}
+          />
+        ) : null}
         <ErrorMessage message={error ?? recorder.error} />
         {header}
         {suggestions && !footer ? suggestions((text) => { setDraft(text); setTyping(true); }) : null}
@@ -416,6 +424,11 @@ function LearnerBubble({
           {message.text}
         </Text>
       </LinearGradient>
+      {message.original ? (
+        <Text style={styles.original} testID="original-text">
+          You wrote: “{message.original}”
+        </Text>
+      ) : null}
       <TurnFeedback message={message} latest={latest}>
         {repeat !== null ? <SayItAgain conversationId={repeat} message={message} /> : null}
       </TurnFeedback>
@@ -613,6 +626,7 @@ const styles = StyleSheet.create({
   practisingText: { fontSize: 12, color: palette.turquoiseDeep, fontFamily: fonts.bold, flexShrink: 1 },
   notice: { fontSize: 13, color: palette.turquoiseDeep, fontFamily: fonts.semibold },
   voiceFooter: { alignItems: "center", gap: 4 },
+  original: { alignSelf: "flex-end", maxWidth: "85%", fontFamily: fonts.medium, fontSize: 12, color: colors.muted, textAlign: "right" },
   switchMode: { fontFamily: fonts.bold, fontSize: 14, color: palette.roseDeep, textAlign: "center", paddingVertical: 4 },
   roman: { fontFamily: fonts.semibold, fontSize: 14, lineHeight: 19, color: palette.turquoiseDeep, marginTop: 4 },
   translation: { fontFamily: fonts.medium, fontSize: 13, lineHeight: 18, color: palette.muted, marginTop: 4 },

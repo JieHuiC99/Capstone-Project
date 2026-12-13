@@ -11,7 +11,7 @@ from learning.mistakes import record_grammar_mistakes
 from learning.targets import readings_for, target_words, used_targets
 from learning.vocab import add_word
 
-from . import grammar, level, roleplay
+from . import grammar, level, roleplay, translate
 from .models import Conversation
 from .replies import generate_reply
 
@@ -67,14 +67,20 @@ def pack_of(conversation: Conversation):
 
 
 def learner_entry(
-    text: str, via: str = "text", pack=None, level_code: str | None = None, turn_id: str = ""
+    text: str,
+    via: str = "text",
+    pack=None,
+    level_code: str | None = None,
+    turn_id: str = "",
+    original: str = "",
 ) -> dict:
     """The learner's message with grammar feedback (rules + LLM, ADR-004).
 
     ``via`` is "text" or "voice"; voice transcripts can be erased on request (FR-PRIV-01).
     ``checked_by`` says whether the AI check ran (FR-CHAT-02); ``natural`` is the AI's more
     natural wording, kept only if it is at the learner's level (FR-CHAT-09). ``turn_id`` is
-    the app's id for this send, so a retry after a timeout is not saved twice.
+    the app's id for this send, so a retry after a timeout is not saved twice. ``original`` is
+    what the learner typed in their own language when ``text`` is Lotl's version of it.
     """
     feedback = grammar.check(text, pack=pack)
     natural = feedback.natural
@@ -102,6 +108,8 @@ def learner_entry(
             entry["words"] = words
     if turn_id:
         entry["turn_id"] = turn_id
+    if original:
+        entry["original"] = original
     return entry
 
 
@@ -205,7 +213,7 @@ def append(conversation_id: int, entries: list[dict], **fields) -> Conversation:
 
 
 def roleplay_turn(
-    conversation: Conversation, text: str, via: str = "text", turn_id: str = ""
+    conversation: Conversation, text: str, via: str = "text", turn_id: str = "", original: str = ""
 ) -> tuple[Conversation, list[dict]]:
     """Roleplay: the scenario's state machine decides the partner's authored line.
 
@@ -215,7 +223,7 @@ def roleplay_turn(
     started = time.perf_counter()
     script = conversation.scenario.script
     pack = pack_of(conversation)
-    user = learner_entry(text, via, pack, learner_level(conversation.user, pack), turn_id)
+    user = learner_entry(text, via, pack, learner_level(conversation.user, pack), turn_id, original)
     _mistakes_to_cards(conversation, user)
     step = roleplay.advance(script, conversation.state, text)
     fields = {"state": step.state_after}
@@ -251,7 +259,7 @@ def roleplay_turn(
 
 
 def chat_turn(
-    conversation: Conversation, text: str, via: str = "text", turn_id: str = ""
+    conversation: Conversation, text: str, via: str = "text", turn_id: str = "", original: str = ""
 ) -> tuple[Conversation, list[dict]]:
     """Free chat: grammar feedback on the learner's text, then the partner's reply.
 
@@ -261,7 +269,7 @@ def chat_turn(
     started = time.perf_counter()
     pack = pack_of(conversation)
     learner = learner_level(conversation.user, pack)
-    user = learner_entry(text, via, pack, learner, turn_id)
+    user = learner_entry(text, via, pack, learner, turn_id, original)
     _mistakes_to_cards(conversation, user)
     history = [*model_history(conversation.transcript), {"role": "user", "content": text}]
     # FR-CHAT-05: ask the partner to reuse the learner's weakest words (from FSRS).
@@ -287,9 +295,14 @@ def take_turn(conversation: Conversation, text: str, via: str = "text", turn_id:
     """
     if (saved := find_turn(conversation.transcript, turn_id)) is not None:
         return conversation, saved
+    # 15 Dec: typed in the learner's own language? Put it into the course language first; the
+    # grammar feedback and the reply then work on Lotl's sentence, and the app shows both.
+    original = ""
+    if via == "text" and translate.needs_target(text, conversation.language or languages.DEFAULT):
+        original, text = text, translate.to_target(text, pack_of(conversation))
     try:
         if conversation.mode == Conversation.Mode.ROLEPLAY:
-            return roleplay_turn(conversation, text, via, turn_id)
-        return chat_turn(conversation, text, via, turn_id)
+            return roleplay_turn(conversation, text, via, turn_id, original)
+        return chat_turn(conversation, text, via, turn_id, original)
     except DuplicateTurn as dup:  # saved by a concurrent request meanwhile
         return dup.conversation, dup.entries

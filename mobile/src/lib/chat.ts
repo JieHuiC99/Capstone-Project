@@ -65,6 +65,8 @@ export type LearnerMessage = {
   /** FR-FSRS-06: "Fix the sentence" cards made from this message. */
   mistake_cards?: number;
   turn_id?: string;
+  /** 15 Dec: what the learner typed in their own language, when `text` is Lotl's version of it. */
+  original?: string;
 };
 
 export type PartnerMessage = {

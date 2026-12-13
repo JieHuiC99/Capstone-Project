@@ -209,7 +209,7 @@ def test_FR_CHAT_12_saved_chats_list_titles_orders_and_hides_untouched_chats(cli
     fake_llm.replies = ['{"errors": []}', "いいですね。", '{"errors": []}', "そうですか。"]
     send(client, first, "週末に映画を見ました。")
     second = client.post(LIST_URL, {"resume": False}, format="json").data["id"]
-    send(client, second, "x" * 90)
+    send(client, second, "あ" * 90)
     client.post(LIST_URL, {"resume": False}, format="json")  # opened, never used
     start_chat(other)
 
@@ -217,7 +217,7 @@ def test_FR_CHAT_12_saved_chats_list_titles_orders_and_hides_untouched_chats(cli
 
     assert [r["id"] for r in rows] == [second, first]
     assert rows[1]["title"] == "週末に映画を見ました。"
-    assert rows[0]["title"] == "x" * 59 + "…"
+    assert rows[0]["title"] == "あ" * 59 + "…"
     assert [r["message_count"] for r in rows] == [1, 1]
     assert all(r["language"] == "ja" for r in rows)
 
@@ -229,3 +229,71 @@ def test_FR_CHAT_12_saved_chats_list_is_only_the_current_course(client_for, fake
     send(client, cid, "こんにちは")
     Conversation.objects.filter(pk=cid).update(language="ko")  # a chat from another course
     assert client.get(LIST_URL + "?talks=1").data == []
+
+
+def test_FR_CHAT_13_a_message_in_the_learners_language_becomes_the_course_language(
+    client_for, fake_llm
+):
+    """15 Dec: stuck for words, the learner types English; Lotl says it in Japanese, gives grammar
+    feedback on that sentence and answers it. Both versions are kept."""
+    client = client_for(uuid.uuid4())
+    cid = start_chat(client)
+    fake_llm.replies = ["こんにちは、お元気ですか。", '{"errors": []}', "はい、元気です。"]
+
+    response = send(client, cid, "Hello, how are you?")
+
+    assert response.status_code == 201
+    learner, partner = response.data["messages"]
+    assert learner["text"] == "こんにちは、お元気ですか。"
+    assert learner["original"] == "Hello, how are you?"
+    assert "feedback" in learner and partner["text"] == "はい、元気です。"
+    saved = Conversation.objects.get(pk=cid).transcript[0]
+    assert (
+        saved["text"] == "こんにちは、お元気ですか。" and saved["original"] == "Hello, how are you?"
+    )
+
+
+def test_FR_CHAT_13_a_message_already_in_the_course_language_is_left_alone(client_for, fake_llm):
+    client = client_for(uuid.uuid4())
+    cid = start_chat(client)
+    fake_llm.replies = ['{"errors": []}', "いいですね。"]
+
+    learner, _ = send(client, cid, "こんにちは").data["messages"]
+
+    assert learner["text"] == "こんにちは" and "original" not in learner
+    assert fake_llm.replies == []  # no extra model call was made to translate
+
+
+def test_FR_CHAT_13_a_translation_not_in_the_course_language_saves_nothing(client_for, fake_llm):
+    client = client_for(uuid.uuid4())
+    cid = start_chat(client)
+    fake_llm.replies = ["Hello, how are you?", "Hello, how are you?"]  # the model ignored the task
+
+    response = send(client, cid, "Hello, how are you?")
+
+    assert response.status_code == 503
+    assert Conversation.objects.get(pk=cid).transcript == []
+
+
+@pytest.mark.parametrize(
+    ("text", "code", "expected"),
+    [
+        ("Hello", "ja", True),
+        ("konnichiwa", "ja", True),
+        ("こんにちは", "ja", False),
+        ("私は pizza が好き", "ja", False),
+        ("你好", "ja", False),  # Han characters count as Japanese script
+        ("Hello", "ko", True),
+        ("안녕하세요", "ko", False),
+        ("Hello", "zh", True),
+        ("你好吗", "zh", False),
+        ("你好吗", "en", True),
+        ("Hello there", "en", False),
+        ("12345", "ja", False),
+        ("😀", "ja", False),
+    ],
+)
+def test_FR_CHAT_13_which_messages_are_put_into_the_course_language(text, code, expected):
+    from dialogue.translate import needs_target
+
+    assert needs_target(text, code) is expected
