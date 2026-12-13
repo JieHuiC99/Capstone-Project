@@ -199,7 +199,7 @@ export function CafeWorld({
 
       {music.available ? (
         <Pressable
-          style={[styles.back, styles.music]}
+          style={styles.music}
           onPress={music.toggle}
           accessibilityRole="switch"
           accessibilityState={{ checked: !music.muted }}
@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
   loadingText: { fontFamily: fonts.bold, fontSize: 16, color: colors.text },
   top: { position: "absolute", top: 12, left: 12, right: 12, alignItems: "center" },
   topBesideBack: { left: 200, right: 64 },
-  music: { left: undefined, right: 12 },
+  music: { position: "absolute", top: 12, right: 12, width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.88)" },
   back: {
     position: "absolute",
     top: 12,

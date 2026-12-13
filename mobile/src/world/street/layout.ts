@@ -107,7 +107,31 @@ export const LAMPS: Point[] = [-9, -3, 3, 9].flatMap((x) => [
   { x, z: STREET.maxZ - 0.35 },
 ]);
 
+/**
+ * 14 Dec: furniture-kit models out on the street (Kenney, CC0, already in the app): potted
+ * plants by shop doors, a café terrace and a bench. `word` makes one tappable.
+ */
+export type Decor = { model: "plant" | "tableRound" | "chair" | "bench"; x: number; z: number; rotation?: number; word?: StreetWordKey };
+export const DECOR: Decor[] = [
+  { model: "plant", x: -10.4, z: -3.25 },
+  { model: "plant", x: -4.4, z: -3.25 },
+  { model: "plant", x: -10.6, z: 3.25 },
+  { model: "plant", x: -4.4, z: 3.25 },
+  { model: "plant", x: 10.4, z: 3.25 },
+  { model: "tableRound", x: -2.4, z: -2.75 }, // the café's terrace
+  { model: "chair", x: -3.1, z: -2.75, rotation: Math.PI / 2 },
+  { model: "chair", x: -1.7, z: -2.75, rotation: -Math.PI / 2 },
+  { model: "bench", x: -1.5, z: 3.2, rotation: Math.PI, word: "bench" },
+];
+const DECOR_HALF: Record<Decor["model"], [number, number]> = {
+  plant: [0.3, 0.3],
+  tableRound: [0.45, 0.45],
+  chair: [0.3, 0.3],
+  bench: [0.9, 0.3],
+};
+
 export const STREET_COLLIDERS: Box[] = [
+  ...DECOR.map((d) => around(d.x, d.z, ...DECOR_HALF[d.model])),
   around(12.6, -3.2, 1.45, 0.45), // a row of three vending machines
   around(-9.1, 3.25, 0.3), // postbox
   { minX: -9.4, maxX: -7.2, minZ: STREET.minZ, maxZ: -2.75 }, // bus stop bench and sign

@@ -265,7 +265,7 @@ export function StreetWorld({
 
       {free && loaded && music.available ? (
         <Pressable
-          style={[styles.back, styles.music]}
+          style={styles.music}
           onPress={music.toggle}
           accessibilityRole="switch"
           accessibilityState={{ checked: !music.muted }}
@@ -372,7 +372,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     textAlign: "center",
   },
-  music: { left: undefined, right: 12 },
+  music: { position: "absolute", top: 12, right: 12, width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.88)" },
   exit: { width: undefined, flexDirection: "row", gap: 2, paddingLeft: 8, paddingRight: 14 },
   exitText: { fontFamily: fonts.bold, fontSize: 14, color: colors.text },
   hotbarRow: { position: "absolute", left: 0, right: 0, bottom: 12, alignItems: "center" },

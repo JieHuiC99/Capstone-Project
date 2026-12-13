@@ -24,6 +24,7 @@ import type { CafeLanguage, WorldObject } from "../cafe-state";
 import type { CafeInput } from "../cafe/input";
 import type { Point } from "../cafe/layout";
 import { Character, LotlNpc } from "../cafe/npcs";
+import { Prop } from "../cafe/props";
 import { StandingShadows, Sun } from "./life";
 import { useWorldPicking } from "../picking";
 import { StatsProbe } from "../stats-probe";
@@ -31,6 +32,7 @@ import {
   ARCH_PILLARS,
   ARCH_X,
   CROSSING_X,
+  DECOR,
   LAMPS,
   NOBORI,
   SHOP_WIDTH,
@@ -732,6 +734,9 @@ export function StreetScene({ input, touch, onHover, staticScene, player, pickRe
       {/* People keep moving under reduce motion (14 Dec): only the camera bob stops. */}
       <People player={player} staticScene={false} />
       <StandingShadows />
+      {DECOR.map((d, i) => (
+        <Prop key={i} model={d.model} position={[d.x, 0, d.z]} rotation={d.rotation} word={d.word as never} />
+      ))}
     </>
   );
 }
