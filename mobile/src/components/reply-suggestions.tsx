@@ -110,7 +110,7 @@ export function ReplySuggestions({
 }
 
 const styles = StyleSheet.create({
-  card: { alignSelf: "stretch", maxWidth: 560, width: "100%", gap: 6, padding: 10, borderRadius: 14, backgroundColor: "#F2FBF9", borderWidth: 1, borderColor: "#BFE7E0" },
+  card: { alignSelf: "center", maxWidth: 560, width: "100%", gap: 6, padding: 10, borderRadius: 14, backgroundColor: "#F2FBF9", borderWidth: 1, borderColor: "#BFE7E0" },
   title: { fontFamily: fonts.bold, fontSize: 12, color: palette.turquoiseDeep, textTransform: "uppercase", letterSpacing: 0.5 },
   muted: { fontFamily: fonts.medium, fontSize: 13, color: palette.muted },
   option: { padding: 9, borderRadius: 10, backgroundColor: "#FFFFFF", gap: 2 },

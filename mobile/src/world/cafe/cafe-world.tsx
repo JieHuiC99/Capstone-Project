@@ -304,7 +304,7 @@ const styles = StyleSheet.create({
     height: 42,
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
+    gap: 8,
     paddingLeft: 10,
     paddingRight: 16,
     borderRadius: 21,

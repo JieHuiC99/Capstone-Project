@@ -373,7 +373,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   music: { position: "absolute", top: 12, right: 12, width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.88)" },
-  exit: { width: undefined, flexDirection: "row", gap: 2, paddingLeft: 8, paddingRight: 14 },
+  exit: { width: undefined, flexDirection: "row", gap: 8, paddingLeft: 10, paddingRight: 16 },
   exitText: { fontFamily: fonts.bold, fontSize: 14, color: colors.text },
   hotbarRow: { position: "absolute", left: 0, right: 0, bottom: 12, alignItems: "center" },
   hotbar: {

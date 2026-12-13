@@ -4,6 +4,7 @@ jest.mock("@react-native-async-storage/async-storage", () =>
 jest.mock("@/lib/speech", () => ({ speakLearning: jest.fn(() => Promise.resolve(true)) }));
 jest.mock("@/lib/chat", () => ({ suggestReplies: jest.fn() }));
 
+import { StyleSheet } from "react-native";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 
 import { ReplySuggestions, suggestionReading } from "@/components/reply-suggestions";
@@ -27,6 +28,14 @@ describe("FR-VOICE-07 guided conversation (14 Dec)", () => {
     await fireEvent.press(screen.getByText("猫が好きです。"));
     expect(speakLearning).toHaveBeenCalledWith("猫が好きです。");
     expect(pick).toHaveBeenCalledWith("猫が好きです。");
+  });
+
+  test("the box sits centred in its parent, not stretched to the left edge", async () => {
+    (suggestReplies as jest.Mock).mockResolvedValue({ replies: [] });
+    await render(<ReplySuggestions conversation={conversation} showReading={false} />);
+    const style = StyleSheet.flatten(screen.getByTestId("reply-suggestions").props.style);
+    expect(style.alignSelf).toBe("center");
+    expect(style.maxWidth).toBe(560);
   });
 
   test("nothing is asked while it is the learner's turn to have spoken last", async () => {
