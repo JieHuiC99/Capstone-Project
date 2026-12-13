@@ -135,3 +135,12 @@ describe("soft café music (13 Dec)", () => {
     }
   });
 });
+
+describe("soft street music (14 Dec)", () => {
+  test("the street loop uses its own chords", () => {
+    const { barNotes, PROGRESSION } = require("@/world/cafe/music") as typeof import("@/world/cafe/music");
+    const street = [{ bass: 36, chord: [60, 64, 67, 74] }];
+    expect(barNotes(0, street).every(([, m]) => street[0].chord.includes(m))).toBe(true);
+    expect(barNotes(0)).toEqual(barNotes(0, PROGRESSION));
+  });
+});

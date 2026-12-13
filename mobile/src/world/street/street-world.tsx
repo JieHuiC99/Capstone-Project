@@ -18,6 +18,7 @@ import { TouchControls } from "../cafe/touch-controls";
 import { readingToggle } from "@/lib/subtitles";
 import { useProfile } from "@/providers/profile-provider";
 
+import { useWorldMusic } from "../cafe/music";
 import { HOTBAR, ITEM_ROWS, itemWords, slotForKey, stepSlot } from "./items";
 import { HeldItem, REAL_SHADOWS } from "./life";
 import { FieldOfView, HoverTip, SceneBoundary, WordCard, type TipHandle } from "../hud";
@@ -82,6 +83,7 @@ export function StreetWorld({
   const [notice, setNotice] = useState<string | null>(null);
   const [help, setHelp] = useState(true);
   const words = streetWords(language);
+  const music = useWorldMusic("street", active);
   const { profile, update } = useProfile();
   const reading = profile && profile.target_language === language ? readingToggle(profile) : null;
   const items = itemWords(language);
@@ -235,14 +237,15 @@ export function StreetWorld({
 
       {free && onLeave ? (
         <Pressable
-          style={styles.back}
+          style={[styles.back, styles.exit]}
           onPress={onLeave}
           accessibilityRole="button"
           accessibilityLabel="Leave the street"
           hitSlop={8}
           testID="street-back"
         >
-          <Ionicons name="chevron-back" size={22} color={colors.text} />
+          <Ionicons name="chevron-back" size={20} color={colors.text} />
+          <Text style={styles.exitText}>Exit</Text>
         </Pressable>
       ) : null}
 
@@ -258,6 +261,19 @@ export function StreetWorld({
             <Text style={styles.chip}>{HELP}</Text>
           ) : null}
         </View>
+      ) : null}
+
+      {free && loaded && music.available ? (
+        <Pressable
+          style={[styles.back, styles.music]}
+          onPress={music.toggle}
+          accessibilityRole="switch"
+          accessibilityState={{ checked: !music.muted }}
+          accessibilityLabel="Street music"
+          hitSlop={8}
+        >
+          <Ionicons name={music.muted ? "volume-mute" : "musical-notes"} size={20} color={colors.text} />
+        </Pressable>
       ) : null}
 
       {free && loaded ? (
@@ -333,7 +349,7 @@ const styles = StyleSheet.create({
   },
   loadingText: { fontFamily: fonts.bold, fontSize: 16, color: colors.text },
   top: { position: "absolute", top: 12, left: 12, right: 12, alignItems: "center" },
-  topBesideBack: { left: 64, right: 64 },
+  topBesideBack: { left: 92, right: 64 },
   back: {
     position: "absolute",
     top: 12,
@@ -356,6 +372,9 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     textAlign: "center",
   },
+  music: { left: undefined, right: 12 },
+  exit: { width: undefined, flexDirection: "row", gap: 2, paddingLeft: 8, paddingRight: 14 },
+  exitText: { fontFamily: fonts.bold, fontSize: 14, color: colors.text },
   hotbarRow: { position: "absolute", left: 0, right: 0, bottom: 12, alignItems: "center" },
   hotbar: {
     flexDirection: "row",

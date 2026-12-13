@@ -8,9 +8,23 @@ import { Platform } from "react-native";
  * key (browsers require that), and can be muted; the choice is remembered on the device.
  */
 
-const BPM = 66;
-const BEAT = 60 / BPM;
-const VOLUME = 0.055;
+export type MusicPreset = "cafe" | "street";
+
+/** 14 Dec: the street gets its own brighter, slower loop; the café keeps the jazz chords. */
+const PRESETS: Record<MusicPreset, { bpm: number; volume: number; progression: { bass: number; chord: number[] }[] }> = {
+  cafe: { bpm: 66, volume: 0.055, progression: [] },
+  street: {
+    bpm: 58,
+    volume: 0.045,
+    // Cadd9, G/B, Am7, Fmaj7: an open, sunny loop for an afternoon shopping street.
+    progression: [
+      { bass: 36, chord: [60, 64, 67, 74] },
+      { bass: 35, chord: [59, 62, 67, 71] },
+      { bass: 33, chord: [57, 60, 64, 67] },
+      { bass: 29, chord: [57, 60, 64, 65] },
+    ],
+  },
+};
 const DUCKED = 0.018; // while Lotl or a customer is speaking
 
 /** Four bars: Fmaj7, Em7, Dm7, Cmaj7 as MIDI notes (bass, then the chord). */
@@ -21,9 +35,11 @@ export const PROGRESSION: { bass: number; chord: number[] }[] = [
   { bass: 36, chord: [60, 64, 67, 71] },
 ];
 
+PRESETS.cafe.progression = PROGRESSION;
+
 /** Pure helper (tested): the arpeggio of one bar, as [beat offset, note], eight soft notes. */
-export function barNotes(bar: number): [number, number][] {
-  const { chord } = PROGRESSION[bar % PROGRESSION.length];
+export function barNotes(bar: number, progression = PROGRESSION): [number, number][] {
+  const { chord } = progression[bar % progression.length];
   const up = [0, 1, 2, 3, 2, 1, 3, 2]; // up and back down, so it never sounds mechanical
   return up.map((i, n) => [n * 0.5, chord[(i + bar) % chord.length]]);
 }
@@ -31,12 +47,17 @@ export function barNotes(bar: number): [number, number][] {
 const hz = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
 
 class CafeMusic {
+  constructor(private preset: MusicPreset = "cafe") {}
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private timer: ReturnType<typeof setInterval> | null = null;
   private nextBar = 0;
   private bar = 0;
   muted = false;
+
+  private get beat() {
+    return 60 / PRESETS[this.preset].bpm;
+  }
 
   private setup() {
     const AC = (globalThis as unknown as { AudioContext?: typeof AudioContext }).AudioContext;
@@ -48,7 +69,7 @@ class CafeMusic {
     tone.type = "lowpass";
     tone.frequency.value = 2200;
     const echo = ctx.createDelay();
-    echo.delayTime.value = BEAT * 0.75;
+    echo.delayTime.value = this.beat * 0.75;
     const feedback = ctx.createGain();
     feedback.gain.value = 0.25;
     const wet = ctx.createGain();
@@ -92,15 +113,17 @@ class CafeMusic {
     const ctx = this.ctx;
     if (!ctx || !this.master) return;
     const speaking = typeof speechSynthesis !== "undefined" && speechSynthesis.speaking;
-    const target = this.muted ? 0 : speaking ? DUCKED : VOLUME;
+    const target = this.muted ? 0 : speaking ? DUCKED : PRESETS[this.preset].volume;
     this.master.gain.setTargetAtTime(target, ctx.currentTime, 0.4);
     while (this.nextBar < ctx.currentTime + 1.5) {
       const start = Math.max(this.nextBar, ctx.currentTime + 0.05);
-      const { bass, chord } = PROGRESSION[this.bar % PROGRESSION.length];
+      const progression = PRESETS[this.preset].progression;
+      const BEAT = this.beat;
+      const { bass, chord } = progression[this.bar % progression.length];
       this.note(bass, start, 0.5, BEAT * 3.5);
       this.note(chord[0], start, 0.16, BEAT * 3);
       this.note(chord[2], start, 0.14, BEAT * 3);
-      for (const [offset, midi] of barNotes(this.bar)) this.note(midi, start + offset * BEAT, 0.22, BEAT * 1.6);
+      for (const [offset, midi] of barNotes(this.bar, progression)) this.note(midi, start + offset * BEAT, 0.22, BEAT * 1.6);
       this.nextBar = start + BEAT * 4;
       this.bar += 1;
     }
@@ -136,9 +159,12 @@ const store = (): Storage | null => {
 };
 
 /** Plays the café music while the café is open (web only); returns the mute switch. */
-export function useCafeMusic() {
+export const useCafeMusic = () => useWorldMusic("cafe");
+
+/** Plays a world's music while it is open (web only); the mute choice is shared by both. */
+export function useWorldMusic(preset: MusicPreset, playing = true) {
   const [muted, setMuted] = useState(false);
-  const [music] = useState(() => (Platform.OS === "web" ? new CafeMusic() : null));
+  const [music] = useState(() => (Platform.OS === "web" ? new CafeMusic(preset) : null));
 
   useEffect(() => {
     if (store()?.getItem(KEY) === "off") setMuted(true);
@@ -157,8 +183,8 @@ export function useCafeMusic() {
   }, [music]);
 
   useEffect(() => {
-    if (music) music.muted = muted;
-  }, [music, muted]);
+    if (music) music.muted = muted || !playing; // e.g. the street while the café is open on top
+  }, [music, muted, playing]);
 
   return {
     available: music !== null,
