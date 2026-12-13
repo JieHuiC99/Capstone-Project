@@ -18,6 +18,7 @@ import { SPAWN, type NpcId, type Point } from "./layout";
 import { preloadModels } from "./models";
 import { Player } from "./player";
 import { TouchControls } from "./touch-controls";
+import { useCafeMusic } from "./music";
 
 type Props = {
   slug: string;
@@ -44,6 +45,7 @@ const HELP =
  * the customers and Lotl for short speaking drills.
  */
 export function CafeWorld({ slug, partnerTurns, completed, conversation, onError, onLeave }: Props) {
+  const music = useCafeMusic();
   const dims = useWindowDimensions();
   const landscape = dims.width > dims.height;
   const tip = useRef<TipHandle>(null);
@@ -172,6 +174,19 @@ export function CafeWorld({ slug, partnerTurns, completed, conversation, onError
         </Pressable>
       ) : null}
 
+      {music.available ? (
+        <Pressable
+          style={[styles.back, styles.music]}
+          onPress={music.toggle}
+          accessibilityRole="switch"
+          accessibilityState={{ checked: !music.muted }}
+          accessibilityLabel="Café music"
+          hitSlop={8}
+        >
+          <Ionicons name={music.muted ? "volume-mute" : "musical-notes"} size={20} color={colors.text} />
+        </Pressable>
+      ) : null}
+
       {talking === null ? (
         <View style={[styles.top, onLeave && styles.topBesideBack]} pointerEvents="box-none">
           {word ? (
@@ -238,6 +253,7 @@ const styles = StyleSheet.create({
   loadingText: { fontFamily: fonts.bold, fontSize: 16, color: colors.text },
   top: { position: "absolute", top: 12, left: 12, right: 12, alignItems: "center" },
   topBesideBack: { left: 64, right: 64 },
+  music: { left: undefined, right: 12 },
   back: {
     position: "absolute",
     top: 12,

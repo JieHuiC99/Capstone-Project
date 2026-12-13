@@ -120,3 +120,18 @@ describe("NPC drills", () => {
     expect(phraseMatches("", "水を飲みたいです。")).toBe(false);
   });
 });
+
+describe("soft café music (13 Dec)", () => {
+  const { barNotes, PROGRESSION } = require("@/world/cafe/music") as typeof import("@/world/cafe/music");
+  test("each bar is eight soft arpeggio notes from its own chord, inside the bar", () => {
+    for (let bar = 0; bar < PROGRESSION.length; bar++) {
+      const notes = barNotes(bar);
+      expect(notes).toHaveLength(8);
+      for (const [beat, midi] of notes) {
+        expect(PROGRESSION[bar].chord).toContain(midi);
+        expect(beat).toBeGreaterThanOrEqual(0);
+        expect(beat).toBeLessThan(4);
+      }
+    }
+  });
+});
