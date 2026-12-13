@@ -95,14 +95,15 @@ def introduce_new_cards(
         return 0
     now = now or timezone.now()
     deck = deck_for(profile)
-    # Cards made from the learner's own mistakes (FR-FSRS-06) don't use up new-word slots.
+    # Cards the learner wrote or made from their own mistakes (FR-FSRS-06, FR-FSRS-15) don't use
+    # up new-word slots.
     created_today = (
         Card.objects.filter(
             user=profile,
             created_at__gte=local_day_start(now, tz or UTC),
             item__level__in=languages.levels_of(profile.target_language),
         )
-        .exclude(item__kind=Item.Kind.GRAMMAR, item__added_by__isnull=False)
+        .exclude(item__added_by__isnull=False)
         .count()
     )
     allowance = (deck.new_per_day if deck.pk else settings.FSRS_NEW_CARDS_PER_DAY) - created_today

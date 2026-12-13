@@ -200,3 +200,34 @@ def test_FR_FSRS_14_course_deck_holds_the_course_cards(client_for):
     assert session["deck"]["builtin"] is True
     assert [c["expression"] for c in session["cards"]] == ["猫"]
     assert Deck.objects.filter(user_id=user_id).count() == 0
+
+
+def test_FR_FSRS_15_own_card_in_the_course_deck_is_studied_first_not_last(client_for):
+    """A card written into the course deck must not sit behind the course words (14 Dec)."""
+    client, _ = learner(client_for)
+    for i in range(3):
+        Item.objects.create(
+            kind=Item.Kind.VOCAB, level="N5", key=f"c{i}", sequence=i + 1, source="t", licence="t",
+            content={"expression": f"コース{i}", "reading": "", "meaning": f"course {i}"},
+        )  # fmt: skip
+    client.put("/api/decks/ja/settings/", {"new_per_day": 1}, format="json")
+    client.get("/api/decks/0/session/")  # introduces today's course word(s)
+    own = add_card(client, 0, front="自分", back="mine")
+    session = client.get("/api/decks/0/session/").data
+    assert session["cards"][0]["id"] == own["id"]
+    assert "自分" in [c["expression"] for c in session["cards"]]
+
+
+def test_FR_FSRS_15_own_cards_do_not_use_up_the_days_course_word_slots(client_for):
+    client, _ = learner(client_for)
+    for i in range(3):
+        Item.objects.create(
+            kind=Item.Kind.VOCAB, level="N5", key=f"d{i}", sequence=i + 1, source="t", licence="t",
+            content={"expression": f"語{i}", "reading": "", "meaning": f"w {i}"},
+        )  # fmt: skip
+    client.put("/api/decks/ja/settings/", {"new_per_day": 2}, format="json")
+    deck = new_deck(client)
+    add_card(client, deck["id"], front="自分1", back="a")
+    add_card(client, deck["id"], front="自分2", back="b")
+    session = client.get("/api/decks/0/session/").data
+    assert sum(1 for c in session["cards"] if c["expression"].startswith("語")) == 2

@@ -12,7 +12,7 @@ import uuid
 from datetime import timedelta
 
 from django.db import IntegrityError, transaction
-from django.db.models import Min, Q
+from django.db.models import Case, IntegerField, Min, Q, When
 from django.http import Http404
 from django.utils import timezone
 from rest_framework import serializers, status
@@ -333,8 +333,15 @@ class DeckSessionView(APIView):
             .count()
         )
         new_room = max(settings_.new_per_day - started_today, 0)
+        # The learner's own cards come first: behind hundreds of course words and under the daily
+        # limit, a card they just wrote would otherwise never turn up.
+        own_first = Case(
+            When(item__added_by__isnull=False, then=0), default=1, output_field=IntegerField()
+        )
         new = list(
-            cards.filter(last_review__isnull=True).order_by("id")[: min(new_room, SESSION_LIMIT)]
+            cards.filter(last_review__isnull=True).order_by(own_first, "id")[
+                : min(new_room, SESSION_LIMIT)
+            ]
         )
         queue = (reviews + learning + new)[:SESSION_LIMIT]
         exact = scheduler_from(profile, settings_, fuzzing=False)
