@@ -92,6 +92,29 @@ export type PartnerMessage = {
   hint?: string;
   completed?: boolean;
   vocabulary_added?: string[];
+  /** Guided café (FR-RP-01): the English (Malay for English) of the line, and the step's goal. */
+  line_meaning?: string;
+  goal?: string;
+  /** 1-based step along the scenario's main path, out of `steps`. */
+  step?: number;
+  steps?: number;
+  /** Phrases the learner could say now, with their meaning. */
+  examples?: RoleplayExample[];
+  /** Opening line only: every state's guide, looked up by `state` for later lines. */
+  guides?: Record<string, RoleplayGuide>;
+};
+
+export type RoleplayExample = { text: string; meaning: string };
+
+export type RoleplayGuide = {
+  line_meaning: string;
+  goal: string;
+  step: number;
+  steps: number;
+  examples: RoleplayExample[];
+  line: string;
+  redirect: string;
+  redirect_meaning: string;
 };
 
 export type Message = LearnerMessage | PartnerMessage;

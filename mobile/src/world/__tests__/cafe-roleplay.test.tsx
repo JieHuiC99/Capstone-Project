@@ -3,6 +3,7 @@ import { router } from "expo-router";
 
 import RoleplayScreen from "@/app/roleplay/[id]";
 import { getConversation, type Conversation } from "@/lib/chat";
+import { speakLearning } from "@/lib/speech";
 import { practise } from "@/lib/voice";
 import { cafeProgress, cafeWords, glAvailable, isCafeScenario } from "@/world/cafe-state";
 
@@ -15,6 +16,7 @@ jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
   default: () => mockWindow,
 }));
 const mockScreenOptions: Record<string, unknown>[] = [];
+const mockFill = jest.fn();
 let mockOnTake: ((take: { uri: string; stoppedAt: number }) => Promise<void>) | null = null;
 
 jest.mock("expo-router", () => ({
@@ -31,7 +33,22 @@ jest.mock("@/lib/api", () => ({ errorMessage: (e: Error) => e.message }));
 jest.mock("@/lib/chat", () => ({ getConversation: jest.fn() }));
 jest.mock("@/components/conversation-view", () => {
   const { Text } = jest.requireActual("react-native");
-  return { ConversationView: () => <Text>conversation</Text> };
+  const { View } = jest.requireActual("react-native");
+  return {
+    ConversationView: ({
+      header,
+      suggestions,
+    }: {
+      header?: React.ReactNode;
+      suggestions?: (fill: (text: string) => void) => React.ReactNode;
+    }) => (
+      <View>
+        <Text>conversation</Text>
+        {header}
+        {suggestions?.(mockFill)}
+      </View>
+    ),
+  };
 });
 // No GPU in jest: the canvas renders its (mocked) children, or fails like a missing GL context.
 jest.mock("@react-three/fiber", () => {
@@ -60,7 +77,11 @@ jest.mock("@/world/cafe/player", () => ({
 }));
 jest.mock("@/world/cafe/models", () => ({ preloadModels: jest.fn() }));
 jest.mock("@/lib/features", () => ({ useFeatures: () => mockFeatures }));
-jest.mock("@/lib/speech", () => ({ LOCALES: { ja: "ja-JP" }, speakIn: jest.fn(() => Promise.resolve(true)) }));
+jest.mock("@/lib/speech", () => ({
+  LOCALES: { ja: "ja-JP" },
+  speakIn: jest.fn(() => Promise.resolve(true)),
+  speakLearning: jest.fn(() => Promise.resolve(true)),
+}));
 jest.mock("@/lib/voice", () => ({
   listSentences: jest.fn(() =>
     Promise.resolve([{ id: 17, level: "N5", text: "すみません、もう一度お願いします。", meaning: "" }]),
@@ -94,6 +115,40 @@ function conversation(slug: string, overrides: Partial<Conversation> = {}): Conv
   };
 }
 
+const PAY_GUIDE = {
+  line_meaning: "Here is your bill.",
+  goal: "Say how you will pay: card or cash",
+  step: 6,
+  steps: 6,
+  examples: [
+    { text: "カードでお願いします。", meaning: "By card, please." },
+    { text: "現金で。", meaning: "In cash." },
+  ],
+  line: "お会計はこちらです。",
+  redirect: "すみません、カードですか、現金ですか。",
+  redirect_meaning: "Sorry, card or cash?",
+};
+
+const GUIDED = {
+  role: "assistant" as const,
+  text: "いらっしゃいませ。何名様ですか。",
+  model: "script",
+  latency_ms: 0,
+  filter: "authored",
+  created_at: "",
+  state: "greet",
+  hint: "Say how many people you are, e.g. 一人です。",
+  line_meaning: "Welcome! How many people are in your group?",
+  goal: "Say how many people you are",
+  step: 1,
+  steps: 6,
+  examples: [
+    { text: "一人です。", meaning: "I'm on my own (one person)." },
+    { text: "二人です。", meaning: "We're two people." },
+  ],
+  guides: { pay: PAY_GUIDE },
+};
+
 async function open(slug = "cafe-order") {
   (getConversation as jest.Mock).mockResolvedValue(conversation(slug));
   await render(<RoleplayScreen />);
@@ -125,8 +180,65 @@ describe("FR-RP-01 café roleplay as a first-person 3D café", () => {
     await open();
     await screen.findByTestId("cafe-world");
     expect(mockScreenOptions.at(-1)).toEqual({ orientation: "landscape", headerShown: false });
-    await fireEvent.press(screen.getByLabelText("Leave the café"));
+    await fireEvent.press(screen.getByText("Back to the street"));
     expect(router.back).toHaveBeenCalled();
+  });
+
+  test("the barista says her latest line when the learner talks to her, once per visit", async () => {
+    mockNear = "barista";
+    await open();
+    await fireEvent.press(await screen.findByText("Talk to the barista"));
+    expect(speakLearning).toHaveBeenCalledTimes(1);
+    expect(speakLearning).toHaveBeenCalledWith("いらっしゃいませ。");
+    await fireEvent.press(screen.getByLabelText("Close"));
+    await fireEvent.press(screen.getByText("Talk to the barista"));
+    expect(speakLearning).toHaveBeenCalledTimes(2);
+  });
+
+  test("the barista sheet has a way back to the street", async () => {
+    mockNear = "barista";
+    await open();
+    await fireEvent.press(await screen.findByText("Talk to the barista"));
+    await fireEvent.press(screen.getByTestId("barista-leave"));
+    expect(router.back).toHaveBeenCalled();
+  });
+
+  test("ordering is guided: step and goal, the line's meaning, and phrases to say", async () => {
+    (glAvailable as jest.Mock).mockReturnValue(false);
+    (getConversation as jest.Mock).mockResolvedValue(conversation("cafe-order", { transcript: [GUIDED] }));
+    await render(<RoleplayScreen />);
+    expect(await screen.findByText("Step 1 of 6: Say how many people you are")).toBeTruthy();
+    expect(screen.getByText("“Welcome! How many people are in your group?”")).toBeTruthy();
+    expect(screen.getByText("You could say:")).toBeTruthy();
+    expect(screen.getByText("We're two people.")).toBeTruthy();
+    expect(screen.queryByText("Tip")).toBeNull();
+    await fireEvent.press(screen.getByLabelText("Say 二人です。, We're two people."));
+    expect(speakLearning).toHaveBeenCalledWith("二人です。");
+    expect(mockFill).toHaveBeenCalledWith("二人です。");
+  });
+
+  test("a later line finds its guide by state in the opening's guides", async () => {
+    (glAvailable as jest.Mock).mockReturnValue(false);
+    const later = {
+      role: "assistant" as const,
+      text: "お会計はこちらです。",
+      model: "script",
+      latency_ms: 0,
+      filter: "authored",
+      created_at: "",
+      state: "pay",
+      hint: "Say how you will pay",
+    };
+    (getConversation as jest.Mock).mockResolvedValue(
+      conversation("cafe-order", {
+        state: "pay",
+        transcript: [GUIDED, { role: "user", text: "はい。", created_at: "" } as never, later],
+      }),
+    );
+    await render(<RoleplayScreen />);
+    expect(await screen.findByText("Step 6 of 6: Say how you will pay: card or cash")).toBeTruthy();
+    expect(screen.getByText("“Here is your bill.”")).toBeTruthy();
+    expect(screen.getByText("In cash.")).toBeTruthy();
   });
 
   test("the 2D fallback goes back to portrait with the header", async () => {

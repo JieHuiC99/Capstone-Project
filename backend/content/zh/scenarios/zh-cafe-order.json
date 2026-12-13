@@ -9,8 +9,15 @@
   "states": {
     "greet": {
       "line": "欢迎光临！请问几位？",
+      "line_meaning": "Welcome! How many people?",
+      "goal": "Say how many people you are",
+      "examples_meaning": [
+        "Just one person.",
+        "Two people."
+      ],
       "hint": "Say how many people you are, e.g. 两位。 or 一个人。",
       "redirect": "对不起，请问几位？（比如：两位。）",
+      "redirect_meaning": "Sorry, how many people? (For example: two people.)",
       "intents": [
         {
           "name": "say_count",
@@ -52,8 +59,16 @@
     },
     "order_drink": {
       "line": "请坐。您想喝什么？",
+      "line_meaning": "Please sit down. What would you like to drink?",
+      "goal": "Order a drink: coffee, tea or juice",
+      "examples_meaning": [
+        "I'd like a cup of coffee.",
+        "I'd like a cup of tea.",
+        "I'd like juice."
+      ],
       "hint": "Order a drink, e.g. 我要一杯咖啡。 (茶 = tea, 果汁 = juice)",
       "redirect": "对不起，您想喝什么？我们有咖啡、茶和果汁。",
+      "redirect_meaning": "Sorry, what would you like to drink? We have coffee, tea and juice.",
       "intents": [
         {
           "name": "order_coffee",
@@ -95,8 +110,15 @@
     },
     "hot_or_iced": {
       "line": "要热的还是冰的？",
+      "line_meaning": "Hot or iced?",
+      "goal": "Choose hot or iced",
+      "examples_meaning": [
+        "Hot.",
+        "Iced."
+      ],
       "hint": "Choose hot (热的) or iced (冰的), e.g. 冰的，谢谢。",
       "redirect": "对不起，要热的还是冰的？",
+      "redirect_meaning": "Sorry, hot or iced?",
       "intents": [
         {
           "name": "hot",
@@ -125,8 +147,16 @@
     },
     "ask_cake": {
       "line": "还要蛋糕吗？我们有巧克力蛋糕和芝士蛋糕。",
+      "line_meaning": "Would you like some cake too? We have chocolate cake and cheesecake.",
+      "goal": "Say no thanks, or choose a cake",
+      "examples_meaning": [
+        "No, thank you.",
+        "I'd like the chocolate cake.",
+        "I'd like the cheesecake."
+      ],
       "hint": "Say no with 不要了，谢谢, or ask for a cake, e.g. 我要芝士蛋糕。",
       "redirect": "还要蛋糕吗？",
+      "redirect_meaning": "Would you like some cake too?",
       "intents": [
         {
           "name": "decline",
@@ -168,8 +198,15 @@
     },
     "pay": {
       "line": "一共三十五块。您用手机付还是现金？",
+      "line_meaning": "That's thirty-five yuan altogether. Will you pay by phone or in cash?",
+      "goal": "Say how you will pay: phone or cash",
+      "examples_meaning": [
+        "By phone.",
+        "Cash."
+      ],
       "hint": "Say how you will pay: 用手机。 or 现金。",
       "redirect": "对不起，您用手机付还是现金？",
+      "redirect_meaning": "Sorry, will you pay by phone or in cash?",
       "intents": [
         {
           "name": "phone",
@@ -202,7 +239,9 @@
     },
     "done": {
       "final": true,
-      "line": "好的，谢谢！请慢用。"
+      "line": "好的，谢谢！请慢用。",
+      "line_meaning": "OK, thank you! Enjoy your drink.",
+      "goal": "You finished your order!"
     }
   },
   "vocabulary": [

@@ -9,8 +9,15 @@
   "states": {
     "greet": {
       "line": "Hello, welcome! How many people?",
+      "line_meaning": "Helo, selamat datang! Berapa orang?",
+      "goal": "Beritahu berapa orang dalam kumpulan anda",
+      "examples_meaning": [
+        "Dua orang.",
+        "Saya seorang sahaja."
+      ],
       "hint": "Say how many people you are, e.g. Two, please. or Just me.",
       "redirect": "Sorry, how many people? (For example: Two, please.)",
+      "redirect_meaning": "Maaf, berapa orang? (Contoh: Two, please.)",
       "intents": [
         {
           "name": "say_count",
@@ -41,8 +48,16 @@
     },
     "order_drink": {
       "line": "Please sit down. What would you like to drink?",
+      "line_meaning": "Sila duduk. Anda mahu minum apa?",
+      "goal": "Pesan minuman: kopi, teh atau jus",
+      "examples_meaning": [
+        "Kopi satu.",
+        "Teh satu.",
+        "Jus oren satu."
+      ],
       "hint": "Order a drink, e.g. A coffee, please. (tea, juice)",
       "redirect": "Sorry, what would you like? We have coffee, tea and juice.",
+      "redirect_meaning": "Maaf, anda mahu apa? Kami ada kopi, teh dan jus.",
       "intents": [
         {
           "name": "order_coffee",
@@ -84,8 +99,15 @@
     },
     "hot_or_iced": {
       "line": "Hot or iced?",
+      "line_meaning": "Panas atau ais?",
+      "goal": "Pilih panas atau ais",
+      "examples_meaning": [
+        "Panas.",
+        "Ais."
+      ],
       "hint": "Choose: Hot, please. or Iced, please.",
       "redirect": "Sorry, hot or iced?",
+      "redirect_meaning": "Maaf, panas atau ais?",
       "intents": [
         {
           "name": "hot",
@@ -116,8 +138,16 @@
     },
     "ask_cake": {
       "line": "Would you like some cake? We have chocolate cake and cheesecake.",
+      "line_meaning": "Mahu kek? Kami ada kek coklat dan kek keju.",
+      "goal": "Kata tidak, terima kasih, atau pilih kek",
+      "examples_meaning": [
+        "Tidak, terima kasih.",
+        "Kek coklat satu.",
+        "Kek keju satu."
+      ],
       "hint": "Say No, thank you. or ask for one, e.g. Cheesecake, please.",
       "redirect": "Would you like some cake?",
+      "redirect_meaning": "Mahu kek?",
       "intents": [
         {
           "name": "decline",
@@ -159,8 +189,15 @@
     },
     "pay": {
       "line": "That's seven pounds fifty. Card or cash?",
+      "line_meaning": "Semuanya tujuh paun lima puluh. Kad atau tunai?",
+      "goal": "Beritahu cara anda membayar: kad atau tunai",
+      "examples_meaning": [
+        "Dengan kad.",
+        "Tunai."
+      ],
       "hint": "Say how you will pay: By card, please. or Cash.",
       "redirect": "Sorry, card or cash?",
+      "redirect_meaning": "Maaf, kad atau tunai?",
       "intents": [
         {
           "name": "card",
@@ -191,7 +228,9 @@
     },
     "done": {
       "final": true,
-      "line": "Thank you! Enjoy your drink."
+      "line": "Thank you! Enjoy your drink.",
+      "line_meaning": "Terima kasih! Selamat menikmati minuman anda.",
+      "goal": "Anda sudah selesai membuat pesanan!"
     }
   },
   "vocabulary": [

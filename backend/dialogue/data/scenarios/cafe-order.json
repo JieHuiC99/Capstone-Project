@@ -9,8 +9,16 @@
   "states": {
     "greet": {
       "line": "いらっしゃいませ。何名様ですか。",
+      "line_meaning": "Welcome! How many people are in your group?",
+      "goal": "Say how many people you are",
+      "examples_meaning": [
+        "I'm on my own (one person).",
+        "We're two people.",
+        "We're four people."
+      ],
       "hint": "Say how many people you are, e.g. 一人です。",
       "redirect": "すみません。何名様ですか。（例：二人です。）",
+      "redirect_meaning": "Sorry, how many people? (For example: two people.)",
       "intents": [
         {
           "name": "say_count",
@@ -83,8 +91,16 @@
     },
     "order_drink": {
       "line": "こちらの席へどうぞ。お飲み物は何にしますか。",
+      "line_meaning": "Please take this seat. What would you like to drink?",
+      "goal": "Order a drink: coffee, tea or juice",
+      "examples_meaning": [
+        "A coffee, please.",
+        "Black tea, please.",
+        "A juice, please."
+      ],
       "hint": "Order a drink, e.g. コーヒーをください。 (紅茶 = tea, ジュース = juice)",
       "redirect": "すみません、お飲み物は何にしますか。コーヒーと紅茶とジュースがあります。",
+      "redirect_meaning": "Sorry, what would you like to drink? We have coffee, tea and juice.",
       "intents": [
         {
           "name": "order_coffee",
@@ -129,8 +145,15 @@
     },
     "coffee_type": {
       "line": "コーヒーですね。ホットとアイス、どちらがいいですか。",
+      "line_meaning": "Coffee, then. Would you like it hot or iced?",
+      "goal": "Choose hot or iced coffee",
+      "examples_meaning": [
+        "Hot, please.",
+        "Iced, please."
+      ],
       "hint": "Choose hot (ホット) or iced (アイス), e.g. ホットをお願いします。",
       "redirect": "すみません、ホットとアイス、どちらがいいですか。",
+      "redirect_meaning": "Sorry, hot or iced: which would you like?",
       "intents": [
         {
           "name": "hot",
@@ -167,8 +190,16 @@
     },
     "ask_cake": {
       "line": "かしこまりました。ケーキもいかがですか。チョコレートケーキとチーズケーキがあります。",
+      "line_meaning": "Certainly. Would you like some cake too? We have chocolate cake and cheesecake.",
+      "goal": "Say no thanks, or choose a cake",
+      "examples_meaning": [
+        "No, thank you.",
+        "Chocolate cake, please.",
+        "Cheesecake, please."
+      ],
       "hint": "Say no with いいえ、けっこうです, or ask for a cake, e.g. チーズケーキをください。",
       "redirect": "ケーキはいかがですか。いりませんか。",
+      "redirect_meaning": "Would you like some cake? Or not?",
       "intents": [
         {
           "name": "decline",
@@ -228,8 +259,15 @@
     },
     "which_cake": {
       "line": "どちらにしますか。チョコレートケーキとチーズケーキがあります。",
+      "line_meaning": "Which one would you like? We have chocolate cake and cheesecake.",
+      "goal": "Choose chocolate cake or cheesecake",
+      "examples_meaning": [
+        "I'll have the chocolate cake.",
+        "I'll have the cheesecake."
+      ],
       "hint": "Choose one, e.g. チョコレートケーキにします。",
       "redirect": "すみません、チョコレートケーキとチーズケーキ、どちらにしますか。",
+      "redirect_meaning": "Sorry, chocolate cake or cheesecake: which would you like?",
       "intents": [
         {
           "name": "chocolate",
@@ -257,8 +295,15 @@
     },
     "confirm": {
       "line": "かしこまりました。ご注文は以上でよろしいですか。",
+      "line_meaning": "Certainly. Will that be everything?",
+      "goal": "Say yes if that is all, or ask for water",
+      "examples_meaning": [
+        "Some water, please.",
+        "Yes, that's all."
+      ],
       "hint": "Say はい if that is all, or ask for water: お水をください。",
       "redirect": "ご注文は以上でよろしいですか。",
+      "redirect_meaning": "Will that be everything?",
       "intents": [
         {
           "name": "water",
@@ -294,8 +339,15 @@
     },
     "pay": {
       "line": "お会計はこちらです。お支払いはカードですか、現金ですか。",
+      "line_meaning": "Here is your bill. Will you pay by card or in cash?",
+      "goal": "Say how you will pay: card or cash",
+      "examples_meaning": [
+        "By card, please.",
+        "In cash."
+      ],
       "hint": "Say how you will pay: カードでお願いします or 現金で。",
       "redirect": "すみません、カードですか、現金ですか。",
+      "redirect_meaning": "Sorry, card or cash?",
       "intents": [
         {
           "name": "card",
@@ -327,7 +379,9 @@
     },
     "done": {
       "final": true,
-      "line": "ありがとうございました。またお越しください。"
+      "line": "ありがとうございました。またお越しください。",
+      "line_meaning": "Thank you very much. Please come again.",
+      "goal": "You finished your order!"
     }
   },
   "vocabulary": [

@@ -243,6 +243,95 @@ def advance(script: dict, state_name: str, text: str, *, use_model: bool | None 
     )
 
 
+def suggestions(state: dict) -> list[str]:
+    """Up to three phrases a beginner could say in this state.
+
+    The first intent's examples come first; when it has fewer than two, the first
+    example of each other intent tops the list up, so the learner sees real choices
+    (coffee, tea, juice). A script's ``examples_meaning`` lines up with this list.
+    """
+    intents = state.get("intents") or []
+    if not intents:
+        return []
+    picked = list(intents[0].get("examples", [])[:3])
+    if len(picked) < 2:
+        for intent in intents[1:]:
+            examples = intent.get("examples") or []
+            if examples and examples[0] not in picked:
+                picked.append(examples[0])
+            if len(picked) == 3:
+                break
+    return picked
+
+
+def main_path(script: dict) -> list[str]:
+    """The non-final states met by always taking the first intent that moves on."""
+    states = script["states"]
+    path, name = [], script["start"]
+    while not states[name].get("final"):
+        path.append(name)
+        nexts = [i["next"] for i in states[name]["intents"] if i["next"] not in path]
+        if not nexts:  # cannot happen for a validated script
+            break
+        name = nexts[0]
+    return path
+
+
+def step_numbers(script: dict) -> tuple[dict[str, int], int]:
+    """1-based step of every state along the main path, and the number of steps.
+
+    A side state (e.g. "which cake?") takes the step after the state that leads to
+    it; a final state counts as the last step.
+    """
+    states = script["states"]
+    path = main_path(script)
+    total = len(path)
+    steps = {name: index for index, name in enumerate(path, start=1)}
+    changed = True
+    while changed:
+        changed = False
+        for name, state in states.items():
+            if name not in steps:
+                continue
+            for intent in state.get("intents", []):
+                nxt = intent["next"]
+                if nxt not in steps:
+                    final = states[nxt].get("final")
+                    steps[nxt] = total if final else min(total, steps[name] + 1)
+                    changed = True
+    return steps, total
+
+
+def guide(script: dict, state_name: str) -> dict:
+    """The beginner's guide for a state (FR-RP-01): what to do, what was said, what to say."""
+    state = script["states"][state_name]
+    steps, total = step_numbers(script)
+    meanings = state.get("examples_meaning") or []
+    return {
+        "line_meaning": state.get("line_meaning", ""),
+        "goal": state.get("goal", ""),
+        "step": steps.get(state_name, 1),
+        "steps": total,
+        "examples": [
+            {"text": text, "meaning": meanings[i] if i < len(meanings) else ""}
+            for i, text in enumerate(suggestions(state))
+        ],
+    }
+
+
+def guides(script: dict) -> dict[str, dict]:
+    """Every state's guide, with its line and redirect so a client can match either."""
+    return {
+        name: {
+            **guide(script, name),
+            "line": state["line"],
+            "redirect": state.get("redirect", ""),
+            "redirect_meaning": state.get("redirect_meaning", ""),
+        }
+        for name, state in script["states"].items()
+    }
+
+
 def opening_entry(script: dict) -> dict:
     start = script["states"][script["start"]]
     return {
@@ -254,5 +343,8 @@ def opening_entry(script: dict) -> dict:
         "rejected": [],
         "state": script["start"],
         "hint": start.get("hint", ""),
+        **guide(script, script["start"]),
+        # Later partner lines carry only their state: the app looks its guide up here.
+        "guides": guides(script),
         "created_at": timezone.now().isoformat(),
     }

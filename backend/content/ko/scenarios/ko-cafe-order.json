@@ -9,8 +9,16 @@
   "states": {
     "greet": {
       "line": "어서 오세요. 몇 분이세요?",
+      "line_meaning": "Welcome! How many people?",
+      "goal": "Say how many people you are",
+      "examples_meaning": [
+        "One person.",
+        "Two people.",
+        "I'm alone."
+      ],
       "hint": "Say how many people you are, e.g. 두 명이에요.",
       "redirect": "죄송해요. 몇 분이세요? (예: 두 명이에요.)",
+      "redirect_meaning": "Sorry, how many people? (For example: two people.)",
       "intents": [
         {
           "name": "say_count",
@@ -46,8 +54,16 @@
     },
     "order_drink": {
       "line": "이쪽으로 앉으세요. 뭐 드릴까요?",
+      "line_meaning": "Please sit over here. What can I get you?",
+      "goal": "Order a drink: coffee, tea or juice",
+      "examples_meaning": [
+        "Coffee, please.",
+        "Tea, please.",
+        "Juice, please."
+      ],
       "hint": "Order a drink, e.g. 커피 주세요. (차 = tea, 주스 = juice)",
       "redirect": "죄송해요. 뭐 드릴까요? 커피, 차, 주스가 있어요.",
+      "redirect_meaning": "Sorry, what can I get you? We have coffee, tea and juice.",
       "intents": [
         {
           "name": "order_coffee",
@@ -90,8 +106,15 @@
     },
     "hot_or_iced": {
       "line": "따뜻한 거요, 아이스요?",
+      "line_meaning": "Hot or iced?",
+      "goal": "Choose hot or iced",
+      "examples_meaning": [
+        "A hot one, please.",
+        "Iced, please."
+      ],
       "hint": "Choose hot (따뜻한 거) or iced (아이스), e.g. 아이스로 주세요.",
       "redirect": "죄송해요. 따뜻한 거요, 아이스요?",
+      "redirect_meaning": "Sorry, hot or iced?",
       "intents": [
         {
           "name": "hot",
@@ -122,8 +145,16 @@
     },
     "ask_cake": {
       "line": "케이크도 드릴까요? 초콜릿 케이크하고 치즈 케이크가 있어요.",
+      "line_meaning": "Would you like some cake too? We have chocolate cake and cheesecake.",
+      "goal": "Say no thanks, or choose a cake",
+      "examples_meaning": [
+        "No, I'm fine.",
+        "Chocolate cake, please.",
+        "Cheesecake, please."
+      ],
       "hint": "Say no with 아니요, 괜찮아요, or ask for a cake, e.g. 치즈 케이크 주세요.",
       "redirect": "케이크도 드릴까요?",
+      "redirect_meaning": "Would you like some cake too?",
       "intents": [
         {
           "name": "decline",
@@ -165,8 +196,15 @@
     },
     "pay": {
       "line": "모두 칠천 원이에요. 카드로 하시겠어요, 현금으로 하시겠어요?",
+      "line_meaning": "That's seven thousand won in total. Will you pay by card or in cash?",
+      "goal": "Say how you will pay: card or cash",
+      "examples_meaning": [
+        "I'll pay by card.",
+        "I'll pay in cash."
+      ],
       "hint": "Say how you will pay: 카드로 할게요 or 현금으로 할게요.",
       "redirect": "죄송해요. 카드예요, 현금이에요?",
+      "redirect_meaning": "Sorry, card or cash?",
       "intents": [
         {
           "name": "card",
@@ -195,7 +233,9 @@
     },
     "done": {
       "final": true,
-      "line": "감사합니다. 맛있게 드세요!"
+      "line": "감사합니다. 맛있게 드세요!",
+      "line_meaning": "Thank you. Enjoy!",
+      "goal": "You finished your order!"
     }
   },
   "vocabulary": [

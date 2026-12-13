@@ -6,6 +6,7 @@ import { useReducedMotion } from "react-native-reanimated";
 
 import { colors } from "@/components/ui";
 import { useFullScalePage } from "@/hooks/use-full-scale-page";
+import { speakLearning } from "@/lib/speech";
 import { fonts } from "@/theme";
 
 import { cafeLanguage, cafeWords, type WorldObject } from "../cafe-state";
@@ -26,6 +27,8 @@ type Props = {
   completed: boolean;
   /** The roleplay conversation, shown in a sheet while talking to the barista. */
   conversation: ReactNode;
+  /** The barista's latest line: she says it aloud when the learner walks up to talk. */
+  baristaLine?: string;
   onError: (error: unknown) => void;
   /** The back button: leave the café (the screen has no header in landscape). */
   onLeave?: () => void;
@@ -44,7 +47,15 @@ const HELP =
  * word in the learner's language, talk to the barista to play the ordering roleplay, and to
  * the customers and Lotl for short speaking drills.
  */
-export function CafeWorld({ slug, partnerTurns, completed, conversation, onError, onLeave }: Props) {
+export function CafeWorld({
+  slug,
+  partnerTurns,
+  completed,
+  conversation,
+  baristaLine,
+  onError,
+  onLeave,
+}: Props) {
   const music = useCafeMusic();
   const dims = useWindowDimensions();
   const landscape = dims.width > dims.height;
@@ -71,6 +82,13 @@ export function CafeWorld({ slug, partnerTurns, completed, conversation, onError
   useEffect(() => {
     preloadModels();
   }, []);
+
+  // The barista speaks first: opening her sheet says her latest line aloud, once per visit.
+  const line = useRef(baristaLine);
+  line.current = baristaLine;
+  useEffect(() => {
+    if (talking === "barista" && line.current) void speakLearning(line.current);
+  }, [talking]);
 
   // The help line and notices fade out on their own.
   useEffect(() => {
@@ -163,14 +181,14 @@ export function CafeWorld({ slug, partnerTurns, completed, conversation, onError
 
       {talking === null && onLeave ? (
         <Pressable
-          style={styles.back}
+          style={({ pressed }) => [styles.leave, pressed && { opacity: 0.85 }]}
           onPress={onLeave}
           accessibilityRole="button"
-          accessibilityLabel="Leave the café"
           hitSlop={8}
           testID="cafe-back"
         >
-          <Ionicons name="chevron-back" size={22} color={colors.text} />
+          <Ionicons name="chevron-back" size={20} color={colors.text} />
+          <Text style={styles.leaveText}>Back to the street</Text>
         </Pressable>
       ) : null}
 
@@ -217,9 +235,16 @@ export function CafeWorld({ slug, partnerTurns, completed, conversation, onError
         <View style={landscape ? panelStyle : [sheetStyle, styles.conversation]} testID="barista-sheet">
           <View style={styles.sheetHead}>
             <Text style={styles.sheetTitle}>Ordering at the counter</Text>
-            <Pressable onPress={close} accessibilityRole="button" accessibilityLabel="Close" hitSlop={12}>
-              <Ionicons name="close" size={24} color={colors.text} />
-            </Pressable>
+            <View style={styles.sheetActions}>
+              {onLeave ? (
+                <Pressable onPress={onLeave} accessibilityRole="button" hitSlop={8} testID="barista-leave">
+                  <Text style={styles.sheetLeave}>Back to the street</Text>
+                </Pressable>
+              ) : null}
+              <Pressable onPress={close} accessibilityRole="button" accessibilityLabel="Close" hitSlop={12}>
+                <Ionicons name="close" size={24} color={colors.text} />
+              </Pressable>
+            </View>
           </View>
           <View style={styles.flex}>{conversation}</View>
         </View>
@@ -252,7 +277,7 @@ const styles = StyleSheet.create({
   },
   loadingText: { fontFamily: fonts.bold, fontSize: 16, color: colors.text },
   top: { position: "absolute", top: 12, left: 12, right: 12, alignItems: "center" },
-  topBesideBack: { left: 64, right: 64 },
+  topBesideBack: { left: 200, right: 64 },
   music: { left: undefined, right: 12 },
   back: {
     position: "absolute",
@@ -265,6 +290,20 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: "rgba(255,255,255,0.88)",
   },
+  leave: {
+    position: "absolute",
+    top: 12,
+    left: 12,
+    height: 42,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingLeft: 10,
+    paddingRight: 16,
+    borderRadius: 21,
+    backgroundColor: "rgba(255,255,255,0.92)",
+  },
+  leaveText: { fontFamily: fonts.bold, fontSize: 14, color: colors.text },
   chip: {
     fontSize: 13,
     fontFamily: fonts.bold,
@@ -298,5 +337,7 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     paddingBottom: 4,
   },
-  sheetTitle: { fontFamily: fonts.bold, fontSize: 16, color: colors.text },
+  sheetTitle: { fontFamily: fonts.bold, fontSize: 16, color: colors.text, flexShrink: 1 },
+  sheetActions: { flexDirection: "row", alignItems: "center", gap: 14 },
+  sheetLeave: { fontFamily: fonts.bold, fontSize: 14, color: colors.primary },
 });
