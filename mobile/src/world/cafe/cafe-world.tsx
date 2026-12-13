@@ -32,6 +32,9 @@ type Props = {
   onError: (error: unknown) => void;
   /** The back button: leave the café (the screen has no header in landscape). */
   onLeave?: () => void;
+  /** 14 Dec: the course's reading switch (romaji / romaja / pinyin) for the customers' drills. */
+  reading?: { label: string; on: boolean } | null;
+  onReading?: (on: boolean) => void;
 };
 
 /** Touch screens have no hover: tapped things flash and nearby ones pulse instead. */
@@ -55,6 +58,8 @@ export function CafeWorld({
   baristaLine,
   onError,
   onLeave,
+  reading = null,
+  onReading,
 }: Props) {
   const music = useCafeMusic();
   const dims = useWindowDimensions();
@@ -255,6 +260,8 @@ export function CafeWorld({
           language={language}
           onClose={close}
           landscape={landscape}
+          reading={reading}
+          onReading={onReading}
         />
       ) : null}
     </View>

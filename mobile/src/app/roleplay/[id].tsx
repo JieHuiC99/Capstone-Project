@@ -13,12 +13,16 @@ import { Sideways } from "@/world/sideways";
 import { praise } from "@/lib/partner-text";
 import { currentGuide, type GuideView } from "@/lib/roleplay-guide";
 import { speakLearning } from "@/lib/speech";
+import { readingToggle } from "@/lib/subtitles";
+import { useProfile } from "@/providers/profile-provider";
 import { CafeWorld } from "@/world/cafe/cafe-world";
 
 /** One roleplay session, driven by the scenario's state machine (FR-RP-01, FR-RP-02). */
 export default function RoleplayScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [conversation, setConversation] = useState<Conversation | null>(null);
+  const { profile, update } = useProfile();
+  const reading = profile ? readingToggle(profile) : null;
   const [error, setError] = useState<string | null>(null);
   // The café scenarios open as a first-person 3D café; without WebGL, or if the scene
   // fails, the screen falls back to the plain 2D roleplay.
@@ -114,6 +118,8 @@ export default function RoleplayScreen() {
         setSceneFailed(true);
       }}
       onLeave={() => router.back()}
+      reading={reading}
+      onReading={(on) => reading && void update(reading.changes(on)).catch(() => undefined)}
       />
       </Sideways>
     </>

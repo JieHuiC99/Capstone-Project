@@ -29,6 +29,9 @@ jest.mock("expo-router", () => ({
     },
   },
 }));
+jest.mock("@/providers/profile-provider", () => ({
+  useProfile: () => ({ profile: { target_language: "ja" }, update: jest.fn(() => Promise.resolve()) }),
+}));
 jest.mock("@/lib/api", () => ({ errorMessage: (e: Error) => e.message }));
 jest.mock("@/lib/chat", () => ({ getConversation: jest.fn() }));
 jest.mock("@/components/conversation-view", () => {
