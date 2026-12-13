@@ -8,6 +8,7 @@ from .views import (
     ScenarioListView,
     ScenarioStartView,
     SessionReportView,
+    SuggestView,
     TranslateView,
 )
 
@@ -18,6 +19,7 @@ urlpatterns = [
     path(
         "conversations/<int:pk>/translate/", TranslateView.as_view(), name="conversation-translate"
     ),
+    path("conversations/<int:pk>/suggest/", SuggestView.as_view(), name="conversation-suggest"),
     path("conversations/<int:pk>/reports/", ReportView.as_view(), name="conversation-reports"),
     path(
         "conversations/<int:pk>/report/",

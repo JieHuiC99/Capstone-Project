@@ -22,6 +22,8 @@ from .serializers import (
     ReportInputSerializer,
     ScenarioSerializer,
 )
+from .suggest import NothingToAnswer
+from .suggest import suggest as suggest_replies
 from .translate import NotTranslatable, translate
 
 UNAVAILABLE = {
@@ -143,6 +145,23 @@ class TranslateView(UserScopedQuerysetMixin, generics.GenericAPIView):
         except DialogueUnavailable:
             return Response(UNAVAILABLE, status=status.HTTP_503_SERVICE_UNAVAILABLE)
         return Response({"index": index, "translation": text})
+
+
+class SuggestView(UserScopedQuerysetMixin, generics.GenericAPIView):
+    """POST: two easy replies to Lotl's latest message, for Guided mode (14 Dec)."""
+
+    queryset = Conversation.objects.all()
+    throttle_classes = [TurnRateThrottle]
+
+    def post(self, request, pk):
+        conversation = self.get_object()
+        try:
+            replies = suggest_replies(conversation)
+        except NothingToAnswer:
+            raise ValidationError({"detail": "Lotl has not said anything yet."}) from None
+        except DialogueUnavailable:
+            return Response(UNAVAILABLE, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        return Response({"replies": replies})
 
 
 class SessionReportView(UserScopedQuerysetMixin, generics.GenericAPIView):

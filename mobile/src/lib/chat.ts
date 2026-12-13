@@ -133,6 +133,12 @@ export const startChat = ({ fresh = false }: { fresh?: boolean } = {}) =>
     body: JSON.stringify({ mode: "chat", resume: !fresh }),
   });
 
+/** Guided mode (14 Dec): an easy reply the learner could say next. */
+export type Suggestion = { text: string; meaning: string; tokens?: Token[] };
+
+export const suggestReplies = (conversationId: number) =>
+  apiFetch<{ replies: Suggestion[] }>(`/api/conversations/${conversationId}/suggest/`, { method: "POST", body: "{}" });
+
 /** The topics Lotl can open a spoken practice with (keys match the server's TOPICS). */
 export const TALK_TOPICS = [
   { key: "today", label: "Your day" },

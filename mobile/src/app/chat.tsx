@@ -13,6 +13,7 @@ import { startChat, startVoicePractice, type Conversation } from "@/lib/chat";
 import { canSpeak, useFeatures } from "@/lib/features";
 import { chatPlaceholder } from "@/lib/partner-text";
 import { stopSpeaking } from "@/lib/speech";
+import { ReplySuggestions, useGuided } from "@/components/reply-suggestions";
 import { readingToggle, useSubtitles } from "@/lib/subtitles";
 import { initialMode, MODE_KEY, type TalkMode } from "@/lib/talk-mode";
 import { useProfile } from "@/providers/profile-provider";
@@ -38,6 +39,7 @@ export default function TalkScreen() {
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [fresh, setFresh] = useState(false);
+  const [guided, setGuided] = useGuided();
   const [topic, setTopic] = useState<string | undefined>(undefined); // chosen by the learner
   const [transcriptOpen, setTranscriptOpen] = useState(false); // phone, voice mode
 
@@ -129,6 +131,12 @@ export default function TalkScreen() {
           selected={showTranslation}
           onPress={() => void update({ show_translation: !showTranslation }).catch(() => undefined)}
         />
+        <Chip
+          label="Guided"
+          icon="school-outline"
+          selected={guided}
+          onPress={() => setGuided(!guided)}
+        />
         {reading ? (
           <Chip
             label={reading.label}
@@ -149,6 +157,9 @@ export default function TalkScreen() {
       placeholder={chatPlaceholder(profile.target_language)}
       showTranslation={showTranslation}
       header={header}
+      suggestions={
+        guided ? (fill) => <ReplySuggestions conversation={conversation} showReading={showReading} onPick={fill} /> : undefined
+      }
     />
   );
 
@@ -175,6 +186,7 @@ export default function TalkScreen() {
             showTranslation={showTranslation}
             showReading={showReading}
             onTopic={pickTopic}
+            guided={guided}
           />
         </View>
         <View style={styles.chatPane}>{chat()}</View>
@@ -195,6 +207,7 @@ export default function TalkScreen() {
         showTranslation={showTranslation}
         showReading={showReading}
         onTopic={pickTopic}
+        guided={guided}
         onShowTranscript={() => setTranscriptOpen(true)}
         onTypeInstead={() => choose("type")}
       />

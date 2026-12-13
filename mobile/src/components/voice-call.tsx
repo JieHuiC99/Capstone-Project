@@ -16,6 +16,7 @@ import Animated, {
 import { ErrorMessage } from "@/components/ui";
 import { useVoiceRecorder } from "@/hooks/use-voice-recorder";
 import { errorMessage, isTimeout } from "@/lib/api";
+import { ReplySuggestions } from "@/components/reply-suggestions";
 import { getConversation, hasTurn, newTurnId, TALK_TOPICS, type Conversation, type PartnerMessage } from "@/lib/chat";
 import { HEARD_LEVEL } from "@/lib/mic-level";
 import { romanizedLine } from "@/lib/partner-text";
@@ -176,6 +177,8 @@ type Props = {
   showReading?: boolean;
   /** 13 Dec: start again on another topic (shown before the call starts). */
   onTopic?: (topic: string) => void;
+  /** Guided mode (14 Dec): show easy replies under Lotl's question. */
+  guided?: boolean;
 };
 
 /** The voice-call panel: orb, Lotl's current line, the hold-to-speak button and call controls. */
@@ -187,6 +190,7 @@ export function VoiceCall({
   showTranslation = true,
   showReading = false,
   onTopic,
+  guided = false,
 }: Props) {
   const { height, width } = useWindowDimensions();
   const compact = height < COMPACT_HEIGHT;
@@ -429,6 +433,10 @@ export function VoiceCall({
           {reading ? <Text style={styles.lineReading}>{reading}</Text> : null}
           {showTranslation && lastLotl.translation ? <Text style={styles.lineEn}>{lastLotl.translation}</Text> : null}
         </View>
+      ) : null}
+      {guided && phase !== "ready" ? <ReplySuggestions conversation={conversation} showReading={showReading} /> : null}
+      {guided && phase === "ready" ? (
+        <Text style={styles.hint}>Guided is on: after each question you will see easy answers to try (for complete beginners).</Text>
       ) : null}
       {onTopic && phase === "ready" ? (
         <View style={styles.topics} accessibilityRole="radiogroup" accessibilityLabel="Talk about">

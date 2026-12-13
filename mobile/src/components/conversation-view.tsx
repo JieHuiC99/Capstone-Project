@@ -62,6 +62,8 @@ type Props = {
   voiceFirst?: boolean;
   /** FR-CHAT-11: show the translation under Lotl's lines (Talk's subtitle switch). */
   showTranslation?: boolean;
+  /** Guided mode (14 Dec): shown above the input; `fill` puts a reply in the text box. */
+  suggestions?: (fill: (text: string) => void) => ReactNode;
 };
 
 /**
@@ -77,6 +79,7 @@ export function ConversationView({
   placeholder,
   voiceFirst = false,
   showTranslation = true,
+  suggestions,
 }: Props) {
   const insets = useSafeAreaInsets();
   const [typing, setTyping] = useState(false);
@@ -311,6 +314,7 @@ export function ConversationView({
         {notice ? <Text style={styles.notice}>{notice}</Text> : null}
         <ErrorMessage message={error ?? recorder.error} />
         {header}
+        {suggestions && !footer ? suggestions((text) => { setDraft(text); setTyping(true); }) : null}
         {footer ??
           (voiceFirst && micAvailable && !typing ? (
             <View style={styles.voiceFooter}>
