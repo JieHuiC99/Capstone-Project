@@ -349,7 +349,7 @@ const styles = StyleSheet.create({
   },
   loadingText: { fontFamily: fonts.bold, fontSize: 16, color: colors.text },
   top: { position: "absolute", top: 12, left: 12, right: 12, alignItems: "center" },
-  topBesideBack: { left: 92, right: 64 },
+  topBesideBack: { left: 108, right: 64 },
   back: {
     position: "absolute",
     top: 12,
@@ -373,7 +373,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   music: { position: "absolute", top: 12, right: 12, width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.88)" },
-  exit: { width: undefined, flexDirection: "row", gap: 8, paddingLeft: 10, paddingRight: 16 },
+  exit: { width: "auto", minWidth: 42, flexDirection: "row", alignItems: "center", gap: 8, paddingLeft: 10, paddingRight: 18 },
   exitText: { fontFamily: fonts.bold, fontSize: 14, color: colors.text },
   hotbarRow: { position: "absolute", left: 0, right: 0, bottom: 12, alignItems: "center" },
   hotbar: {
