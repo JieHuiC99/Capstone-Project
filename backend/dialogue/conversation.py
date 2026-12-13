@@ -16,11 +16,37 @@ from .models import Conversation
 from .replies import generate_reply
 
 # Messages of context sent to the model; small models degrade on long prompts.
-HISTORY_MESSAGES = 10
+# 14 Dec: 10 lost answers from six turns back ("no brother", then asked about the brother).
+HISTORY_MESSAGES = 30
+# Older learner messages are kept as short notes in the system prompt instead.
+MAX_FACTS = 12
+MAX_FACT_CHARS = 80
+
+# Said every turn, so the partner builds on what it has been told (14 Dec).
+MEMORY_RULE = (
+    "Remember what the learner has told you. Never ask again about something they have "
+    "already answered (if they said they have no brother, do not ask about a brother). "
+    "React to what they just said, then ask about something new."
+)
 
 
 def _now_iso() -> str:
     return timezone.now().isoformat()
+
+
+def learner_facts(transcript: list[dict]) -> str:
+    """What the learner said before the history window, as short notes for the prompt."""
+    older = transcript[:-HISTORY_MESSAGES] if len(transcript) > HISTORY_MESSAGES else []
+    said = [m["text"].strip() for m in older if m.get("role") == "user" and m.get("text")]
+    notes = [text[:MAX_FACT_CHARS] for text in said[-MAX_FACTS:] if text]
+    if not notes:
+        return ""
+    return "Earlier, the learner told you:\n" + "\n".join(f"- {n}" for n in notes)
+
+
+def memory_note(transcript: list[dict]) -> str:
+    facts = learner_facts(transcript)
+    return f"{MEMORY_RULE}\n{facts}" if facts else MEMORY_RULE
 
 
 def model_history(transcript: list[dict]) -> list[dict]:
@@ -238,7 +264,7 @@ def chat_turn(
     # FR-CHAT-05: ask the partner to reuse the learner's weakest words (from FSRS).
     targets = target_words(conversation.user)
     # The per-language level (FR-LANG-05), the same one the reply is checked against.
-    prompt = pack.chat_prompt(learner)
+    prompt = pack.chat_prompt(learner) + "\n" + memory_note(conversation.transcript)
     if targets:
         prompt += "\n" + pack.targets_note(targets)
     allow = level_allow(conversation, text, pack, targets)

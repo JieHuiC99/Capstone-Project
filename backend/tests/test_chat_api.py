@@ -173,3 +173,28 @@ def test_NFR_SEC_01_model_turns_are_rate_limited_per_learner(client_for, setting
     other = client_for(uuid.uuid4())  # another learner is not affected
     assert other.post(url, {"text": "はい"}).status_code == 404
     cache.clear()
+
+
+def test_FR_CHAT_01_partner_keeps_earlier_answers(client_for, fake_llm):
+    """14 Dec: an answer from many turns ago still reaches the model, and it is told not to
+    ask again about what the learner already answered."""
+    client = client_for(uuid.uuid4())
+    cid = start_chat(client)
+    send(client, cid, "兄弟はいません。")
+    for _ in range(20):
+        send(client, cid, "はい。")
+    call = fake_llm.calls[-1]["messages"]
+    system = call[0]["content"]
+    assert "Never ask again" in system
+    assert "兄弟はいません。" in system  # outside the history window, kept as a note
+    assert len(call) == 1 + 30 + 1
+
+
+def test_FR_CHAT_01_recent_answers_stay_in_the_history():
+    from dialogue.conversation import learner_facts
+
+    short = [
+        {"role": "user", "text": "兄弟はいません。"},
+        {"role": "assistant", "text": "そうですか。"},
+    ]
+    assert learner_facts(short) == ""  # still in the history itself
