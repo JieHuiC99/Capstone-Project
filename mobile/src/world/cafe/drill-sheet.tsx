@@ -9,7 +9,10 @@ import { errorMessage } from "@/lib/api";
 import { useFeatures } from "@/lib/features";
 import { LOCALES, speakIn } from "@/lib/speech";
 import { listSentences, practise, type PracticeSentence } from "@/lib/voice";
+import type { ReadingToggle } from "@/lib/subtitles";
 import { fonts } from "@/theme";
+
+import { DRILL_READINGS } from "../drill-readings";
 
 import type { CafeLanguage } from "../cafe-state";
 import { normalisePhrase, phraseMatches, type Drill } from "./drills";
@@ -26,6 +29,9 @@ type Props = {
   onClose: () => void;
   /** Landscape: a panel down the right side instead of a sheet from the bottom. */
   landscape?: boolean;
+  /** 14 Dec: the reading switch (romaji / romaja / pinyin), if the course has one. */
+  reading?: Pick<ReadingToggle, "label" | "on"> | null;
+  onReading?: (on: boolean) => void;
 };
 
 /**
@@ -33,7 +39,9 @@ type Props = {
  * Speech is scored by the server's practice-sentence scorer when it has speech input and the
  * phrase is one of its sentences; otherwise the typed answer is compared.
  */
-export function DrillSheet({ name, drill, language, onClose, landscape = false }: Props) {
+export function DrillSheet({ name, drill, language, onClose, landscape = false, reading = null, onReading }: Props) {
+  // Romaji / romaja / pinyin under the lines (14 Dec): the same switch as in Talk with Lotl.
+  const roman = (text: string) => (reading?.on ? DRILL_READINGS[text] : undefined);
   const features = useFeatures();
   const [sentence, setSentence] = useState<PracticeSentence | null>(null);
   const [typed, setTyped] = useState("");
@@ -83,6 +91,16 @@ export function DrillSheet({ name, drill, language, onClose, landscape = false }
     <View style={landscape ? panelStyle : sheetStyle} accessibilityViewIsModal testID="drill-sheet">
       <View style={styles.head}>
         <Text style={styles.name}>{name}</Text>
+        {reading ? (
+          <Pressable
+            onPress={() => onReading?.(!reading.on)}
+            accessibilityRole="switch"
+            accessibilityState={{ checked: reading.on }}
+            style={[styles.readingChip, reading.on && styles.readingChipOn]}
+          >
+            <Text style={[styles.readingText, reading.on && styles.readingTextOn]}>{reading.label}</Text>
+          </Pressable>
+        ) : null}
         <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" hitSlop={12}>
           <Ionicons name="close" size={24} color={colors.text} />
         </Pressable>
@@ -90,6 +108,7 @@ export function DrillSheet({ name, drill, language, onClose, landscape = false }
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
         <View style={styles.bubble}>
           <Text style={styles.line}>{drill.line}</Text>
+          {roman(drill.line) ? <Text style={styles.roman}>{roman(drill.line)}</Text> : null}
           <Text style={styles.meaning}>{drill.lineMeaning}</Text>
           <Pressable onPress={() => void speakIn(locale, drill.line)} accessibilityRole="button" style={styles.listen}>
             <Ionicons name="volume-high" size={16} color={colors.primary} />
@@ -99,6 +118,7 @@ export function DrillSheet({ name, drill, language, onClose, landscape = false }
 
         <Text style={styles.label}>Your turn: say</Text>
         <Text style={styles.target}>{drill.target}</Text>
+        {roman(drill.target) ? <Text style={styles.roman}>{roman(drill.target)}</Text> : null}
         <Text style={styles.meaning}>{drill.meaning}</Text>
         <Pressable onPress={() => void speakIn(locale, drill.target)} accessibilityRole="button" style={styles.listen}>
           <Ionicons name="volume-high" size={16} color={colors.primary} />
@@ -176,6 +196,11 @@ export const sheetStyle = sheets.bottom;
 export const panelStyle = sheets.side;
 
 const styles = StyleSheet.create({
+  roman: { fontFamily: fonts.medium, fontSize: 13, color: colors.muted },
+  readingChip: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, borderWidth: 1, borderColor: colors.primary, marginRight: 8 },
+  readingChipOn: { backgroundColor: colors.primary },
+  readingText: { fontFamily: fonts.bold, fontSize: 12, color: colors.primary },
+  readingTextOn: { color: "#FFFFFF" },
   head: {
     flexDirection: "row",
     alignItems: "center",

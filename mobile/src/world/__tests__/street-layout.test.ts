@@ -194,3 +194,19 @@ describe("street hotbar and passers-by (13 Dec)", () => {
     expect(life.walkerAt(w, (span - w.offset + span / 2) / w.speed).dir).toBe(-1);
   });
 });
+
+describe("FR-CHAT-11 reading help in 3D conversations (14 Dec)", () => {
+  test("every drill line and phrase in ja, zh and ko has a generated reading", () => {
+    const { DRILL_READINGS } = require("@/world/drill-readings") as typeof import("@/world/drill-readings");
+    const { DRILLS } = require("@/world/cafe/drills") as typeof import("@/world/cafe/drills");
+    const { STREET_DRILLS } = require("@/world/street/drills") as typeof import("@/world/street/drills");
+    for (const set of [DRILLS, STREET_DRILLS] as Record<string, Record<string, { line: string; target: string }>>[]) {
+      for (const lang of ["ja", "zh", "ko"]) {
+        for (const drill of Object.values(set[lang])) {
+          expect(DRILL_READINGS[drill.line]).toBeTruthy();
+          expect(DRILL_READINGS[drill.target]).toBeTruthy();
+        }
+      }
+    }
+  });
+});

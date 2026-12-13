@@ -15,6 +15,9 @@ import type { Point } from "../cafe/layout";
 import { preloadModels } from "../cafe/models";
 import { Player } from "../cafe/player";
 import { TouchControls } from "../cafe/touch-controls";
+import { readingToggle } from "@/lib/subtitles";
+import { useProfile } from "@/providers/profile-provider";
+
 import { HOTBAR, ITEM_ROWS, itemWords, slotForKey, stepSlot } from "./items";
 import { HeldItem, REAL_SHADOWS } from "./life";
 import { FieldOfView, HoverTip, SceneBoundary, WordCard, type TipHandle } from "../hud";
@@ -79,6 +82,8 @@ export function StreetWorld({
   const [notice, setNotice] = useState<string | null>(null);
   const [help, setHelp] = useState(true);
   const words = streetWords(language);
+  const { profile, update } = useProfile();
+  const reading = profile && profile.target_language === language ? readingToggle(profile) : null;
   const items = itemWords(language);
   const [slot, setSlot] = useState<number | null>(null);
   const held = slot === null ? null : HOTBAR[slot];
@@ -305,6 +310,8 @@ export function StreetWorld({
           language={language}
           onClose={() => setTalking(null)}
           landscape={landscape}
+          reading={reading}
+          onReading={(on) => reading && void update(reading.changes(on)).catch(() => undefined)}
         />
       ) : null}
     </View>
