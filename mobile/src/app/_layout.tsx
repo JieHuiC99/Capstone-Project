@@ -158,7 +158,7 @@ function RootNavigator() {
         <Stack.Screen name="practice" options={{ title: "Speaking practice" }} />
         <Stack.Screen name="listening" options={{ title: "Listening" }} />
         <Stack.Screen name="weak-points" options={{ title: "Weak points" }} />
-        <Stack.Screen name="summary/[id]" options={{ title: "Summary" }} />
+        <Stack.Screen name="summary/[id]" options={{ title: "Chat recap" }} />
         <Stack.Screen name="lotl-gallery" options={{ title: "Meet Lotl" }} />
         <Stack.Screen name="cards" options={{ title: "Browse cards" }} />
         <Stack.Screen name="study" options={{ title: "Study" }} />

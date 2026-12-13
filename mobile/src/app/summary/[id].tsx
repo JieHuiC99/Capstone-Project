@@ -62,7 +62,7 @@ export default function SessionSummaryScreen() {
       <FadeUp style={styles.hero}>
         <Lotl emotion={clean ? "excited" : "encouraging"} size="sm" decorative />
         <View style={{ gap: 2, flex: 1 }}>
-          <Eyebrow>Summary</Eyebrow>
+          <Eyebrow>Recap of this chat</Eyebrow>
           <Text style={type.h1}>
             {report.turns} message{report.turns === 1 ? "" : "s"}
             {report.spoken ? ` · ${report.spoken} spoken` : ""}

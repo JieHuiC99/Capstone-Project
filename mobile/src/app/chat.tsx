@@ -2,8 +2,9 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router, Stack, useFocusEffect, useLocalSearchParams, type Href } from "expo-router";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
+import { ChatsDrawer } from "@/components/chats-drawer";
 import { ConversationView } from "@/components/conversation-view";
 import { Button, CenteredLoading, Chip, ErrorMessage, Screen, Segmented } from "@/components/ui";
 import { VoiceCall } from "@/components/voice-call";
@@ -43,6 +44,7 @@ export default function TalkScreen() {
   const [guided, setGuided] = useGuided();
   const [topic, setTopic] = useState<string | undefined>(undefined); // chosen by the learner
   const [transcriptOpen, setTranscriptOpen] = useState(false); // phone, voice mode
+  const [chatsOpen, setChatsOpen] = useState(false); // the "Your chats" drawer
 
   // Open in the mode from the link, else the learner's last choice.
   useEffect(() => {
@@ -73,22 +75,27 @@ export default function TalkScreen() {
 
   useEffect(() => () => void stopSpeaking(), []);
 
-  // FR-CHAT-12: coming back from "Your chats" with one picked opens that conversation.
+  // FR-CHAT-12: open one of the learner's earlier chats in place.
   const chosenFromList = useRef(false);
+  function openSaved(id: number) {
+    chosenFromList.current = true;
+    void stopSpeaking();
+    setTranscriptOpen(false);
+    setChatsOpen(false);
+    setConversation(null);
+    getConversation(id)
+      .then((c) => {
+        setMode(c.mode === "voice" ? "voice" : "type");
+        setConversation(c);
+      })
+      .catch((e) => setError(errorMessage(e)));
+  }
+  // The older "Your chats" screen still hands its pick over when it closes.
   useFocusEffect(
     useCallback(() => {
       const id = takeOpenChatRequest();
-      if (id === null) return;
-      chosenFromList.current = true;
-      void stopSpeaking();
-      setTranscriptOpen(false);
-      setConversation(null);
-      getConversation(id)
-        .then((c) => {
-          setMode(c.mode === "voice" ? "voice" : "type");
-          setConversation(c);
-        })
-        .catch((e) => setError(errorMessage(e)));
+      if (id !== null) openSaved(id);
+      // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []),
   );
 
@@ -113,6 +120,7 @@ export default function TalkScreen() {
   }
 
   function startNew() {
+    setChatsOpen(false);
     void stopSpeaking();
     chosenFromList.current = false;
     setConversation(null);
@@ -148,7 +156,7 @@ export default function TalkScreen() {
           onChange={choose}
         />
       </View>
-      <View style={styles.chips}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} style={styles.chipScroll}>
         <Chip
           label="Translation"
           icon={showTranslation ? "eye" : "eye-off"}
@@ -170,7 +178,7 @@ export default function TalkScreen() {
             onPress={() => void update(reading.changes(!reading.on)).catch(() => undefined)}
           />
         ) : null}
-      </View>
+      </ScrollView>
     </View>
   );
 
@@ -245,34 +253,25 @@ export default function TalkScreen() {
           title: "Talk with Lotl",
           headerRight: () => (
             <View style={styles.headerActions}>
-              {/* FR-CHAT-10: what this conversation showed, and what to do next. */}
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Your chats"
-                onPress={() => router.push("/chats" as Href)}
+                onPress={() => setChatsOpen(true)}
                 hitSlop={8}
                 style={styles.headerButton}
                 testID="open-saved-chats"
               >
-                <Ionicons name="time-outline" size={23} color={palette.roseDeep} />
+                <Ionicons name="menu" size={25} color={palette.roseDeep} />
               </Pressable>
+              {/* FR-CHAT-10: the recap of this conversation: mistakes, better wording, next step. */}
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="See a summary of this conversation"
+                accessibilityLabel="Recap of this conversation"
                 onPress={() => router.push(`/summary/${conversation.id}` as Href)}
                 hitSlop={8}
                 style={styles.headerButton}
               >
-                <Ionicons name="stats-chart-outline" size={21} color={palette.roseDeep} />
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Start a new conversation"
-                onPress={startNew}
-                hitSlop={8}
-                style={styles.headerButton}
-              >
-                <Ionicons name="add-circle-outline" size={23} color={palette.roseDeep} />
+                <Ionicons name="reader-outline" size={22} color={palette.roseDeep} />
               </Pressable>
             </View>
           ),
@@ -282,6 +281,13 @@ export default function TalkScreen() {
         {topBar}
         <View style={styles.body}>{body}</View>
       </View>
+      <ChatsDrawer
+        visible={chatsOpen}
+        currentId={conversation.id}
+        onClose={() => setChatsOpen(false)}
+        onOpen={openSaved}
+        onNew={startNew}
+      />
     </>
   );
 }
@@ -294,16 +300,17 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "center",
-    gap: 10,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
     borderBottomWidth: 1,
     borderBottomColor: palette.line,
     backgroundColor: palette.paper,
   },
-  segment: { width: 260, maxWidth: "100%" },
-  chips: { flexDirection: "row", gap: 8, flexWrap: "wrap", justifyContent: "center" },
-  headerActions: { flexDirection: "row", gap: 6, alignItems: "center" },
+  segment: { width: 240, maxWidth: "100%" },
+  chips: { flexDirection: "row", gap: 8, paddingHorizontal: 4, alignItems: "center" },
+  chipScroll: { flexGrow: 0, maxWidth: "100%" },
+  headerActions: { flexDirection: "row", gap: 2, alignItems: "center" },
   headerButton: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
   tip: { fontFamily: fonts.medium, fontSize: 13, color: palette.muted, textAlign: "center" },
   split: { flex: 1, flexDirection: "row", minHeight: 0 },
