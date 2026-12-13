@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 import { Share, StyleSheet, Switch, Text, View } from "react-native";
 
 import { FadeUp } from "@/components/motion";
+import { TutorPreview } from "@/components/tutor-preview";
 import { Body, Button, Card, Chip, ErrorMessage, Eyebrow, Screen } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
 import {
@@ -94,6 +95,8 @@ export default function TutorsScreen() {
           </Card>
         ))
       )}
+
+      <TutorPreview linkedTutor={active.some((l) => l.status !== "waiting")} />
 
       {assignments.length ? (
         <>
