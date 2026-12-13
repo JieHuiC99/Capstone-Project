@@ -1,4 +1,4 @@
-import { heatLevel } from "../anki";
+import { heatLevel } from "../deck-tools";
 import { formatInterval } from "../reviews";
 
 jest.mock("../api", () => ({ apiFetch: jest.fn(), accessToken: jest.fn(), ApiError: class extends Error {} }));

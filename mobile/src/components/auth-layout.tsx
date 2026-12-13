@@ -14,7 +14,7 @@ import { fonts, gradients, palette, radius, shadows, type } from "@/theme";
 const PROMISES: { icon: IconName; title: string; line: string }[] = [
   { icon: "chatbubbles", title: "Talk with Lotl", line: "Chat or speak at your level, with gentle grammar tips." },
   { icon: "cafe", title: "Walk into the 3D café", line: "Order in your new language, then point your camera at things." },
-  { icon: "albums", title: "Cards that remember for you", line: "FSRS shows each word just before you would forget it." },
+  { icon: "albums", title: "Cards that remember for you", line: "Each word comes back just before you would forget it." },
 ];
 
 type Props = PropsWithChildren<{

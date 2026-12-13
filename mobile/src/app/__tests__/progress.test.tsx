@@ -12,7 +12,7 @@ jest.mock("expo-router", () => ({
   },
 }));
 jest.mock("@/lib/api", () => ({ apiFetch: jest.fn(), errorMessage: (e: Error) => e.message }));
-jest.mock("@/lib/anki", () => ({ getHeatmap: jest.fn(), heatLevel: () => 0 }));
+jest.mock("@/lib/deck-tools", () => ({ getHeatmap: jest.fn(), heatLevel: () => 0 }));
 jest.mock("@/lib/learner-model", () => ({ getLearnerModel: jest.fn() }));
 jest.mock("@/lib/stats", () => ({ ...jest.requireActual("@/lib/stats"), getStats: jest.fn() }));
 jest.mock("@/components/charts", () => ({ ReviewsBarChart: () => null, ScoreLineChart: () => null, StateBar: () => null }));
@@ -30,7 +30,7 @@ jest.mock("react-native-safe-area-context", () => ({
 import { router } from "expo-router";
 
 import ProgressScreen from "@/app/(tabs)/progress";
-import { getHeatmap } from "@/lib/anki";
+import { getHeatmap } from "@/lib/deck-tools";
 import { getLearnerModel } from "@/lib/learner-model";
 import { getStats } from "@/lib/stats";
 

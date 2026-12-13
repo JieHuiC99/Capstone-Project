@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { BadgeMedal } from "@/components/badge-medal";
 import { ReviewHeatmap } from "@/components/heatmap";
-import { getHeatmap, type Heatmap } from "@/lib/anki";
+import { getHeatmap, type Heatmap } from "@/lib/deck-tools";
 import { ReviewsBarChart, ScoreLineChart, StateBar } from "@/components/charts";
 import { AnimatedBar, CountUp, FadeUp, FloatingBlob, GrowIn, ProgressRing, Shimmer } from "@/components/motion";
 import {
@@ -267,7 +267,7 @@ export default function ProgressScreen() {
             <Text style={styles.big}>{percent(ret.rate)}</Text>
             <Body>
               {ret.recalled} of {ret.n} reviews remembered (95% CI {percent(ret.ci95?.[0])}–
-              {percent(ret.ci95?.[1])}). FSRS predicted {percent(ret.predicted_recall)}; your target is{" "}
+              {percent(ret.ci95?.[1])}). Lotl predicted {percent(ret.predicted_recall)}; your target is{" "}
               {percent(stats.desired_retention)}.
             </Body>
           </>

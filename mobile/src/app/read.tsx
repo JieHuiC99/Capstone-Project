@@ -35,7 +35,7 @@ const charCount = (text: string) => text.replace(/\s/g, "").length;
 
 /**
  * FR-READ-01: read a text, see which words are new, and mine them into cards with their
- * sentence, like Anki with a pop-up dictionary. Mined words get a recognition and a cloze card.
+ * sentence, with a pop-up dictionary. Mined words get a recognition and a cloze card.
  * The screen opens on a library of original graded stories; pasting your own text is the second tab.
  */
 export default function ReadScreen() {

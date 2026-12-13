@@ -134,7 +134,7 @@ export function TurnFeedback({ message, latest, children }: Props) {
                   {message.mistake_cards === 1 ? "1 review card added" : `${message.mistake_cards} review cards added`}
                 </Text>
                 <Text style={styles.small}>
-                  A "Fix the sentence" card, so FSRS brings this fix back just before you would forget it.
+                  A "Fix the sentence" card, so this fix comes back just before you would forget it.
                 </Text>
               </View>
               <Ionicons name="chevron-forward" size={16} color={palette.turquoiseDeep} />

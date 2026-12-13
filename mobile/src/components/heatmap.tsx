@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { StyleSheet, Text, View, type LayoutChangeEvent } from "react-native";
 import Svg, { G, Rect, Text as SvgText } from "react-native-svg";
 
-import { heatLevel, type Heatmap } from "@/lib/anki";
+import { heatLevel, type Heatmap } from "@/lib/deck-tools";
 import { fonts, palette, type } from "@/theme";
 
 const SHADES = [palette.line, palette.lotlCream, palette.blush, palette.lotlCoral, palette.rose];
@@ -13,7 +13,7 @@ const MAX_CELL = 22; // a laptop shows the whole year, each day a big square
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /**
- * FR-DASH-04: a year of study as week columns (Mon..Sun rows), like Anki's review heatmap.
+ * FR-DASH-04: a year of study as week columns (Mon..Sun rows), like a review heatmap.
  * Darker = more reviews that day. Tap a square for its count; screen readers get a summary.
  */
 export function ReviewHeatmap({ data }: { data: Heatmap }) {

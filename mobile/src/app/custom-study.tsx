@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { FadeUp } from "@/components/motion";
 import { Body, Chip, Eyebrow, PressCard, Screen } from "@/components/ui";
-import { listCards, type CustomMode } from "@/lib/anki";
+import { listCards, type CustomMode } from "@/lib/deck-tools";
 import { fonts, palette, type } from "@/theme";
 
 const MODES: { mode: CustomMode; title: string; body: string; days?: boolean }[] = [
@@ -13,7 +13,7 @@ const MODES: { mode: CustomMode; title: string; body: string; days?: boolean }[]
   { mode: "new", title: "More new cards today", body: "Go beyond today's new-card limit." },
 ];
 
-/** FR-FSRS-11: Anki-style custom study. Reviews still update FSRS normally. */
+/** FR-FSRS-11: custom study. Reviews still update FSRS normally. */
 export default function CustomStudyScreen() {
   const [days, setDays] = useState(3);
   const [tags, setTags] = useState<string[]>([]);

@@ -1,10 +1,10 @@
-import { customStudy, type CustomMode } from "./anki";
+import { customStudy, type CustomMode } from "./deck-tools";
 import { completionKind, getSession, type DeckCounts } from "./decks";
 import { cachedQueue, cacheQueue, isOffline, syncPending } from "./offline";
 import { getDueQueue, type ReviewCard } from "./reviews";
 
 /**
- * Where a study session gets its cards (Phase 6, one Anki-style study screen for Review and
+ * Where a study session gets its cards (Phase 6, one flashcard study screen for Review and
  * Decks). A source loads a batch; the same screen (components/study-session.tsx) then runs it with
  * the same FSRS rating, offline queue and keys, whatever the source.
  */

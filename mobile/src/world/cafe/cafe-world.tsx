@@ -6,6 +6,7 @@ import { useReducedMotion } from "react-native-reanimated";
 
 import { colors } from "@/components/ui";
 import { useFullScalePage } from "@/hooks/use-full-scale-page";
+import { canSpeak, useFeatures } from "@/lib/features";
 import { speakLearning } from "@/lib/speech";
 import { fonts } from "@/theme";
 
@@ -83,6 +84,8 @@ export function CafeWorld({
   const { mark } = quests;
   const words = cafeWords(slug);
   const language = cafeLanguage(slug);
+  const features = useFeatures();
+  const typedOnly = features.loaded && !canSpeak(features, language); // no microphone on this server
 
   input.paused = talking !== null;
   useKeyboardWalk(input, talking === null);
@@ -265,6 +268,11 @@ export function CafeWorld({
               </Pressable>
             </View>
           </View>
+          {typedOnly ? (
+            <Text style={styles.typedOnly} testID="barista-typed-only">
+              Speaking isn&apos;t available right now, so type your reply.
+            </Text>
+          ) : null}
           <View style={styles.flex}>{conversation}</View>
         </View>
       ) : talking ? (
@@ -360,6 +368,7 @@ const styles = StyleSheet.create({
     paddingBottom: 4,
   },
   sheetTitle: { fontFamily: fonts.bold, fontSize: 16, color: colors.text, flexShrink: 1 },
+  typedOnly: { fontFamily: fonts.medium, fontSize: 13, color: colors.muted, paddingHorizontal: 16, paddingBottom: 6 },
   sheetActions: { flexDirection: "row", alignItems: "center", gap: 14 },
   sheetLeave: { fontFamily: fonts.bold, fontSize: 14, color: colors.primary },
 });

@@ -34,7 +34,7 @@ type Props = {
 };
 
 /**
- * The one Anki-style study screen (Phase 6), used for "Study all due", custom study and every
+ * The one flashcard study screen (Phase 6), used for "Study all due", custom study and every
  * deck. Question → Show answer → Again / Hard / Good / Easy, with the FSRS interval under each
  * button. Ratings go through `rateOrQueue`, so a rating survives the server being down or waking
  * up (FR-FSRS-05); a learning card rated Again or Hard comes back later in the same session
@@ -121,7 +121,7 @@ export function StudySession({ source, backLabel, onBack }: Props) {
       }
       setLastNextDue(sent.result.next_due);
       // FR-FSRS-10: the card was forgotten too often and is now suspended as a leech.
-      setNotice(sent.result.leech ? "This word keeps slipping, so it was moved to Leeches. Find it in Browse." : null);
+      setNotice(sent.result.leech ? "This word keeps slipping, so it was moved to Stuck cards. Find it in Browse." : null);
       if (offline) {
         setOffline(false);
         void syncPending().catch(() => undefined); // send ratings queued while offline
@@ -275,7 +275,9 @@ export function StudySession({ source, backLabel, onBack }: Props) {
       <ErrorMessage message={error} />
 
       {revealed ? (
-        <FadeUp style={styles.ratings}>
+        <FadeUp style={{ gap: 10 }}>
+          <Text style={styles.ratingPrompt}>How well did you remember it?</Text>
+          <View style={styles.ratings}>
           {RATINGS.map((r) => {
             const next = card.preview?.[String(r.value) as "1" | "2" | "3" | "4"];
             return (
@@ -288,15 +290,18 @@ export function StudySession({ source, backLabel, onBack }: Props) {
                   style={[styles.rating, { backgroundColor: RATING_COLORS[r.value].bg }, busy && { opacity: 0.5 }]}
                 >
                   <Text style={[styles.ratingText, { color: RATING_COLORS[r.value].fg }]}>{r.label}</Text>
+                  <Text style={[styles.ratingHint, { color: RATING_COLORS[r.value].fg }]}>{r.hint}</Text>
                   {next ? <Text style={[styles.interval, { color: RATING_COLORS[r.value].fg }]}>{formatInterval(next)}</Text> : null}
                 </PressableScale>
               </View>
             );
           })}
+          </View>
+          <Text style={type.micro}>The time under each button is when you will see this card again.</Text>
         </FadeUp>
       ) : (
         <View style={{ gap: 10 }}>
-          <Body>How well do you remember it? Think of the reading and meaning, then show the answer.</Body>
+          <Body>Try to remember the meaning first, then tap Show answer and tell Lotl how it went.</Body>
           <Button title="Show answer" onPress={() => setRevealed(true)} />
         </View>
       )}
@@ -418,6 +423,8 @@ const styles = StyleSheet.create({
   rating: { borderRadius: 16, paddingVertical: 15, alignItems: "center" },
   ratingText: { fontFamily: fonts.bold, fontSize: 15 },
   interval: { fontFamily: fonts.medium, fontSize: 12, marginTop: 2 },
+  ratingPrompt: { fontFamily: fonts.semibold, fontSize: 14, color: palette.ink },
+  ratingHint: { fontFamily: fonts.medium, fontSize: 11, opacity: 0.85 },
   keysWrap: { alignItems: "center", gap: 6 },
   keysToggle: { flexDirection: "row", alignItems: "center", gap: 6, padding: 6 },
   keysList: {

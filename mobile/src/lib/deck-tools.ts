@@ -1,5 +1,5 @@
 /**
- * Anki-style study tools (FR-FSRS-07, 09, 11, 12; FR-DASH-04; ADR-013): deck options, the card
+ * Study tools (FR-FSRS-07, 09, 11, 12; FR-DASH-04; ADR-013): deck options, the card
  * browser and card info, custom study, import/export and the review heatmap.
  */
 import type { DocumentPickerAsset } from "expo-document-picker";

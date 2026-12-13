@@ -5,7 +5,7 @@ import { StudySession } from "@/components/study-session";
 import { deckSource } from "@/lib/study-sources";
 
 /**
- * FR-FSRS-16: a focused, Anki-style study session for one deck. It is the same screen as "Study
+ * FR-FSRS-16: a focused study session for one deck. It is the same screen as "Study
  * all due" (components/study-session.tsx); only the cards come from the deck's own session.
  */
 export default function DeckStudyScreen() {

@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { StyleSheet, Switch, Text, View } from "react-native";
+import { Pressable, StyleSheet, Switch, Text, View } from "react-native";
 
 import { FadeUp } from "@/components/motion";
 import { Body, Button, Card, CenteredLoading, Chip, ErrorMessage, Eyebrow, Field, Screen } from "@/components/ui";
-import { getDeckSettings, saveDeckSettings, type DeckSettings } from "@/lib/anki";
+import { getDeckSettings, saveDeckSettings, type DeckSettings } from "@/lib/deck-tools";
 import { ApiError, errorMessage } from "@/lib/api";
 import { NATIVE_NAME } from "@/lib/languages";
 import { useProfile } from "@/providers/profile-provider";
@@ -13,7 +13,7 @@ const RETENTIONS = [0.8, 0.85, 0.9, 0.95];
 const CARD_TYPES: { value: DeckSettings["card_types"][number]; label: string }[] = [
   { value: "reverse", label: "Reverse (meaning → word)" },
   { value: "listening", label: "Listening (audio first)" },
-  { value: "cloze", label: "Cloze (fill the gap)" },
+  { value: "cloze", label: "Fill in the gap (sentence with a blank)" },
 ];
 
 const steps = (text: string) =>
@@ -22,7 +22,7 @@ const steps = (text: string) =>
     .filter(Boolean)
     .map((s) => Number(s));
 
-/** FR-FSRS-07: Anki-style options for the current language's deck. */
+/** FR-FSRS-07: study options for the current language's deck, in plain words. */
 export default function DeckOptionsScreen() {
   const { profile } = useProfile();
   const language = profile?.target_language ?? "ja";
@@ -34,6 +34,7 @@ export default function DeckOptionsScreen() {
   const [error, setError] = useState<string | ApiError | null>(null);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [advanced, setAdvanced] = useState(false);
 
   useEffect(() => {
     getDeckSettings(language)
@@ -95,15 +96,20 @@ export default function DeckOptionsScreen() {
   return (
     <Screen>
       <FadeUp>
-        <Eyebrow>Deck options · {NATIVE_NAME[language]}</Eyebrow>
+        <Eyebrow>Study settings · {NATIVE_NAME[language]}</Eyebrow>
         <Text style={type.h1}>How you study</Text>
-        <Body>Like Anki&apos;s deck options. FSRS uses these when it schedules your cards.</Body>
+        <Body>
+          Choose how many cards you see each day and how much you want to remember. The defaults work well, so you
+          can leave everything as it is.
+        </Body>
       </FadeUp>
 
       <Card style={styles.card}>
         <Text style={styles.section}>Daily limits</Text>
         <Field label="New cards per day" keyboardType="number-pad" value={form.new_per_day} onChangeText={set("new_per_day")} error={fieldErrors.new_per_day?.[0]} />
-        <Field label="Maximum reviews per day" keyboardType="number-pad" value={form.max_reviews_per_day} onChangeText={set("max_reviews_per_day")} error={fieldErrors.max_reviews_per_day?.[0]} />
+        <Text style={type.micro}>How many brand-new cards you start each day.</Text>
+        <Field label="Most reviews per day" keyboardType="number-pad" value={form.max_reviews_per_day} onChangeText={set("max_reviews_per_day")} error={fieldErrors.max_reviews_per_day?.[0]} />
+        <Text style={type.micro}>Cards you have seen before and need to see again. Any extra wait until tomorrow.</Text>
         <View style={styles.switchRow}>
           <Text style={styles.label}>Show new cards in random order</Text>
           <Switch value={random} onValueChange={setRandom} trackColor={{ true: palette.rose, false: palette.line }} />
@@ -111,28 +117,21 @@ export default function DeckOptionsScreen() {
       </Card>
 
       <Card style={styles.card}>
-        <Text style={styles.section}>Steps (minutes)</Text>
-        <Field label="Learning steps" value={form.learning_steps} onChangeText={set("learning_steps")} error={fieldErrors.learning_steps?.[0]} />
-        <Field label="Relearning steps" value={form.relearning_steps} onChangeText={set("relearning_steps")} error={fieldErrors.relearning_steps?.[0]} />
-        <Text style={type.micro}>Separate with spaces, e.g. &quot;1 10&quot;. After the last step FSRS takes over.</Text>
-      </Card>
-
-      <Card style={styles.card}>
-        <Text style={styles.section}>Memory</Text>
-        <Text style={styles.label}>Desired retention</Text>
+        <Text style={styles.section}>How much you want to remember</Text>
         <View style={styles.chips}>
-          <Chip label={`Profile (${Math.round((deck.profile_retention ?? 0.9) * 100)}%)`} selected={retention === null} onPress={() => setRetention(null)} />
+          <Chip label={`Recommended (${Math.round((deck.profile_retention ?? 0.9) * 100)}%)`} selected={retention === null} onPress={() => setRetention(null)} />
           {RETENTIONS.map((r) => (
             <Chip key={r} label={`${Math.round(r * 100)}%`} selected={retention === r} onPress={() => setRetention(r)} />
           ))}
         </View>
-        <Text style={type.micro}>Higher means more reviews but fewer words forgotten.</Text>
-        <Field label="Maximum interval (days)" keyboardType="number-pad" value={form.maximum_interval_days} onChangeText={set("maximum_interval_days")} error={fieldErrors.maximum_interval_days?.[0]} />
-        <Field label="Leech after this many lapses (0 = off)" keyboardType="number-pad" value={form.leech_threshold} onChangeText={set("leech_threshold")} error={fieldErrors.leech_threshold?.[0]} />
+        <Text style={type.micro}>
+          Higher means you forget fewer words, but each card comes back more often, so you review more.
+        </Text>
       </Card>
 
       <Card style={styles.card}>
         <Text style={styles.section}>Extra cards for new words</Text>
+        <Text style={type.micro}>Each new word also gets these cards, so you practise it in different ways.</Text>
         {CARD_TYPES.map((t) => (
           <View key={t.value} style={styles.switchRow}>
             <Text style={styles.label}>{t.label}</Text>
@@ -143,6 +142,36 @@ export default function DeckOptionsScreen() {
             />
           </View>
         ))}
+      </Card>
+
+      <Card style={styles.card}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: advanced }}
+          onPress={() => setAdvanced((v) => !v)}
+          style={styles.switchRow}
+          testID="advanced-toggle"
+        >
+          <Text style={styles.section}>Advanced</Text>
+          <Text style={styles.toggle}>{advanced ? "Hide" : "Show"}</Text>
+        </Pressable>
+        {advanced ? (
+          <>
+            <Field label="Quick retries for new cards (minutes)" value={form.learning_steps} onChangeText={set("learning_steps")} error={fieldErrors.learning_steps?.[0]} />
+            <Text style={type.micro}>
+              A new card comes back after these gaps before it moves to longer ones. &quot;1 10&quot; means after 1 minute,
+              then after 10 minutes.
+            </Text>
+            <Field label="Quick retries after you forget (minutes)" value={form.relearning_steps} onChangeText={set("relearning_steps")} error={fieldErrors.relearning_steps?.[0]} />
+            <Text style={type.micro}>The same idea, used when you press Again on a card you already knew.</Text>
+            <Field label="Longest wait between reviews (days)" keyboardType="number-pad" value={form.maximum_interval_days} onChangeText={set("maximum_interval_days")} error={fieldErrors.maximum_interval_days?.[0]} />
+            <Text style={type.micro}>No card is ever pushed further away than this.</Text>
+            <Field label="Set a card aside after this many times forgotten (0 = never)" keyboardType="number-pad" value={form.leech_threshold} onChangeText={set("leech_threshold")} error={fieldErrors.leech_threshold?.[0]} />
+            <Text style={type.micro}>
+              A card you keep forgetting is paused so you can fix it, for example with a memory trick or a new example.
+            </Text>
+          </>
+        ) : null}
       </Card>
 
       <ErrorMessage message={error instanceof ApiError ? error.message : error} />
@@ -159,4 +188,5 @@ const styles = StyleSheet.create({
   switchRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   saved: { fontFamily: fonts.semibold, color: palette.success },
+  toggle: { fontFamily: fonts.semibold, fontSize: 14, color: palette.rose },
 });

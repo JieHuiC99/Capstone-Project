@@ -57,11 +57,12 @@ export type DueQueue = {
   cards: ReviewCard[];
 };
 
-export const RATINGS: { value: Rating; label: string }[] = [
-  { value: 1, label: "Again" },
-  { value: 2, label: "Hard" },
-  { value: 3, label: "Good" },
-  { value: 4, label: "Easy" },
+/** `hint` is the plain-words meaning shown under each button (learners asked what they mean). */
+export const RATINGS: { value: Rating; label: string; hint: string }[] = [
+  { value: 1, label: "Again", hint: "Forgot it" },
+  { value: 2, label: "Hard", hint: "Struggled" },
+  { value: 3, label: "Good", hint: "Got it" },
+  { value: 4, label: "Easy", hint: "Too easy" },
 ];
 
 /** FR-FSRS-01: cards due now (also introduces today's new cards). */
@@ -87,11 +88,11 @@ export const submitReview = (
     }),
   });
 
-/** Anki's learn-ahead limit: learning-step cards due within this window come back this session. */
+/** The learn-ahead limit: learning-step cards due within this window come back this session. */
 export const LEARN_AHEAD_MS = 20 * 60_000;
 
 /**
- * FR-FSRS-01/02 (Anki behaviour): after a rating, a card still in its learning steps (Again 1 min,
+ * FR-FSRS-01/02 (standard spaced-repetition behaviour): after a rating, a card still in its learning steps (Again 1 min,
  * Hard 5 min, Good 10 min on a new card) is shown again later in the same session instead of the
  * session ending. It goes after the cards that are due before it; a card that has graduated to
  * Review (days away) is not re-queued.
@@ -116,7 +117,7 @@ export function describeNextDue(nextDue: string, now = Date.now()): string {
 }
 
 /**
- * FR-FSRS-08: the interval label under a rating button, Anki style: "10m", "3h", "5d",
+ * FR-FSRS-08: the interval label under a rating button, compact style: "10m", "3h", "5d",
  * "2mo", "1.5y". Rounded the way a learner reads it, not exact.
  */
 export function formatInterval(due: string, now = Date.now()): string {

@@ -5,7 +5,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { ForgettingCurve } from "@/components/charts";
 import { FadeUp } from "@/components/motion";
 import { Body, Button, Card, CenteredLoading, ErrorMessage, Eyebrow, Screen } from "@/components/ui";
-import { cardAction, getCardInfo, type CardAction, type CardInfo } from "@/lib/anki";
+import { cardAction, getCardInfo, type CardAction, type CardInfo } from "@/lib/deck-tools";
 import { errorMessage } from "@/lib/api";
 import { describeNextDue } from "@/lib/reviews";
 import { useProfile } from "@/providers/profile-provider";
@@ -15,7 +15,7 @@ const RATING = ["", "Again", "Hard", "Good", "Easy"];
 const STATE = ["", "Learning", "Review", "Relearning"];
 const pct = (v: number | null) => (v == null ? "–" : `${Math.round(v * 100)}%`);
 
-/** FR-FSRS-09: Anki's "card info": FSRS memory state, forgetting curve, history and actions. */
+/** FR-FSRS-09: card info: memory strength, forgetting curve, history and actions. */
 export default function CardInfoScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { profile } = useProfile();
@@ -59,16 +59,16 @@ export default function CardInfoScreen() {
   return (
     <Screen>
       <FadeUp>
-        <Eyebrow>{c.suspended ? (leech ? "Leech · suspended" : "Suspended") : isNew ? "New card" : STATE[c.state]}</Eyebrow>
+        <Eyebrow>{c.suspended ? (leech ? "Stuck · paused" : "Paused") : isNew ? "New card" : STATE[c.state]}</Eyebrow>
         <Text style={styles.word}>{c.expression}</Text>
         <Body>{[c.reading, c.meaning].filter(Boolean).join(" · ")}</Body>
       </FadeUp>
 
       <Card style={styles.grid}>
         <Stat label="Recall now" value={pct(info.recall_now)} />
-        <Stat label="Stability" value={info.stability ? `${info.stability.toFixed(1)} d` : "–"} />
+        <Stat label="Remembered for" value={info.stability ? `${info.stability.toFixed(1)} d` : "–"} />
         <Stat label="Difficulty" value={info.difficulty ? `${info.difficulty.toFixed(1)} / 10` : "–"} />
-        <Stat label="Lapses" value={String(c.lapses ?? 0)} />
+        <Stat label="Times forgotten" value={String(c.lapses ?? 0)} />
         <Stat label="Reviews" value={String(info.reviews)} />
         <Stat label="Due" value={isNew || c.suspended ? "–" : describeNextDue(c.due)} />
       </Card>
@@ -78,7 +78,7 @@ export default function CardInfoScreen() {
           <Text style={styles.section}>If you don&apos;t review it</Text>
           <ForgettingCurve points={info.curve} target={profile?.desired_retention ?? 0.9} />
           <Text style={type.micro}>
-            FSRS&apos;s predicted chance of remembering this word, falling over time. The dashed line is your
+            Your predicted chance of remembering this word, falling over time. The dashed line is your
             target; the card comes back when it gets close.
           </Text>
         </Card>
@@ -87,15 +87,15 @@ export default function CardInfoScreen() {
       {leech ? (
         <Text style={styles.warn}>
           You forgot this word {c.lapses} times, so it was suspended. Try a memory trick or an example sentence, then
-          unsuspend it.
+          resume it.
         </Text>
       ) : null}
 
       <View style={styles.actions}>
         {c.suspended ? (
-          <Button title="Unsuspend" onPress={() => act("unsuspend")} loading={busy === "unsuspend"} />
+          <Button title="Resume card" onPress={() => act("unsuspend")} loading={busy === "unsuspend"} />
         ) : (
-          <Button title="Suspend" variant="secondary" onPress={() => act("suspend")} loading={busy === "suspend"} />
+          <Button title="Pause card" variant="secondary" onPress={() => act("suspend")} loading={busy === "suspend"} />
         )}
         <Button title="Bury until tomorrow" variant="secondary" onPress={() => act("bury")} loading={busy === "bury"} />
         <Button title="Reset (learn again)" variant="secondary" onPress={() => act("reset")} loading={busy === "reset"} />

@@ -40,7 +40,7 @@ export default function DecksScreen() {
         <View style={{ flex: 1, minWidth: 220 }}>
           <Eyebrow>Flashcards</Eyebrow>
           <Text style={type.h1}>Your decks</Text>
-          <Body>Each deck is studied with FSRS: cards come back just before you would forget them.</Body>
+          <Body>Cards come back just before you would forget them.</Body>
         </View>
         <Button title="New deck" icon="add" onPress={() => setCreating(true)} />
       </FadeUp>

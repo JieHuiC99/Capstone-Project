@@ -16,7 +16,7 @@ import { fonts, palette, type } from "@/theme";
 /**
  * Review (FR-FSRS-01, Phase 6): opens on a picker of the course deck and the learner's own decks,
  * each with its due count and a Study button, plus "Study all due" for everything at once. Every
- * way of studying runs on the same Anki-style study screen (components/study-session.tsx).
+ * way of studying runs on the same flashcard study screen (components/study-session.tsx).
  */
 export default function ReviewScreen() {
   // Older links open a custom session here (/review?custom=tag&tag=mistake): send them to Study.
@@ -81,7 +81,7 @@ function DeckPicker() {
         title={due > 0 ? `${due} card${due === 1 ? "" : "s"} due` : "All caught up"}
         body={
           due > 0
-            ? "Study everything that is due at once, or choose a deck below. FSRS brings each card back just before you would forget it."
+            ? "Study everything that is due at once, or choose a deck below. Lotl brings each card back just before you would forget it."
             : "Nothing is due right now. Study a deck anyway, try custom study, or come back later."
         }
         emotion={due > 0 ? "encouraging" : "happy"}
@@ -96,7 +96,7 @@ function DeckPicker() {
 
       <FadeUp index={1} style={styles.tools}>
         <Chip label="Browse" icon="search-outline" onPress={() => router.push("/cards" as Href)} />
-        <Chip label="Options" icon="options-outline" onPress={() => router.push("/deck-options" as Href)} />
+        <Chip label="Settings" icon="options-outline" onPress={() => router.push("/deck-options" as Href)} />
         <Chip label="Custom study" icon="flash-outline" tone="turquoise" onPress={() => router.push("/custom-study" as Href)} />
         <Chip label="New deck" icon="add" tone="turquoise" onPress={() => router.push("/decks" as Href)} />
       </FadeUp>

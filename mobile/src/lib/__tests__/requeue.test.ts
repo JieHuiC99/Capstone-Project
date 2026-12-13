@@ -19,7 +19,7 @@ function card(id: number, state: 1 | 2 | 3, dueInMinutes: number): ReviewCard {
   };
 }
 
-describe("FR-FSRS-01/02 learning cards come back in the same session (Anki learn-ahead)", () => {
+describe("FR-FSRS-01/02 learning cards come back in the same session (learn-ahead)", () => {
   const queue = [card(1, 1, -5), card(2, 2, -3), card(3, 2, -1)];
 
   test("test_FR_FSRS_02_hard_card_is_shown_again_after_the_due_cards", () => {

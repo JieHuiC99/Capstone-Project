@@ -7,7 +7,7 @@ import { Lotl } from "@/components/lotl";
 import { FadeUp, ProgressRing } from "@/components/motion";
 import { Button, Card, Chip, ErrorMessage, Field, Grid, HeroBand, PressCard, Screen } from "@/components/ui";
 import { useLayout } from "@/hooks/use-layout";
-import { saveDeckSettings } from "@/lib/anki";
+import { saveDeckSettings } from "@/lib/deck-tools";
 import { errorMessage } from "@/lib/api";
 import { testHistory, type AttemptSummary } from "@/lib/cert";
 import { attemptRows, countdown, pathSteps, type AttemptRow, type Badge } from "@/lib/exam-centre";
@@ -188,7 +188,7 @@ export default function ExamScreen() {
                     {pct(plan.recall_if_you_stop_today)}
                   </Text>
                 ) : (
-                  <Text style={type.micro}>Set the date to see what FSRS predicts you will know on the day.</Text>
+                  <Text style={type.micro}>Set the date to see how much you are likely to remember on the day.</Text>
                 )}
               </View>
             ) : null}

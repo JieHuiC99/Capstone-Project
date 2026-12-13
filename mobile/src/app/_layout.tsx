@@ -167,7 +167,7 @@ function RootNavigator() {
         <Stack.Screen name="decks/[id]/cards" options={{ title: "Cards" }} />
         <Stack.Screen name="decks/card" options={{ title: "Card" }} />
         <Stack.Screen name="card/[id]" options={{ title: "Card info" }} />
-        <Stack.Screen name="deck-options" options={{ title: "Deck options" }} />
+        <Stack.Screen name="deck-options" options={{ title: "Study settings" }} />
         <Stack.Screen name="custom-study" options={{ title: "Custom study" }} />
         <Stack.Screen name="read" options={{ title: "Read & mine" }} />
         <Stack.Screen name="exam" options={{ title: "Exam centre" }} />

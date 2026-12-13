@@ -14,7 +14,7 @@ jest.mock("expo-router", () => ({
   },
 }));
 jest.mock("@/lib/api", () => ({ apiFetch: jest.fn(), errorMessage: (e: Error) => e.message }));
-jest.mock("@/lib/anki", () => ({ saveDeckSettings: jest.fn() }));
+jest.mock("@/lib/deck-tools", () => ({ saveDeckSettings: jest.fn() }));
 jest.mock("@/lib/cert", () => ({ testHistory: jest.fn() }));
 jest.mock("@/lib/exam", () => ({
   getPlan: jest.fn(),

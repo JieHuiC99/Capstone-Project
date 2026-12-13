@@ -1,4 +1,4 @@
-// Phase 6 (FR-FSRS-01/16): the one Anki-style study screen, whichever source feeds it.
+// Phase 6 (FR-FSRS-01/16): the one flashcard study screen, whichever source feeds it.
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 
 jest.setTimeout(20_000);
@@ -8,7 +8,7 @@ jest.mock("@react-native-async-storage/async-storage", () =>
 );
 jest.mock("expo-crypto", () => ({ randomUUID: () => "uuid-1" }));
 jest.mock("@/lib/api", () => ({ apiFetch: jest.fn(), errorMessage: (e: Error) => e.message }));
-jest.mock("@/lib/anki", () => ({ customStudy: jest.fn() }));
+jest.mock("@/lib/deck-tools", () => ({ customStudy: jest.fn() }));
 jest.mock("expo-router", () => ({
   router: { push: jest.fn(), replace: jest.fn(), navigate: jest.fn() },
   Stack: { Screen: () => null },
@@ -104,6 +104,15 @@ describe("a session", () => {
     expect(screen.getByLabelText("Easy, next in 5d")).toBeTruthy();
   });
 
+  test("test_FR_FSRS_08_the_four_buttons_say_what_they_mean_in_plain_words", async () => {
+    await open(source([{ cards: [card(1)] }]));
+    expect(screen.getByText(/Try to remember the meaning first/)).toBeTruthy();
+    await reveal();
+    expect(screen.getByText("How well did you remember it?")).toBeTruthy();
+    for (const hint of ["Forgot it", "Struggled", "Got it", "Too easy"]) expect(screen.getByText(hint)).toBeTruthy();
+    expect(screen.getByText(/when you will see this card again/)).toBeTruthy();
+  });
+
   test("test_FR_FSRS_02_the_rating_is_sent_with_the_cards_id_and_the_answer_cannot_be_rated_before_it_is_shown", async () => {
     rate.mockResolvedValue(sent(card(1)));
     await open(source([{ cards: [card(1), card(2)] }]));
@@ -129,7 +138,7 @@ describe("a session", () => {
     await open(source([{ cards: [card(1), card(2)] }]));
     await reveal();
     await press(/^Again/);
-    expect(screen.getByText(/moved to Leeches/)).toBeTruthy();
+    expect(screen.getByText(/moved to Stuck cards/)).toBeTruthy();
   });
 
   test("test_FR_FSRS_05_a_queued_rating_says_so_and_the_learner_carries_on", async () => {

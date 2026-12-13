@@ -5,7 +5,7 @@ import { Platform, Share, StyleSheet, Text, View } from "react-native";
 
 import { FadeUp } from "@/components/motion";
 import { Body, Button, Card, Chip, EmptyState, ErrorMessage, Eyebrow, Field, PressCard, Screen } from "@/components/ui";
-import { exportCsv, importDeck, listCards, type CardFilter, type CardPage } from "@/lib/anki";
+import { exportCsv, importDeck, listCards, type CardFilter, type CardPage } from "@/lib/deck-tools";
 import { errorMessage } from "@/lib/api";
 import { describeNextDue } from "@/lib/reviews";
 import { fonts, palette, type } from "@/theme";
@@ -19,7 +19,7 @@ const STATES: { value: NonNullable<CardFilter["state"]>; label: string }[] = [
   { value: "relearning", label: "Relearning" },
 ];
 
-/** FR-FSRS-09/12: browse, search and filter every card; import an Anki deck or export CSV. */
+/** FR-FSRS-09/12: browse, search and filter every card; import a deck file or export CSV. */
 export default function CardBrowser() {
   // `?tag=mistake` opens the learner's mistake cards (linked from the chat feedback, FR-FSRS-06).
   const params = useLocalSearchParams<{ tag?: string }>();
@@ -106,8 +106,8 @@ export default function CardBrowser() {
         {STATES.map((s) => (
           <Chip key={s.value} label={s.label} selected={filter.state === s.value} onPress={() => apply({ state: s.value, tag: undefined, suspended: false })} />
         ))}
-        <Chip label="Suspended" selected={!!filter.suspended} onPress={() => apply({ suspended: true, state: undefined, tag: undefined })} />
-        <Chip label="Leeches" tone="sun" selected={filter.tag === "leech"} onPress={() => apply({ tag: "leech", state: undefined, suspended: false })} />
+        <Chip label="Paused" selected={!!filter.suspended} onPress={() => apply({ suspended: true, state: undefined, tag: undefined })} />
+        <Chip label="Stuck cards" tone="sun" selected={filter.tag === "leech"} onPress={() => apply({ tag: "leech", state: undefined, suspended: false })} />
         <Chip label="My mistakes" icon="construct-outline" tone="turquoise" selected={filter.tag === MISTAKE_TAG} onPress={() => apply({ tag: MISTAKE_TAG, state: undefined, suspended: false })} />
       </View>
       {filter.tag === MISTAKE_TAG ? (
@@ -115,7 +115,7 @@ export default function CardBrowser() {
           <Text style={type.bodyStrong}>Cards made from your own mistakes</Text>
           <Body>
             When the grammar rules spot an error in a chat or roleplay message, your sentence becomes a "Fix the
-            sentence" card. FSRS schedules it like any other card, so the fix comes back just before you would forget it.
+            sentence" card. It comes back for review like any other card, just before you would forget it.
           </Body>
           {data?.count ? (
             <Button
@@ -165,7 +165,7 @@ export default function CardBrowser() {
                   </View>
                   <View style={{ alignItems: "flex-end" }}>
                     <Text style={styles.state}>
-                      {c.suspended ? "Suspended" : c.last_review ? ["", "Learning", "Review", "Relearning"][c.state] : "New"}
+                      {c.suspended ? "Paused" : c.last_review ? ["", "Learning", "Review", "Relearning"][c.state] : "New"}
                     </Text>
                     {!c.suspended && c.last_review ? <Text style={type.micro}>due {describeNextDue(c.due)}</Text> : null}
                   </View>
@@ -184,7 +184,7 @@ export default function CardBrowser() {
 
       <Card style={{ gap: 10 }}>
         <Text style={styles.word}>Bring your own deck</Text>
-        <Body>Import an Anki deck (.apkg) or a CSV/text file: first column the word, second the meaning, optional third the reading.</Body>
+        <Body>Import a deck file (.apkg) or a CSV/text file: first column the word, second the meaning, optional third the reading.</Body>
         <Button title="Import deck" icon="cloud-upload-outline" onPress={pickAndImport} loading={busy} />
         <Button title="Export my cards (CSV)" variant="secondary" icon="download-outline" onPress={exportCards} />
       </Card>

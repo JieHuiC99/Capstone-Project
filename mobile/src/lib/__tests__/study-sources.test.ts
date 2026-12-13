@@ -14,7 +14,7 @@ jest.mock("../api", () => {
   return { ApiError, apiFetch: jest.fn() };
 });
 jest.mock("../reviews", () => ({ getDueQueue: jest.fn(), submitReview: jest.fn() }));
-jest.mock("../anki", () => ({ customStudy: jest.fn() }));
+jest.mock("../deck-tools", () => ({ customStudy: jest.fn() }));
 jest.mock("../decks", () => ({
   ...jest.requireActual("../decks"),
   getSession: jest.fn(),
@@ -23,7 +23,7 @@ jest.mock("../decks", () => ({
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { ApiError } from "../api";
-import { customStudy } from "../anki";
+import { customStudy } from "../deck-tools";
 import { getSession, type DeckCounts } from "../decks";
 import { cacheQueue, newRating, queueRating } from "../offline";
 import { getDueQueue, submitReview } from "../reviews";
