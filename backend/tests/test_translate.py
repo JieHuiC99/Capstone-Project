@@ -75,3 +75,21 @@ def test_FR_CHAT_11_subtitle_setting_is_saved_on_the_profile(client_for):
     assert client.get("/api/me/").data["show_translation"] is True
     response = client.patch("/api/me/", {"show_translation": False}, format="json")
     assert response.status_code == 200 and response.data["show_translation"] is False
+
+
+def test_FR_CHAT_11_a_chinese_answer_is_retried_and_the_english_one_kept(client_for, fake_llm):
+    client = client_for(uuid.uuid4())
+    cid = chat_with_reply(client, fake_llm)
+    fake_llm.replies = ["你好，你过得怎么样？", "Hello, how are you?"]
+    response = translate(client, cid, 1)
+    assert response.status_code == 200
+    assert response.data["translation"] == "Hello, how are you?"
+    assert "Latin alphabet" in fake_llm.calls[-1]["messages"][0]["content"]
+
+
+def test_FR_CHAT_11_still_not_english_after_a_retry_saves_no_subtitle(client_for, fake_llm):
+    client = client_for(uuid.uuid4())
+    cid = chat_with_reply(client, fake_llm)
+    fake_llm.replies = ["你好，你过得怎么样？", "你好吗？"]
+    assert translate(client, cid, 1).status_code == 503
+    assert "translation" not in Conversation.objects.get(pk=cid).transcript[1]

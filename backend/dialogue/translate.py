@@ -6,6 +6,8 @@ once. Japanese, Korean and Chinese go into English; the English course is glosse
 (FR-LANG-04), so its subtitles are Malay.
 """
 
+import re
+
 from django.conf import settings
 from django.db import transaction
 
@@ -16,6 +18,11 @@ from .models import Conversation
 
 INTO = {"en": "Malay"}
 MAX_TOKENS = 200
+
+
+# Han, kana and Hangul: a subtitle that still holds these was not translated (the small model
+# sometimes answers in Chinese). English and Malay subtitles never legitimately contain them.
+_CJK = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]")
 
 
 class NotTranslatable(ValueError):
@@ -42,22 +49,34 @@ def translate(conversation: Conversation, index: int) -> str:
     pack = languages.get(conversation.language or languages.DEFAULT)
     into = target_language(pack.code)
     # Called outside a transaction, so the row is not locked while the model works.
-    reply = llm.get_client().chat(
-        [
-            {
-                "role": "system",
-                "content": (
-                    f"Translate the user's {pack.name} text into natural, simple {into}. "
-                    f"Reply with the {into} translation only: no notes, no quotes, no romanization."
-                ),
-            },
-            {"role": "user", "content": entry["text"]},
-        ],
-        max_tokens=MAX_TOKENS,
-        temperature=0.2,
-        model=settings.DIALOGUE_MODEL,
-    )
-    translation = _clean(reply.text)
+    translation = ""
+    for attempt in range(2):
+        strict = (
+            f" Your answer must be written in {into} using the Latin alphabet only. "
+            f"Never answer in Chinese, Japanese or Korean."
+            if attempt
+            else ""
+        )
+        reply = llm.get_client().chat(
+            [
+                {
+                    "role": "system",
+                    "content": (
+                        f"Translate the user's {pack.name} text into natural, simple {into}. "
+                        f"Reply with the {into} translation only: no notes, no quotes, "
+                        f"no romanization.{strict}"
+                    ),
+                },
+                {"role": "user", "content": entry["text"]},
+            ],
+            max_tokens=MAX_TOKENS,
+            temperature=0.2,
+            model=settings.DIALOGUE_MODEL,
+        )
+        translation = _clean(reply.text)
+        if translation and not _CJK.search(translation):
+            break
+        translation = ""
     if not translation:
         raise llm.DialogueUnavailable("empty translation")
     with transaction.atomic():
