@@ -1,7 +1,12 @@
-import { useFrame, useThree } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { useFrame, useLoader, useThree } from "@react-three/fiber";
+import { useEffect, useMemo, useRef, type MutableRefObject } from "react";
 import { Platform } from "react-native";
-import { CircleGeometry, Group, MeshBasicMaterial } from "three";
+import { AnimationMixer, Box3, CircleGeometry, Group, MeshBasicMaterial, Vector3, type Mesh, type Object3D } from "three";
+import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
+
+import type { Point } from "../cafe/layout";
+import { walkerAt, WALKERS, type Walker } from "./layout";
+import { MODELS, modelSource, placeable, useModel, type ModelName } from "../cafe/models";
 
 import { STREET_NPCS } from "./layout";
 import type { ItemKey } from "./items";
@@ -37,20 +42,91 @@ export function StandingShadows() {
   );
 }
 
-type Walker = { lane: number; from: number; to: number; speed: number; offset: number; coat: string; trousers: string; skin: string; bike?: boolean };
+const PERSON_HEIGHT = 1.62;
 
-/** Lanes stay clear of the standing people, the café door and the things on the pavement. */
-export const WALKERS: Walker[] = [
-  { lane: 1.8, from: -14, to: 13, speed: 1.15, offset: 0, coat: "#3E5C76", trousers: "#2B2B33", skin: "#F1C9A5" },
-  { lane: -1.6, from: -14, to: 13, speed: 1.0, offset: 11, coat: "#C96F53", trousers: "#4A4A55", skin: "#E0B08A" },
-  { lane: -0.4, from: -14, to: 13, speed: 3.2, offset: 5, coat: "#F2F2F2", trousers: "#2F3B52", skin: "#F3D2B3", bike: true },
-];
+function castShadows(root: Object3D) {
+  if (!REAL_SHADOWS) return;
+  root.traverse((o) => {
+    if ((o as Mesh).isMesh) o.castShadow = true;
+  });
+}
 
-/** Pure helper (tested): where a walker is along the street at time t, walking there and back. */
-export function walkerAt(w: Walker, t: number): { x: number; dir: 1 | -1 } {
-  const span = w.to - w.from;
-  const d = (w.offset + t * w.speed) % (2 * span);
-  return d < span ? { x: w.from + d, dir: 1 } : { x: w.to - (d - span), dir: -1 };
+/** One passer-by: a Kenney character walking up and down its lane, waiting if you are in the way. */
+function WalkingPerson({ walker, player }: { walker: Walker; player: MutableRefObject<Point> }) {
+  const gltf = useLoader(GLTFLoader, modelSource(MODELS[walker.model])) as GLTF;
+  const body = useMemo(() => {
+    const raw = placeable(gltf.scene, 1, true);
+    const height = new Box3().setFromObject(raw).getSize(new Vector3()).y || 1;
+    raw.scale.setScalar(PERSON_HEIGHT / height);
+    castShadows(raw);
+    return raw;
+  }, [gltf]);
+  const mixer = useMemo(() => new AnimationMixer(body), [body]);
+  const clips = useMemo(() => {
+    const find = (name: string) => gltf.animations.find((c) => c.name === name);
+    const walk = find("walk");
+    const idle = find("idle");
+    return { walk: walk && mixer.clipAction(walk), idle: idle && mixer.clipAction(idle) };
+  }, [gltf, mixer]);
+  const holder = useRef<Group>(null);
+  const clock = useRef(0);
+  const waiting = useRef(false);
+
+  useEffect(() => {
+    clips.walk?.play();
+    return () => void mixer.stopAllAction();
+  }, [clips, mixer]);
+
+  useFrame((_, raw) => {
+    const delta = Math.min(raw, 0.1);
+    const here = walkerAt(walker, clock.current);
+    const ahead = (player.current.x - here.x) * here.dir;
+    const blocked = Math.abs(player.current.z - walker.lane) < 0.9 && ahead > 0 && ahead < 1.4;
+    if (blocked !== waiting.current) {
+      waiting.current = blocked;
+      const [from, to] = blocked ? [clips.walk, clips.idle] : [clips.idle, clips.walk];
+      to?.reset().fadeIn(0.25).play();
+      from?.fadeOut(0.25);
+    }
+    if (!blocked) clock.current += delta;
+    mixer.update(delta);
+    const now = walkerAt(walker, clock.current);
+    if (holder.current) {
+      holder.current.position.set(now.x, 0, walker.lane);
+      holder.current.rotation.y = now.dir > 0 ? Math.PI / 2 : -Math.PI / 2; // facing +x or -x
+    }
+  });
+
+  return (
+    <group ref={holder}>
+      <primitive object={body} />
+      <Blob />
+    </group>
+  );
+}
+
+/** People walking up and down the street (Kenney characters with their walk animation). */
+export function Passersby({ player }: { player: MutableRefObject<Point> }) {
+  return (
+    <>
+      {WALKERS.map((w) => (
+        <WalkingPerson key={w.model} walker={w} player={player} />
+      ))}
+    </>
+  );
+}
+
+/** A model scaled so its longest side is `fit` metres (cars, plants, a parasol). */
+export function Fitted({ model, fit, position, rotation = 0, word }: { model: ModelName; fit: number; position: [number, number, number]; rotation?: number; word?: string }) {
+  const object = useModel(model, 1);
+  const scaled = useMemo(() => {
+    const size = new Box3().setFromObject(object).getSize(new Vector3());
+    object.scale.setScalar(fit / (Math.max(size.x, size.z, size.y) || 1));
+    object.userData.word = word;
+    castShadows(object);
+    return object;
+  }, [object, fit, word]);
+  return <primitive object={scaled} position={position} rotation={[0, rotation, 0]} />;
 }
 
 /** The low afternoon sun; on laptops it casts real shadows over the whole street. */

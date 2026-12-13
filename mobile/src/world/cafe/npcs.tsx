@@ -39,7 +39,7 @@ export function turnTowards(group: Group, npc: Npc<string>, player: Point, delta
   group.rotation.y += diff * Math.min(1, delta * 4);
 }
 
-export type CharacterModel = "barista" | "yuki" | "ken";
+export type CharacterModel = "barista" | "yuki" | "ken" | "grocer" | "hanaModel" | "stranger" | "walkerA" | "walkerB" | "walkerC";
 
 /** Gives a copy its own tinted materials, so the same model can dress a different person. */
 function tint(root: Group, colour: string) {

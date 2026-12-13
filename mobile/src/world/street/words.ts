@@ -29,7 +29,8 @@ export type StreetWordKey =
   | "shrine"
   | "traffic_light"
   | "lantern"
-  | "bench";
+  | "bench"
+  | "truck";
 
 /** [expression, reading] per language; for English, [word, Malay meaning]. */
 type Row = { meaning: string; ja: [string, string]; zh: [string, string]; ko: [string, string]; en: [string, string] };
@@ -55,6 +56,7 @@ export const STREET_ROWS: Record<StreetWordKey, Row> = {
   apple: { meaning: "apple", ja: ["りんご", "りんご"], zh: ["苹果", "píngguǒ"], ko: ["사과", "sagwa"], en: ["apple", "epal"] },
   shrine: { meaning: "shrine", ja: ["神社", "じんじゃ"], zh: ["神社", "shénshè"], ko: ["신사", "sinsa"], en: ["shrine", "kuil"] },
   traffic_light: { meaning: "traffic light", ja: ["信号", "しんごう"], zh: ["红绿灯", "hónglǜdēng"], ko: ["신호등", "sinhodeung"], en: ["traffic light", "lampu isyarat"] },
+  truck: { meaning: "truck", ja: ["トラック", "トラック"], zh: ["卡车", "kǎchē"], ko: ["트럭", "teureok"], en: ["truck", "lori"] },
   bench: { meaning: "bench", ja: ["ベンチ", "ベンチ"], zh: ["长椅", "chángyǐ"], ko: ["벤치", "benchi"], en: ["bench", "bangku"] },
   lantern: { meaning: "paper lantern", ja: ["提灯", "ちょうちん"], zh: ["灯笼", "dēnglong"], ko: ["초롱", "chorong"], en: ["lantern", "tanglung"] },
 };

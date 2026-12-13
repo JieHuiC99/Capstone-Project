@@ -52,6 +52,22 @@ export const MODELS = {
   barista: require("../../../assets/world/cafe/characters/character-female-a.glb"),
   yuki: require("../../../assets/world/cafe/characters/character-female-d.glb"),
   ken: require("../../../assets/world/cafe/characters/character-male-b.glb"),
+  // 14 Dec: Lotl Street's own people and things (Kenney Mini Characters, Car Kit, City Kit
+  // Commercial and Nature Kit, CC0: see assets/world/street/CREDITS.md).
+  grocer: require("../../../assets/world/street/characters/character-worker.glb"),
+  hanaModel: require("../../../assets/world/street/characters/character-female-b.glb"),
+  stranger: require("../../../assets/world/street/characters/character-male-c.glb"),
+  walkerA: require("../../../assets/world/street/characters/character-female-c.glb"),
+  walkerB: require("../../../assets/world/street/characters/character-male-e.glb"),
+  walkerC: require("../../../assets/world/street/characters/character-female-e.glb"),
+  delivery: require("../../../assets/world/street/cars/delivery.glb"),
+  cone: require("../../../assets/world/street/cars/cone.glb"),
+  parasol: require("../../../assets/world/street/city/detail-parasol-a.glb"),
+  bush: require("../../../assets/world/street/nature/plant_bushDetailed.glb"),
+  bushLarge: require("../../../assets/world/street/nature/plant_bushLarge.glb"),
+  flowersRed: require("../../../assets/world/street/nature/flower_redA.glb"),
+  flowersYellow: require("../../../assets/world/street/nature/flower_yellowA.glb"),
+  potLarge: require("../../../assets/world/street/nature/pot_large.glb"),
 } as const;
 /* eslint-enable @typescript-eslint/no-require-imports */
 

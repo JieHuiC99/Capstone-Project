@@ -162,7 +162,7 @@ describe("3D worlds on phones are played sideways", () => {
 
 describe("street hotbar and passers-by (13 Dec)", () => {
   const items = require("@/world/street/items") as typeof import("@/world/street/items");
-  const life = require("@/world/street/life") as typeof import("@/world/street/life");
+  const life = require("@/world/street/layout") as typeof import("@/world/street/layout");
   const { STREET } = require("@/world/street/layout") as typeof import("@/world/street/layout");
 
   test("six items, each a word in every course; keys 1-6 and the wheel pick them", () => {

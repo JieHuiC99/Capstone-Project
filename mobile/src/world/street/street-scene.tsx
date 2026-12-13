@@ -25,7 +25,7 @@ import type { CafeInput } from "../cafe/input";
 import type { Point } from "../cafe/layout";
 import { Character, LotlNpc } from "../cafe/npcs";
 import { Prop } from "../cafe/props";
-import { StandingShadows, Sun } from "./life";
+import { Fitted, Passersby, StandingShadows, Sun } from "./life";
 import { useWorldPicking } from "../picking";
 import { StatsProbe } from "../stats-probe";
 import {
@@ -664,9 +664,10 @@ function Ground({ japanese }: { japanese: boolean }) {
 }
 
 const PEOPLE = {
-  passerby: { model: "ken", colour: "#B9D4FF" },
-  shopkeeper: { model: "barista", colour: "#FFE0B0" },
-  hana: { model: "yuki", colour: "#FFD0E0" },
+  // 14 Dec: the street's own people, not the café's (Kenney Mini Characters).
+  passerby: { model: "stranger", colour: undefined },
+  shopkeeper: { model: "grocer", colour: undefined },
+  hana: { model: "hanaModel", colour: undefined },
 } as const;
 
 function People({ player, staticScene }: { player: MutableRefObject<Point>; staticScene: boolean }) {
@@ -734,9 +735,14 @@ export function StreetScene({ input, touch, onHover, staticScene, player, pickRe
       {/* People keep moving under reduce motion (14 Dec): only the camera bob stops. */}
       <People player={player} staticScene={false} />
       <StandingShadows />
-      {DECOR.map((d, i) => (
-        <Prop key={i} model={d.model} position={[d.x, 0, d.z]} rotation={d.rotation} word={d.word as never} />
-      ))}
+      {DECOR.map((d, i) =>
+        d.fit ? (
+          <Fitted key={i} model={d.model} fit={d.fit} position={[d.x, 0, d.z]} rotation={d.rotation} word={d.word} />
+        ) : (
+          <Prop key={i} model={d.model as never} position={[d.x, 0, d.z]} rotation={d.rotation} word={d.word as never} />
+        ),
+      )}
+      <Passersby player={player} />
     </>
   );
 }

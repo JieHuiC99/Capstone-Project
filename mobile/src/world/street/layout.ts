@@ -108,30 +108,59 @@ export const LAMPS: Point[] = [-9, -3, 3, 9].flatMap((x) => [
 ]);
 
 /**
- * 14 Dec: furniture-kit models out on the street (Kenney, CC0, already in the app): potted
- * plants by shop doors, a café terrace and a bench. `word` makes one tappable.
+ * 14 Dec: Kenney models out on the street (CC0, see assets/world/street/CREDITS.md): plants by
+ * shop doors, a café terrace with a parasol, a bench, a delivery truck with a cone, and bushes
+ * and flowers at the park. Furniture is drawn at the furniture scale; anything with `fit` is
+ * scaled so its longest side is that many metres. `half` is its collider (half x, half z);
+ * none means it is out of reach or overhead. `word` makes it tappable.
  */
-export type Decor = { model: "plant" | "tableRound" | "chair" | "bench"; x: number; z: number; rotation?: number; word?: StreetWordKey };
-export const DECOR: Decor[] = [
-  { model: "plant", x: -10.4, z: -3.25 },
-  { model: "plant", x: -4.4, z: -3.25 },
-  { model: "plant", x: -10.6, z: 3.25 },
-  { model: "plant", x: -4.4, z: 3.25 },
-  { model: "plant", x: 10.4, z: 3.25 },
-  { model: "tableRound", x: -2.4, z: -2.75 }, // the café's terrace
-  { model: "chair", x: -3.1, z: -2.75, rotation: Math.PI / 2 },
-  { model: "chair", x: -1.7, z: -2.75, rotation: -Math.PI / 2 },
-  { model: "bench", x: -1.5, z: 3.2, rotation: Math.PI, word: "bench" },
-];
-const DECOR_HALF: Record<Decor["model"], [number, number]> = {
-  plant: [0.3, 0.3],
-  tableRound: [0.45, 0.45],
-  chair: [0.3, 0.3],
-  bench: [0.9, 0.3],
+export type DecorModel =
+  | "plant"
+  | "tableRound"
+  | "chair"
+  | "bench"
+  | "parasol"
+  | "delivery"
+  | "cone"
+  | "bush"
+  | "bushLarge"
+  | "flowersRed"
+  | "flowersYellow"
+  | "potLarge";
+export type Decor = {
+  model: DecorModel;
+  x: number;
+  z: number;
+  rotation?: number;
+  fit?: number;
+  half?: [number, number];
+  word?: StreetWordKey;
 };
+export const DECOR: Decor[] = [
+  { model: "plant", x: -10.4, z: -3.25, half: [0.3, 0.3] },
+  { model: "plant", x: -4.4, z: -3.25, half: [0.3, 0.3] },
+  { model: "plant", x: -10.6, z: 3.25, half: [0.3, 0.3] },
+  { model: "plant", x: -4.4, z: 3.25, half: [0.3, 0.3] },
+  { model: "potLarge", x: 8.0, z: -3.25, fit: 0.7, half: [0.35, 0.35] },
+  { model: "tableRound", x: -2.4, z: -2.75, half: [0.45, 0.45] }, // the café's terrace
+  { model: "chair", x: -3.1, z: -2.75, rotation: Math.PI / 2, half: [0.3, 0.3] },
+  { model: "chair", x: -1.7, z: -2.75, rotation: -Math.PI / 2, half: [0.3, 0.3] },
+  { model: "parasol", x: -2.4, z: -2.75, fit: 2.2 },
+  { model: "bench", x: -1.5, z: 3.2, rotation: Math.PI, half: [0.9, 0.3], word: "bench" },
+  // A small delivery truck parked outside the pharmacy, with a cone behind it.
+  { model: "delivery", x: 12.6, z: 2.75, rotation: Math.PI / 2, fit: 3.0, half: [1.55, 0.75], word: "truck" },
+  { model: "cone", x: 10.6, z: 3.0, fit: 0.4, half: [0.2, 0.2] },
+  // The park, past the east end (out of walking range).
+  { model: "bushLarge", x: 16.8, z: -3.0, fit: 1.6 },
+  { model: "bushLarge", x: 16.8, z: 3.0, fit: 1.6 },
+  { model: "bush", x: 18.6, z: -1.9, fit: 1.0 },
+  { model: "bush", x: 18.6, z: 1.9, fit: 1.0 },
+  { model: "flowersRed", x: 16.2, z: -1.2, fit: 0.6 },
+  { model: "flowersYellow", x: 16.2, z: 1.2, fit: 0.6 },
+];
 
 export const STREET_COLLIDERS: Box[] = [
-  ...DECOR.map((d) => around(d.x, d.z, ...DECOR_HALF[d.model])),
+  ...DECOR.flatMap((d) => (d.half ? [around(d.x, d.z, ...d.half)] : [])),
   around(12.6, -3.2, 1.45, 0.45), // a row of three vending machines
   around(-9.1, 3.25, 0.3), // postbox
   { minX: -9.4, maxX: -7.2, minZ: STREET.minZ, maxZ: -2.75 }, // bus stop bench and sign
@@ -155,3 +184,21 @@ export const STREET_AREA: WalkArea<StreetSpot> = {
   colliders: STREET_COLLIDERS,
   npcs: [...STREET_NPCS, { id: "cafe-door", x: CAFE_DOOR.x, z: CAFE_DOOR.z, facing: 0 }],
 };
+
+/** 14 Dec: people walking up and down the street (Kenney characters, see life.tsx). */
+export type Walker = { lane: number; from: number; to: number; speed: number; offset: number; model: "walkerA" | "walkerB" | "walkerC" };
+
+/** Lanes stay clear of the standing people, the café door and the things on the pavement. */
+export const WALKERS: Walker[] = [
+  { lane: 1.8, from: -14, to: 10, speed: 1.1, offset: 0, model: "walkerA" },
+  { lane: -1.6, from: -14, to: 13, speed: 0.95, offset: 11, model: "walkerB" },
+  { lane: -0.5, from: -13, to: 13, speed: 1.2, offset: 20, model: "walkerC" },
+];
+
+/** Pure helper (tested): where a walker is along the street at time t, walking there and back. */
+export function walkerAt(w: Walker, t: number): { x: number; dir: 1 | -1 } {
+  const span = w.to - w.from;
+  const d = (w.offset + t * w.speed) % (2 * span);
+  return d < span ? { x: w.from + d, dir: 1 } : { x: w.to - (d - span), dir: -1 };
+}
+
