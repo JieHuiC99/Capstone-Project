@@ -10,6 +10,8 @@ import { fonts } from "@/theme";
 
 import type { CafeLanguage, WorldObject } from "../cafe-state";
 import { DrillSheet } from "../cafe/drill-sheet";
+import { QuestCard } from "../quest-card";
+import { STREET_QUESTS, useQuests } from "../quests";
 import { createInput, useKeyboardWalk } from "../cafe/input";
 import type { Point } from "../cafe/layout";
 import { preloadModels } from "../cafe/models";
@@ -87,6 +89,8 @@ export function StreetWorld({
   const { profile, update } = useProfile();
   const reading = profile && profile.target_language === language ? readingToggle(profile) : null;
   const items = itemWords(language);
+  const quests = useQuests(STREET_QUESTS);
+  const { mark } = quests;
   const [slot, setSlot] = useState<number | null>(null);
   const held = slot === null ? null : HOTBAR[slot];
 
@@ -153,8 +157,13 @@ export function StreetWorld({
   const onFirstFrame = useCallback(() => setLoaded(true), []);
 
   const enter = useCallback(() => {
-    if (!entering) onEnterCafe();
-  }, [entering, onEnterCafe]);
+    if (entering) return;
+    mark("cafe");
+    onEnterCafe();
+  }, [entering, onEnterCafe, mark]);
+  useEffect(() => {
+    if (slot !== null) mark("item", String(slot));
+  }, [slot, mark]);
 
   const onTap = useCallback(
     (x: number, y: number, width: number, height: number) => {
@@ -165,6 +174,7 @@ export function StreetWorld({
       }
       if ("word" in hit) {
         setWord(words[hit.word]);
+        mark("words", String(hit.word));
         setHelp(false);
         input.flash = { x: (x / width) * 2 - 1, y: -((y / height) * 2 - 1) };
       } else if ("door" in hit) {
@@ -176,7 +186,7 @@ export function StreetWorld({
         setNotice(`Walk closer to talk to ${STREET_NAMES[hit.npc]}.`);
       }
     },
-    [words, near, input, enter],
+    [words, near, input, enter, mark],
   );
 
   const onPointer = useCallback((point: { x: number; y: number } | null) => tip.current?.move(point), []);
@@ -248,6 +258,8 @@ export function StreetWorld({
           <Text style={styles.exitText}>Exit</Text>
         </Pressable>
       ) : null}
+
+      {free && loaded ? <QuestCard items={quests.items} testID="street-quests" /> : null}
 
       {free ? (
         <View style={[styles.top, onLeave && styles.topBesideBack]} pointerEvents="box-none">
@@ -325,6 +337,7 @@ export function StreetWorld({
           drill={STREET_DRILLS[language][talking]}
           language={language}
           onClose={() => setTalking(null)}
+          onPass={() => mark("drill", talking)}
           landscape={landscape}
           reading={reading}
           onReading={(on) => reading && void update(reading.changes(on)).catch(() => undefined)}

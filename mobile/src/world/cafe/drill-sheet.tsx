@@ -32,6 +32,8 @@ type Props = {
   /** 14 Dec: the reading switch (romaji / romaja / pinyin), if the course has one. */
   reading?: Pick<ReadingToggle, "label" | "on"> | null;
   onReading?: (on: boolean) => void;
+  /** Called once when the learner says (or types) the phrase correctly. */
+  onPass?: () => void;
 };
 
 /**
@@ -39,7 +41,7 @@ type Props = {
  * Speech is scored by the server's practice-sentence scorer when it has speech input and the
  * phrase is one of its sentences; otherwise the typed answer is compared.
  */
-export function DrillSheet({ name, drill, language, onClose, landscape = false, reading = null, onReading }: Props) {
+export function DrillSheet({ name, drill, language, onClose, landscape = false, reading = null, onReading, onPass }: Props) {
   // Romaji / romaja / pinyin under the lines (14 Dec): the same switch as in Talk with Lotl.
   const roman = (text: string) => (reading?.on ? DRILL_READINGS[text] : undefined);
   const features = useFeatures();
@@ -83,6 +85,12 @@ export function DrillSheet({ name, drill, language, onClose, landscape = false, 
       setBusy(false);
     }
   });
+
+  const passed = result?.ok === true;
+  useEffect(() => {
+    if (passed) onPass?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [passed]);
 
   const check = () => setResult({ ok: phraseMatches(typed, drill.target), said: typed, spoken: false });
   const canSpeak = features.speech_input && sentence !== null;

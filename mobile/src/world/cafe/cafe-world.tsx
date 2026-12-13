@@ -12,6 +12,8 @@ import { fonts } from "@/theme";
 import { cafeLanguage, cafeWords, type WorldObject } from "../cafe-state";
 import { FieldOfView, HoverTip, SceneBoundary, WordCard, type TipHandle } from "../hud";
 import { CafeScene, type Pick } from "./cafe-scene";
+import { QuestCard } from "../quest-card";
+import { CAFE_QUESTS, useQuests } from "../quests";
 import { DrillSheet, panelStyle, sheetStyle } from "./drill-sheet";
 import { DRILLS, NPC_NAMES } from "./drills";
 import { createInput, useKeyboardWalk } from "./input";
@@ -77,6 +79,8 @@ export function CafeWorld({
   const [word, setWord] = useState<WorldObject | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [help, setHelp] = useState(true);
+  const quests = useQuests(CAFE_QUESTS);
+  const { mark } = quests;
   const words = cafeWords(slug);
   const language = cafeLanguage(slug);
 
@@ -94,6 +98,13 @@ export function CafeWorld({
   useEffect(() => {
     if (talking === "barista" && line.current) void speakLearning(line.current);
   }, [talking]);
+
+  useEffect(() => {
+    if (talking === "barista") mark("barista");
+  }, [talking, mark]);
+  useEffect(() => {
+    if (completed) mark("order");
+  }, [completed, mark]);
 
   // The help line and notices fade out on their own.
   useEffect(() => {
@@ -120,6 +131,7 @@ export function CafeWorld({
       }
       if ("word" in hit) {
         setWord(words[hit.word]);
+        mark("words", String(hit.word));
         setHelp(false);
         input.flash = { x: (x / width) * 2 - 1, y: -((y / height) * 2 - 1) };
       } else if (hit.npc === near) {
@@ -128,7 +140,7 @@ export function CafeWorld({
         setNotice(`Walk closer to talk to ${NPC_NAMES[hit.npc]}.`);
       }
     },
-    [words, near, input],
+    [words, near, input, mark],
   );
 
   const close = () => setTalking(null);
@@ -197,6 +209,8 @@ export function CafeWorld({
         </Pressable>
       ) : null}
 
+      {talking === null && loaded ? <QuestCard items={quests.items} testID="cafe-quests" /> : null}
+
       {music.available ? (
         <Pressable
           style={styles.music}
@@ -259,6 +273,7 @@ export function CafeWorld({
           drill={DRILLS[language][talking]}
           language={language}
           onClose={close}
+          onPass={() => mark("drill", talking)}
           landscape={landscape}
           reading={reading}
           onReading={onReading}
