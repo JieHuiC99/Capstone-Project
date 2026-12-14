@@ -63,14 +63,6 @@ export const EXPLORE: FeatureTile[] = [
     needs: "live_rooms",
   },
   {
-    key: "read",
-    title: "Read & mine",
-    line: "Graded stories: tap a new word to make it a card.",
-    icon: "book",
-    href: "/read",
-    colors: ["#0E7C72", "#2EC4B6"],
-  },
-  {
     key: "exam",
     title: "Mock test",
     line: "A timed paper scored like the real exam.",

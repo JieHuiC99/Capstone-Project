@@ -28,10 +28,13 @@ type Activity = {
 
 type Group = "speak" | "read" | "explore" | "exam";
 
+/** 16 Dec feedback: too many features. These three are the heart of the app and come first. */
+const MAIN: string[] = ["Talk with Lotl", "3D roleplay"];
+
 /** Gestalt grouping: activities by skill, so the list reads as four short sets, not twelve rows. */
 const GROUPS: { key: Group; title: string; line: string }[] = [
   { key: "speak", title: "Speak", line: "Talk, roleplay and practise pronunciation" },
-  { key: "read", title: "Read & listen", line: "Alphabets, reading and listening" },
+  { key: "read", title: "Writing", line: "Learn the alphabet and sounds first" },
   { key: "explore", title: "Explore", line: "Learn from the world around you" },
   { key: "exam", title: "Exam", line: "Plan for the certification and test yourself" },
 ];
@@ -97,15 +100,6 @@ const ACTIVITIES: Activity[] = [
     colors: [palette.turquoiseDeep, palette.lotlCoral],
   },
   {
-    href: "/read" as Href,
-    group: "read",
-    minutes: 10,
-    title: "Read & mine",
-    description: "Read a text, tap new words and turn them into cards with their sentence.",
-    icon: "book-outline",
-    colors: [palette.roseDeep, palette.rose],
-  },
-  {
     // One 3D roleplay (10 Dec): the street, with the café entered through its door.
     href: "/street" as Href,
     group: "speak",
@@ -114,24 +108,6 @@ const ACTIVITIES: Activity[] = [
     description: "Walk Lotl Street, read the signs, ask the way, then step into the café to order.",
     icon: "cafe-outline",
     colors: [palette.lotlCoral, palette.turquoise],
-  },
-  {
-    href: "/shadowing" as Href,
-    group: "speak",
-    minutes: 5,
-    title: "Shadowing",
-    description: "Hear a sentence and repeat it straight away, three rounds, scored word by word.",
-    icon: "repeat-outline",
-    colors: [palette.turquoise, palette.rose],
-  },
-  {
-    href: "/listening" as Href,
-    group: "read",
-    minutes: 5,
-    title: "Listening",
-    description: "Hear a sentence and type what you heard.",
-    icon: "ear-outline",
-    colors: [palette.blush, palette.turquoiseLight],
   },
   {
     href: "/cert",
@@ -155,12 +131,14 @@ export default function LearnScreen() {
   const features = useFeatures();
   // The alphabet entry follows the language: kana for Japanese, Hangul for Korean, none for
   // languages written in the Latin alphabet.
-  const activities = ACTIVITIES.flatMap((a) => {
+  const all = ACTIVITIES.flatMap((a) => {
     if (a.feature && !offers(features, a.feature)) return []; // camera AR or live rooms off on this server
     if (a.title !== "Hiragana & katakana" || language === "ja") return [a];
     const alphabet = ALPHABETS[language];
     return alphabet ? [{ ...a, ...alphabet }] : [];
   });
+  const main = all.filter((a) => MAIN.includes(a.title));
+  const activities = all.filter((a) => !MAIN.includes(a.title));
   const { wide, columns } = useLayout();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   // Phone: chips that jump to each group (long list, so let the learner skip ahead).
@@ -173,8 +151,47 @@ export default function LearnScreen() {
       <FadeUp>
         {wide ? <Eyebrow>Learn</Eyebrow> : null}
         <Text style={wide ? type.mega : type.h2}>What would you like to practise?</Text>
-        <Body>Everything works by text; conversation, speaking practice and roleplay also work by voice.</Body>
+        <Body>New here? Start with the three main features. The rest are extras for when you want more.</Body>
       </FadeUp>
+      <View style={styles.group} testID="main-features">
+        <FadeUp index={index++} style={styles.groupHead}>
+          <Text style={type.h2}>Main features</Text>
+          <Text style={type.micro}>Start here: these three do the most for your learning</Text>
+        </FadeUp>
+        <Grid columns={wide ? Math.min(columns, 3) : 1} gap={12}>
+          {[
+            {
+              href: "/review" as Href,
+              title: "Flashcards",
+              description: "Short daily sessions: each word comes back just before you forget it.",
+              icon: "albums-outline" as const,
+              colors: [palette.rose, palette.roseDeep] as const,
+              minutes: 5,
+            },
+            ...main,
+          ].map((activity) => (
+            <FadeUp key={activity.title} index={index++} style={{ flex: 1 }}>
+              <PressCard
+                accessibilityLabel={`${activity.title}, about ${activity.minutes} minutes. ${activity.description}`}
+                onPress={() => router.push(activity.href)}
+                style={styles.mainCard}
+              >
+                <LinearGradient colors={activity.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.icon}>
+                  <Ionicons name={activity.icon} size={26} color="#FFFFFF" />
+                </LinearGradient>
+                <View style={styles.text}>
+                  <Text style={type.h3}>{activity.title}</Text>
+                  <Text style={[type.body, { fontSize: 14, lineHeight: 19 }]}>{activity.description}</Text>
+                  <Text style={styles.minutes}>
+                    <Ionicons name="time-outline" size={12} color={palette.muted} /> ~{activity.minutes} min
+                  </Text>
+                </View>
+                <Ionicons name="chevron-forward" size={20} color={palette.muted} />
+              </PressCard>
+            </FadeUp>
+          ))}
+        </Grid>
+      </View>
       {!wide && present.length > 1 ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.jump}>
           {present.map((g) => (
@@ -242,6 +259,7 @@ export default function LearnScreen() {
 
 const styles = StyleSheet.create({
   group: { gap: 10 },
+  mainCard: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 96, borderWidth: 2, borderColor: palette.rose },
   groupHead: { flexDirection: "row", alignItems: "baseline", gap: 10, flexWrap: "wrap", marginTop: 6 },
   card: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 84 },
   // Every tile in a grid has the same size (7 Dec feedback): fixed height, two-line descriptions.

@@ -24,19 +24,25 @@ describe("NFR_USAB_01 Learn groups", () => {
     mockFeatures.ar = false;
     mockWide = false;
     await render(<LearnScreen />);
-    for (const label of ["Speak", "Read & listen", "Exam"]) {
+    for (const label of ["Writing", "Exam"]) {
       expect(screen.getByRole("button", { name: label })).toBeTruthy();
     }
     expect(screen.queryByRole("button", { name: "Explore" })).toBeTruthy(); // Tutors is in Explore
+    expect(screen.queryByRole("button", { name: "Speak" })).toBeNull(); // its activities are main features
   });
 
-  test("shows the four skill groups with time estimates; AR and Live rooms off are hidden", async () => {
+  test("test_FR_UI_08_shows the main features first, then the skill groups with time estimates; AR and Live rooms off are hidden", async () => {
     await render(<LearnScreen />);
-    for (const line of [/^Talk, roleplay/, /^Alphabets, reading/, /^Plan for the certification/])
+    for (const line of [/^Learn the alphabet and sounds/, /^Plan for the certification/])
       expect(screen.getByText(line)).toBeTruthy();
     expect(screen.queryByText("Look & label")).toBeNull(); // camera AR
     expect(screen.queryByText("Talk live")).toBeNull(); // live rooms
-    expect(screen.getAllByLabelText(/, about \d+ minutes\./).length).toBeGreaterThan(5);
+    // 16 Dec: the three main features come first; the three extras were removed.
+    expect(screen.getByText("Main features")).toBeTruthy();
+    for (const title of ["Flashcards", "Talk with Lotl", "3D roleplay"])
+      expect(screen.getAllByLabelText(new RegExp(`^${title}, about`)).length).toBe(1);
+    for (const gone of ["Shadowing", "Listening", "Read & mine"]) expect(screen.queryByText(gone)).toBeNull();
+    expect(screen.getAllByLabelText(/, about \d+ minutes\./).length).toBeGreaterThan(4);
   });
 
   test("Camera AR appears under Explore when the server offers it, also in the wide grid", async () => {

@@ -5,8 +5,9 @@ import { Lotl } from "@/components/lotl";
 import { FadeUp } from "@/components/motion";
 import { Body, Button, Card, ChoiceGroup, ErrorMessage, Eyebrow, Field, Screen } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
-import { ALPHABET, getLanguages, NATIVE_NAME, type LanguageInfo } from "@/lib/languages";
+import { ALPHABET, getLanguages, NATIVE_NAME, SCRIPT_GUIDE, type LanguageInfo } from "@/lib/languages";
 import { LEVELS_BY_LANGUAGE, type LanguageCode, type Level } from "@/lib/profile";
+import { LANGUAGE_NAMES } from "@/lib/speech";
 import { useProfile } from "@/providers/profile-provider";
 import { type } from "@/theme";
 
@@ -24,9 +25,10 @@ function alphabetOptions(language: LanguageCode) {
     },
     {
       value: "no" as const,
-      label: `Not yet: start me with ${name}`,
+      label: language === "ja" ? "Not yet: teach me hiragana & katakana first" : `Not yet: teach me ${name} first`,
       description:
-        language === "ja" ? "Learn hiragana and katakana first, then words." : `Learn the ${name} first, then words.`,
+        (language === "ja" ? "Learn hiragana and katakana first, then words." : `Learn the ${name} first, then words.`) +
+        " Lotl will also show romanised reading (English letters) everywhere until you are ready.",
       glyph,
     },
   ];
@@ -47,7 +49,9 @@ export default function OnboardingScreen() {
   const languageChoices = (offered?.filter((l) => l.available) ?? [{ code: "ja", name: "Japanese" }]).map((l) => ({
     value: l.code as LanguageCode,
     label: NATIVE_NAME[l.code as LanguageCode] ?? l.name,
-    description: l.name,
+    description: SCRIPT_GUIDE[l.code as LanguageCode]
+      ? `${l.name}: ${SCRIPT_GUIDE[l.code as LanguageCode]!.alphabet}`
+      : l.name,
   }));
   const language: LanguageCode = chosen ?? "ja";
   const levels = LEVELS_BY_LANGUAGE[language];
@@ -67,7 +71,18 @@ export default function OnboardingScreen() {
     setBusy(true);
     try {
       // Once the profile has a level, the navigator moves on to the walkthrough.
-      await update({ target_language: chosen, level, display_name: name.trim(), study_kana: readsKana === "no" });
+      // A beginner who cannot read the writing yet gets the reading aid (romaji, romanization or
+      // pinyin) switched on everywhere; they can turn it off in the profile or on any screen.
+      const beginner = readsKana === "no";
+      await update({
+        target_language: chosen,
+        level,
+        display_name: name.trim(),
+        study_kana: beginner,
+        ...(beginner && chosen !== "en"
+          ? { romanization: { ...(profile?.romanization ?? {}), [chosen]: true }, ...(chosen === "ja" || chosen === "zh" ? { show_furigana: true } : {}) }
+          : {}),
+      });
     } catch (e) {
       setError(errorMessage(e));
       setBusy(false);
@@ -108,6 +123,13 @@ export default function OnboardingScreen() {
       ) : null}
       {chosen && asksAlphabet ? (
         <>
+          {SCRIPT_GUIDE[chosen] ? (
+            <Card>
+              <Text style={type.h3}>New to {LANGUAGE_NAMES[chosen]}? Here is what these words mean</Text>
+              <Body>{SCRIPT_GUIDE[chosen]!.writing}</Body>
+              <Body>{SCRIPT_GUIDE[chosen]!.reading}</Body>
+            </Card>
+          ) : null}
           <FadeUp index={3}>
             <Text style={type.h2}>Can you read {language === "ja" ? "hiragana" : ALPHABET[language].title} yet?</Text>
           </FadeUp>

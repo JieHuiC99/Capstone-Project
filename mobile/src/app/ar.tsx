@@ -55,6 +55,8 @@ import { getFeatures, type Features } from "@/lib/features";
 import { currentTarget, huntReducer, initialHunt } from "@/lib/hunt-machine";
 import { LOTL_LINES } from "@/lib/lotl-lines";
 import { speakLearning } from "@/lib/speech";
+import { romajiOf } from "@/lib/kana-romaji";
+import { readingToggle } from "@/lib/subtitles";
 import { useProfile } from "@/providers/profile-provider";
 import { fonts, palette, radius, shadows } from "@/theme";
 
@@ -142,6 +144,12 @@ export default function ArScreen() {
 }
 
 function ArCamera({ sayAvailable, live }: { sayAvailable: boolean; live: boolean }) {
+  // 16 Dec: the same reading switch as Talk with Lotl, so a beginner can read the word (romaji for
+  // Japanese; Korean and Chinese readings are already romanization and pinyin).
+  const { profile, update: updateProfile } = useProfile();
+  const reading = profile ? readingToggle(profile) : null;
+  const romaji = (item: { expression: string; reading: string }) =>
+    profile?.target_language === "ja" && reading?.on ? romajiOf(item.expression, item.reading) : "";
   const focused = useIsFocused();
   const insets = useSafeAreaInsets();
   const screen = useWindowDimensions();
@@ -370,7 +378,7 @@ function ArCamera({ sayAvailable, live }: { sayAvailable: boolean; live: boolean
                         </Text>
                         <View style={styles.tagRow}>
                           <Text style={styles.tagReading} numberOfLines={1}>
-                            {[tag.item.reading !== tag.item.expression ? tag.item.reading : "", tag.english]
+                            {[tag.item.reading !== tag.item.expression ? tag.item.reading : "", romaji(tag.item), tag.english]
                               .filter(Boolean)
                               .join(" · ")}
                           </Text>
@@ -410,6 +418,18 @@ function ArCamera({ sayAvailable, live }: { sayAvailable: boolean; live: boolean
             );
           })}
         </View>
+        {profile?.target_language === "ja" && reading ? (
+          <Pressable
+            accessibilityRole="switch"
+            accessibilityLabel={`${reading.label} under the words`}
+            accessibilityState={{ checked: reading.on }}
+            onPress={() => void updateProfile(reading.changes(!reading.on)).catch(() => undefined)}
+            style={[styles.mode, reading.on && styles.modeSelected, { alignSelf: "center", marginTop: 8 }]}
+          >
+            <Ionicons name="text" size={16} color={reading.on ? "#FFFFFF" : palette.roseDeep} />
+            <Text style={[styles.modeText, reading.on && styles.modeTextSelected]}>{reading.label}</Text>
+          </Pressable>
+        ) : null}
       </View>
 
       <View style={[styles.panel, { paddingBottom: insets.bottom + 14, maxHeight: Math.round(screen.height * 0.55) }]}>
@@ -454,7 +474,7 @@ function ArCamera({ sayAvailable, live }: { sayAvailable: boolean; live: boolean
                   {target.item.expression}
                 </Text>
                 {target.item.reading && target.item.reading !== target.item.expression ? (
-                  <Text style={styles.help}>{target.item.reading}</Text>
+                  <Text style={styles.help}>{[target.item.reading, romaji(target.item)].filter(Boolean).join(" · ")}</Text>
                 ) : null}
                 {hunt.hinted ? <Text style={styles.hint}>Clue: {target.hint}</Text> : null}
                 <View style={styles.actions}>
@@ -511,6 +531,7 @@ function ArCamera({ sayAvailable, live }: { sayAvailable: boolean; live: boolean
                     <Text style={styles.help}>
                       {[
                         sayResult.item.reading !== sayResult.item.expression ? sayResult.item.reading : "",
+                        romaji(sayResult.item),
                         sayItem.english,
                       ]
                         .filter(Boolean)

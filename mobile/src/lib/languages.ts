@@ -108,6 +108,30 @@ export const ALPHABET: Record<
 };
 
 /**
+ * What a beginner needs to know about each course's writing, in plain words (16 Dec feedback: a
+ * friend did not know what hiragana or katakana were). The "reading" is the same aid the app
+ * calls romaji, romanization or pinyin: the language written in English letters.
+ */
+export const SCRIPT_GUIDE: Record<LanguageCode, { writing: string; reading: string; alphabet: string } | null> = {
+  ja: {
+    writing: "Hiragana and katakana are Japanese's two sound alphabets (each symbol is a sound, like あ = a). Kanji are Chinese-style characters for whole words.",
+    reading: "Romaji writes Japanese in English letters (e.g. arigatou) so you can read it before you learn the symbols.",
+    alphabet: "Hiragana & katakana: the two Japanese alphabets",
+  },
+  ko: {
+    writing: "Hangul is Korean's alphabet: each letter is a sound, and letters join into syllable blocks (한 = han).",
+    reading: "Romanization writes Korean in English letters (e.g. annyeong) so you can read it before you learn Hangul.",
+    alphabet: "Hangul: the Korean alphabet",
+  },
+  zh: {
+    writing: "Chinese is written in characters (汉字), each one a word or part of a word.",
+    reading: "Pinyin writes the sounds in English letters with tone marks (e.g. nǐ hǎo) so you can read and say it before you know the characters.",
+    alphabet: "Pinyin: Chinese sounds in English letters",
+  },
+  en: null,
+};
+
+/**
  * Reading aids per course (FR-UI-01), each saved separately (5 Dec feedback):
  * - Japanese: furigana over kanji (`show_furigana`) and a romaji line under replies;
  * - Chinese: pinyin over characters;

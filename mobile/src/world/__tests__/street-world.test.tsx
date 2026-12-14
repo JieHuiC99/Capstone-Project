@@ -35,7 +35,10 @@ jest.mock("@/lib/chat", () => ({ listScenarios: jest.fn(), startScenario: jest.f
 jest.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
-jest.mock("@/providers/profile-provider", () => ({ useProfile: () => ({ profile: mockProfile }) }));
+jest.mock("@/providers/profile-provider", () => ({
+  useProfile: () => ({ profile: mockProfile }),
+  useOptionalProfile: () => ({ profile: mockProfile }),
+}));
 // No GPU in jest: the canvas renders its (mocked) children, or fails like a missing GL context.
 jest.mock("@react-three/fiber", () => {
   const { View } = jest.requireActual("react-native");

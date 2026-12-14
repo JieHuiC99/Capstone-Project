@@ -41,11 +41,11 @@ export function guideSteps(language: string): GuideStep[] {
     },
     {
       icon: "cafe-outline",
-      title: "Order a drink in the 3D café",
-      what: "Walk around a café, tap things to learn their words and talk to the barista and the customers.",
+      title: "Walk down the 3D street",
+      what: "Explore a little street: read the shop signs, tap things to learn their words, talk to people, then step into the café to order a drink.",
       why: "You learn words in a real situation and practise speaking with no pressure.",
-      href: "/roleplay?start=cafe",
-      action: "Enter the café",
+      href: "/street",
+      action: "Walk the street",
     },
     {
       icon: "mic-outline",
@@ -69,7 +69,7 @@ export function guideSteps(language: string): GuideStep[] {
 export const DAILY_ROUTINE = [
   "Review your cards (about 5 minutes).",
   "Talk with Lotl (5 to 10 minutes).",
-  "Try one extra activity: the café, speaking practice or a quiz.",
+  "Try one extra activity: the street, speaking practice or a quiz.",
 ];
 
 export const TIPS = [

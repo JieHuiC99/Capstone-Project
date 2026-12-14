@@ -67,6 +67,10 @@ export const HoverTip = forwardRef<TipHandle, { text: string | null; testID?: st
   );
 });
 
+import { romajiOf } from "@/lib/kana-romaji";
+import { readingToggle } from "@/lib/subtitles";
+import { useOptionalProfile } from "@/providers/profile-provider";
+
 type Save = { state: "idle" } | { state: "saving" } | { state: "saved"; created: boolean } | { state: "error"; message: string };
 
 /**
@@ -84,6 +88,12 @@ export function WordCard({
   testID: string;
 }) {
   const [save, setSave] = useState<Save>({ state: "idle" });
+  // 16 Dec: romaji under a Japanese word when the learner's reading switch is on (with a switch
+  // right on the card). Korean and Chinese words already carry romanization and pinyin.
+  const profileState = useOptionalProfile();
+  const profile = profileState?.profile ?? null;
+  const reading = profile && profile.target_language === "ja" ? readingToggle(profile) : null;
+  const romaji = reading?.on ? romajiOf(word.expression, word.reading) : "";
 
   async function saveWord() {
     setSave({ state: "saving" });
@@ -105,8 +115,21 @@ export function WordCard({
       >
         <Text style={styles.expression}>{word.expression}</Text>
         {word.reading && word.reading !== word.expression ? <Text style={styles.reading}>{word.reading}</Text> : null}
+        {romaji ? <Text style={styles.reading}>{romaji}</Text> : null}
         <Text style={styles.meaning}>{word.meaning}</Text>
       </Pressable>
+      {reading ? (
+        <Pressable
+          onPress={() => void profileState?.update(reading.changes(!reading.on)).catch(() => undefined)}
+          accessibilityRole="switch"
+          accessibilityLabel={`${reading.label} under the word`}
+          accessibilityState={{ checked: reading.on }}
+          style={[styles.romajiChip, reading.on && styles.romajiChipOn]}
+          testID="word-romaji"
+        >
+          <Text style={[styles.romajiText, reading.on && { color: "#FFFFFF" }]}>{reading.label}</Text>
+        </Pressable>
+      ) : null}
       {save.state === "saved" ? (
         <View style={styles.saved} accessibilityLiveRegion="polite">
           <Ionicons name="checkmark-circle" size={16} color={colors.primary} />
@@ -135,6 +158,9 @@ export function WordCard({
 }
 
 const styles = StyleSheet.create({
+  romajiChip: { alignSelf: "flex-start", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, borderWidth: 1, borderColor: colors.primary },
+  romajiChipOn: { backgroundColor: colors.primary },
+  romajiText: { fontFamily: fonts.bold, fontSize: 12, color: colors.primary },
   tip: {
     position: "absolute",
     flexDirection: "row",

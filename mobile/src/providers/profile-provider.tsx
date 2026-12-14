@@ -76,3 +76,8 @@ export function useProfile(): ProfileState {
   if (!context) throw new Error("useProfile must be used inside <ProfileProvider>.");
   return context;
 }
+
+/** The profile state when inside the provider, else null (for components that also render alone). */
+export function useOptionalProfile(): ProfileState | null {
+  return useContext(ProfileContext);
+}

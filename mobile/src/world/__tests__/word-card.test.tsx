@@ -6,6 +6,11 @@ import { WordCard } from "@/world/hud";
 jest.mock("@/lib/api", () => ({ errorMessage: (e: Error) => e.message }));
 jest.mock("@/lib/chat", () => ({ addWord: jest.fn() }));
 jest.mock("@react-three/fiber", () => ({ useThree: jest.fn() }));
+const mockUpdate = jest.fn(() => Promise.resolve());
+let mockProfile: object | null = null;
+jest.mock("@/providers/profile-provider", () => ({
+  useOptionalProfile: () => (mockProfile ? { profile: mockProfile, update: mockUpdate } : null),
+}));
 
 const bakery = { id: "bakery", expression: "パン屋", reading: "パンや", meaning: "bakery" };
 
@@ -42,5 +47,24 @@ describe("FR-WORLD-03 save a world word to the flashcards", () => {
     await render(<WordCard word={bakery} onClose={onClose} testID="street-word" />);
     await fireEvent.press(screen.getByLabelText("パン屋, bakery. Tap to close."));
     expect(onClose).toHaveBeenCalled();
+  });
+});
+
+describe("16 Dec: romaji on 3D words", () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  test("test_FR_UI_01_a_japanese_word_shows_romaji_when_the_switch_is_on_and_can_flip_it", async () => {
+    mockProfile = { target_language: "ja", show_furigana: true, romanization: { ja: true } };
+    await render(<WordCard word={bakery} onClose={jest.fn()} testID="street-word" />);
+    expect(screen.getByText("panya")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("word-romaji"));
+    expect(mockUpdate).toHaveBeenCalledWith({ romanization: { ja: false } });
+  });
+
+  test("test_FR_UI_01_romaji_stays_hidden_when_the_switch_is_off", async () => {
+    mockProfile = { target_language: "ja", show_furigana: true, romanization: { ja: false } };
+    await render(<WordCard word={bakery} onClose={jest.fn()} testID="street-word" />);
+    expect(screen.queryByText("panya")).toBeNull();
+    expect(screen.getByTestId("word-romaji")).toBeTruthy();
   });
 });
