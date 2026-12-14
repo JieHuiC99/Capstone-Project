@@ -24,32 +24,31 @@ describe("NFR_USAB_01 Learn groups", () => {
     mockFeatures.ar = false;
     mockWide = false;
     await render(<LearnScreen />);
-    for (const label of ["Writing", "Exam"]) {
+    for (const label of ["Practise", "Writing", "Exam & tutors"]) {
       expect(screen.getByRole("button", { name: label })).toBeTruthy();
     }
-    expect(screen.queryByRole("button", { name: "Explore" })).toBeTruthy(); // Tutors is in Explore
-    expect(screen.queryByRole("button", { name: "Speak" })).toBeNull(); // its activities are main features
+    expect(screen.queryByRole("button", { name: "Explore" })).toBeNull(); // folded into Practise
   });
 
-  test("test_FR_UI_08_shows the main features first, then the skill groups with time estimates; AR and Live rooms off are hidden", async () => {
+  test("test_FR_UI_08_shows the skill groups with the main features leading Practise with time estimates; AR and Live rooms off are hidden", async () => {
     await render(<LearnScreen />);
     for (const line of [/^Learn the alphabet and sounds/, /^Plan for the certification/])
       expect(screen.getByText(line)).toBeTruthy();
     expect(screen.queryByText("Look & label")).toBeNull(); // camera AR
     expect(screen.queryByText("Talk live")).toBeNull(); // live rooms
-    // 16 Dec: the three main features come first; the three extras were removed.
-    expect(screen.getByText("Main features")).toBeTruthy();
-    for (const title of ["Flashcards", "Talk with Lotl", "3D roleplay"])
+    // 16 Dec: the two main features lead Practise; no separate "Main features" block.
+    expect(screen.queryByText("Main features")).toBeNull();
+    for (const title of ["Talk with Lotl", "3D roleplay"])
       expect(screen.getAllByLabelText(new RegExp(`^${title}, about`)).length).toBe(1);
     for (const gone of ["Shadowing", "Listening", "Read & mine"]) expect(screen.queryByText(gone)).toBeNull();
-    expect(screen.getAllByLabelText(/, about \d+ minutes\./).length).toBeGreaterThan(4);
+    expect(screen.getAllByLabelText(/, about \d+ minutes\./).length).toBeGreaterThan(3);
   });
 
   test("Camera AR appears under Explore when the server offers it, also in the wide grid", async () => {
     mockFeatures.ar = true;
     mockWide = true;
     await render(<LearnScreen />);
-    expect(screen.getByText(/^Learn from the world/)).toBeTruthy();
+    expect(screen.getByText(/learn from the world around you/)).toBeTruthy();
     expect(screen.getByLabelText(/^Look & label, about \d+ minutes/)).toBeTruthy();
   });
 });

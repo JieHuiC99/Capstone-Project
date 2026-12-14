@@ -26,17 +26,18 @@ type Activity = {
   feature?: "ar" | "live_rooms";
 };
 
+/** Practise first: the two main features, then live talk and the camera. Others keep their order. */
+const ORDER = ["Talk with Lotl", "3D roleplay", "Talk live", "Look & label"];
+const rank = (title: string) => (ORDER.includes(title) ? ORDER.indexOf(title) : ORDER.length);
+
 type Group = "speak" | "read" | "explore" | "exam";
 
-/** 16 Dec feedback: too many features. These three are the heart of the app and come first. */
-const MAIN: string[] = ["Talk with Lotl", "3D roleplay"];
 
 /** Gestalt grouping: activities by skill, so the list reads as four short sets, not twelve rows. */
 const GROUPS: { key: Group; title: string; line: string }[] = [
-  { key: "speak", title: "Speak", line: "Talk, roleplay and practise pronunciation" },
+  { key: "speak", title: "Practise", line: "Talk, roleplay and learn from the world around you" },
   { key: "read", title: "Writing", line: "Learn the alphabet and sounds first" },
-  { key: "explore", title: "Explore", line: "Learn from the world around you" },
-  { key: "exam", title: "Exam", line: "Plan for the certification and test yourself" },
+  { key: "exam", title: "Exam & tutors", line: "Plan for the certification, test yourself and share progress" },
 ];
 
 const ACTIVITIES: Activity[] = [
@@ -53,7 +54,7 @@ const ACTIVITIES: Activity[] = [
   },
   {
     href: "/ar" as Href,
-    group: "explore",
+    group: "speak",
     minutes: 5,
     title: "Look & label",
     description: "Point your camera at things and Lotl names them live, in the language you are learning.",
@@ -92,7 +93,7 @@ const ACTIVITIES: Activity[] = [
   },
   {
     href: "/tutors" as Href,
-    group: "explore",
+    group: "exam",
     minutes: 3,
     title: "Tutors",
     description: "Share your progress with your tutor and add the word lists they send.",
@@ -137,8 +138,8 @@ export default function LearnScreen() {
     const alphabet = ALPHABETS[language];
     return alphabet ? [{ ...a, ...alphabet }] : [];
   });
-  const main = all.filter((a) => MAIN.includes(a.title));
-  const activities = all.filter((a) => !MAIN.includes(a.title));
+  // The two main features lead the list (16 Dec: no separate "main" block, same-size cards).
+  const activities = [...all].sort((x, y) => rank(x.title) - rank(y.title));
   const { wide, columns } = useLayout();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   // Phone: chips that jump to each group (long list, so let the learner skip ahead).
@@ -153,45 +154,6 @@ export default function LearnScreen() {
         <Text style={wide ? type.mega : type.h2}>What would you like to practise?</Text>
         <Body>New here? Start with the three main features. The rest are extras for when you want more.</Body>
       </FadeUp>
-      <View style={styles.group} testID="main-features">
-        <FadeUp index={index++} style={styles.groupHead}>
-          <Text style={type.h2}>Main features</Text>
-          <Text style={type.micro}>Start here: these three do the most for your learning</Text>
-        </FadeUp>
-        <Grid columns={wide ? Math.min(columns, 3) : 1} gap={12}>
-          {[
-            {
-              href: "/review" as Href,
-              title: "Flashcards",
-              description: "Short daily sessions: each word comes back just before you forget it.",
-              icon: "albums-outline" as const,
-              colors: [palette.rose, palette.roseDeep] as const,
-              minutes: 5,
-            },
-            ...main,
-          ].map((activity) => (
-            <FadeUp key={activity.title} index={index++} style={{ flex: 1 }}>
-              <PressCard
-                accessibilityLabel={`${activity.title}, about ${activity.minutes} minutes. ${activity.description}`}
-                onPress={() => router.push(activity.href)}
-                style={styles.mainCard}
-              >
-                <LinearGradient colors={activity.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.icon}>
-                  <Ionicons name={activity.icon} size={26} color="#FFFFFF" />
-                </LinearGradient>
-                <View style={styles.text}>
-                  <Text style={type.h3}>{activity.title}</Text>
-                  <Text style={[type.body, { fontSize: 14, lineHeight: 19 }]}>{activity.description}</Text>
-                  <Text style={styles.minutes}>
-                    <Ionicons name="time-outline" size={12} color={palette.muted} /> ~{activity.minutes} min
-                  </Text>
-                </View>
-                <Ionicons name="chevron-forward" size={20} color={palette.muted} />
-              </PressCard>
-            </FadeUp>
-          ))}
-        </Grid>
-      </View>
       {!wide && present.length > 1 ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.jump}>
           {present.map((g) => (
@@ -259,7 +221,6 @@ export default function LearnScreen() {
 
 const styles = StyleSheet.create({
   group: { gap: 10 },
-  mainCard: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 96, borderWidth: 2, borderColor: palette.rose },
   groupHead: { flexDirection: "row", alignItems: "baseline", gap: 10, flexWrap: "wrap", marginTop: 6 },
   card: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 84 },
   // Every tile in a grid has the same size (7 Dec feedback): fixed height, two-line descriptions.
