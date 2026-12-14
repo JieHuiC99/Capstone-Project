@@ -115,3 +115,29 @@ def test_NFR_SEC_01_user_scoped_mixin_returns_only_callers_rows():
     response = _ProfileListView.as_view()(request)
 
     assert [row["user_id"] for row in response.data] == [str(user_a)]
+
+
+def test_FR_AUTH_05_a_guest_token_without_an_email_can_use_the_app(client_for_claims):
+    user_id = uuid.uuid4()
+    response = client_for_claims(user_id, omit=("email",), is_anonymous=True).get(ME_URL)
+
+    assert response.status_code == 200
+    assert response.data["email"] is None
+    assert Profile.objects.filter(user_id=user_id).exists()
+
+
+def test_FR_AUTH_05_a_guest_with_an_empty_email_claim_shows_no_email(client_for_claims):
+    response = client_for_claims(uuid.uuid4(), email="", is_anonymous=True).get(ME_URL)
+
+    assert response.status_code == 200
+    assert response.data["email"] is None
+
+
+def test_FR_AUTH_05_guests_only_see_their_own_data(client_for_claims):
+    first, second = uuid.uuid4(), uuid.uuid4()
+    client_for_claims(first, omit=("email",), is_anonymous=True).patch(
+        ME_URL, {"display_name": "Guest one"}, format="json"
+    )
+    response = client_for_claims(second, omit=("email",), is_anonymous=True).get(ME_URL)
+
+    assert response.data["display_name"] != "Guest one"

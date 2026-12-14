@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type PropsWithChildren } from "react";
 import { Platform, Pressable, StyleSheet, Switch, Text, View } from "react-native";
 
 import { ActionSheet } from "@/components/action-sheet";
+import { GuestSave } from "@/components/guest-save";
 import { Lotl } from "@/components/lotl";
 import { FadeUp } from "@/components/motion";
 import { Body, Button, Card, Chip, ChoiceGroup, ErrorMessage, Field, HeroBand, PageHeader, Screen, type IconName } from "@/components/ui";
@@ -16,6 +17,7 @@ import { LANGUAGE_NAMES, setSpeechRate, SPEECH_RATES, speakLearning, speechRate 
 import { getStats } from "@/lib/stats";
 import { supabase } from "@/lib/supabase";
 import { deleteAccount, deleteVoiceData } from "@/lib/voice";
+import { useAuth } from "@/providers/auth-provider";
 import { useProfile } from "@/providers/profile-provider";
 import { fonts, palette, type } from "@/theme";
 
@@ -43,6 +45,7 @@ const RETENTION_OPTIONS = [
  */
 export default function ProfileScreen() {
   const { profile, update } = useProfile();
+  const isGuest = Boolean(useAuth().session?.user?.is_anonymous);
   const { view, save, status } = useProfileSave(profile, update);
   const course = profile?.target_language ?? "ja";
   const roman = ROMANIZATION[course];
@@ -147,7 +150,7 @@ export default function ProfileScreen() {
       <HeroBand
         eyebrow="Your profile"
         title={profile.display_name || "Your profile"}
-        body={`Signed in as ${profile.email ?? "unknown email"}`}
+        body={isGuest ? "Guest mode: progress stays on this device" : `Signed in as ${profile.email ?? "unknown email"}`}
         art={
           <Pressable
             accessibilityRole="button"
@@ -198,13 +201,17 @@ export default function ProfileScreen() {
             disabled={!nameDirty || !name.trim()}
           />
         </View>
-        <View style={styles.readOnly} accessible accessibilityLabel={`Email: ${profile.email ?? "unknown"}. Read only.`}>
-          <Ionicons name="lock-closed-outline" size={18} color={palette.muted} />
-          <View style={{ flex: 1 }}>
-            <Text style={type.micro}>Email · part of your sign-in, so it can&apos;t be changed here</Text>
-            <Text style={type.bodyStrong}>{profile.email ?? "unknown email"}</Text>
+        {isGuest ? (
+          <GuestSave />
+        ) : (
+          <View style={styles.readOnly} accessible accessibilityLabel={`Email: ${profile.email ?? "unknown"}. Read only.`}>
+            <Ionicons name="lock-closed-outline" size={18} color={palette.muted} />
+            <View style={{ flex: 1 }}>
+              <Text style={type.micro}>Email · part of your sign-in, so it can&apos;t be changed here</Text>
+              <Text style={type.bodyStrong}>{profile.email ?? "unknown email"}</Text>
+            </View>
           </View>
-        </View>
+        )}
         <Row
           title="I am a tutor"
           body="Adds a tutor dashboard: link learners with their invite code and send them word lists."
@@ -217,7 +224,7 @@ export default function ProfileScreen() {
           />
         </Row>
         <Button title="Getting started guide" variant="secondary" icon="help-circle-outline" onPress={() => router.push("/guide" as Href)} />
-        <Button title="Sign out" variant="secondary" icon="log-out-outline" onPress={() => void supabase.auth.signOut()} />
+        <Button title={isGuest ? "Leave guest mode" : "Sign out"} variant="secondary" icon="log-out-outline" onPress={() => void supabase.auth.signOut()} />
       </Group>
 
       <Group icon="school-outline" title="Course and level" caption="What you are learning" state={status.course} testID="group-course">

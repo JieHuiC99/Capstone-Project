@@ -1,6 +1,6 @@
 # Requirements Baseline
 
-> **Status: Baseline v0.32 (15 Dec 2026).** The developer decided that no separate supervisor
+> **Status: Baseline v0.33 (16 Dec 2026).** The developer decided that no separate supervisor
 > sign-off of this list is needed. This is the list that Verification & Validation is measured
 > against; changes are recorded in the change log at the bottom.
 
@@ -24,6 +24,7 @@ motivates the requirement.
 | FR-AUTH-02 | Profile with display name, target certification (default JLPT), level (N5/N4) and desired retention. | Must | `GET /api/me/` returns only the signed-in user's profile; `PATCH` saves valid changes, which persist across app restarts; an invalid level (e.g. `N3`) or retention outside 0.70–0.97 returns HTTP 400. Profile is laid out in groups (Account, Course and level, Learning preferences, Voice, Privacy) under a header card with the learner's name, course, level and streak; each preference saves as it changes with an inline Saving / Saved / error state, the display name saves on blur or with Save name, and the email is shown read-only. *(Phase 6, 9 Dec.)* | 3.5.1 |
 | FR-AUTH-03 | First-run onboarding asks for the learner's level. | Must | A user without a level is routed to onboarding; after choosing, the level is saved through `/api/me/` and onboarding does not appear again. | 3.5.1 |
 | FR-AUTH-04 | Sign in with an OAuth provider (e.g. Google). | Won't (removed 14 Dec) | The provider sign-in creates or reuses the same Supabase user and reaches the home screen. | 3.4, 3.5.1 |
+| FR-AUTH-05 | Continue as a guest. *(Added 15 Dec, user feedback.)* | Should | The sign-in screen offers "Continue as guest", which creates a private account with no email or password (Supabase anonymous sign-in). A guest has their own cards, chats and progress that no one else can see; the profile says progress stays on this device and offers to add an email and password to the same account. |
 
 ### Learning content
 
@@ -274,6 +275,7 @@ transcript. Off by default (`LIVE_ROOMS_ENABLED`); every live endpoint is 404 wh
 
 | Version | Date | Change |
 |---|---|---|
+| 0.33 | 16 Dec 2026 | Added FR-AUTH-05 (continue as a guest) so UAT participants need not give an email. |
 | 0.32 | 15 Dec 2026 | After UAT-readiness feedback (chats list is a side drawer; the conversation recap is named "Recap"): added FR-CHAT-12 (saved chats), FR-CHAT-13 (type in your own language), FR-FSRS-18 (how flashcards work) and FR-UI-05 (getting-started guide); FR-FSRS-15 now says a learner's own card in the course deck is studied first and does not use up the day's course-word slots. |
 | 0.31 | 10 Dec 2026 | Phase 4: the 3D Lotl Street (FR-WORLD-01..05) in all four courses, with the café inside it. The 2D asking-for-directions roleplay is removed from the app (developer decision 10 Dec), so FR-RP-01 now asks for at least 1 branching scenario per course instead of 2; asking the way lives on as passers-by drills (FR-WORLD-04). L-86 added. |
 | 0.30 | 10 Dec 2026 | Hosting moves entirely to Vercel (ADR-031): the API is a Vercel function, live rooms signal through Supabase Realtime instead of a WebSocket service, and Render is removed. No requirement wording changes; L-66 closed, L-85 added. |

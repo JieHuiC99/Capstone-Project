@@ -95,6 +95,18 @@ def api_client():
 
 
 @pytest.fixture
+def client_for_claims(make_token):
+    """An API client whose token has the given claims overridden or omitted (e.g. a guest)."""
+
+    def _client(user_id, *, omit=(), **claims):
+        client = APIClient()
+        client.credentials(HTTP_AUTHORIZATION=f"Bearer {make_token(user_id, omit=omit, **claims)}")
+        return client
+
+    return _client
+
+
+@pytest.fixture
 def client_for(make_token):
     """An API client authenticated as the given Supabase user id."""
 

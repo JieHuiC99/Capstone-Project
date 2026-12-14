@@ -111,7 +111,8 @@ class ProfileSerializer(serializers.ModelSerializer):
         return current > 0 and (obj.consent_version or 0) < current
 
     def get_email(self, obj: Profile) -> str | None:
-        return getattr(self.context["request"].user, "email", None)
+        # A guest (anonymous Supabase account) has no email: report None, not "".
+        return getattr(self.context["request"].user, "email", None) or None
 
 
 class ConsentSerializer(serializers.Serializer):
