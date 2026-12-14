@@ -359,6 +359,15 @@ export function ConversationView({
               maxLength={300}
               multiline
               editable={!sending}
+              // Enter sends (as in other chat apps); Shift+Enter starts a new line. On a phone the
+              // keyboard's own return key keeps adding lines and the arrow button sends.
+              onKeyPress={(e) => {
+                const key = e.nativeEvent as unknown as { key: string; shiftKey?: boolean };
+                if (Platform.OS === "web" && key.key === "Enter" && !key.shiftKey) {
+                  e.preventDefault();
+                  if (!sending && draft.trim()) send();
+                }
+              }}
             />
             <PressableScale
               accessibilityRole="button"

@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { Platform } from "react-native";
 
 import { ConversationView } from "@/components/conversation-view";
 import type { Conversation } from "@/lib/chat";
@@ -98,5 +99,42 @@ describe("FR-VOICE-07 speaking practice is a spoken conversation", () => {
     await render(<ConversationView conversation={{ ...conversation, mode: "chat" }} onChange={jest.fn()} />);
     expect(screen.getByLabelText("Message")).toBeTruthy();
     expect(speakLearning).not.toHaveBeenCalled();
+  });
+
+  describe("Enter key (16 Dec)", () => {
+    const original = Platform.OS;
+    afterEach(() => {
+      Platform.OS = original;
+    });
+    const reply = {
+      conversation: { ...conversation, mode: "chat" as const },
+      reply: { text: "좋아요!" },
+    };
+
+    test("test_FR_CHAT_14_enter_sends_on_the_web_and_shift_enter_does_not", async () => {
+      Platform.OS = "web";
+      (sendMessage as jest.Mock).mockResolvedValue(reply);
+      await render(<ConversationView conversation={{ ...conversation, mode: "chat" }} onChange={jest.fn()} />);
+      const box = screen.getByLabelText("Message");
+      await fireEvent.changeText(box, "공부했어요.");
+
+      const preventDefault = jest.fn();
+      await fireEvent(box, "keyPress", { nativeEvent: { key: "Enter", shiftKey: true }, preventDefault });
+      expect(sendMessage).not.toHaveBeenCalled();
+
+      await fireEvent(box, "keyPress", { nativeEvent: { key: "Enter", shiftKey: false }, preventDefault });
+      expect(preventDefault).toHaveBeenCalled();
+      await waitFor(() => expect(sendMessage).toHaveBeenCalled());
+    });
+
+    test("test_FR_CHAT_14_enter_on_an_empty_box_sends_nothing", async () => {
+      Platform.OS = "web";
+      await render(<ConversationView conversation={{ ...conversation, mode: "chat" }} onChange={jest.fn()} />);
+      await fireEvent(screen.getByLabelText("Message"), "keyPress", {
+        nativeEvent: { key: "Enter", shiftKey: false },
+        preventDefault: jest.fn(),
+      });
+      expect(sendMessage).not.toHaveBeenCalled();
+    });
   });
 });
