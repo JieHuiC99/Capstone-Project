@@ -536,3 +536,16 @@ def test_FR_LIVE_01_host_joining_own_code_is_told_why(client_for):
     response = host.post("/api/live/rooms/join/", {"code": created["code"]}, format="json")
     assert response.status_code == 409 and response.data["code"] == "own_room"
     assert LiveMember.objects.filter(room_id=created["id"]).count() == 1
+
+
+def test_FR_LIVE_05_a_chinese_course_cannot_land_in_a_japanese_room(client_for):
+    host, _ = person(client_for, "N5", "ja", "Aki")
+    guest, _ = person(client_for, "H1", "zh", "Ben")
+    code = host.post("/api/live/rooms/", {}, format="json").data["code"]
+
+    refused = guest.post("/api/live/rooms/join/", {"code": code}, format="json")
+
+    assert refused.status_code == 409
+    assert refused.data["code"] == "language_mismatch"
+    assert "Japanese" in refused.data["detail"] and "Chinese" in refused.data["detail"]
+    assert LiveMember.objects.count() == 1  # nobody was added

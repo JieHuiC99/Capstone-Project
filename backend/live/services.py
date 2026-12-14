@@ -63,6 +63,15 @@ class OwnRoom(Exception):
     """The host typed their own code while nobody else has joined (one account, two tabs)."""
 
 
+class LanguageMismatch(Exception):
+    """A peer room is in another language than the joiner's course (carries the room's name)."""
+
+    def __init__(self, room_language: str, own_language: str):
+        self.room_language = languages.get(room_language).name
+        self.own_language = languages.get(own_language).name
+        super().__init__(self.room_language)
+
+
 class NotActive(Exception):
     """The room has not started (both members must consent first) or has ended."""
 
@@ -228,6 +237,10 @@ def join(profile: Profile, code: str) -> LiveRoom:
             return room  # a guest rejoining is harmless
         if room.members.count() >= MAX_MEMBERS:
             raise RoomFull
+        if room.mode == LiveRoom.Mode.PEER and room.language != profile.target_language:
+            # Two learners practise the same language; a Chinese course must not drop into a
+            # Japanese room and find Japanese everywhere.
+            raise LanguageMismatch(room.language, profile.target_language)
         if room.mode == LiveRoom.Mode.TUTOR:
             link = room.tutor_link
             if (

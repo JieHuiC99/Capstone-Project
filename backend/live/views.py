@@ -48,6 +48,19 @@ class LiveView(APIView):
             return Response(ROOM_FULL, status=status.HTTP_409_CONFLICT)
         elif isinstance(exc, services.OwnRoom):
             return Response(OWN_ROOM, status=status.HTTP_409_CONFLICT)
+        elif isinstance(exc, services.LanguageMismatch):
+            return Response(
+                {
+                    "detail": (
+                        f"This room is for {exc.room_language}, but your course is "
+                        f"{exc.own_language}. Switch your course to {exc.room_language} "
+                        "(Profile → Course and level) to join, or ask your partner to open "
+                        f"a {exc.own_language} room."
+                    ),
+                    "code": "language_mismatch",
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
         elif isinstance(exc, services.NotActive):
             return Response(NOT_ACTIVE, status=status.HTTP_409_CONFLICT)
         elif isinstance(exc, services.BadRequest):

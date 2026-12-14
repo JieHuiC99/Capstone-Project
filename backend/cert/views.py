@@ -5,10 +5,16 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
 from accounts.models import Profile
+from core import languages
 from core.mixins import UserScopedQuerysetMixin
 
 from . import mock_exam, mock_tests
 from .models import CertAttempt
+
+
+def _course_level(profile: Profile) -> str:
+    """The learner's level, or the first level of their own course."""
+    return profile.level or languages.levels_of(profile.target_language)[0]
 
 
 class StartSerializer(serializers.Serializer):
@@ -95,7 +101,7 @@ class AttemptListCreateView(UserScopedQuerysetMixin, generics.GenericAPIView):
         data = StartSerializer(data=request.data)
         data.is_valid(raise_exception=True)
         profile, _ = Profile.objects.get_or_create(user_id=request.user.id)
-        level = data.validated_data.get("level") or profile.level or Profile.Level.N5
+        level = data.validated_data.get("level") or _course_level(profile)
         try:
             questions = mock_tests.build_test(level)
         except mock_tests.NotEnoughContent as exc:
@@ -140,7 +146,7 @@ class ExamInfoView(generics.GenericAPIView):
 
     def get(self, request):
         profile, _ = Profile.objects.get_or_create(user_id=request.user.id)
-        level = profile.level or Profile.Level.N5
+        level = _course_level(profile)
         return Response({"level": level, **mock_exam.describe(level, mock_tests.blueprint(level))})
 
 
