@@ -1,32 +1,34 @@
-# Mobile app (Expo, TypeScript)
+# Web app (Expo, TypeScript)
 
-React Native client for the language-learning prototype, built with Expo SDK 58 (ADR-007)
-and Expo Router. Screens live in `src/app/` (one file per route); other code
-(components, hooks, API client) lives elsewhere under `src/`.
+The Lotl web app, built with Expo SDK 58, Expo Router and React Native Web. See the
+[main README](../README.md) for the full setup.
 
-## Run on an Android phone (Expo Go)
+| Folder | Content |
+|---|---|
+| `src/app` | Screens, one file per route |
+| `src/components` | Shared interface components |
+| `src/hooks`, `src/lib` | Data loading, audio, API client and other logic |
+| `src/world` | The 3D street and café |
+| `src/theme` | Colours, type and spacing |
+| `public` | On-device detection model and other static files |
+
+## Run
 
 ```powershell
 npm install
-Copy-Item .env.example .env   # fill in the Supabase URL, publishable key and API base URL
-npx expo start
+Copy-Item .env.example .env   # Supabase URL, publishable key and API address
+npx expo start --web
 ```
 
-Scan the QR code with Expo Go. The phone and laptop must be on the same
-network, and `EXPO_PUBLIC_API_BASE_URL` must use the laptop's LAN IP.
+Values that start with `EXPO_PUBLIC_` are bundled into the app and visible to users, so only public
+values belong in `.env`.
 
-## Checks
+## Check and build
 
 ```powershell
-npx tsc --noEmit     # type-check
-npx expo-doctor      # dependency and config health
+npx tsc --noEmit
+npm test
+npx expo export --platform web
 ```
 
-Add native packages with `npx expo install <package>` (not `npm install`) so
-versions stay compatible with the Expo SDK.
-
-## Environment
-
-Only values prefixed `EXPO_PUBLIC_` are bundled into the app, so **only public
-values** belong here: the Supabase URL, the publishable (anon) key and the API
-base URL. Secrets and the Supabase service-role key never go in the client.
+Add native packages with `npx expo install <package>` so that their versions match the Expo SDK.

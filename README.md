@@ -12,7 +12,15 @@ Final-year capstone project, BSc Computer Science, Sunway University:
 *A Multimodal Conversational AI Approach for Language Learning with Voice Practice and FSRS-Based
 Revision.*
 
-## Why
+## Contents
+
+[Problem](#problem) · [Features](#features) · [Screenshots](#screenshots) · [Technology](#technology) ·
+[Architecture](#architecture) · [Project structure](#project-structure) ·
+[Getting started](#getting-started) · [Environment variables](#environment-variables) ·
+[Tests](#tests) · [Deployment](#deployment) · [Limitations](#limitations) ·
+[Documentation](#documentation) · [Licence and credits](#licence-and-credits)
+
+## Problem
 
 Self-directed learners often study with separate tools: flashcards that never make them speak, a
 chatbot that ignores their level, and practice papers that do not feed back into revision. Lotl joins
@@ -37,6 +45,18 @@ level, and missed exam questions go into the review queue.
 Four courses are available: **Japanese** (JLPT), **Korean** (TOPIK I), **Mandarin** (HSK) and
 **English** (CEFR). Japanese N5–N4 is the main course; the others show that the design does not depend
 on one language.
+
+## Screenshots
+
+The account and its study history are sample data.
+
+| Home | Conversation with feedback |
+|---|---|
+| ![Home page with today's reviews, streak and activities](docs/screenshots/home.png) | ![Chat with a corrected sentence and a more natural wording](docs/screenshots/chat.png) |
+| **Flashcards** | **Progress** |
+| ![Flashcard with four ratings and the next review time](docs/screenshots/study.png) | ![Progress page with exam readiness and a study calendar](docs/screenshots/progress.png) |
+
+![3D street with Japanese shop signs and a quest list](docs/screenshots/street.png)
 
 ## Technology
 
@@ -72,6 +92,8 @@ flowchart LR
 
 The reasoning behind each decision is in the [architecture decision records](docs/adr/README.md).
 
+## Project structure
+
 ```text
 api/        Entry point of the Vercel Python function
 backend/    Django API: accounts, learning, dialogue, voice, cert, live, ar, tutoring
@@ -90,7 +112,22 @@ You need Python 3.12, Node.js 24, a free [Supabase](https://supabase.com) projec
 either [Ollama](https://ollama.com) or a free [Groq](https://console.groq.com) API key for the AI
 replies. Commands are for PowerShell on Windows.
 
-### 1. API
+```powershell
+git clone https://github.com/JieHuiC99/Capstone-Project.git
+cd Capstone-Project
+```
+
+### 1. Supabase (sign-in and database)
+
+Create a project, then change these settings in its dashboard:
+
+1. **Authentication → Emails → Reset password:** add `Your code: {{ .Token }}` to the template. The
+   app resets passwords with this code.
+2. **Authentication → Sign In / Providers:** allow anonymous sign-ins for guest mode. While
+   developing, turn off **Confirm email**, because the built-in email service sends very few messages.
+3. **Integrations → Data API:** turn it off. The app does not use it.
+
+### 2. API
 
 ```powershell
 python -m venv $env:USERPROFILE\.venvs\capstone-core
@@ -121,7 +158,7 @@ python manage.py seed_ar_words
 python manage.py runserver 127.0.0.1:8001
 ```
 
-### 2. Web app
+### 3. Web app
 
 In a second terminal:
 
@@ -132,21 +169,19 @@ Copy-Item .env.example .env
 npx expo start --web
 ```
 
-Set `EXPO_PUBLIC_API_BASE_URL=http://localhost:8001` in `mobile/.env`. The app opens at
-`http://localhost:8081`.
+In `mobile/.env`, enter the Supabase URL and publishable key and set
+`EXPO_PUBLIC_API_BASE_URL=http://localhost:8001`. The app opens at `http://localhost:8081`.
 
-### 3. Supabase settings
+### 4. AI model
 
-1. **Authentication → Emails → Reset password:** add `Your code: {{ .Token }}` to the template. The
-   app resets passwords with this code.
-2. **Authentication → Sign In / Providers:** allow anonymous sign-ins for guest mode. While
-   developing, turn off **Confirm email**, because the built-in email service sends very few messages.
-3. **Integrations → Data API:** turn it off. The app does not use it.
+For local replies, run `ollama pull qwen2.5:1.5b` and keep Ollama running. To use Groq instead, set
+`DIALOGUE_CLIENT=dialogue.llm.GroqClient` and `GROQ_API_KEY` in `backend/.env`. Without either, the
+flashcards, lessons and mock exams still work, but conversation does not.
 
 ### Running everything locally
 
 `scripts/demo.ps1` prepares the database and starts the API, relay, app and local AI together. It uses
-the virtual environment above and Ollama (`ollama pull qwen2.5:1.5b`). Speech and camera input also need
+the virtual environment above and Ollama. Speech and camera input also need
 the local services: run `npm ci --ignore-scripts` and `npm run fetch-model` in `services/asr` and
 `services/vision`.
 
@@ -238,7 +273,10 @@ The full list is in [docs/limitations.md](docs/limitations.md).
 | [Decisions](docs/adr/README.md) | Architecture decision records |
 | [Evaluation](eval/README.md) | Scripts and measured results |
 
-## Data and credits
+## Licence and credits
+
+This is an academic project. No open-source licence has been granted for its source code, so all rights
+are reserved. Third-party code, fonts, word lists, models and 3D assets keep their own licences.
 
 Recordings and other participant data are never stored in this repository. Word lists and sentences
 come from openly licensed sources, listed in the `SOURCES.md` files in `backend/content` and
