@@ -5,6 +5,7 @@ import { Lotl } from "@/components/lotl";
 import { FadeUp } from "@/components/motion";
 import { Body, Button, Card, ChoiceGroup, ErrorMessage, Eyebrow, Field, Screen } from "@/components/ui";
 import { errorMessage } from "@/lib/api";
+import { onboardingLanguage } from "@/lib/journey";
 import { ALPHABET, getLanguages, NATIVE_NAME, SCRIPT_GUIDE, type LanguageInfo } from "@/lib/languages";
 import { LEVELS_BY_LANGUAGE, type LanguageCode, type Level } from "@/lib/profile";
 import { LANGUAGE_NAMES } from "@/lib/speech";
@@ -38,8 +39,8 @@ function alphabetOptions(language: LanguageCode) {
 export default function OnboardingScreen() {
   const { profile, update } = useProfile();
   const [level, setLevel] = useState<Level | undefined>(undefined);
-  // The learner picks the language first; nothing is assumed (14 Dec feedback).
-  const [chosen, setChosen] = useState<LanguageCode | undefined>(undefined);
+  // A new learner picks the language first; nothing is assumed (14 Dec feedback).
+  const [chosen, setChosen] = useState<LanguageCode | undefined>(() => onboardingLanguage(profile));
   const [offered, setOffered] = useState<LanguageInfo[] | null>(null);
   useEffect(() => {
     getLanguages()

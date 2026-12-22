@@ -210,24 +210,25 @@ export default function ExamScreen() {
         <View style={[styles.path, columns >= 2 && styles.pathRow]}>
           {steps.map((step, i) => (
             <View key={step.id} style={styles.pathItem}>
-              <PressCard
-                onPress={() => openStep(step.id)}
-                accessibilityLabel={`Step ${i + 1}: ${step.title}. ${step.status}`}
-                style={{ flex: 1, minWidth: 0 }}
-              >
-                <View style={styles.stepHead}>
-                  <View style={[styles.stepNumber, step.done && styles.stepDone]}>
-                    {step.done ? (
-                      <Ionicons name="checkmark" size={16} color="#FFFFFF" />
-                    ) : (
-                      <Text style={styles.stepNumberText}>{i + 1}</Text>
-                    )}
+              <View style={styles.pathCard}>
+                <PressCard
+                  onPress={() => openStep(step.id)}
+                  accessibilityLabel={`Step ${i + 1}: ${step.title}. ${step.status}`}
+                >
+                  <View style={styles.stepHead}>
+                    <View style={[styles.stepNumber, step.done && styles.stepDone]}>
+                      {step.done ? (
+                        <Ionicons name="checkmark" size={16} color="#FFFFFF" />
+                      ) : (
+                        <Text style={styles.stepNumberText}>{i + 1}</Text>
+                      )}
+                    </View>
+                    <Text style={styles.stepTitle}>{step.title}</Text>
                   </View>
-                  <Text style={styles.stepTitle}>{step.title}</Text>
-                </View>
-                <Text style={type.micro}>{step.line}</Text>
-                <Text style={styles.stepStatus}>{step.status}</Text>
-              </PressCard>
+                  <Text style={type.micro}>{step.line}</Text>
+                  <Text style={styles.stepStatus}>{step.status}</Text>
+                </PressCard>
+              </View>
               {columns >= 2 && i < steps.length - 1 ? <Ionicons name="arrow-forward" size={20} color={palette.muted} /> : null}
             </View>
           ))}
@@ -358,6 +359,7 @@ const styles = StyleSheet.create({
   path: { gap: 10, flexDirection: "column" },
   pathRow: { flexDirection: "row" },
   pathItem: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 8 },
+  pathCard: { flex: 1, minWidth: 0 },
   stepHead: { flexDirection: "row", alignItems: "center", gap: 10 },
   stepNumber: { width: 28, height: 28, borderRadius: 14, backgroundColor: palette.roseSoft, alignItems: "center", justifyContent: "center" },
   stepDone: { backgroundColor: palette.success },

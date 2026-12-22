@@ -112,7 +112,7 @@ export default function DeckOptionsScreen() {
         <Text style={type.micro}>Cards you have seen before and need to see again. Any extra wait until tomorrow.</Text>
         <View style={styles.switchRow}>
           <Text style={styles.label}>Show new cards in random order</Text>
-          <Switch value={random} onValueChange={setRandom} trackColor={{ true: palette.rose, false: palette.line }} />
+          <Switch value={random} onValueChange={setRandom} accessibilityLabel="Show new cards in random order" trackColor={{ true: palette.rose, false: palette.line }} />
         </View>
       </Card>
 
@@ -136,6 +136,7 @@ export default function DeckOptionsScreen() {
           <View key={t.value} style={styles.switchRow}>
             <Text style={styles.label}>{t.label}</Text>
             <Switch
+              accessibilityLabel={t.label}
               value={types.includes(t.value)}
               onValueChange={(on) => setTypes((all) => (on ? [...all, t.value] : all.filter((x) => x !== t.value)))}
               trackColor={{ true: palette.rose, false: palette.line }}

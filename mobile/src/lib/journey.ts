@@ -23,6 +23,16 @@ export function journeyStage(
   return "ready";
 }
 
+/**
+ * The course onboarding starts with. Someone adding a course has just picked it in the language
+ * menu, so it is not asked again; a new learner chooses for themselves (undefined).
+ */
+export function onboardingLanguage(
+  profile: Pick<Profile, "target_language" | "studied_languages"> | null,
+): Profile["target_language"] | undefined {
+  return profile && profile.studied_languages.length > 1 ? profile.target_language : undefined;
+}
+
 /** Screens of the first-run journey and sign-in: never a place to come back to. */
 const JOURNEY_PATHS = new Set([
   "/",
@@ -30,7 +40,6 @@ const JOURNEY_PATHS = new Set([
   "/sign-up",
   "/forgot-password",
   "/verify-code",
-  "/auth-callback",
   "/loading",
   "/consent",
   "/onboarding",

@@ -95,7 +95,7 @@ export function Screen({
         ]}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={[styles.column, (roomy || laptopPage) && styles.columnWide]}>{children}</View>
+        <View style={[styles.column, (roomy || laptopPage) && styles.columnWide, laptopPage && styles.columnLaptop]}>{children}</View>
         {laptopPage ? <WebFooter /> : null}
       </ScrollView>
     </Surface>
@@ -573,6 +573,8 @@ const styles = StyleSheet.create({
   // The footer runs edge to edge: no side or bottom padding around it.
   screenContentLaptop: { paddingHorizontal: 0, paddingBottom: 0 },
   columnWide: { maxWidth: WIDE_CONTENT_WIDTH, gap: 22 },
+  // The side margin the page itself gives up for the footer (matters near 1024 px).
+  columnLaptop: { maxWidth: WIDE_CONTENT_WIDTH + 48, paddingHorizontal: 24 },
   title: { ...type.h1 },
   body: { ...type.body },
   // A soft, slightly frosted surface (ADR-026): near-white over the pink wash, a hairline edge.

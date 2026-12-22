@@ -85,6 +85,7 @@ export default function TutorsScreen() {
               <View key={scope} style={styles.row}>
                 <Text style={[styles.label, { flex: 1 }]}>{SCOPE_LABEL[scope]}</Text>
                 <Switch
+                  accessibilityLabel={SCOPE_LABEL[scope]}
                   value={link.scopes[scope]}
                   onValueChange={(on) => run(() => updateScopes(link.id, { [scope]: on }))()}
                   trackColor={{ true: palette.rose, false: palette.line }}

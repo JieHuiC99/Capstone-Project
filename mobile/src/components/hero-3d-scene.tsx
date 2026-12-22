@@ -220,7 +220,8 @@ function Globe({
       const alpha = clamp01((facing + 0.12) / 0.38);
       p.project(state.camera);
       const x = (p.x * 0.5 + 0.5) * width;
-      const y = (-p.y * 0.5 + 0.5) * height;
+      // Never above the hero, whose card would cut the bubble off (short heroes on small laptops).
+      const y = Math.max((-p.y * 0.5 + 0.5) * height, el.offsetHeight + 12);
       const scale = 0.82 + 0.18 * alpha;
       if (!fx.current.ready) {
         el.style.left = "0px";

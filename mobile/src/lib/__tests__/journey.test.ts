@@ -1,4 +1,4 @@
-import { journeyStage, resumeHref } from "../journey";
+import { journeyStage, onboardingLanguage, resumeHref } from "../journey";
 import type { Profile } from "../profile";
 
 const base: Profile = {
@@ -68,8 +68,20 @@ describe("opening a link reopens it after sign-in", () => {
   });
 
   test("Home and the sign-in and first-run screens are not", () => {
-    for (const path of ["/", "", "/sign-in", "/auth-callback", "/consent", "/onboarding", "/intro"]) {
+    for (const path of ["/", "", "/sign-in", "/consent", "/onboarding", "/intro"]) {
       expect(resumeHref(path)).toBeNull();
     }
+  });
+});
+
+describe("FR-LANG-05 the course onboarding starts with", () => {
+  test("a new learner chooses the language", () => {
+    expect(onboardingLanguage(base)).toBeUndefined();
+    expect(onboardingLanguage(null)).toBeUndefined();
+  });
+
+  test("a learner adding a course is not asked for it again", () => {
+    const adding: Profile = { ...base, target_language: "ko", studied_languages: ["ja", "ko"], level: "" };
+    expect(onboardingLanguage(adding)).toBe("ko");
   });
 });
