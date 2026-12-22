@@ -7,7 +7,7 @@ import { ActionSheet } from "@/components/action-sheet";
 import { GuestSave } from "@/components/guest-save";
 import { Lotl } from "@/components/lotl";
 import { FadeUp } from "@/components/motion";
-import { Body, Button, Card, Chip, ChoiceGroup, ErrorMessage, Field, HeroBand, PageHeader, Screen, type IconName } from "@/components/ui";
+import { Body, Button, Card, Chip, ChoiceGroup, Field, HeroBand, PageHeader, Screen, type IconName } from "@/components/ui";
 import { useProfileSave, type SaveState } from "@/hooks/use-profile-save";
 import { ApiError, errorMessage } from "@/lib/api";
 import { ALPHABET, getLanguages, NATIVE_NAME, ROMANIZATION, SPEED_SAMPLE, type LanguageInfo } from "@/lib/languages";

@@ -82,9 +82,6 @@ export function VoiceNotice({ language }: { language?: string }) {
   );
 }
 
-/** Kana screens: always about the Japanese voice. */
-export const JapaneseVoiceNotice = () => <VoiceNotice language="ja" />;
-
 const styles = StyleSheet.create({
   card: { borderColor: palette.warnLine },
   head: { flexDirection: "row", alignItems: "center", gap: 8 },

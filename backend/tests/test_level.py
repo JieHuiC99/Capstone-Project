@@ -32,7 +32,7 @@ def test_FR_CHAT_06_inventories_exist_for_each_certificate_level():
     for cur, course in ((ja, ("N5", "N4")), (zh, ("H1", "H2")), (en, ("A1", "A2"))):
         counts = {lv: sum(1 for v in cur.level_of_key.values() if v == lv) for lv in course}
         assert all(n > 100 for n in counts.values()), counts
-        assert cur.course_levels() == list(course)  # an authored fallback for every level
+        assert list(cur.fallback) == list(course)  # an authored fallback for every level
 
 
 def test_FR_CHAT_06_korean_has_no_inventory_so_the_check_is_off():

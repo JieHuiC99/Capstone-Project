@@ -12,7 +12,6 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 import fsrs
 
 from accounts.models import Profile
-from core import languages
 
 from .models import Card, DeckSettings
 
@@ -44,10 +43,6 @@ def deck_for(profile: Profile, language: str | None = None) -> DeckSettings:
     language = language or profile.target_language
     deck = DeckSettings.objects.filter(user=profile, language=language).first()
     return deck or DeckSettings(user=profile, language=language)
-
-
-def language_of_card(card: Card) -> str:
-    return languages.language_of_level(card.item.level)
 
 
 def scheduler_from(profile: Profile, deck: DeckSettings | None, fuzzing: bool) -> fsrs.Scheduler:

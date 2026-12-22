@@ -34,10 +34,6 @@ def lessons() -> list[dict]:
     return [{**lesson, "language": "ja"} for lesson in japanese] + content.lessons()
 
 
-def lesson_by_id(lesson_id: str) -> dict | None:
-    return next((lesson for lesson in lessons() if lesson["id"] == lesson_id), None)
-
-
 def _kana_items(chars: list[str], script: str) -> list[Item]:
     keys = [f"kana:{script}:{c}" for c in chars]
     by_key = {

@@ -54,15 +54,6 @@ export function navState(questions: Question[], answers: Answers, index: number,
 export const unansweredCount = (questions: Question[], answers: Answers): number =>
   questions.filter((q) => !isAnswered(answers[q.id])).length;
 
-/** The next unanswered question after `from`, wrapping round; null when everything is answered. */
-export function nextUnanswered(questions: Question[], answers: Answers, from: number): number | null {
-  for (let step = 1; step <= questions.length; step++) {
-    const index = (from + step) % questions.length;
-    if (!isAnswered(answers[questions[index].id])) return index;
-  }
-  return null;
-}
-
 export type Verdict = { title: string; line: string; tone: "pass" | "fail" | "plain" };
 
 /** The headline of a result: pass, not yet, or just the score when the exam has no pass mark. */

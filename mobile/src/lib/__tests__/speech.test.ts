@@ -1,12 +1,11 @@
 import * as Speech from "expo-speech";
 
 import {
-  chooseJapaneseVoice,
   chooseVoice,
   onVoiceMissing,
   resetVoiceCache,
   setLearningLanguage,
-  speakJapanese,
+  speakIn,
   speakLearning,
 } from "../speech";
 
@@ -34,18 +33,18 @@ describe("FR-VOICE-02 Japanese voice selection", () => {
   });
 
   test("test_FR_VOICE_02_local_japanese_voice_is_preferred", () => {
-    expect(chooseJapaneseVoice([EN, JA_NET, JA_LOCAL])?.identifier).toBe(JA_LOCAL.identifier);
-    expect(chooseJapaneseVoice([EN, JA_NET])?.identifier).toBe(JA_NET.identifier);
-    expect(chooseJapaneseVoice([{ identifier: "x", language: "ja_JP" }])?.identifier).toBe("x");
+    expect(chooseVoice([EN, JA_NET, JA_LOCAL], "ja-JP")?.identifier).toBe(JA_LOCAL.identifier);
+    expect(chooseVoice([EN, JA_NET], "ja-JP")?.identifier).toBe(JA_NET.identifier);
+    expect(chooseVoice([{ identifier: "x", language: "ja_JP" }], "ja-JP")?.identifier).toBe("x");
   });
 
   test("test_FR_VOICE_02_no_japanese_voice_means_none", () => {
-    expect(chooseJapaneseVoice([EN])).toBeNull();
+    expect(chooseVoice([EN], "ja-JP")).toBeNull();
   });
 
   test("test_FR_VOICE_02_speaks_with_the_japanese_voice", async () => {
     voices.mockResolvedValue([EN, JA_LOCAL]);
-    expect(await speakJapanese("あ")).toBe(true);
+    expect(await speakIn("ja-JP", "あ")).toBe(true);
     expect(speak).toHaveBeenCalledWith(
       "あ",
       expect.objectContaining({ language: "ja-JP", voice: JA_LOCAL.identifier }),
@@ -55,7 +54,7 @@ describe("FR-VOICE-02 Japanese voice selection", () => {
   test("test_FR_VOICE_02_never_falls_back_to_english", async () => {
     voices.mockResolvedValue([EN]);
     const done = jest.fn();
-    expect(await speakJapanese("あ", done)).toBe(false);
+    expect(await speakIn("ja-JP", "あ", done)).toBe(false);
     expect(speak).not.toHaveBeenCalled();
     expect(done).toHaveBeenCalled();
   });

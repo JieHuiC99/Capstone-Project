@@ -77,8 +77,6 @@ export function chooseVoice(voices: VoiceLike[], locale: string): VoiceLike | nu
   return [...matching].sort((a, b) => score(b) - score(a))[0];
 }
 
-export const chooseJapaneseVoice = (voices: VoiceLike[]) => chooseVoice(voices, "ja-JP");
-
 export type VoiceStatus = "ok" | "missing" | "unknown";
 
 const voiceCache = new Map<string, Promise<{ status: VoiceStatus; identifier?: string }>>();
@@ -132,7 +130,6 @@ function voiceFor(locale: string) {
 export async function voiceStatus(locale: string): Promise<VoiceStatus> {
   return (await voiceFor(locale)).status;
 }
-export const japaneseVoiceStatus = () => voiceStatus("ja-JP");
 
 /** Forget the cached voices (after the learner installs one and taps "Test voice"). */
 export function resetVoiceCache() {
@@ -224,16 +221,9 @@ async function speakInBrowser(locale: string, text: string, onDone?: () => void)
   return true;
 }
 
-/** Kana and kana lessons: always Japanese. */
-export const speakJapanese = (text: string, onDone?: () => void) => speakIn("ja-JP", text, onDone);
-
 /** Everything else: the language the learner is studying now. */
 export const speakLearning = (text: string, onDone?: () => void) =>
   speakIn(LOCALES[learningLanguage], text, onDone);
 
 export const stopSpeaking = () => Speech.stop();
 
-/** Kept for existing callers: true unless the phone definitely has no Japanese voice. */
-export async function hasJapaneseVoice(): Promise<boolean> {
-  return (await japaneseVoiceStatus()) !== "missing";
-}

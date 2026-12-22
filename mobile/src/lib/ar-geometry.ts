@@ -34,22 +34,6 @@ export function boxToView(box: Box, image: Size, view: Size): Rect | null {
 }
 
 /**
- * Top-left corner for a tag of `tag` size: centred in the box, then kept inside the box where it
- * fits and always inside the view (so a tag is never drawn off screen).
- */
-export function tagPosition(rect: Rect, tag: Size, view: Size): { left: number; top: number } {
-  const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), Math.max(lo, hi));
-  let left = rect.left + (rect.width - tag.width) / 2;
-  let top = rect.top + (rect.height - tag.height) / 2;
-  left = clamp(left, rect.left, rect.left + rect.width - tag.width);
-  top = clamp(top, rect.top, rect.top + rect.height - tag.height);
-  return {
-    left: clamp(left, 0, view.width - tag.width),
-    top: clamp(top, 0, view.height - tag.height),
-  };
-}
-
-/**
  * Where a tag's label goes: on the box's top edge, just above it when there is room (like a
  * detector's caption), otherwise just inside the top edge; never outside the view.
  */

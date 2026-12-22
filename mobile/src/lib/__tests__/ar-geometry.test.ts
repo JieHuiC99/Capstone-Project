@@ -3,7 +3,6 @@ import {
   coverTransform,
   labelPosition,
   pickPictureSize,
-  tagPosition,
   viewPointToImageCrop,
 } from "../ar-geometry";
 
@@ -49,22 +48,6 @@ describe("FR-AR-01 tag placement on the camera preview", () => {
     expect(rect.left).toBe(0);
     expect(rect.width).toBeCloseTo(180 * (845 / 640) - 121.875, 1);
     expect(boxToView([0, 300, 60, 60], image, view)).toBeNull(); // wholly in the cropped band
-  });
-
-  test("test_FR_AR_01_tag_stays_inside_its_box_and_the_view", () => {
-    const view = { width: 390, height: 845 };
-    const tag = { width: 150, height: 54 };
-    const big = { left: 50, top: 100, width: 300, height: 200 };
-    const pos = tagPosition(big, tag, view);
-    expect(pos.left).toBeGreaterThanOrEqual(big.left);
-    expect(pos.left + tag.width).toBeLessThanOrEqual(big.left + big.width);
-    expect(pos.top + tag.height).toBeLessThanOrEqual(big.top + big.height);
-
-    const corner = { left: 370, top: 830, width: 20, height: 15 }; // tiny box at the edge
-    const edge = tagPosition(corner, tag, view);
-    expect(edge.left + tag.width).toBeLessThanOrEqual(view.width);
-    expect(edge.top + tag.height).toBeLessThanOrEqual(view.height);
-    expect(edge.left).toBeGreaterThanOrEqual(0);
   });
 });
 

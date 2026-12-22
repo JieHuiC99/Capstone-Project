@@ -34,8 +34,6 @@ export const LOTL_LINES = {
   arSaved: "Saved to your deck!",
 } as const;
 
-export type LotlLine = keyof typeof LOTL_LINES;
-
 /**
  * True when the learner is back after 2 or more days without reviews and hasn't reviewed today.
  * `reviewsPerDay` covers only the recent window the stats return, so a learner with cards but no

@@ -8,7 +8,7 @@ import { CONSENT_VERSION, recordConsent } from "@/lib/profile";
 import { supabase } from "@/lib/supabase";
 import { useProfile } from "@/providers/profile-provider";
 
-/** The statements are CONSENT_VERSION of docs/uat/consent-form.md (see lib/profile.ts). */
+/** The statements are CONSENT_VERSION of the study consent (see lib/profile.ts). */
 const REQUIRED = [
   "I have read the participant information sheet and could ask questions.",
   "I am 18 or older.",

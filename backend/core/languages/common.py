@@ -17,8 +17,6 @@ from dataclasses import dataclass
 
 from voice.kana import DELETE, INSERT, SUBSTITUTE, Feedback, align, error_rate, score
 
-PUNCT = re.compile(r"[\s、。．，,.!?！？「」『』・~\-—:;：；\"'()（）]")
-
 
 @dataclass(frozen=True)
 class Word:

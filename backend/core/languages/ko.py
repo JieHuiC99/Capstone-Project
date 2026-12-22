@@ -31,7 +31,6 @@ PARTICLES = sorted(
      "로", "으로", "만", "까지", "부터", "하고", "이랑", "랑", "보다", "처럼"],
     key=len, reverse=True,
 )  # fmt: skip
-SPLIT = re.compile(r"[\s,.!?~·…\"'()]+")
 
 
 def is_syllable(ch: str) -> bool:

@@ -75,9 +75,6 @@ class Curriculum:
     def label(self, level: str) -> str:
         return self.labels.get(level, level)
 
-    def course_levels(self) -> list[str]:
-        return list(self.fallback)
-
 
 def _read_words(code: str, data: dict) -> list[dict]:
     if "vocabulary_file" in data:

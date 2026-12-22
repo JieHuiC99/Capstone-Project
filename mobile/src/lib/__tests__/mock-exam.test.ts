@@ -13,7 +13,6 @@ import {
   isAnswered,
   loadRun,
   navState,
-  nextUnanswered,
   remainingSeconds,
   saveRun,
   scoreHistory,
@@ -77,13 +76,6 @@ describe("sections and navigator", () => {
     expect(isAnswered("  ")).toBe(false);
     expect(isAnswered(undefined)).toBe(false);
     expect(unansweredCount(QUESTIONS, { v1: 0, v2: 3, g1: "" })).toBe(3);
-  });
-
-  test("test_FR_CERT_01_next_unanswered_wraps_round_and_ends_when_all_are_answered", () => {
-    const answers = { v1: 0, v2: 1, g1: 2 };
-    expect(nextUnanswered(QUESTIONS, answers, 0)).toBe(3);
-    expect(nextUnanswered(QUESTIONS, { ...answers, r1: 1, w1: "x" }, 0)).toBeNull();
-    expect(nextUnanswered(QUESTIONS, { v2: 1, g1: 2, r1: 1, w1: "x" }, 4)).toBe(0); // wraps to the start
   });
 });
 

@@ -31,9 +31,6 @@ const COLORS: Record<Exclude<Token, "item">, string> = {
 
 const colour = (token: Token, item: Token | undefined) => (token === "item" ? COLORS[item && item !== "item" ? item : "rose"] : COLORS[token]);
 
-/** True when a story's `art` key has a picture (every story in texts.json must; see the tests). */
-export const hasStoryArt = (art: string | undefined): art is string => Boolean(art && SCENES[art]);
-
 function Piece({ shape, item }: { shape: Shape; item: Token | undefined }) {
   const paint = {
     fill: colour(shape.f, item),

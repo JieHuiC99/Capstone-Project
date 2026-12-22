@@ -159,8 +159,6 @@ export async function authedAudio(path: string) {
 }
 
 export const replyAudioPath = (attemptId: number) => `/api/voice/attempts/${attemptId}/audio/`;
-export const sentenceAudioPath = (sentenceId: number) =>
-  `/api/voice/sentences/${sentenceId}/audio/`;
 
 /** FR-PRIV-01: erase all voice data. */
 export const deleteVoiceData = () =>

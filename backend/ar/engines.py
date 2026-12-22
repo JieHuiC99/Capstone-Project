@@ -266,27 +266,6 @@ _SOF_MARKERS = {0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD
 
 
 @cache
-def _coco_names() -> dict[int, str]:
-    """{COCO-80 index: class name for the prompt} from the concept table (e.g. "cell phone")."""
-    from core.languages import content
-
-    return {c["coco"]: _norm(c["id"]) for c in content.concepts().values() if "coco" in c}
-
-
-@cache
-def _coco_aliases() -> dict[str, int]:
-    """{any name the model may use (id, English, other names): COCO-80 index}."""
-    from core.languages import content
-
-    aliases: dict[str, int] = {}
-    for c in content.concepts().values():
-        if "coco" in c:
-            for name in [c["id"], c.get("en", ""), *c.get("names", [])]:
-                aliases.setdefault(_norm(name), c["coco"])
-    return aliases
-
-
-@cache
 def _concept_names() -> list[str]:
     """The English name of every concept except people (never labelled)."""
     from core.languages import content

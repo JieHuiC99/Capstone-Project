@@ -74,10 +74,6 @@ def to_fsrs(card: Card) -> fsrs.Card:
     )
 
 
-def start_of_day(now: datetime) -> datetime:
-    return now.replace(hour=0, minute=0, second=0, microsecond=0)
-
-
 def introduce_new_cards(
     profile: Profile, now: datetime | None = None, tz=None, extra: int = 0
 ) -> int:

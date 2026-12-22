@@ -147,13 +147,10 @@ export function levelOptions(language: LanguageCode): LevelOption[] {
   return [...open, ...locked];
 }
 
-/** Japanese levels (kept for existing screens). */
-export const LEVELS = LEVELS_BY_LANGUAGE.ja;
-
 export const getMyProfile = () => apiFetch<Profile>("/api/me/");
 
 /**
- * The consent screen's text (app/consent.tsx) is this version of docs/uat/consent-form.md. If the
+ * The consent screen's text (app/consent.tsx) is this version of the study consent form. If the
  * text changes, bump this and the backend's STUDY_CONSENT_VERSION together, so everyone is asked again.
  */
 export const CONSENT_VERSION = 1;

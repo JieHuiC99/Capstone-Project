@@ -18,7 +18,6 @@ from learning.models import Card, Item
 
 from .models import DEFAULT_SCOPES, Assignment, TutorLink
 
-SCOPES = tuple(DEFAULT_SCOPES)
 MAX_WORDS = 50
 
 

@@ -2,7 +2,7 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 
 import { HeroBand } from "../ui";
-import { ART_KEYS, hasStoryArt, StoryArt } from "../story-art";
+import { ART_KEYS, StoryArt } from "../story-art";
 import { HORIZON, MOTIFS, SCENES } from "../story-art-data";
 
 jest.mock("react-native-safe-area-context", () => ({
@@ -25,7 +25,7 @@ describe("story art", () => {
   test("test_FR_READ_01_every_story_in_every_course_has_a_picture", () => {
     expect(ALL.length).toBeGreaterThanOrEqual(31);
     for (const s of ALL) {
-      expect(hasStoryArt(s.art)).toBe(true);
+      expect(SCENES[s.art ?? ""]).toBeDefined();
     }
   });
 
@@ -55,7 +55,6 @@ describe("story art", () => {
     await screen.unmount();
     await render(<StoryArt art="nope" testID="art" />);
     expect(screen.queryByTestId("art", HIDDEN)).toBeNull();
-    expect(hasStoryArt(undefined)).toBe(false);
   });
 });
 

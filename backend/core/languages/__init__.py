@@ -122,7 +122,3 @@ def is_available(code: str) -> bool:
 
 def for_level(level: str) -> LanguagePack:
     return get(language_of_level(level))
-
-
-def all_levels() -> list[tuple[str, str]]:
-    return [(code, label) for pack in packs() for code, label in pack.levels.items()]

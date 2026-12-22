@@ -30,12 +30,11 @@ import Animated, {
   withTiming,
   type SharedValue,
 } from "react-native-reanimated";
-import Svg, { Circle, G, Path } from "react-native-svg";
+import Svg, { Circle, G } from "react-native-svg";
 
 import { palette, shadows } from "@/theme";
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
-const AnimatedPath = Animated.createAnimatedComponent(Path);
 const EASE = Easing.bezier(0.2, 0.9, 0.3, 1);
 
 /**
@@ -286,30 +285,6 @@ export function Shimmer({ height = 18, width = "100%", radius = 10 }: { height?:
       accessibilityLabel="Loading"
       style={[{ height, width, borderRadius: radius, backgroundColor: palette.line }, animated]}
     />
-  );
-}
-
-/** paygap-style hand-drawn underline that draws itself under a headline. */
-export function Underline({ width = 160, color = palette.turquoise }: { width?: number; color?: string }) {
-  const progress = useProgress(1, 250);
-  const length = width * 1.1;
-  const animatedProps = useAnimatedProps(() => ({ strokeDashoffset: length * (1 - progress.value) }));
-  return (
-    // The hiding props go on a View: react-native-web maps them for Views, but an Svg passes
-    // them straight to the DOM <svg>, which React rejects ("importantForAccessibility").
-    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Svg width={width} height={14}>
-        <AnimatedPath
-          d={`M3 9 C ${width * 0.3} 3, ${width * 0.6} 13, ${width - 3} 6`}
-          stroke={color}
-          strokeWidth={4}
-          strokeLinecap="round"
-          fill="none"
-          strokeDasharray={`${length} ${length}`}
-          animatedProps={animatedProps}
-        />
-      </Svg>
-    </View>
   );
 }
 

@@ -54,7 +54,6 @@ export type CardFields = {
 const tz = () => `tz=${encodeURIComponent(deviceTimeZone())}`;
 
 export const listDecks = () => apiFetch<{ decks: Deck[] }>(`/api/decks/?${tz()}`).then((r) => r.decks);
-export const getDeck = (id: number) => apiFetch<Deck>(`/api/decks/${id}/?${tz()}`);
 export const createDeck = (name: string, description = "") =>
   apiFetch<Deck>(`/api/decks/?${tz()}`, { method: "POST", body: JSON.stringify({ name, description }) });
 export const updateDeck = (id: number, changes: { name?: string; description?: string }) =>
