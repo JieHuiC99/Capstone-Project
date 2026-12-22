@@ -1,6 +1,7 @@
 # ADR-027: Serve the web app from Vercel, keep the backend on Render
 
-- **Status:** Accepted
+- **Status:** Accepted; the Render backend is superseded by ADR-031. The app's address is now
+  `https://lotl-cp.vercel.app`
 - **Date:** 2026-12-07
 - **Deciders:** Developer; suggested by the supervisor (7 Dec 2026)
 - **Related requirements:** NFR-ACCESS-01, NFR-COST-01; ADR-022, ADR-023, ADR-024

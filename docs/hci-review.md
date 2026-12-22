@@ -57,7 +57,7 @@ suited to a small touch screen.
 
 ## Conversation feedback (5 Dec 2026)
 
-From the completion audit (`docs/audit-2026-12.md`): the conversation screen is where learners
+From the completion audit: the conversation screen is where learners
 should understand their mistakes and know what to do next.
 
 | Heuristic / pattern | Before | After |

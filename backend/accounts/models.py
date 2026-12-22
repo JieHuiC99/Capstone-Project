@@ -67,7 +67,7 @@ class Profile(models.Model):
     romanization = models.JSONField(default=dict, blank=True)
     reminder_enabled = models.BooleanField(default=False)  # FR-FSRS-04
     reminder_time = models.TimeField(null=True, blank=True)  # learner's local time
-    # NFR-PRIV-01: research consent given in the app (docs/uat/consent-form.md). Only the
+    # NFR-PRIV-01: research consent given in the app (app/consent.tsx). Only the
     # version and time are kept; the signed paper form stays offline, apart from study data.
     consent_version = models.PositiveSmallIntegerField(null=True, blank=True)
     consented_at = models.DateTimeField(null=True, blank=True)

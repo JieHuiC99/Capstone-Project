@@ -18,7 +18,7 @@ Measured on 23 Nov with the new read-only `scripts/ram-report.ps1`
 **The laptop was full before the project started.**
 - Free RAM was about the same with the project stopped (805 MB) as with the demo running
   (844 MB).
-- Browsers, background apps (Spotify, Teams, ChatGPT, Steam) and the Claude app each reserved
+- Browsers, background apps (Spotify, Teams, ChatGPT, Steam) and the IDE each reserved
   2.8–4.0 GB.
 - Windows compressed idle memory (1.0–1.6 GB in "Memory Compression"). A spoken turn took
   6.9 s (ASR) and 4.0 s (reply).
@@ -89,8 +89,7 @@ tokens).
    - Each profile starts only what its demo needs.
    - A pre-flight line shows free RAM against the profile's expected peak and lists heavy apps
      still running. It warns and never blocks.
-   - The existing switches still work. `docs/demo/checklist.md` says which profile to use for
-     which demo and what to close.
+   - The existing switches still work.
 5. **Budget for later workstreams** (private MB, measured; checklist applied):
 
    | Profile | Holds at rest | Peak |
@@ -143,8 +142,7 @@ tokens).
 - **Measurements:**
   - `eval/results/ram_profile.csv`: Phase 0 rows, `*_checklist` rows and Phase 2 `after_*`
     rows;
-  - `eval/results/ollama_options.csv`;
-  - the before/after table in `docs/sprint-notes/week09.md`.
+  - `eval/results/ollama_options.csv`.
 
 ## References
 

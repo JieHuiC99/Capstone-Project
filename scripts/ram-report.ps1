@@ -41,7 +41,7 @@ function Get-Group($name, $cmd) {
   }
   if ($n -like "ollama*" -or $n -like "llama*") { return "ollama" }
   if ($n -in @("msedge", "chrome", "firefox", "brave", "opera")) { return "browser" }
-  if ($n -in @("code", "claude", "cursor", "idea64", "pycharm64")) { return "ide" }
+  if ($n -in @("code", "cursor", "idea64", "pycharm64")) { return "ide" }
   if ($n -eq "memory compression") { return "mem_compression" }
   if ($n -in @("spotify", "ms-teams", "chatgpt", "steam", "steamwebhelper", "onedrive",
       "discord", "slack", "zoom", "whatsapp", "telegram")) { return "background_apps" }

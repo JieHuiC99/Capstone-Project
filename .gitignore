@@ -70,7 +70,7 @@ desktop.ini
 .vscode/
 *.swp
 
-# UAT participant data: never committed (docs/uat/data-management.md). Templates are committed.
+# Participant data and rater labels: never committed.
 eval/data/sus_responses.csv
 eval/data/uat_tasks.csv
 eval/data/cert_similarity_labels.csv

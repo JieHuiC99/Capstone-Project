@@ -1,10 +1,10 @@
 # ADR-003: Where the voice pipeline's models run
 
 - **Status:** Accepted by the developer on 2026-11-06. No separate supervisor
-  sign-off is needed (requirements v0.18 baseline; Q11 closed). Learner-speech CER from the developer's
+  sign-off is needed (requirements v0.18 baseline). Learner-speech CER from the developer's
   recordings is still to be measured (see Verification).
 - **Date:** 2026-10-28 (proposed); 2026-11-06 (accepted)
-- **Deciders:** Developer; supervisor review pending (requirements Q3, Q4)
+- **Deciders:** Developer; no separate sign-off needed (requirements v0.18)
 - **Related requirements:** NFR-PERF-01, NFR-PERF-02, NFR-ACC-01, NFR-COST-01,
   NFR-PRIV-01, FR-VOICE-01..03, FR-CHAT-01, FR-CHAT-02
 
@@ -51,7 +51,7 @@ developer's recordings.
 | Option | Advantages | Disadvantages |
 |---|---|---|
 | **A. Everything local on the laptop's CPU** (Whisper base + Qwen2.5-1.5B via Ollama + Piper) | Zero cost; no usage caps; voice data never leaves the machine (privacy, PDPA); estimated 3.4–3.9 s compute per turn | Small model's Japanese quality is weak; no headroom for larger models; ties the demo to one laptop |
-| B. Local GPU | Would allow Whisper small and larger dialogue models within budget | No GPU available; a faculty machine is unconfirmed (Q3) |
+| B. Local GPU | Would allow Whisper small and larger dialogue models within budget | No GPU available; a faculty machine is unconfirmed |
 | C. Free hosted inference (Colab, Kaggle, HF ZeroGPU, free API tiers) | Faster hardware or better models | Usage-capped (violates NFR-COST-01); sessions expire, so not a stable API; sends learners' voice to third parties (NFR-PRIV-01) |
 | D. Keep XTTS-v2 as primary TTS | Matches the proposal; higher-quality voice | 22–31 s per sentence on this CPU, which alone is 4–6× the whole budget |
 

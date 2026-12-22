@@ -28,9 +28,9 @@ sign-off.
 | [019](019-curriculum-constrained-replies.md) | Curriculum-constrained replies: the level checker (see `docs/level-control.md`) | Proposed |
 | [020](020-live-room-transport.md) | Live-room transport | Accepted |
 | [021](021-3d-world-rendering.md) | 3D rendering for the roleplay café (spike removed 5 Dec) | Proposed |
-| [022](022-hosted-evaluator-demo.md) | Evaluator access through a tunnel to the laptop | Superseded by 023 |
+| [022](022-hosted-evaluator-demo.md) | Evaluator access through a tunnel to the laptop | Fallback only; main route is 031 |
 | [023](023-hosted-demo-cloud-engines.md) | Hosted evaluator demo on Render with cloud engines (Groq) | Hosting superseded by 031 (engines kept) |
-| [024](024-android-apk-and-always-on-demo.md) | Android APK and an always-on hosted demo | Proposed (in use) |
+| [024](024-android-apk-and-always-on-demo.md) | Android APK and an always-on hosted demo | Superseded by 028 and 031 |
 | [025](025-hosted-ar-cloud-vision.md) | Camera AR on the hosted demo with a cloud vision model | Accepted |
 | [027](027-vercel-web-front-end.md) | Web app served from Vercel, backend kept on Render | Superseded by 031 |
 | [028](028-web-first-product.md) | Web-first product; native Android build descoped | Accepted |

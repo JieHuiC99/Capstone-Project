@@ -1,7 +1,7 @@
 # ADR-022: Evaluator access without a dev setup (web URL and APK)
 
-- **Status:** Proposed. Current setup: laptop + Cloudflare quick tunnel. The server deployment files are
-  ready for when a free server is available.
+- **Status:** Accepted as the fallback only. The hosted app on Vercel (ADR-031) is the main route; the
+  server deployment files described below were removed on 22 Dec 2026 because nothing used them.
 - **Date:** 2026-11-30
 - **Deciders:** Developer (no separate supervisor sign-off, requirements v0.18)
 - **Related requirements:** NFR-ACCESS-01 (new, Should), NFR-COST-01, NFR-PRIV-01..03,
@@ -69,9 +69,9 @@ One link therefore serves the whole app, with no cross-origin setup (L-62).
 - Django accepts `*.trycloudflare.com` hosts only when tunnel mode sets them, along with the HTTPS
   proxy header.
 
-### Server path (ready, not in use)
+### Server path (removed, never used)
 
-`deploy/server/` holds the following, for any Ubuntu server with 4 GB RAM or more:
+`deploy/server/` held the following, for any Ubuntu server with 4 GB RAM or more:
 - a Dockerfile;
 - `start.sh`;
 - a Docker Compose file with Caddy for automatic HTTPS;
@@ -103,8 +103,7 @@ keeps the free Supabase project from pausing.
 - The link is public but unguessable, and it changes on each start.
 - No inbound port is opened on the laptop.
 
-**Ethics and privacy:** processing stays on the laptop. Cloudflare's role is stated in the demo
-checklist.
+**Ethics and privacy:** processing stays on the laptop. Cloudflare relays the traffic (see Data above).
 
 **Usability**
 - Evaluators open one link, with no Wi-Fi, QR or dev server needed.

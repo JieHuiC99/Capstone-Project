@@ -177,10 +177,10 @@ LEVEL_CHECK = env.bool("LEVEL_CHECK", default=True)
 LEVEL_MAX_RETRIES = env.int("LEVEL_MAX_RETRIES", default=2)
 LEVEL_ON_FAIL = env("LEVEL_ON_FAIL", default="fallback")
 
-# NFR-PRIV-01: version of the in-app study consent (docs/uat/consent-form.md). Learners who
+# NFR-PRIV-01: version of the in-app study consent (mobile/src/app/consent.tsx). Learners who
 # have not agreed to this version see the consent screen; 0 switches the screen off.
-# Off by default since 3 Dec 2026: UAT consent is collected on the signed form before the
-# session instead (docs/uat/session-script.md). Set 1 to show the in-app screen again.
+# Off by default since 3 Dec 2026: study consent is collected on a signed form before
+# the session instead. Set 1 to show the in-app screen again.
 STUDY_CONSENT_VERSION = env.int("STUDY_CONSENT_VERSION", default=0)
 
 # ---------------------------------------------------------------------------

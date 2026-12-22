@@ -78,7 +78,7 @@ Adopt **option A**, with these rules:
 2. **Movement and collision** are pure TypeScript (a walk grid with A* and AABBs), unit-tested
    like `ar-geometry.ts`.
 3. **Assets:**
-   - CC0 only (Kenney, Quaternius), with licences recorded in `mobile/assets/world/SOURCES.md`;
+   - CC0 only (Kenney, Quaternius), with licences recorded in `mobile/assets/world/cafe/CREDITS.md`;
    - one GLB per district ≤ 1.5 MB, joined offline, with PNG atlases (no compressed textures);
    - ≤ 8 MB of world assets in total;
    - instanced repeated props;

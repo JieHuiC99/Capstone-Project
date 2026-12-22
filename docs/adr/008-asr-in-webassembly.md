@@ -87,8 +87,7 @@ Adopt **Option D**.
   - request bodies are capped (2 MB upload, 31 s of PCM);
   - no secrets involved.
 - **Stack:** the model is still Whisper base ("Whisper base via HF Transformers" in the CP1 stack), now
-  through ONNX/WebAssembly rather than PyTorch. This deviation is reported with the others for supervisor
-  approval (`docs/report-evidence.md` §4).
+  through ONNX/WebAssembly rather than PyTorch. This is a recorded deviation from the proposal.
 - **Cost:** zero.
 
 ## Verification

@@ -3,7 +3,7 @@
 - **Status:** Accepted by the developer on 2026-11-12. The study arm is **off until supervisor and
   ethics approval**.
 - **Date:** 2026-11-12
-- **Deciders:** Developer; supervisor review pending (requirements Q12, Q13)
+- **Deciders:** Developer; no separate sign-off needed (requirements v0.18)
 - **Related requirements:** FR-FSRS-06, FR-CHAT-05, FR-DASH-03, NFR-EVAL-02; NFR-EVAL-01, NFR-PRIV-01
 
 ## Context

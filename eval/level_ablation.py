@@ -34,8 +34,8 @@ text only; no participant data). Run from the repository root with the signed ve
     python eval/level_ablation.py ab --labels base,tuned
     python eval/level_ablation.py ab-score --rater developer
 
-Ollama must be running with the models (`demo.ps1 -Only ollama`); apply the RAM checklist
-(docs/demo/checklist.md) first: each model is ~1 GB and only one is loaded at a time.
+Ollama must be running with the models (`demo.ps1 -Only ollama`); close browsers and
+other heavy apps first (ADR-018): each model is ~1 GB and only one is loaded at a time.
 """
 
 from __future__ import annotations

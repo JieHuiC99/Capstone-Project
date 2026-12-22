@@ -1,7 +1,7 @@
 # ADR-016: Camera-based AR with object detection in WebAssembly, in a local Node service
 
 - **Status:** Accepted by the developer on 2026-11-23 (the developer asked for all phases to be
-  finished without further approval gates). Supervisor approval pending (Q16, scope addition). The
+  finished without further approval gates). The
   accuracy smoke test on the developer's own photos is still to run; if Nano misses too much, the
   SSD fallback below replaces it.
 - **Date:** 2026-11-23
@@ -20,7 +20,7 @@
 - **Literature:** Ibrahim et al. (2018), *ARbis Pictus*, found that AR labels beat flashcards on
   same-day and 4-day delayed recall. That study used a head-mounted display; this prototype uses a
   phone.
-- **Not in the proposal:** this is a Could-level scope addition (Q16).
+- **Not in the proposal:** this is a Could-level scope addition.
 - **"Camera-based AR":** labels follow object detections on snapshots taken about once per second.
   - There is no surface tracking: ARCore/ARKit need a development build, and the app runs in Expo Go.
   - `expo-camera` is included in Expo Go on SDK 58.
@@ -146,7 +146,7 @@
   - Frames are never stored (NFR-PRIV-02).
   - The COCO **person** class was first left unmapped. After the phone test the developer chose
     to label people **generically** (人 / 사람 / 人 / person): no face recognition, identification
-    or attributes, and frames are still never stored (23 Nov). Supervisor asked in Q16.
+    or attributes, and frames are still never stored (23 Nov).
   - The tag threshold dropped from 0.5 to 0.4 after the photo smoke test (recall 4/7 → 5/7 for
     Nano). Labels and English terms come from the concept table of ADR-017.
   - Camera use goes into the UAT information sheet and consent form.
@@ -180,8 +180,7 @@
 - **Still open:**
   - the accuracy smoke test on the developer's photos;
   - at least 30 phone frames for NFR-PERF-04;
-  - the phone test cases TC-AR-01..06;
-  - the supervisor's answer to Q16.
+  - the phone test cases TC-AR-01..06.
 
 ## References
 

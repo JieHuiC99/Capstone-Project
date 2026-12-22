@@ -1,6 +1,6 @@
 # ADR-024: Android APK and an always-on hosted demo
 
-- **Status:** Proposed (config written 3 Dec 2026; APK not yet built, monitor not yet created)
+- **Status:** Superseded: the product is web-first (ADR-028) and hosted on Vercel (ADR-031); no APK was released
 - **Date:** 2026-12-03
 - **Deciders:** Developer (no separate supervisor sign-off, requirements v0.18)
 - **Related requirements:** NFR-ACCESS-01; TC-ACCESS-01; ADR-022, ADR-023

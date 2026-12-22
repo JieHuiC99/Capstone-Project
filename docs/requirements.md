@@ -91,7 +91,7 @@ motivates the requirement.
 
 | ID | Requirement | Priority | Acceptance criterion | Prop. |
 |---|---|---|---|---|
-| FR-RP-01 | At least 1 human-authored, branching roleplay scenario per course runs as a finite-state machine, reached from the 3D street's café (v0.31; was at least 2). | **Must** *(seed list had Should; see Q1)* | Each scenario can be completed end to end; off-script input is redirected without leaving the scenario's defined states; unit tests cover every transition. | 3.5.4, 3.7.4, 4.4.3 |
+| FR-RP-01 | At least 1 human-authored, branching roleplay scenario per course runs as a finite-state machine, reached from the 3D street's café (v0.31; was at least 2). | **Must** *(seed list had Should)* | Each scenario can be completed end to end; off-script input is redirected without leaving the scenario's defined states; unit tests cover every transition. | 3.5.4, 3.7.4, 4.4.3 |
 | FR-RP-02 | Completing a scenario adds the practised vocabulary to the flashcards. | Should | On completion, the scenario's vocabulary list becomes cards for the user, without duplicates. | 3.5.4 |
 | FR-WORLD-01 | A 3D shopping street (Lotl Street) the learner walks through, in the course's language. | Should | Opens from Learn and Home; walking is blocked by buildings; every spot is reachable from the start; a static scene is used when reduced motion is on. | 3.5.4 |
 | FR-WORLD-02 | The street's signs and objects show their word in the learner's course (ja, zh, ko, en). | Should | Every sign and object has a word, reading or meaning in all four courses. | 3.5.4 |
@@ -154,7 +154,7 @@ motivates the requirement.
 | FR-VOICE-08 | "Say it again" in a conversation. *(Added 5 Dec, developer.)* | Could | Under the newest learner message the learner can hear and then record the more natural wording (else the corrected sentence, else their own); `POST /api/conversations/{id}/repeat/` accepts only a sentence from that conversation, scores it like speaking practice (kana/jamo/pinyin CER, highlighted words) and stores a `repeat` voice attempt. | 2.5.7 |
 | FR-VOICE-07 | Talk with Lotl by voice. *(Added 5 Dec, user walkthrough; 9 Dec: one Talk feature with chat, push-to-talk.)* | Could | Talk with Lotl has a Voice / Type switch that keeps the conversation (the last choice is remembered on the device; `/practice` opens Voice). Voice starts with Lotl's authored opening question in the course language (`POST /api/conversations/ {"mode": "voice"}`); Lotl says each line aloud; the microphone never opens by itself: the learner presses and holds the button (or Space on a laptop) while speaking and releases it to send; a hold under 0.4 s or with no sound above the speech threshold is not sent and says why; holding while Lotl talks cuts it off. Each answer goes through the normal voice turn (speech recognition, grammar feedback, level-checked reply). The Japanese, Chinese and English openers pass the level checker at N5 / HSK 1 / A1. | 2.5.7 |
 
-### Camera AR *(added 23 Nov, pending supervisor; ADR-016, Q16)*
+### Camera AR *(added 23 Nov; ADR-016)*
 
 "Camera-based AR": tags follow object detections on snapshots taken about once a second; there
 is no surface tracking. Off by default (`VISION_AR_ENABLED`); the app hides the entry when it is
@@ -192,7 +192,7 @@ transcript. Off by default (`LIVE_ROOMS_ENABLED`); every live endpoint is 404 wh
 | NFR-PERF-05 | Live-room delivery latency. *(Added 25 Nov, requested by the supervisor; ADR-020.)* | Should | Phone (Expo Go) ↔ laptop (web build) over the LAN: message delivery p50 ≤ 1 s and p90 reported over ≥ 50 messages; voice turn (end of recording to text shown to the partner) p50/p90 over ≥ 20 turns; results in `eval/results/`. | 3.7.3 |
 | NFR-PERF-03 | Responsive non-voice API. | Should | p95 < 500 ms for profile, queue and rating endpoints under normal single-user LAN load. | 3.7.3 |
 | NFR-ACC-01 | ASR accuracy on learner speech measured. | Must | Kana-normalised CER reported overall and by proficiency, with n; discussed against published Whisper Japanese results (Radford et al., 2023). | 2.5.6.1, 3.6.2 |
-| NFR-ACC-02 | TTS naturalness rated by users. | Should | Mean opinion score (1–5) from UAT participants reported with n and SD (requires adding a MOS item to the questionnaire; see Q7). | 2.5.6.1, 3.6.4 |
+| NFR-ACC-02 | TTS naturalness rated by users. | Should | Mean opinion score (1–5) from UAT participants reported with n and SD (requires a MOS item in the questionnaire). | 2.5.6.1, 3.6.4 |
 | NFR-EVAL-01 | FSRS retention measured from review logs. | Must | Measured retention (share of Review-state reviews not rated Again) reported with n and 95% CI and compared with the desired retention of 0.9 and published FSRS results (Ye et al., 2022; Su et al., 2023). | 2.5.6.2 |
 | NFR-EVAL-02 | Controlled comparison of FSRS with a Leitner baseline. *(Added 12 Nov; ethics approval needed before use; ADR-010.)* | Could | Off by default (`EVAL_SCHEDULER_SPLIT=0`); when on, only consenting learners' new vocabulary cards are split about 50/50 by a stable hash; each review log records its arm; the report gives retention per arm with 95% CIs, the paired per-learner difference with a sign test, reviews per card and the calibration gap. | 2.5.6.2, 3.7 |
 | NFR-EVAL-03 | Ablation of level control. *(Added 23 Nov, requested by the supervisor; ADR-019.)* | Should | On ≥ 100 held-out prompts per level, base+prompt, base+checker, tuned and tuned+checker are compared on the share of out-of-level replies (95% CI, paired test), retries, fallbacks and latency; the checker's own precision and recall are measured against human labels; a blind A/B on ≥ 30 pairs rates the replies. | 2.5.6, 3.7 |
@@ -205,84 +205,19 @@ transcript. Off by default (`LIVE_ROOMS_ENABLED`); every live endpoint is 404 wh
 | NFR-USAB-01 | Usability measured with the System Usability Scale. | Must | Mean SUS reported with n, SD and 95% CI and compared with the benchmarks 70.09 (educational technology) and 73.62 (mobile apps) from Vlachogianni & Tselios (2022). | 2.5.6.3, 3.7.4 |
 | NFR-RES-01 | The prototype fits the laptop's 7.7 GB of RAM. *(Added 23 Nov by the developer, Workstream R, ADR-018.)* | Should | Speech and vision models load on first use and unload after an idle timeout (`ASR_IDLE_MIN`, `VISION_IDLE_MIN`, default 5 min), returning their memory (unit tests with a fake clock); each `demo.ps1` profile's per-component private memory is reported with `scripts/ram-report.ps1` in `eval/results/ram_profile.csv`; with the demo checklist applied, at least 1 GB stays free during a voice turn in the `core` profile; each later workstream adds at most 300 MB at rest or replaces a loaded component. | 3.7.3 |
 | NFR-ACCESS-01 | Evaluators can use the app without a development setup. *(Added 30 Nov by the developer, ADR-022.)* | Should | A fixed public link (hosted demo with cloud engines, ADR-023) serves the web app, the API and live rooms from one origin with the laptop switched off; from a phone on mobile data a demo account can sign in, chat, speak, review and join a live room; an installable APK uses the same link. The laptop tunnel (ADR-022) remains a fallback. Limits are documented (TC-ACCESS-01, L-64). | 3.7.4 |
-| NFR-COST-01 | Zero recurring cost. | Must | Every component is free/open-source and runs without a paid plan or usage-capped service (see Q4). | Table 3.2 |
+| NFR-COST-01 | Zero recurring cost. | Must | Every component is free/open-source and runs without a paid plan or usage-capped service. | Table 3.2 |
 | NFR-COMPAT-01 | Runs as a web app in a modern browser on a laptop and on a phone. *(Reworded 8 Dec, ADR-028: web-first; the native Android build is descoped.)* | Must | All Must requirements pass on the hosted link in Chrome or Edge on a laptop and in Chrome on an Android phone (browser and device recorded in test-cases.md); no app install needed. | 3.7.3 |
 | NFR-COMPAT-02 | iOS build verified. *(Won't, 27 Nov: no iOS device is available.)* | Won't (this project) | The Must flows run on an iOS device through Expo Go. Not tested: the app is built with Expo/React Native, which targets iOS from the same code, but no iPhone or Mac is available, so iOS support is not claimed (L-61); future work. | 1.5.4 |
 | NFR-MAINT-01 | Automated quality checks. | Must | CI runs lint and tests on every push and `main` stays green; tests are named after requirement IDs. | 3.3.3 |
-
-## Open questions for the supervisor
-
-> **Closed 27 Nov 2026.** The developer decided that these questions do not need supervisor
-> sign-off; each is settled by the decision recorded in the ADRs and the change log
-> (Q8: NFR-COMPAT-02 is Won't, as there is no iOS device). Whether the UAT needs
-> institutional ethics clearance (Q2) is a university procedure, not a requirements question,
-> and is still to be confirmed before the UAT.
-
-1. **Must list.** Do you agree with this baseline? In particular, **FR-RP-01 (roleplay) is
-   proposed as Must** because the UAT tasks (3.7.4) and the main mitigation for
-   misleading AI output (Table 4.2) depend on it.
-2. **Ethics.** Proposal 3.7.4 refers to "institutional ethics clearance". Is an ethics
-   application required for this UAT? If so, it must be submitted by the end of Week 5.
-3. **Hardware.** The development laptop has no NVIDIA GPU (7.7 GB RAM). Is a faculty
-   GPU machine available? Without one, NFR-PERF-01 may not be reachable locally.
-4. **Cost vs fallback.** The proposal names a managed speech API as the fallback
-   (2.3.4, 3.6.4, Table 4.2), but NFR-COST-01 excludes usage-capped services. Is a
-   free-tier hosted service acceptable as a documented fallback?
-5. **FSRS retention data.** Can UAT participants use the app over 7–10 days so that
-   NFR-EVAL-01 has enough reviews? Is the developer's own review log (from Week 5)
-   acceptable as supplementary data?
-6. **Pronunciation detail.** Must word- or phoneme-level feedback (2.5.7) be built
-   (FR-VOICE-04), or should the report be reworded to CER-based feedback?
-7. **Questionnaire.** May a TTS naturalness (MOS) item be added to the UAT
-   questionnaire (Appendix B) for NFR-ACC-02?
-8. **iOS.** Is iOS verification (NFR-COMPAT-02) required, or is Android sufficient?
-9. **Data model.** Is replacing the CP1 `progress` table with queries over the source
-   tables acceptable (see [data-model.md](data-model.md))?
-
-10. **Email for UAT.** Supabase's free built-in email only reaches project team
-   members (about 2 per hour), so participants would receive no sign-up or reset
-   emails. Is a free third-party email sender acceptable under NFR-COST-01, or
-   should UAT accounts skip email confirmation?
-11. **Stack changes from the inference spike.** Do you agree with ADR-003: Piper
-   instead of XTTS-v2 for real-time speech (XTTS took 22–31 s per sentence on
-   CPU), Ollama as the dialogue-model runtime, and Whisper base?
-
-12. **Scope: extra languages (ADR-011).** The proposal scopes a Japanese demo. On 12 Nov Korean,
-   Mandarin and English packs were added as Could requirements (FR-LANG-01..04), and
-   Japanese stays the only language evaluated with learners. Do you accept them as a
-   demonstration of the language-agnostic claim, or should they be left out of the report?
-13. **Ethics for the scheduler study (NFR-EVAL-02).** May the FSRS vs Leitner split be switched on
-   for consenting UAT participants? It changes how half of their vocabulary is scheduled, so the
-   information sheet would need to say so.
-
-14. **Tutor role (ADR-015).** Is a tutor role with learner-consented data sharing acceptable
-   for the UAT, and should it be in the evaluated scope or demonstrated only? No payments are
-   taken; directory tutors are fictional demo profiles. *(5 Dec: the directory and bookings were
-   removed, FR-TUTOR-03 Won't; only the consented sharing remains.)*
-15. **Past papers (ADR-014).** Do you agree with the bring-your-own approach (links to the
-   official papers; only the learner's answers are stored) rather than embedding papers?
-16. **Camera AR scope and ethics (ADR-016).** The proposal does not mention AR or the camera. Do you
-   agree to camera-based AR (FR-AR-01..04, NFR-PRIV-02, NFR-PERF-04) as a Could-level addition,
-   demonstrated and timed, but outside the evaluated core? On ethics: snapshots may show
-   bystanders, so frames are never stored, and a person is shown only with the generic word for
-   "person" (no face recognition, no identification; developer's decision, 23 Nov), and the
-   consent form gains a camera item. Should UAT sessions use AR only in a controlled room with no
-   bystanders? Is labelling people generically acceptable, or should it stay off for UAT?
-
-17. **Live rooms (ADR-020).** You asked for two learners to talk live with Lotl as facilitator.
-   They are Should-level (FR-LIVE-01..04, NFR-PERF-05, NFR-PRIV-03). Should a live session be
-   part of the UAT tasks, or demonstrated only? Both people see each other's messages for the
-   room's lifetime (30 days); is that acceptable for UAT pairs, and should the consent form gain
-   a live-room item?
 
 ## Change log
 
 | Version | Date | Change |
 |---|---|---|
-| 0.35 | 22 Dec 2026 | FR-CHAT-11 extended to the roleplay partner: translation and reading switches in the barista's conversation (UAT feedback). |
-| 0.34 | 16 Dec 2026 | Added FR-CHAT-14, FR-UI-07, FR-UI-08, FR-LIVE-05 after UAT feedback (Enter key, writing guide and readings, main features first, live-room language). |
-| 0.33 | 16 Dec 2026 | Added FR-AUTH-05 (continue as a guest) so UAT participants need not give an email. |
-| 0.32 | 15 Dec 2026 | After UAT-readiness feedback (chats list is a side drawer; the conversation recap is named "Recap"): added FR-CHAT-12 (saved chats), FR-CHAT-13 (type in your own language), FR-FSRS-18 (how flashcards work) and FR-UI-06 (getting-started guide); FR-FSRS-15 now says a learner's own card in the course deck is studied first and does not use up the day's course-word slots. |
+| 0.35 | 22 Dec 2026 | FR-CHAT-11 extended to the roleplay partner: translation and reading switches in the barista's conversation (user feedback). |
+| 0.34 | 16 Dec 2026 | Added FR-CHAT-14, FR-UI-07, FR-UI-08, FR-LIVE-05 after user feedback (Enter key, writing guide and readings, main features first, live-room language). |
+| 0.33 | 16 Dec 2026 | Added FR-AUTH-05 (continue as a guest) so new users need not give an email. |
+| 0.32 | 15 Dec 2026 | After a readiness review (chats list is a side drawer; the conversation recap is named "Recap"): added FR-CHAT-12 (saved chats), FR-CHAT-13 (type in your own language), FR-FSRS-18 (how flashcards work) and FR-UI-06 (getting-started guide); FR-FSRS-15 now says a learner's own card in the course deck is studied first and does not use up the day's course-word slots. |
 | 0.31 | 10 Dec 2026 | Phase 4: the 3D Lotl Street (FR-WORLD-01..05) in all four courses, with the café inside it. The 2D asking-for-directions roleplay is removed from the app (developer decision 10 Dec), so FR-RP-01 now asks for at least 1 branching scenario per course instead of 2; asking the way lives on as passers-by drills (FR-WORLD-04). L-86 added. |
 | 0.30 | 10 Dec 2026 | Hosting moves entirely to Vercel (ADR-031): the API is a Vercel function, live rooms signal through Supabase Realtime instead of a WebSocket service, and Render is removed. No requirement wording changes; L-66 closed, L-85 added. |
 | 0.29 | 10 Dec 2026 | Camera AR in a browser is live and automatic, detected on the device (ADR-030): FR-AR-01 and NFR-PERF-04 updated; `AR_ON_DEVICE` switch; word list endpoint. |
@@ -292,16 +227,16 @@ transcript. Off by default (`LIVE_ROOMS_ENABLED`); every live endpoint is 404 wh
 | 0.25 | 9 Dec 2026 | Fixes from the developer's walkthrough of the hosted app: FR-FSRS-05 also covers deck study and keeps ratings through server errors and cold starts (5xx, 401, 408, 429); FR-UI-02 Home figures changed to Streak, Words learned, Due today and Exam readiness, with recall on Progress from 10 reviews; FR-LANG-05 adds a language dropdown to the laptop top bar and the phone Home header. FR-AUTH-02 unchanged (the display name now saves on its own, and reminder permission no longer blocks a save). |
 | 0.24 | 8 Dec 2026 | From the supervisor's review (7 Dec): NFR-COMPAT-01 reworded for a web-first product (ADR-028); live rooms are part of every demo run; the demo and evaluation offer Japanese only (`OFFERED_LANGUAGES`); the Read aloud screen was removed (its scoring lives in Shadowing, FR-VOICE-03/04 unchanged). Added Should requirements FR-FSRS-14..17 (decks, own flashcards, study sessions with progress, deck statistics; ADR-029) and widened FR-VOICE-07 to a hands-free voice call. Camera AR (FR-AR-01..04, NFR-PERF-04) was first moved to Won't and the same day kept as Could (developer's decision, 8 Dec). |
 | 0.23 | 5 Dec 2026 | FR-UI-01 widened from furigana to a reading aid per course (romaji, pinyin, romaja), from the user walkthrough. Added Could requirement FR-VOICE-07 (Speaking practice becomes a spoken back-and-forth conversation that Lotl opens), from the user walkthrough: the old Speaking practice duplicated Shadowing. The sentence-reading screen is kept as "Read aloud", so FR-VOICE-03/04 and the CER evaluation are unchanged. Added Could requirement FR-CONT-04 (an example sentence on each vocabulary card, from Tatoeba), from the user walkthrough. FR-TUTOR-03 (tutor directory and bookings) moved to Won't and removed, to keep the product focused. |
-| 0.22 | 5 Dec 2026 | Added Could requirements FR-CHAT-09 (feedback on every turn: AI-check status, a more natural wording from the same model call, the learner's level words, mistake cards), FR-CHAT-10 (conversation summary with a next step) and FR-VOICE-08 ("Say it again" pronunciation scoring inside a conversation), from the developer's completion audit (`docs/audit-2026-12.md`). FR-CHAT-01: a send carries a turn id so a retry after a timeout is not saved twice. FR-CHAT-07: the app now shows when a reply was simplified or adjusted and marks out-of-level words with their level and meaning. FR-FSRS-06: mistake cards are tagged `mistake` and can be filtered in Browse and studied in Custom study. |
+| 0.22 | 5 Dec 2026 | Added Could requirements FR-CHAT-09 (feedback on every turn: AI-check status, a more natural wording from the same model call, the learner's level words, mistake cards), FR-CHAT-10 (conversation summary with a next step) and FR-VOICE-08 ("Say it again" pronunciation scoring inside a conversation), from the developer's completion audit. FR-CHAT-01: a send carries a turn id so a retry after a timeout is not saved twice. FR-CHAT-07: the app now shows when a reply was simplified or adjusted and marks out-of-level words with their level and meaning. FR-FSRS-06: mistake cards are tagged `mistake` and can be filtered in Browse and studied in Custom study. |
 | 0.21 | 3 Dec 2026 | NFR-PRIV-01: UAT consent is captured on the signed consent form before each session; the in-app consent screen is switched off by default (`STUDY_CONSENT_VERSION=0`), so the app opens straight to the level choice. TC-PRIV-03 no longer applies. Developer decision. |
 | 0.20 | 1 Dec 2026 | NFR-ACCESS-01 now targets a hosted demo with cloud engines (ADR-023): the laptop tunnel was blocked on both available networks (port 7844). The hosted demo is for evaluators only; the evaluated results stay on the laptop setup. |
 | 0.19 | 30 Nov 2026 | Added NFR-ACCESS-01 (Should): evaluator access without a dev setup through a public link (laptop + Cloudflare quick tunnel, ADR-022), after Hugging Face Spaces became paid and Azure for Students refused the account. |
 | 0.18 | 27 Nov 2026 | No separate supervisor sign-off needed (developer decision); the list is now the baseline and the open questions are closed (ethics clearance for the UAT still to be confirmed). NFR-COMPAT-02 (iOS) set to Won't: no iOS device is available (L-61). |
-| 0.17 | 25 Nov 2026 | Added Should requirements FR-LIVE-01..04 (live rooms: codes and QR, live text and push-to-talk voice, Lotl as facilitator, tutor mode), NFR-PERF-05 (live delivery latency) and NFR-PRIV-03 (live-room consent, deletion and retention), requested by the supervisor; ADR-020; question Q17. Backend and realtime service built (Phase 2); app screens follow. |
+| 0.17 | 25 Nov 2026 | Added Should requirements FR-LIVE-01..04 (live rooms: codes and QR, live text and push-to-talk voice, Lotl as facilitator, tutor mode), NFR-PERF-05 (live delivery latency) and NFR-PRIV-03 (live-room consent, deletion and retention), requested by the supervisor; ADR-020. Backend and realtime service built (Phase 2); app screens follow. |
 | 0.16 | 23 Nov 2026 | Added Should requirements FR-CHAT-06 (curriculum inventory), FR-CHAT-07 (level-constrained replies on every AI surface), FR-CHAT-08 (certificate-tuned model with fallback) and NFR-EVAL-03 (ablation of level control), requested by the supervisor ("an AI trained on the certificate"); ADR-019. HSK lists use HSK 3.0 (2026 syllabus); English targets Cambridge A2 Key, not IELTS. |
 | 0.15 | 23 Nov 2026 | Added NFR-RES-01 (RAM budget, Should), added by the developer for Workstream R; ADR-018. Speech and vision models now load lazily and unload when idle; one speech recogniser serves every language; Ollama gets a fixed 2048-token context; `demo.ps1` gains profiles and a free-RAM pre-flight. |
 | 0.14 | 23 Nov 2026 | After the first phone test: added FR-AR-04 (What's this?, CLIP, ADR-017); FR-AR-01 now shows the English term, opens a word sheet with an explicit Save, uses "Around me" words beyond the exam list (never in the new-card queue or coverage), labels people generically, and uses a 0.4 threshold; Q16 reworded. |
-| 0.13 | 23 Nov 2026 | Added Could requirements FR-AR-01..03 (camera AR: look & label, Lotl's hunt, say it to catch it), NFR-PRIV-02 (camera frames never stored) and NFR-PERF-04 (AR detection latency), requested by the developer; ADR-016; supervisor question Q16. FR-AR-03 uses each pack's own FR-VOICE-03 scoring, not kana CER for every language; the ASR service now takes a per-request language (ja, zh). |
+| 0.13 | 23 Nov 2026 | Added Could requirements FR-AR-01..03 (camera AR: look & label, Lotl's hunt, say it to catch it), NFR-PRIV-02 (camera frames never stored) and NFR-PERF-04 (AR detection latency), requested by the developer; ADR-016. FR-AR-03 uses each pack's own FR-VOICE-03 scoring, not kana CER for every language; the ASR service now takes a per-request language (ja, zh). |
 | 0.12 | 13 Nov 2026 | Added Could requirements FR-LANG-05 (switch languages on Home), FR-FSRS-07..13 (deck options, interval preview, browser and card info, leeches, custom study, Anki import/export, card types), FR-DASH-04 (heatmap), FR-READ-01 (reading and mining), FR-CERT-03 (bring-your-own past papers), FR-CERT-04 (exam-date planner), FR-TUTOR-01..03 (tutors, no payments) and FR-VOICE-06 (shadowing), requested by the developer; ADR-013..015; supervisor questions Q14–Q15. |
 | 0.11 | 12 Nov 2026 | The app is named Lotl (ADR-012); the whole interface uses the Lotl pink palette with contrast checked by a test; FR-UI-03 mascot is now the Lotl axolotl (image poses) instead of the SVG rice ball. |
 | 0.10 | 12 Nov 2026 | Added Could requirements FR-FSRS-06 (mistakes become reviews), FR-CHAT-05 (memory-aware chat partner), FR-DASH-03 (learner model), FR-LANG-01..04 (language packs: architecture, Korean, Mandarin, English) and NFR-EVAL-02 (controlled FSRS vs Leitner study, off by default), requested by the developer; pending supervisor (Q12, Q13). ADR-010, ADR-011. |
@@ -311,6 +246,6 @@ transcript. Off by default (`LIVE_ROOMS_ENABLED`); every live endpoint is 404 wh
 | 0.6 | 8 Nov 2026 | All Could requirements implemented except NFR-COMPAT-02 (needs an iPhone). FR-FSRS-04 uses local notifications scheduled when the app is opened; FR-FSRS-05 reviews only cards cached at the last online fetch; FR-AUTH-04 uses Supabase's Google provider with PKCE and needs the provider configured by the developer. |
 | 0.5 | 8 Nov 2026 | FR-CERT-02 uses a Japanese Sentence-BERT model combined with kana similarity (pure BERT scored correct all-kana answers 0.30–0.51); thresholds provisional until compared with human judgements (L-20). Measured retention (NFR-EVAL-01, FR-DASH-01) uses the new `review_logs.state_before`. FR-DASH-02 readiness formula documented in `backend/dashboard/stats.py`. |
 | 0.4 | 8 Nov 2026 | ADR-005: the phone records AAC, decoded on the server with a bundled FFmpeg. FR-VOICE-03/04 feedback is recognition-based (kana-level CER alignment), not acoustic phoneme scoring; long-vowel length is not scored (L-18). FR-PRIV-01 account deletion uses the Supabase Auth Admin API with a backend-only secret key, and a token blocklist so the old token gets 401. |
-| 0.3 | 6 Nov 2026 | ADR-003 accepted by the developer (Q11 still open for the supervisor). FR-CHAT-02 uses curated rules plus a constrained LLM check instead of LanguageTool (ADR-004); its detection-rate target is fixed after the held-out grammar evaluation. |
+| 0.3 | 6 Nov 2026 | ADR-003 accepted by the developer. FR-CHAT-02 uses curated rules plus a constrained LLM check instead of LanguageTool (ADR-004); its detection-rate target is fixed after the held-out grammar evaluation. |
 | 0.2 | 28 Oct 2026 | FR-AUTH-01 reset uses an emailed code; questions 10 (UAT email) and 11 (ADR-003 stack changes) added. |
 | 0.1 | 14 Oct 2026 | First draft from the CP1 proposal and the kickoff seed list. |

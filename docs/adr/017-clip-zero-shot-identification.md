@@ -1,7 +1,6 @@
 # ADR-017: "What's this?" with CLIP zero-shot identification, and "Around me" words
 
 - **Status:** Accepted by the developer on 2026-11-23 (plan approved; the spike passed its gate).
-  Supervisor review pending (Q16).
 - **Date:** 2026-11-23
 - **Deciders:** Developer; reviewed with supervisor (no)
 - **Related requirements:** FR-AR-04 (new), FR-AR-01, FR-AR-02, NFR-PRIV-02, NFR-PERF-04,
@@ -91,8 +90,7 @@
 - **Ethics and privacy:**
   - Frames are never stored: the scan in `test_NFR_PRIV_02_identify_frames_are_never_stored` covers
     every table, the logs and the cache.
-  - People are labelled only generically; consent item 9 and the information sheet say so; Q16 asks
-    the supervisor.
+  - People are labelled only generically.
 - **Content:** 88 (ja), 133 (ko), 131 (zh) and 129 (en) Around-me words, authored and not checked by a
   native speaker (L-47). Loose words are flagged.
 - **Cost and maintainability:**

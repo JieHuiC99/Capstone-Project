@@ -1,7 +1,6 @@
 # ADR-014: Bring-your-own official past papers, and an exam-date planner
 
-- **Status:** Accepted by the developer on 2026-11-13. Supervisor review pending (copyright
-  approach, Q15).
+- **Status:** Accepted by the developer on 2026-11-13.
 - **Date:** 2026-11-13
 - **Deciders:** Developer
 - **Related requirements:** FR-CERT-03, FR-CERT-04

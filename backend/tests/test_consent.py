@@ -1,4 +1,4 @@
-"""In-app research consent before first use (NFR-PRIV-01; docs/uat/consent-form.md)."""
+"""In-app research consent before first use (NFR-PRIV-01)."""
 
 import datetime as dt
 import uuid
@@ -15,7 +15,7 @@ CONSENT = "/api/me/consent/"
 
 @pytest.fixture(autouse=True)
 def consent_screen_on(settings):
-    """The in-app screen is off by default (paper consent for UAT); these tests switch it on."""
+    """The in-app screen is off by default (consent is taken on paper); these tests switch it on."""
     settings.STUDY_CONSENT_VERSION = 1
 
 

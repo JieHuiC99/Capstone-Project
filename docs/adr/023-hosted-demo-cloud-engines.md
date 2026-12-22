@@ -1,6 +1,6 @@
 # ADR-023: Hosted evaluator demo with cloud AI engines
 
-- **Status:** Proposed (deployed 3 Dec 2026 on Render free, Singapore, at `lotl-demo.onrender.com`; hosted AI latency not yet measured. Access and keep-awake: ADR-024)
+- **Status:** Accepted for the cloud engines; the Render hosting is superseded by ADR-031
 - **Date:** 2026-12-01
 - **Deciders:** Developer (no separate supervisor sign-off, requirements v0.18)
 - **Related requirements:** NFR-ACCESS-01, NFR-COST-01, NFR-PRIV-01; ADR-003, ADR-005, ADR-008,
@@ -93,7 +93,7 @@ form and information sheet stay accurate.
     NFR-COST-01's "no usage-capped services", for the hosted demo only.
   - No new Python dependency: `requests` is already used.
   - Free-tier terms and model names can change, so they are checked when the demo is set up.
-  - The tunnel (ADR-022) and `deploy/server/` remain as fallbacks.
+  - The tunnel (ADR-022) remains as a fallback.
 
 ## Verification
 
