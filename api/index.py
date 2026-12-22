@@ -1,7 +1,7 @@
-"""The Django API as a Vercel Python function (ADR-031: Vercel replaces Render).
+"""The Django API as a Vercel Python function (ADR-031).
 
-vercel.json rewrites /api/* here; Django sees the original path. The hosted engines are the
-same ones deploy/render/start.sh used to set: Groq for the chat model, speech recognition and
+vercel.json rewrites /api/* here; Django sees the original path. The hosted engines are
+Groq for the chat model, speech recognition and
 the server AR fallback; the browser's own WAV is decoded in Python (no audio service). Secrets
 (DJANGO_SECRET_KEY, DATABASE_URL, SUPABASE_URL, SUPABASE_SECRET_KEY, GROQ_API_KEY) come from
 the Vercel project's environment variables, never from this file.

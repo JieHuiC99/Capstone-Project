@@ -332,7 +332,7 @@ def test_FR_LIVE_03_grammar_feedback_is_for_the_author_only(client_for):
     assert mine["feedback"] and mine["feedback"][0]["rule"] == "COPULA_DOUBLE"
     theirs = guest.get(f"/api/live/rooms/{room_id}/messages/").data["messages"][0]
     assert theirs["feedback"] == [] and theirs["client_msg_id"] is None
-    assert mine["partner"] == {**theirs}  # what the realtime service forwards to the partner
+    assert mine["partner"] == {**theirs}  # what the partner's app fetches
 
 
 def test_FR_LIVE_03_grammar_model_is_off_by_default(client_for, fake_llm, settings):

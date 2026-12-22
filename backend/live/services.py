@@ -348,7 +348,7 @@ def message_json(message: LiveMessage, viewer_id) -> dict:
 
 
 def partner_json(message: LiveMessage) -> dict:
-    """What the other member may see; the realtime service forwards exactly this (ADR-020)."""
+    """What the other member may see; their client fetches exactly this (ADR-031)."""
     return message_json(message, viewer_id=None)
 
 

@@ -13,8 +13,8 @@
   - The object-detection service (services\vision, YOLOX-Nano in WebAssembly, ADR-016) listens on
     127.0.0.1 only; camera AR is switched on when its model is present. Run it on mains power:
     on battery the laptop detects about 8x more slowly.
-  - The live-room realtime service (services\realtime, ADR-020) listens on 127.0.0.1 only; the
-    relay forwards /live/ws to it. Live rooms are switched on when it is installed.
+  - Live rooms need no extra service: messages go through Django, and the app signals through
+    Supabase Realtime (ADR-031). They are on in every profile except "core".
   Uses only signed programs (python.org Python, Node, Ollama), so Windows Smart App
   Control cannot block it (ADR-006, ADR-008). The phone speaks replies.
 
@@ -23,11 +23,11 @@
       .\scripts\demo.ps1 -Prepare      only warm up Ollama and prepare the database and speech model
       .\scripts\demo.ps1 -NoVoice      as above, but with speech input off
       .\scripts\demo.ps1 -NoAR         as above, but with camera AR off
-      .\scripts\demo.ps1 -Only api     run one part in the current window: asr, vision, api, realtime, relay, expo or ollama
+      .\scripts\demo.ps1 -Only api     run one part in the current window: asr, vision, api, relay, web, expo or ollama
       .\scripts\demo.ps1 -Profile core start only what a demo needs (RAM budget, ADR-018):
           core   API, relay, Expo, Ollama, speech       (chat, voice, flashcards, roleplay)
           ar     core + camera AR vision service
-          live   core + live-room realtime service + the laptop's web page (127.0.0.1:8085)
+          live   core + live rooms + the laptop's web page (127.0.0.1:8085)
           world  core (the 3D town runs on the phone)
         Without -Profile everything that is installed starts, as before.
       .\scripts\demo.ps1 -Tunnel        also give the demo a public HTTPS link for evaluators
@@ -35,7 +35,7 @@
         port, and cloudflared connects OUT to Cloudflare, so no firewall or router change. The link
         is printed (and copied) at the end and changes on every start. Combine with -Profile.
   Before starting it shows free RAM and warns (never blocks) when it is low; see
-  docs/demo/checklist.md. If Ollama is not already running it is started here with RAM-saving
+  ADR-018. If Ollama is not already running it is started here with RAM-saving
   settings for that process only (no system-wide change).
   Close the windows (or press Ctrl-C) to stop.
 #>
@@ -45,7 +45,7 @@ param(
   [switch]$NoAR,
   [ValidateSet("", "core", "ar", "live", "world")][string]$Profile = "",
   [switch]$Tunnel,
-  [ValidateSet("", "asr", "vision", "api", "realtime", "relay", "web", "expo", "ollama", "tunnel")][string]$Only = ""
+  [ValidateSet("", "asr", "vision", "api", "relay", "web", "expo", "ollama", "tunnel")][string]$Only = ""
 )
 $ErrorActionPreference = "Stop"
 $repo = Split-Path -Parent $PSScriptRoot
@@ -63,14 +63,12 @@ if ($Profile -in @("core", "live", "world")) { $NoAR = $true }   # only "ar" (or
 $numCtx = 2048        # same context as Django's DIALOGUE_NUM_CTX, so Ollama never reloads
 $keepAlive = "30m"    # same as DIALOGUE_KEEP_ALIVE: warm during a session, freed afterwards
 $arReady = (-not $NoAR) -and (Test-Path $visionModel) -and (Test-Path (Join-Path $visionDir "node_modules"))
-$realtimePort = 8004
-$realtimeDir = Join-Path $repo "services\realtime"
-# Live rooms (ADR-020, a must-have since 7 Dec): every profile except "core" starts the realtime service.
-$liveReady = ($Profile -ne "core") -and (Test-Path (Join-Path $realtimeDir "node_modules"))
+# Live rooms (ADR-031): on in every profile except "core".
+$liveOn = $Profile -ne "core"
 # The laptop side of a live room: the app's static web export, served on 127.0.0.1 only.
 $webPort = 8085
 $webDist = Join-Path $repo "mobile\dist"
-$webOn = ($Profile -eq "live") -and $liveReady
+$webOn = $Profile -eq "live"
 # Tunnel mode (ADR-022): one web export that calls whatever address it was opened on.
 $webApi = if ($Tunnel) { "same-origin" } else { "http://127.0.0.1:$relayPort" }
 $tunnelLog = Join-Path $env:TEMP "lotl-tunnel.log"
@@ -140,22 +138,16 @@ if ($Only -eq "api") {
     $env:DJANGO_BEHIND_TLS_PROXY = "true"
     Write-Host "Tunnel mode: also accepting *.trycloudflare.com over HTTPS." -ForegroundColor Cyan
   }
-  if ($liveReady) {
+  if ($liveOn) {
     $env:LIVE_ROOMS_ENABLED = "true"
     # The laptop's web page calls the API from another origin (CORS, development only).
     $env:CORS_ALLOWED_ORIGINS = "http://localhost:8081,http://127.0.0.1:$webPort"
-    Write-Host "Live rooms on (realtime service on 127.0.0.1:$realtimePort)." -ForegroundColor Cyan
+    Write-Host "Live rooms on." -ForegroundColor Cyan
   } else {
     $env:LIVE_ROOMS_ENABLED = "false"
   }
   Write-Host "API on 127.0.0.1:$djangoPort (localhost only). Ctrl-C to stop." -ForegroundColor Cyan
   & $py manage.py runserver "127.0.0.1:$djangoPort" --noreload
-  return
-}
-if ($Only -eq "realtime") {
-  Set-Location $realtimeDir
-  Write-Host "Live rooms realtime on 127.0.0.1:$realtimePort (localhost only). Ctrl-C to stop." -ForegroundColor Cyan
-  node main.mjs $realtimePort $djangoPort
   return
 }
 if ($Only -eq "web") {
@@ -167,17 +159,12 @@ if ($Only -eq "web") {
 if ($Only -eq "relay") {
   Set-Location $repo
   if ($Tunnel) {
-    # One origin for the tunnel: /api -> Django, /live/ws -> realtime, everything else -> web app.
+    # One origin for the tunnel: /api -> Django, everything else -> web app.
     $env:RELAY_WEB_ROOT = $webDist
     Write-Host "Relay also serves the web app ($webDist) for the tunnel." -ForegroundColor Cyan
   }
-  if ($liveReady) {
-    Write-Host "Relay: phone -> ${ip}:$relayPort -> 127.0.0.1:$djangoPort; /live/ws -> 127.0.0.1:$realtimePort. Ctrl-C to stop." -ForegroundColor Cyan
-    node scripts\api-relay.mjs $relayPort $djangoPort $realtimePort
-  } else {
-    Write-Host "Relay: phone -> ${ip}:$relayPort -> 127.0.0.1:$djangoPort. Ctrl-C to stop." -ForegroundColor Cyan
-    node scripts\api-relay.mjs $relayPort $djangoPort
-  }
+  Write-Host "Relay: phone -> ${ip}:$relayPort -> 127.0.0.1:$djangoPort. Ctrl-C to stop." -ForegroundColor Cyan
+  node scripts\api-relay.mjs $relayPort $djangoPort
   return
 }
 if ($Only -eq "tunnel") {
@@ -206,7 +193,7 @@ if ((Get-AuthenticodeSignature $py).Status -ne "Valid") { Warn "python.exe is no
 if (-not (Test-Path (Join-Path $repo "backend\.env"))) { throw "Missing backend\.env (copy backend\.env.example)." }
 Write-Host "  Laptop Wi-Fi address: $ip"
 
-Step "Checking free memory (RAM budget, ADR-018; docs/demo/checklist.md)"
+Step "Checking free memory (RAM budget, ADR-018)"
 # Expected peak private memory of each profile, measured 23 Nov (eval/results/ram_profile.csv).
 $needMb = @{ "" = 4500; core = 2600; ar = 4500; live = 2600; world = 2600 }[$Profile]
 $os = Get-CimInstance Win32_OperatingSystem
@@ -214,7 +201,7 @@ $freeMb = [int]($os.FreePhysicalMemory / 1024)
 $label = if ($Profile) { "profile '$Profile'" } else { "all parts" }
 Write-Host ("  Free RAM {0:N0} MB of {1:N0} MB; {2} needs about {3:N0} MB at its peak." -f $freeMb, ($os.TotalVisibleMemorySize / 1024), $label, $needMb)
 if ($freeMb -lt $needMb) {
-  Warn "Low memory: replies and speech may be slow. Close other apps first (checklist)."
+  Warn "Low memory: replies and speech may be slow. Close other apps first."
 }
 $heavy = Get-Process -Name chrome, msedge, firefox, Spotify, ms-teams, ChatGPT, steam, Discord, Code -ErrorAction SilentlyContinue |
   Group-Object ProcessName | ForEach-Object { $_.Name }
@@ -249,6 +236,7 @@ $env:DJANGO_ALLOWED_HOSTS = "localhost,127.0.0.1,$ip"
 & $py manage.py migrate -v0
 & $py manage.py seed_n5
 & $py manage.py seed_n4
+foreach ($code in "ko", "zh", "en") { & $py manage.py seed_language $code }
 & $py manage.py seed_examples
 & $py manage.py seed_kana
 & $py manage.py seed_scenarios
@@ -279,11 +267,8 @@ if (-not $NoAR) {
     Warn "The laptop is on battery: object detection will be much slower. Plug in for the demo."
   }
 }
-if ($Profile -eq "live" -and -not $liveReady) {
-  Warn "Live rooms are not installed: run 'npm ci --ignore-scripts' in services\realtime. Starting without them."
-}
 if ($Tunnel -and -not (Test-Path $cloudflared)) {
-  throw "cloudflared not found. See docs/demo/checklist.md (download cloudflared.exe from Cloudflare's GitHub releases)."
+  throw "cloudflared not found. Download cloudflared.exe from Cloudflare's GitHub releases (see README, Public link to the laptop)."
 }
 if ($webOn -or $Tunnel) {
   # Rebuild the web export when the app changed or it was built for another API address.
@@ -312,7 +297,7 @@ if ($Prepare) { return }
 # with an earlier Wi-Fi address in ALLOWED_HOSTS) then answers the phone with 400 DisallowedHost
 # (seen 23 Nov). The app shows "could not reach the learning server".
 $busy = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
-  Where-Object { $_.LocalPort -in @($relayPort, $djangoPort, $asrPort, $visionPort, $realtimePort, $webPort) } |
+  Where-Object { $_.LocalPort -in @($relayPort, $djangoPort, $asrPort, $visionPort, $webPort) } |
   ForEach-Object { "port $($_.LocalPort): $((Get-Process -Id $_.OwningProcess).ProcessName) (pid $($_.OwningProcess))" } |
   Sort-Object -Unique
 if ($busy) {
@@ -324,7 +309,6 @@ if ($busy) {
 # --- Start the three parts in their own windows --------------------------------------------
 $self = Join-Path $repo "scripts\demo.ps1"
 $parts = @("api", "relay", "expo")
-if ($liveReady) { $parts = @("api", "realtime", "relay", "expo") }
 if ($webOn -and -not $Tunnel) { $parts += "web" }   # with -Tunnel the relay serves the web app
 if ($arReady) { $parts = @("vision") + $parts }
 if ($voiceReady) { $parts = @("asr") + $parts }
@@ -397,7 +381,7 @@ if ($Tunnel) {
 
 # Read-only check: only Node should be reachable from the network.
 $exposed = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
-  Where-Object { $_.LocalAddress -notin @("127.0.0.1", "::1") -and $_.LocalPort -in @($relayPort, $djangoPort, $asrPort, $visionPort, $realtimePort, 8081, 11434) } |
+  Where-Object { $_.LocalAddress -notin @("127.0.0.1", "::1") -and $_.LocalPort -in @($relayPort, $djangoPort, $asrPort, $visionPort, 8081, 11434) } |
   ForEach-Object { (Get-Process -Id $_.OwningProcess).ProcessName } | Sort-Object -Unique
 if ($exposed | Where-Object { $_ -ne "node" }) { Warn "Non-Node programs listening on the network: $($exposed -join ', ')" }
 Write-Host "Demo account history (once, after signing up on the phone):  & '$py' backend\manage.py seed_demo --latest"

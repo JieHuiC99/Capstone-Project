@@ -1,7 +1,7 @@
-# Weekly ping of the hosted evaluator demo (ADR-022). /api/health/ runs a real query, so the free
+# Weekly ping of the hosted demo (ADR-031). /api/health/ runs a real query, so the free
 # Supabase project, which pauses after 7 days without activity, stays available for evaluators.
 # Does nothing until the developer sets the repository variable PUBLIC_URL
-# (the hosted server, e.g. https://<name>.<region>.cloudapp.azure.com).
+# (the hosted app, e.g. https://<project>.vercel.app).
 name: Keep hosted demo awake
 
 on:

@@ -1,6 +1,6 @@
-// NFR-ACCESS-01 (ADR-022): in the hosted demo the relay is the only public port. /api/ and
-// /admin/ reach Django, /static/ is Django's collected static files, everything else is the web
-// export. Built-ins only; a fake Django and temporary export folders.
+// NFR-ACCESS-01 (ADR-022): with a public link the relay is the only public port. /api/ and
+// /admin/ reach Django, everything else is the web export. Built-ins only; a fake Django and a
+// temporary export folder.
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import http from "node:http";
@@ -29,16 +29,13 @@ before(async () => {
   writeFileSync(join(web, "+not-found.html"), "<html>missing</html>");
   mkdirSync(join(web, "(tabs)"));
   writeFileSync(join(web, "(tabs)", "review.html"), "<html>review</html>");
-  const staticDir = mkdtempSync(join(tmpdir(), "lotl-static-"));
-  mkdirSync(join(staticDir, "admin"));
-  writeFileSync(join(staticDir, "admin", "base.css"), "body{}");
 
   django = http.createServer((req, res) => {
     djangoSeen.push(req.url);
     res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ path: req.url }));
   });
   const djangoPort = await listen(django);
-  relay = createRelay({ djangoPort, webRoot: web, staticRoot: staticDir, quiet: true });
+  relay = createRelay({ djangoPort, webRoot: web, quiet: true });
   base = `http://127.0.0.1:${await listen(relay)}`;
 });
 
@@ -62,12 +59,6 @@ test("NFR_ACCESS_01 the web app is served from the same origin", async () => {
   const missing = await fetch(`${base}/no-such-page`);
   assert.equal(missing.status, 404);
   assert.ok(!djangoSeen.some((p) => p.startsWith("/review") || p === "/"), "web paths never reach Django");
-});
-
-test("NFR_ACCESS_01 Django's collected static files are served under /static/", async () => {
-  const css = await fetch(`${base}/static/admin/base.css`);
-  assert.equal(css.status, 200);
-  assert.equal(await css.text(), "body{}");
 });
 
 test("NFR_ACCESS_01 only /api/ and /admin are Django paths", () => {

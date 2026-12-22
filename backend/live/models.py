@@ -1,7 +1,7 @@
 """Live rooms: two learners talk in the target language, Lotl facilitates (FR-LIVE-01..04).
 
-Django is the system of record (ADR-020). The realtime service only fans out what these
-tables return; it never touches the database.
+Django is the system of record (ADR-020). The Supabase Realtime channel only tells
+members to fetch (ADR-031); it never carries message text.
 
 * A room has a 6-character code (shown as text and QR) that works for LIVE_CODE_MINUTES
   while the room is waiting, and at most two members.

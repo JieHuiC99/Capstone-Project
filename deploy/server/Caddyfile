@@ -1,7 +1,0 @@
-# HTTPS for the hosted demo (ADR-022). Caddy obtains and renews a Let's Encrypt certificate for
-# PUBLIC_HOST (the server's free Azure DNS name) and forwards everything, WebSockets included, to
-# the app's relay. It sets X-Forwarded-Proto, which Django trusts via DJANGO_BEHIND_TLS_PROXY.
-{$PUBLIC_HOST} {
-	encode gzip
-	reverse_proxy lotl:8080
-}

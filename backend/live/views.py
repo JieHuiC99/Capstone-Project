@@ -170,7 +170,7 @@ class MessagesView(LiveView):
     """GET ?after=<seq> (members only); POST {text, client_msg_id} (idempotent).
 
     The POST answer is the author's view plus ``partner``: what Django lets the other member
-    see. The realtime service forwards that to the partner without another request.
+    see. The partner's app fetches the same view (ADR-031).
     """
 
     def get(self, request, pk: int):
