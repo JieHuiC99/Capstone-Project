@@ -23,7 +23,9 @@ export default function SavedChatsScreen() {
 
   function open(chat: SavedChat) {
     requestOpenChat(chat.id);
-    router.back(); // the Talk screen is underneath
+    // The Talk screen is underneath, unless this page was opened by its address or reloaded.
+    if (router.canGoBack()) router.back();
+    else router.replace("/chat");
   }
 
   if (!chats && !error) return <CenteredLoading label="Opening your chats…" />;

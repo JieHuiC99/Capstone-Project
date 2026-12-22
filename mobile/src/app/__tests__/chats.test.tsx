@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react-native";
 
 jest.mock("@/lib/api", () => ({ apiFetch: jest.fn(), errorMessage: (e: Error) => e.message }));
 jest.mock("expo-router", () => ({
-  router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() },
+  router: { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: jest.fn(() => true) },
   Stack: { Screen: () => null },
   useFocusEffect: (cb: () => void) => require("react").useEffect(cb, []),
 }));
@@ -42,6 +42,18 @@ describe("Your chats", () => {
     });
     expect(takeOpenChatRequest()).toBe(5); // the Talk screen underneath opens it
     expect(router.back).toHaveBeenCalled();
+  });
+
+  test("test_FR_CHAT_12_opens_the_chat_when_the_list_was_reloaded", async () => {
+    (router.canGoBack as jest.Mock).mockReturnValueOnce(false);
+    api.mockResolvedValue([row(5, "週末に映画を見ました。")]);
+    await render(<SavedChatsScreen />);
+    await act(async () => {
+      await fireEvent.press(await screen.findByLabelText("Open chat: 週末に映画を見ました。"));
+    });
+    expect(takeOpenChatRequest()).toBe(5);
+    expect(router.replace).toHaveBeenCalledWith("/chat");
+    expect(router.back).not.toHaveBeenCalled();
   });
 
   test("test_FR_CHAT_12_no_chats_yet_says_so", async () => {
