@@ -2,7 +2,8 @@ import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { router } from "expo-router";
 
 import RoleplayScreen from "@/app/roleplay/[id]";
-import { getConversation, type Conversation } from "@/lib/chat";
+import { getConversation, translateMessage, type Conversation } from "@/lib/chat";
+import { withLineMeanings } from "@/lib/roleplay-guide";
 import { speakLearning } from "@/lib/speech";
 import { practise } from "@/lib/voice";
 import { cafeProgress, cafeWords, glAvailable, isCafeScenario } from "@/world/cafe-state";
@@ -29,24 +30,39 @@ jest.mock("expo-router", () => ({
     },
   },
 }));
+const mockUpdate = jest.fn(() => Promise.resolve());
+let mockShowTranslation = true;
 jest.mock("@/providers/profile-provider", () => ({
-  useProfile: () => ({ profile: { target_language: "ja" }, update: jest.fn(() => Promise.resolve()) }),
+  useProfile: () => ({
+    profile: { target_language: "ja", show_translation: mockShowTranslation },
+    update: mockUpdate,
+  }),
 }));
 jest.mock("@/lib/api", () => ({ errorMessage: (e: Error) => e.message }));
-jest.mock("@/lib/chat", () => ({ getConversation: jest.fn() }));
+jest.mock("@/lib/chat", () => ({
+  getConversation: jest.fn(),
+  translateMessage: jest.fn(() => Promise.resolve({ index: 0, translation: "Welcome (translated)." })),
+}));
 jest.mock("@/components/conversation-view", () => {
   const { Text } = jest.requireActual("react-native");
   const { View } = jest.requireActual("react-native");
   return {
     ConversationView: ({
+      conversation,
+      showTranslation,
       header,
       suggestions,
     }: {
+      conversation: { transcript: { translation?: string }[] };
+      showTranslation?: boolean;
       header?: React.ReactNode;
       suggestions?: (fill: (text: string) => void) => React.ReactNode;
     }) => (
       <View>
         <Text>conversation</Text>
+        {showTranslation
+          ? conversation.transcript.map((m, i) => (m.translation ? <Text key={i}>{m.translation}</Text> : null))
+          : null}
         {header}
         {suggestions?.(mockFill)}
       </View>
@@ -163,6 +179,7 @@ describe("FR-RP-01 café roleplay as a first-person 3D café", () => {
     mockCanvas.mockImplementation(() => undefined);
     mockFeatures.speech_input = false;
     mockNear = null;
+    mockShowTranslation = true;
     mockScreenOptions.length = 0;
     Object.assign(mockWindow, { width: 400, height: 800 });
     (glAvailable as jest.Mock).mockReturnValue(true);
@@ -211,7 +228,8 @@ describe("FR-RP-01 café roleplay as a first-person 3D café", () => {
     (getConversation as jest.Mock).mockResolvedValue(conversation("cafe-order", { transcript: [GUIDED] }));
     await render(<RoleplayScreen />);
     expect(await screen.findByText("Step 1 of 6: Say how many people you are")).toBeTruthy();
-    expect(screen.getByText("“Welcome! How many people are in your group?”")).toBeTruthy();
+    expect(screen.getByText("Welcome! How many people are in your group?")).toBeTruthy();
+    expect(translateMessage).not.toHaveBeenCalled(); // authored: instant, no model
     expect(screen.getByText("You could say:")).toBeTruthy();
     expect(screen.getByText("We're two people.")).toBeTruthy();
     expect(screen.queryByText("Tip")).toBeNull();
@@ -240,8 +258,39 @@ describe("FR-RP-01 café roleplay as a first-person 3D café", () => {
     );
     await render(<RoleplayScreen />);
     expect(await screen.findByText("Step 6 of 6: Say how you will pay: card or cash")).toBeTruthy();
-    expect(screen.getByText("“Here is your bill.”")).toBeTruthy();
+    expect(screen.getByText("Here is your bill.")).toBeTruthy();
     expect(screen.getByText("In cash.")).toBeTruthy();
+  });
+
+  test("test_FR_CHAT_11_the_barista_shows_translations_with_switches_in_her_sheet", async () => {
+    mockNear = "barista";
+    await open(); // an older conversation without a guide: translated by the server
+    await fireEvent.press(await screen.findByText("Talk to the barista"));
+    expect(await screen.findByText("Welcome (translated).")).toBeTruthy();
+    expect(translateMessage).toHaveBeenCalledWith(7, 0);
+    await fireEvent.press(screen.getByText("Translation"));
+    expect(mockUpdate).toHaveBeenCalledWith({ show_translation: false });
+    await fireEvent.press(screen.getByText("Romaji"));
+    expect(mockUpdate).toHaveBeenCalledWith({ romanization: { ja: true } });
+  });
+
+  test("test_FR_CHAT_11_translation_off_hides_the_baristas_meanings", async () => {
+    mockShowTranslation = false;
+    mockNear = "barista";
+    (getConversation as jest.Mock).mockResolvedValue(conversation("cafe-order", { transcript: [GUIDED] }));
+    await render(<RoleplayScreen />);
+    await fireEvent.press(await screen.findByText("Talk to the barista"));
+    expect(screen.queryByText("Welcome! How many people are in your group?")).toBeNull();
+    expect(translateMessage).not.toHaveBeenCalled();
+  });
+
+  test("test_FR_CHAT_11_a_repeated_question_shows_its_own_meaning", () => {
+    // The server sends the state's line_meaning even when the barista asks again.
+    const again = { ...GUIDED, text: PAY_GUIDE.redirect, state: "pay", line_meaning: "Here is your bill.", guides: undefined };
+    const shown = withLineMeanings(conversation("cafe-order", { transcript: [GUIDED, again] }));
+    expect(shown.transcript[1]).toMatchObject({ translation: "Sorry, card or cash?" });
+    // The opening's own state is not in this fixture's guides, so its line_meaning is used.
+    expect(shown.transcript[0]).toMatchObject({ translation: "Welcome! How many people are in your group?" });
   });
 
   test("the 2D fallback goes back to portrait with the header", async () => {

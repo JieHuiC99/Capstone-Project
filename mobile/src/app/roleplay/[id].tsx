@@ -1,5 +1,5 @@
 import { router, Stack, useLocalSearchParams, type Href } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
@@ -11,18 +11,22 @@ import { getConversation, type Conversation, type PartnerMessage } from "@/lib/c
 import { cafeProgress, glAvailable, isCafeScenario } from "@/world/cafe-state";
 import { Sideways } from "@/world/sideways";
 import { praise } from "@/lib/partner-text";
-import { currentGuide, type GuideView } from "@/lib/roleplay-guide";
+import { currentGuide, withLineMeanings, type GuideView } from "@/lib/roleplay-guide";
 import { speakLearning } from "@/lib/speech";
-import { readingToggle } from "@/lib/subtitles";
+import { readingToggle, useSubtitles } from "@/lib/subtitles";
 import { useProfile } from "@/providers/profile-provider";
 import { CafeWorld } from "@/world/cafe/cafe-world";
 
 /** One roleplay session, driven by the scenario's state machine (FR-RP-01, FR-RP-02). */
 export default function RoleplayScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const [conversation, setConversation] = useState<Conversation | null>(null);
+  const [loaded, setConversation] = useState<Conversation | null>(null);
+  // The authored meaning goes under each of the partner's lines; any other line is translated once.
+  const conversation = useMemo(() => loaded && withLineMeanings(loaded), [loaded]);
   const { profile, update } = useProfile();
   const reading = profile ? readingToggle(profile) : null;
+  const showTranslation = profile?.show_translation !== false;
+  useSubtitles(conversation, setConversation, showTranslation);
   const [error, setError] = useState<string | null>(null);
   // The café scenarios open as a first-person 3D café; without WebGL, or if the scene
   // fails, the screen falls back to the plain 2D roleplay.
@@ -59,6 +63,7 @@ export default function RoleplayScreen() {
     <ConversationView
       conversation={conversation}
       onChange={setConversation}
+      showTranslation={showTranslation}
       header={
         guide ? (
           <GuidePanel guide={guide} />
@@ -120,13 +125,15 @@ export default function RoleplayScreen() {
       onLeave={() => router.back()}
       reading={reading}
       onReading={(on) => reading && void update(reading.changes(on)).catch(() => undefined)}
+      translation={showTranslation}
+      onTranslation={(on) => void update({ show_translation: on }).catch(() => undefined)}
       />
       </Sideways>
     </>
   );
 }
 
-/** Guided roleplay (FR-RP-01): the step and its goal, and what the partner just said. */
+/** Guided roleplay (FR-RP-01): the step and its goal. */
 function GuidePanel({ guide }: { guide: GuideView }) {
   const final = guide.examples.length === 0;
   return (
@@ -134,7 +141,6 @@ function GuidePanel({ guide }: { guide: GuideView }) {
       <Text style={styles.goal}>
         {final ? guide.goal : `Step ${guide.step} of ${guide.steps}: ${guide.goal}`}
       </Text>
-      {guide.meaning ? <Text style={styles.meaning}>“{guide.meaning}”</Text> : null}
     </View>
   );
 }
@@ -178,7 +184,6 @@ const styles = StyleSheet.create({
   hintLabel: { fontSize: 12, fontFamily: fonts.bold, color: colors.primary },
   hintText: { fontSize: 14, color: colors.text },
   goal: { fontSize: 15, fontFamily: fonts.bold, color: colors.primary },
-  meaning: { fontSize: 14, color: colors.text, fontStyle: "italic" },
   say: { gap: 6 },
   sayLabel: { fontSize: 12, fontFamily: fonts.bold, color: colors.muted },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 6 },

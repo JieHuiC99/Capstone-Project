@@ -4,7 +4,7 @@ import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } fr
 import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 
-import { colors } from "@/components/ui";
+import { Chip, colors } from "@/components/ui";
 import { useFullScalePage } from "@/hooks/use-full-scale-page";
 import { canSpeak, useFeatures } from "@/lib/features";
 import { speakLearning } from "@/lib/speech";
@@ -35,9 +35,12 @@ type Props = {
   onError: (error: unknown) => void;
   /** The back button: leave the café (the screen has no header in landscape). */
   onLeave?: () => void;
-  /** 14 Dec: the course's reading switch (romaji / romaja / pinyin) for the customers' drills. */
+  /** The course's reading switch (romaji / romaja / pinyin), for the barista and the customers. */
   reading?: { label: string; on: boolean } | null;
   onReading?: (on: boolean) => void;
+  /** Whether the meaning is shown under the barista's lines, and its switch. */
+  translation?: boolean;
+  onTranslation?: (on: boolean) => void;
 };
 
 /** Touch screens have no hover: tapped things flash and nearby ones pulse instead. */
@@ -63,6 +66,8 @@ export function CafeWorld({
   onLeave,
   reading = null,
   onReading,
+  translation = true,
+  onTranslation,
 }: Props) {
   const music = useCafeMusic();
   const dims = useWindowDimensions();
@@ -268,6 +273,23 @@ export function CafeWorld({
               </Pressable>
             </View>
           </View>
+          <View style={styles.switches}>
+            <Chip
+              label="Translation"
+              icon={translation ? "eye" : "eye-off"}
+              selected={translation}
+              onPress={() => onTranslation?.(!translation)}
+            />
+            {reading ? (
+              <Chip
+                label={reading.label}
+                icon="text"
+                tone="turquoise"
+                selected={reading.on}
+                onPress={() => onReading?.(!reading.on)}
+              />
+            ) : null}
+          </View>
           {typedOnly ? (
             <Text style={styles.typedOnly} testID="barista-typed-only">
               Speaking isn&apos;t available right now, so type your reply.
@@ -369,6 +391,7 @@ const styles = StyleSheet.create({
   },
   sheetTitle: { fontFamily: fonts.bold, fontSize: 16, color: colors.text, flexShrink: 1 },
   typedOnly: { fontFamily: fonts.medium, fontSize: 13, color: colors.muted, paddingHorizontal: 16, paddingBottom: 6 },
+  switches: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingHorizontal: 16, paddingBottom: 6 },
   sheetActions: { flexDirection: "row", alignItems: "center", gap: 14 },
   sheetLeave: { fontFamily: fonts.bold, fontSize: 14, color: colors.primary },
 });
