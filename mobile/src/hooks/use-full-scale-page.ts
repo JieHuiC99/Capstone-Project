@@ -7,7 +7,7 @@ export const FULL_SCALE_CLASS = "lotl-full-scale";
 let holders = 0;
 
 /**
- * Web only: switch off the laptop-wide `html { zoom: 0.9 }` (ADR-026) while a full-screen 3D
+ * Web only: switch off the laptop-wide `html { zoom: 0.9 }` (ADR-028) while a full-screen 3D
  * world is open. CSS zoom on the page shrinks the world's box to 90 % of the window, and the
  * canvas then measures itself (getBoundingClientRect) in zoomed pixels while pointer events
  * arrive in unzoomed ones, so the scene neither fills the screen nor lines up with the mouse.

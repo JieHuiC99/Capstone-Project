@@ -1,4 +1,4 @@
-"""Badges computed from existing data (FR-UI-05, Could, DRAFT)."""
+"""Badges computed from existing data (FR-UI-05, Could)."""
 
 import uuid
 from datetime import UTC, datetime, timedelta

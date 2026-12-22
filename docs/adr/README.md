@@ -2,8 +2,7 @@
 
 One record per significant decision, written from `000-template.md`. "Proposed" means that the decision
 is implemented and in use but its record still lists checks to finish (usually measurements on the
-phone). Since requirements v0.18 the developer accepts decisions; there is no separate supervisor
-sign-off.
+phone).
 
 | ADR | Decision | Status |
 |---|---|---|

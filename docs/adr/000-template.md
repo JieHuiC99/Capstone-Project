@@ -2,7 +2,7 @@
 
 - **Status:** Proposed | Accepted | Superseded by ADR-XXX
 - **Date:** YYYY-MM-DD
-- **Deciders:** Developer; reviewed with supervisor (yes/no, date)
+- **Deciders:** (who decided)
 - **Related requirements:** FR-..., NFR-...
 
 ## Context

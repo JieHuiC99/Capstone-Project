@@ -1,4 +1,4 @@
-"""Controlled FSRS vs Leitner retention study (NFR-EVAL-02, Could, DRAFT; ADR-010).
+"""Controlled FSRS vs Leitner retention study (NFR-EVAL-02, Could; ADR-010).
 
 Off by default; only consenting learners' vocabulary is split; the arm is stable; Leitner
 sets the date while FSRS keeps the memory estimate; logs record the arm; the analysis

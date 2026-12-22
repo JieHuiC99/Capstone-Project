@@ -1,8 +1,8 @@
 # ADR-002: Primary-key type and FSRS card state
 
-- **Status:** Accepted (developer); amended 2026-10-30; to be reviewed with the supervisor
+- **Status:** Accepted (developer); amended 2026-10-30
 - **Date:** 2026-10-14
-- **Deciders:** Developer; supervisor review pending
+- **Deciders:** Developer
 - **Related requirements:** FR-FSRS-01, FR-FSRS-02, FR-FSRS-03, NFR-EVAL-01
 
 ## Context

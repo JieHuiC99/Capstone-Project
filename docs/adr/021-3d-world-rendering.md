@@ -10,7 +10,7 @@
   café props (blender, toaster, radio, speaker, box) were removed to keep memory similar. The 2D
   asking-for-directions roleplay is hidden (`Scenario.published`, migration `dialogue/0003`).
 - **Date:** 2026-11-27
-- **Deciders:** Developer (no separate supervisor sign-off, requirements v0.18)
+- **Deciders:** Developer
 - **Related requirements:** FR-WORLD-01..07, FR-WORLD-08 (Could), NFR-PERF-06 (drafts, requested
   by the supervisor); NFR-RES-01, NFR-COST-01; ADR-006, ADR-007, ADR-011, ADR-012, ADR-018
 

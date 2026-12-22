@@ -1,6 +1,6 @@
 import { useWindowDimensions } from "react-native";
 
-/** Width at which the app switches to the laptop layout (top navigation bar, grids; ADR-026). */
+/** Width at which the app switches to the laptop layout (top navigation bar, grids; ADR-028). */
 export const WIDE_MIN = 1024;
 /** Height of the laptop layout's top navigation bar. */
 export const TOP_NAV_HEIGHT = 64;

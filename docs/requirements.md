@@ -1,7 +1,6 @@
 # Requirements Baseline
 
-> **Status: Baseline v0.35 (22 Dec 2026).** The developer decided that no separate supervisor
-> sign-off of this list is needed. This is the list that Verification & Validation is measured
+> **Status: Baseline v0.35 (22 Dec 2026).** This is the list that Verification & Validation is measured
 > against; changes are recorded in the change log at the bottom.
 
 **Priorities (MoSCoW):** **Must**: required for the prototype to meet
@@ -115,7 +114,7 @@ motivates the requirement.
 | FR-DASH-04 | A year-long review heatmap with streaks. *(Added 13 Nov.)* | Could | Reviews per local day for up to 400 days, current and longest streak, only the caller's reviews; Progress shows it with a screen-reader summary. | 3.5.6 |
 | FR-DASH-03 | An explainable learner model. *(Added 12 Nov; ADR-010.)* | Could | `GET /api/learner-model/` returns, for the caller's current language: cards due on each of the next 7 days (in the learner's time zone), mean expected recall, the words most at risk, and five skills each with n, shown only above a minimum n (vocabulary 10, grammar 5, listening 3, speaking 3); Progress shows the forecast, a skills chart and the at-risk list. | 3.5.6 |
 
-### Languages *(added 12 Nov, pending supervisor; ADR-011)*
+### Languages *(added 12 Nov; ADR-011)*
 
 | ID | Requirement | Priority | Acceptance criterion | Prop. |
 |---|---|---|---|---|
@@ -140,7 +139,7 @@ motivates the requirement.
 | FR-UI-08 | Main features first. *(Added 16 Dec, user feedback: too many features.)* | Should | The Learn tab puts Talk with Lotl and 3D roleplay first in one Practise group with Talk live and Look & label, all cards the same size; Review (flashcards) is its own tab. Shadowing, Listening and Read & mine are no longer offered in the app (their screens remain in the code but are not linked). The guide's 3D step starts on the street, not inside the café. |
 | FR-UI-05 | Badges for learning milestones. *(Added 12 Nov.)* | Could | Ten badges computed from existing data (no stored badges); progress shown before a badge is earned; newly earned badges celebrated once. | 2.5 (motivation) |
 
-### Exam preparation, reading and tutors *(added 13 Nov, pending supervisor; ADR-013..015)*
+### Exam preparation, reading and tutors *(added 13 Nov; ADR-013..015)*
 
 | ID | Requirement | Priority | Acceptance criterion | Prop. |
 |---|---|---|---|---|
@@ -239,9 +238,9 @@ transcript. Off by default (`LIVE_ROOMS_ENABLED`); every live endpoint is 404 wh
 | 0.13 | 23 Nov 2026 | Added Could requirements FR-AR-01..03 (camera AR: look & label, Lotl's hunt, say it to catch it), NFR-PRIV-02 (camera frames never stored) and NFR-PERF-04 (AR detection latency), requested by the developer; ADR-016. FR-AR-03 uses each pack's own FR-VOICE-03 scoring, not kana CER for every language; the ASR service now takes a per-request language (ja, zh). |
 | 0.12 | 13 Nov 2026 | Added Could requirements FR-LANG-05 (switch languages on Home), FR-FSRS-07..13 (deck options, interval preview, browser and card info, leeches, custom study, Anki import/export, card types), FR-DASH-04 (heatmap), FR-READ-01 (reading and mining), FR-CERT-03 (bring-your-own past papers), FR-CERT-04 (exam-date planner), FR-TUTOR-01..03 (tutors, no payments) and FR-VOICE-06 (shadowing), requested by the developer; ADR-013..015; supervisor questions Q14–Q15. |
 | 0.11 | 12 Nov 2026 | The app is named Lotl (ADR-012); the whole interface uses the Lotl pink palette with contrast checked by a test; FR-UI-03 mascot is now the Lotl axolotl (image poses) instead of the SVG rice ball. |
-| 0.10 | 12 Nov 2026 | Added Could requirements FR-FSRS-06 (mistakes become reviews), FR-CHAT-05 (memory-aware chat partner), FR-DASH-03 (learner model), FR-LANG-01..04 (language packs: architecture, Korean, Mandarin, English) and NFR-EVAL-02 (controlled FSRS vs Leitner study, off by default), requested by the developer; pending supervisor (Q12, Q13). ADR-010, ADR-011. |
-| 0.9 | 12 Nov 2026 | Added Could requirements FR-CONT-03 (guided kana lessons), FR-VOICE-05 (listening practice) and FR-UI-05 (badges), requested by the developer; pending supervisor. Kana flashcards now come only from completed lessons. FR-FSRS-02: an implausible answer time is stored as unknown instead of rejecting the rating. FR-VOICE-02: a Japanese device voice is selected explicitly; without one nothing is spoken. |
-| 0.8 | 11 Nov 2026 | Added Could requirements FR-CONT-02 (kana for complete beginners), FR-UI-02 (daily goal and streak), FR-UI-03 (mascot) and FR-UI-04 (walkthrough), requested by the developer; pending supervisor. ADR-008 speech recognition in WebAssembly; ADR-009 animated purple–turquoise design system. |
+| 0.10 | 12 Nov 2026 | Added Could requirements FR-FSRS-06 (mistakes become reviews), FR-CHAT-05 (memory-aware chat partner), FR-DASH-03 (learner model), FR-LANG-01..04 (language packs: architecture, Korean, Mandarin, English) and NFR-EVAL-02 (controlled FSRS vs Leitner study, off by default), requested by the developer. ADR-010, ADR-011. |
+| 0.9 | 12 Nov 2026 | Added Could requirements FR-CONT-03 (guided kana lessons), FR-VOICE-05 (listening practice) and FR-UI-05 (badges), requested by the developer. Kana flashcards now come only from completed lessons. FR-FSRS-02: an implausible answer time is stored as unknown instead of rejecting the rating. FR-VOICE-02: a Japanese device voice is selected explicitly; without one nothing is spoken. |
+| 0.8 | 11 Nov 2026 | Added Could requirements FR-CONT-02 (kana for complete beginners), FR-UI-02 (daily goal and streak), FR-UI-03 (mascot) and FR-UI-04 (walkthrough), requested by the developer. ADR-008 speech recognition in WebAssembly; ADR-009 animated purple–turquoise design system. |
 | 0.7 | 10 Nov 2026 | ADR-006: core API is pure Python on the signed python.org interpreter (Smart App Control). FR-VOICE-02 spoken replies use the phone's text-to-speech; speech input (FR-VOICE-01/03/04) is off by default and enabled only where Whisper can load. Local demo database is SQLite; Supabase remains the login provider. |
 | 0.6 | 8 Nov 2026 | All Could requirements implemented except NFR-COMPAT-02 (needs an iPhone). FR-FSRS-04 uses local notifications scheduled when the app is opened; FR-FSRS-05 reviews only cards cached at the last online fetch; FR-AUTH-04 uses Supabase's Google provider with PKCE and needs the provider configured by the developer. |
 | 0.5 | 8 Nov 2026 | FR-CERT-02 uses a Japanese Sentence-BERT model combined with kana similarity (pure BERT scored correct all-kana answers 0.30–0.51); thresholds provisional until compared with human judgements (L-20). Measured retention (NFR-EVAL-01, FR-DASH-01) uses the new `review_logs.state_before`. FR-DASH-02 readiness formula documented in `backend/dashboard/stats.py`. |

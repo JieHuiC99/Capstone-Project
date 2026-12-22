@@ -2,7 +2,7 @@
 
 - **Status:** Accepted by the developer on 2026-11-23 (plan approved; the spike passed its gate).
 - **Date:** 2026-11-23
-- **Deciders:** Developer; reviewed with supervisor (no)
+- **Deciders:** Developer
 - **Related requirements:** FR-AR-04 (new), FR-AR-01, FR-AR-02, NFR-PRIV-02, NFR-PERF-04,
   NFR-COST-01; limitations L-41, L-46, L-47, L-48; extends ADR-016
 

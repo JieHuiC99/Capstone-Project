@@ -1,7 +1,7 @@
 """Controlled retention study: FSRS vs a Leitner baseline (NFR-EVAL-02, ADR-010).
 
-Only meaningful once the study is switched on (EVAL_SCHEDULER_SPLIT=0.5, after supervisor
-and ethics approval) and consenting learners have reviewed for a few weeks. Each new
+Only meaningful once the study is switched on (EVAL_SCHEDULER_SPLIT=0.5, after ethics
+approval) and consenting learners have reviewed for a few weeks. Each new
 vocabulary card of a consenting learner is assigned to one arm by a stable hash, so
 every learner has cards in both arms (a within-subject design).
 

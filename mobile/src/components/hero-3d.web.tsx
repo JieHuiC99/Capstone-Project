@@ -108,7 +108,7 @@ class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean
 
 /**
  * A glossy pink globe with orbit rings on a glowing platform, the four course greetings floating
- * around it (ADR-026). Decorative: hidden from screen readers. `children` sit in front of the scene
+ * around it (ADR-028). Decorative: hidden from screen readers. `children` sit in front of the scene
  * (e.g. Lotl standing on the platform).
  */
 export function Hero3D({ height = 300, children }: Hero3DProps) {

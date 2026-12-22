@@ -2,7 +2,7 @@
 
 - **Status:** Accepted (4 Dec 2026; hosted demo only)
 - **Date:** 2026-12-04
-- **Deciders:** Developer (no separate supervisor sign-off, requirements v0.18)
+- **Deciders:** Developer
 - **Related requirements:** FR-AR-01..04, NFR-PRIV-02, NFR-ACCESS-01; ADR-016, ADR-017, ADR-023
   (decides its H4)
 

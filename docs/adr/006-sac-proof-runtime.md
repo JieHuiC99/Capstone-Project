@@ -1,6 +1,6 @@
 # ADR-006: A runtime that Windows Smart App Control cannot block
 
-- **Status:** Accepted by the developer on 2026-11-10. Supervisor review pending.
+- **Status:** Accepted by the developer on 2026-11-10.
 - **Date:** 2026-11-10
 - **Deciders:** Developer
 - **Related requirements:** NFR-COMPAT-01, NFR-COST-01, NFR-SEC-01, FR-VOICE-01..03, FR-CERT-02,

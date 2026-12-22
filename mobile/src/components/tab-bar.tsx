@@ -87,7 +87,7 @@ export function AnimatedTabBar({ tabs, activeIndex, onSelect }: Props) {
 
   return (
     <View style={[styles.outer, { paddingBottom: Math.max(insets.bottom, 10) }]}>
-      {/* A soft pink fade under the bar, so content glides beneath it (ADR-026). */}
+      {/* A soft pink fade under the bar, so content glides beneath it (ADR-028). */}
       <LinearGradient pointerEvents="none" colors={gradients.bottom} style={styles.fade} />
       <View
         style={[styles.bar, shadows.lift]}
@@ -123,7 +123,7 @@ export function AnimatedTabBar({ tabs, activeIndex, onSelect }: Props) {
 }
 
 /**
- * The laptop layout's top navigation bar (ADR-026, 7 Dec reference): a magenta bar with the Lotl
+ * The laptop layout's top navigation bar (ADR-028, 7 Dec reference): a magenta bar with the Lotl
  * logo in a white pill, the main areas in the middle, and the learner's profile on the right.
  * White text on the bar is >= 5.5:1 (contrast test).
  */

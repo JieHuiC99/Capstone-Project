@@ -1,4 +1,4 @@
-"""Mistakes become reviews (FR-FSRS-06, Could, DRAFT; ADR-010).
+"""Mistakes become reviews (FR-FSRS-06, Could; ADR-010).
 
 What a learner gets wrong while talking, speaking or listening is turned into
 spaced-repetition cards, so revision follows their own errors:

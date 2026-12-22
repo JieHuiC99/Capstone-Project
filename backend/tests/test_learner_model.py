@@ -1,4 +1,4 @@
-"""Learner model: forgetting forecast, words at risk, skills (FR-DASH-03, Could, DRAFT)."""
+"""Learner model: forgetting forecast, words at risk, skills (FR-DASH-03, Could)."""
 
 import uuid
 from datetime import UTC, datetime, timedelta

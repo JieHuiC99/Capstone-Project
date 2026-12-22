@@ -33,14 +33,14 @@ def test_FR_AUTH_02_patch_updates_profile_fields(client_for):
     client = client_for(user_id)
     response = client.patch(
         ME_URL,
-        {"display_name": "Familia", "level": "N4", "desired_retention": 0.85},
+        {"display_name": "Aiko", "level": "N4", "desired_retention": 0.85},
         format="json",
     )
 
     assert response.status_code == 200
     profile = Profile.objects.get(user_id=user_id)
     assert (profile.display_name, profile.level, profile.desired_retention) == (
-        "Familia",
+        "Aiko",
         "N4",
         0.85,
     )

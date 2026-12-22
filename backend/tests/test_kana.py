@@ -1,4 +1,4 @@
-"""Hiragana and katakana for complete beginners (FR-CONT-02, FR-CONT-03; Could, DRAFT)."""
+"""Hiragana and katakana for complete beginners (FR-CONT-02, FR-CONT-03; Could)."""
 
 import json
 import uuid

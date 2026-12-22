@@ -1,4 +1,4 @@
-"""Daily goal and streak on the learner's own local days (FR-UI-02, Could, DRAFT)."""
+"""Daily goal and streak on the learner's own local days (FR-UI-02, Could)."""
 
 import uuid
 from datetime import UTC, datetime, timedelta

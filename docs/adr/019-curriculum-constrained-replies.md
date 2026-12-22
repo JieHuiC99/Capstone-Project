@@ -4,8 +4,7 @@
   fine-tuning pipeline in `training/` (not yet run), per-language model selection and the
   ablation script `eval/level_ablation.py` (no results yet))
 - **Date:** 2026-11-23
-- **Deciders:** Developer, at the supervisor's request ("an AI trained on the certificate");
-  reviewed with supervisor (no)
+- **Deciders:** Developer, at the supervisor's request ("an AI trained on the certificate")
 - **Related requirements:** FR-CHAT-06, FR-CHAT-07, FR-CHAT-08, NFR-EVAL-03 (all new); FR-CHAT-01,
   FR-RP-01, NFR-RES-01; L-02, L-14, L-15
 

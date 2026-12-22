@@ -7,7 +7,7 @@ import { fonts, palette } from "@/theme";
 
 type Link = { label: string; href: string };
 
-/** Every activity, grouped the way learners think about them (ADR-026, 7 Dec reference). */
+/** Every activity, grouped the way learners think about them (ADR-028, 7 Dec reference). */
 const COLUMNS: { title: string; links: Link[] }[] = [
   {
     title: "Practise",

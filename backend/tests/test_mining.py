@@ -1,4 +1,4 @@
-"""Card types and sentence mining (FR-FSRS-13, FR-READ-01; Could, DRAFT; ADR-013)."""
+"""Card types and sentence mining (FR-FSRS-13, FR-READ-01; Could; ADR-013)."""
 
 import uuid
 

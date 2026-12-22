@@ -1,4 +1,4 @@
-"""Guided kana lessons for complete beginners (FR-CONT-03, Could, DRAFT).
+"""Guided kana lessons for complete beginners (FR-CONT-03, Could).
 
 Lessons are authored in ``data/kana_lessons.json`` (one row of kana each, hiragana then
 katakana). Progress is not stored separately: a lesson is *completed* when the learner has

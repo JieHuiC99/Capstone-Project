@@ -1,4 +1,4 @@
-"""Memory-aware conversation (FR-CHAT-05, Could, DRAFT; ADR-010).
+"""Memory-aware conversation (FR-CHAT-05, Could; ADR-010).
 
 Before each free-chat reply, the partner is asked to reuse up to five words the
 learner is about to forget, so conversation doubles as retrieval practice in

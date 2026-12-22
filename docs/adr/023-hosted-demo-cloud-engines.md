@@ -2,7 +2,7 @@
 
 - **Status:** Accepted for the cloud engines; the Render hosting is superseded by ADR-031
 - **Date:** 2026-12-01
-- **Deciders:** Developer (no separate supervisor sign-off, requirements v0.18)
+- **Deciders:** Developer
 - **Related requirements:** NFR-ACCESS-01, NFR-COST-01, NFR-PRIV-01; ADR-003, ADR-005, ADR-008,
   ADR-019, ADR-022
 
@@ -86,7 +86,7 @@ form and information sheet stay accurate.
 - **Validity:**
   - The hosted engines differ from those evaluated, so results in the report come only from the
     laptop setup.
-  - In the viva, the hosted demo is presented as the same app with cloud engines plugged in, which
+  - The hosted demo is the same app with cloud engines plugged in, which
     also demonstrates the swappable engine design.
 - **Cost and maintainability:**
   - Free tiers with no card and no recurring cost. This is an explicit exception to

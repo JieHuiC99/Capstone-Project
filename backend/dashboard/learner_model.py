@@ -1,4 +1,4 @@
-"""Learner model (FR-DASH-03, Could, DRAFT; ADR-010): an explainable view of memory and skills.
+"""Learner model (FR-DASH-03, Could; ADR-010): an explainable view of memory and skills.
 
 All figures are computed from existing tables, for the language being learnt:
 

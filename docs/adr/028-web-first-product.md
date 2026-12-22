@@ -23,13 +23,13 @@ focus on the web app.
 
 ## Decision
 
-- The product is the web app. It is used on laptops (top bar, ADR-026) and in phone browsers (phone
+- The product is the web app. It is used on laptops (top bar) and in phone browsers (phone
   layout).
 - The React Native code stays, because it **is** the web app's source (react-native-web). Native-only
   code paths (`.native` files, expo-audio recording on Android) are kept, but are no longer built,
   tested on devices or claimed.
 - NFR-COMPAT-01 is reworded to modern browsers on a laptop and a phone.
-- The APK build (`eas.json`, ADR-024's APK part), the Expo Go instructions and the phone APK
+- The APK build (ADR-024's APK part; its `eas.json` is removed), the Expo Go instructions and the phone APK
   checklist are historical; the device checklist is redone in a phone browser.
 - Browser features replace native ones:
   - microphone: getUserMedia, which needs HTTPS (both hosts have it);

@@ -5,7 +5,7 @@
   accuracy smoke test on the developer's own photos is still to run; if Nano misses too much, the
   SSD fallback below replaces it.
 - **Date:** 2026-11-23
-- **Deciders:** Developer; reviewed with supervisor (no)
+- **Deciders:** Developer
 - **Related requirements (draft):** FR-AR-01 (Look & label), FR-AR-02 (Lotl's hunt), FR-AR-03 (Say it
   to catch it), NFR-PRIV-02 (camera frames never stored), NFR-PERF-04 (AR detection latency);
   FR-FSRS-*, FR-VOICE-03, NFR-COST-01; limitations L-17, L-27

@@ -1,6 +1,6 @@
 # ADR-008: Speech recognition in WebAssembly, in a local Node service
 
-- **Status:** Accepted by the developer on 2026-11-10 (plan approved). Supervisor review pending.
+- **Status:** Accepted by the developer on 2026-11-10 (plan approved).
 - **Date:** 2026-11-10
 - **Deciders:** Developer
 - **Related requirements:** FR-VOICE-01, FR-VOICE-03, FR-VOICE-04, NFR-ACC-01, NFR-PERF-01,

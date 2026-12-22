@@ -1,4 +1,4 @@
-"""Badges (FR-UI-05, Could, DRAFT): milestones computed from the existing tables.
+"""Badges (FR-UI-05, Could): milestones computed from the existing tables.
 
 No badge is stored: each one is a query over review logs, conversations, voice attempts,
 mock tests and kana lessons, so a badge can never disagree with what the learner did.

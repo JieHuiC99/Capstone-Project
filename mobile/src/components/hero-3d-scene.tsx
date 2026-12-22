@@ -14,7 +14,7 @@ import {
 import { palette } from "@/theme";
 
 /**
- * The web hero's 3D scene (ADR-026), loaded lazily by `hero-3d.web.tsx`: a glossy pink globe
+ * The web hero's 3D scene (ADR-028), loaded lazily by `hero-3d.web.tsx`: a glossy pink globe
  * wrapped in a shell of dots, two tilted orbit rings with a glowing bead each, on a soft platform.
  * Primitives only, no model files.
  *

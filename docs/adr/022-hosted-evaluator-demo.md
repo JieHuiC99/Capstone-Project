@@ -3,7 +3,7 @@
 - **Status:** Accepted as the fallback only. The hosted app on Vercel (ADR-031) is the main route; the
   server deployment files described below were removed on 22 Dec 2026 because nothing used them.
 - **Date:** 2026-11-30
-- **Deciders:** Developer (no separate supervisor sign-off, requirements v0.18)
+- **Deciders:** Developer
 - **Related requirements:** NFR-ACCESS-01 (new, Should), NFR-COST-01, NFR-PRIV-01..03,
   NFR-SEC-01..03; ADR-001, ADR-003, ADR-005, ADR-006, ADR-018, ADR-020
 

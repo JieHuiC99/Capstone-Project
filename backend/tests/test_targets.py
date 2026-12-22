@@ -1,4 +1,4 @@
-"""Memory-aware chat partner (FR-CHAT-05, Could, DRAFT; ADR-010)."""
+"""Memory-aware chat partner (FR-CHAT-05, Could; ADR-010)."""
 
 import uuid
 from datetime import timedelta

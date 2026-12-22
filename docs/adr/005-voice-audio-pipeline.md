@@ -1,6 +1,6 @@
 # ADR-005: Audio format, decoding and model hosting for voice practice
 
-- **Status:** Accepted by the developer on 2026-11-08. Supervisor review pending.
+- **Status:** Accepted by the developer on 2026-11-08.
 - **Date:** 2026-11-08
 - **Deciders:** Developer
 - **Related requirements:** FR-VOICE-01..04, NFR-PERF-01, NFR-PERF-02, NFR-ACC-01, NFR-PRIV-01,

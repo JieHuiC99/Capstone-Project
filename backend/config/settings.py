@@ -121,8 +121,8 @@ SUPABASE_SECRET_KEY = env("SUPABASE_SECRET_KEY", default="")
 FSRS_ENABLE_FUZZING = env.bool("FSRS_ENABLE_FUZZING", default=True)
 FSRS_NEW_CARDS_PER_DAY = env.int("FSRS_NEW_CARDS_PER_DAY", default=10)
 # NFR-EVAL-02 controlled study: share of a consenting learner's new vocabulary cards that
-# use the Leitner baseline instead of FSRS. 0 = off (default) until supervisor and ethics
-# approval; 0.5 for the study. Only learners who ticked the retention-study consent item.
+# use the Leitner baseline instead of FSRS. 0 = off (default) until ethics approval;
+# 0.5 for the study. Only learners who ticked the retention-study consent item.
 EVAL_SCHEDULER_SPLIT = env.float("EVAL_SCHEDULER_SPLIT", default=0.0)
 
 # ---------------------------------------------------------------------------

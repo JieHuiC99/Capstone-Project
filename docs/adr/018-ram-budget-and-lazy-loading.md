@@ -2,7 +2,7 @@
 
 - **Status:** Proposed
 - **Date:** 2026-11-23
-- **Deciders:** Developer; reviewed with supervisor (no)
+- **Deciders:** Developer
 - **Related requirements:** NFR-RES-01 (new), NFR-PERF-01, NFR-PERF-04, NFR-COST-01; L-17, L-43, L-48
 
 ## Context

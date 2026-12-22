@@ -1,4 +1,4 @@
-"""English language pack (FR-LANG-04, Could, DRAFT; ADR-011).
+"""English language pack (FR-LANG-04, Could; ADR-011).
 
 Content, tokenizer and lemmas, word error rate, the three grammar rules (positive and
 negative), the language filter, whole-word roleplay patterns, and the roleplay and mock

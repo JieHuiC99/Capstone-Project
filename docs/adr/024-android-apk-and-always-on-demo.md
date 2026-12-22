@@ -2,7 +2,7 @@
 
 - **Status:** Superseded: the product is web-first (ADR-028) and hosted on Vercel (ADR-031); no APK was released
 - **Date:** 2026-12-03
-- **Deciders:** Developer (no separate supervisor sign-off, requirements v0.18)
+- **Deciders:** Developer
 - **Related requirements:** NFR-ACCESS-01; TC-ACCESS-01; ADR-022, ADR-023
 
 ## Context

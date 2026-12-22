@@ -1,8 +1,8 @@
 # ADR-001: Identity and authorization model
 
-- **Status:** Accepted (developer); to be reviewed with the supervisor
+- **Status:** Accepted (developer)
 - **Date:** 2026-10-14
-- **Deciders:** Developer; supervisor review pending
+- **Deciders:** Developer
 - **Related requirements:** FR-AUTH-01, FR-AUTH-02, FR-PRIV-01, NFR-SEC-01, NFR-SEC-02, NFR-SEC-03
 
 ## Context

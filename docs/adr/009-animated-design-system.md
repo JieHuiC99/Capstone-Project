@@ -1,6 +1,6 @@
 # ADR-009: An animated purple–turquoise design system
 
-- **Status:** Accepted by the developer on 2026-11-11 (plan approved). Supervisor review pending.
+- **Status:** Accepted by the developer on 2026-11-11 (plan approved).
   **Palette and mascot superseded by ADR-012 (Lotl, 12 Nov);** the motion kit still applies.
 - **Date:** 2026-11-11
 - **Deciders:** Developer

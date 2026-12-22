@@ -1,4 +1,4 @@
-"""Bring-your-own past papers and the exam-date planner (FR-CERT-03/04; Could, DRAFT; ADR-014)."""
+"""Bring-your-own past papers and the exam-date planner (FR-CERT-03/04; Could; ADR-014)."""
 
 import uuid
 from datetime import UTC, date, datetime, timedelta

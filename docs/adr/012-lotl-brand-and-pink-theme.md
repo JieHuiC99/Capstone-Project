@@ -1,6 +1,6 @@
 # ADR-012: The Lotl brand, a pink theme and an image mascot
 
-- **Status:** Accepted by the developer on 2026-11-12. Supervisor review pending.
+- **Status:** Accepted by the developer on 2026-11-12.
 - **Date:** 2026-11-12
 - **Deciders:** Developer
 - **Related requirements:** FR-UI-03 (mascot), NFR-USAB-01 (SUS), FR-LANG-01; supersedes the

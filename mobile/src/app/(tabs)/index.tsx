@@ -180,7 +180,7 @@ export default function HomeScreen() {
   );
 
   // The hero, at every width: greeting, Lotl and the one main action (Fitts's law: big, low,
-  // first). On a wide web window Lotl stands in front of the 3D globe (ADR-026).
+  // first). On a wide web window Lotl stands in front of the 3D globe (ADR-028).
   const hasDue = (dueCount ?? 0) > 0;
   const hero = (
     <FadeUp>

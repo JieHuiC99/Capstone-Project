@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 /**
- * The 3D hero (ADR-026) exists only in the web build (`hero-3d.web.tsx`). On phones it renders
+ * The 3D hero (ADR-028) exists only in the web build (`hero-3d.web.tsx`). On phones it renders
  * nothing and the screen keeps its image mascot: a WebGL scene on every visit would cost battery
  * and RAM (NFR-RES-01).
  */

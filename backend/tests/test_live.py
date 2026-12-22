@@ -1,4 +1,4 @@
-"""Live rooms (FR-LIVE-01..04, NFR-PRIV-03; Should, DRAFT, requested by the supervisor; ADR-020)."""
+"""Live rooms (FR-LIVE-01..04, NFR-PRIV-03; ADR-020)."""
 
 import re
 import threading

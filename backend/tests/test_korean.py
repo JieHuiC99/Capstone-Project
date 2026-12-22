@@ -1,4 +1,4 @@
-"""Korean language pack (FR-LANG-02, Could, DRAFT; ADR-011).
+"""Korean language pack (FR-LANG-02, Could; ADR-011).
 
 Content, tokenizer, jamo scoring, batchim grammar rules, the language filter and the
 roleplay / mock test / alphabet lessons end to end, plus isolation from Japanese.

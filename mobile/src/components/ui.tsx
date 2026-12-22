@@ -74,14 +74,14 @@ export function Screen({
     paddingBottom: 40 + (inTabs ? 0 : insets.bottom),
     ...(safeTop && !layout.wide ? { paddingTop: 20 + insets.top } : null),
   };
-  // Laptop tab pages (ADR-026, 7 Dec reference): a calm grey canvas under the top bar, white
+  // Laptop tab pages (ADR-028, 7 Dec reference): a calm grey canvas under the top bar, white
   // cards, and the link footer at the end of the page.
   const laptopPage = inTabs && layout.wide;
   const Surface = laptopPage ? CanvasSurface : Backdrop;
   return (
     <Surface>
       {inTabs && !layout.wide ? (
-        // Phone tab screens: a pink glow behind the header, fading into the wash (ADR-026).
+        // Phone tab screens: a pink glow behind the header, fading into the wash (ADR-028).
         <LinearGradient pointerEvents="none" colors={gradients.top} style={styles.topGlow} />
       ) : null}
       <ScrollView
@@ -577,7 +577,7 @@ const styles = StyleSheet.create({
   columnLaptop: { maxWidth: WIDE_CONTENT_WIDTH + 48, paddingHorizontal: 24 },
   title: { ...type.h1 },
   body: { ...type.body },
-  // A soft, slightly frosted surface (ADR-026): near-white over the pink wash, a hairline edge.
+  // A soft, slightly frosted surface (ADR-028): near-white over the pink wash, a hairline edge.
   card: {
     backgroundColor: "rgba(255,255,255,0.9)",
     borderRadius: radius.card,

@@ -1,10 +1,9 @@
 # ADR-003: Where the voice pipeline's models run
 
-- **Status:** Accepted by the developer on 2026-11-06. No separate supervisor
-  sign-off is needed (requirements v0.18 baseline). Learner-speech CER from the developer's
+- **Status:** Accepted by the developer on 2026-11-06. Learner-speech CER from the developer's
   recordings is still to be measured (see Verification).
 - **Date:** 2026-10-28 (proposed); 2026-11-06 (accepted)
-- **Deciders:** Developer; no separate sign-off needed (requirements v0.18)
+- **Deciders:** Developer
 - **Related requirements:** NFR-PERF-01, NFR-PERF-02, NFR-ACC-01, NFR-COST-01,
   NFR-PRIV-01, FR-VOICE-01..03, FR-CHAT-01, FR-CHAT-02
 

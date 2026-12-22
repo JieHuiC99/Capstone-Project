@@ -39,11 +39,11 @@ export const palette = {
   warn: "#A85C08",
   warnSoft: "#FFF4E6",
   warnLine: "#F3D7AE",
-  // The tab bar (ADR-026): a deep rose gradient; inactive labels in barInk (>= 4.57:1 across it).
+  // The tab bar (ADR-028): a deep rose gradient; inactive labels in barInk (>= 4.57:1 across it).
   barStart: "#A8325A",
   barEnd: "#B83A62",
   barInk: "#FFE3EC",
-  // The laptop page canvas under the top bar (ADR-026): a neutral, faintly warm grey.
+  // The laptop page canvas under the top bar (ADR-028): a neutral, faintly warm grey.
   canvas: "#F6F4F7",
 };
 
@@ -71,7 +71,7 @@ export const gradients = {
   primary: [palette.rose, "#C9466F"] as const, // white text >= 4.58:1 across the gradient
   hero: [palette.lotlCoral, palette.lotlPink, palette.lotlCream] as const,
   accent: [palette.turquoise, palette.turquoiseLight] as const,
-  /** The pink glow at the top of phone screens (ADR-026); ink text stays >= 9:1 on it. */
+  /** The pink glow at the top of phone screens (ADR-028); ink text stays >= 9:1 on it. */
   top: ["#F4A6BE", "#FAD0DD", "rgba(255,247,249,0)"] as const,
   /** The floating tab bar. */
   bar: [palette.barStart, palette.barEnd] as const,
@@ -83,7 +83,7 @@ export const radius = { card: 22, panel: 26, field: 14, chip: 12, pill: 999 };
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28 };
 
 /**
- * Urbanist (Google Fonts, OFL; ADR-026): a geometric sans for a calm, modern dashboard look. Its
+ * Urbanist (Google Fonts, OFL; ADR-028): a geometric sans for a calm, modern dashboard look. Its
  * weights are separate font files: pick the family, not fontWeight (Android).
  */
 export const fonts = {
@@ -130,7 +130,7 @@ function shadow(y: number, blur: number, opacity: number, color = "#5A1F38"): Vi
 }
 
 export const shadows = {
-  // Wide, faint shadows: cards float on the wash instead of sitting on it (ADR-026).
+  // Wide, faint shadows: cards float on the wash instead of sitting on it (ADR-028).
   card: shadow(10, 30, 0.06),
   lift: shadow(16, 40, 0.11),
   /** KenaScam's chunky offset block, for highlight cards. */

@@ -1,4 +1,4 @@
-"""Anki-style FSRS depth (FR-FSRS-07..12, FR-DASH-04; Could, DRAFT; ADR-013)."""
+"""Anki-style FSRS depth (FR-FSRS-07..12, FR-DASH-04; Could; ADR-013)."""
 
 import io
 import sqlite3

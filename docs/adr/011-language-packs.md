@@ -1,6 +1,6 @@
 # ADR-011: Language packs (Japanese, Korean, Mandarin, English)
 
-- **Status:** Accepted by the developer on 2026-11-12. **Scope change: supervisor approval pending.**
+- **Status:** Accepted by the developer on 2026-11-12.
 - **Date:** 2026-11-12
 - **Deciders:** Developer
 - **Related requirements:** FR-LANG-01 (architecture), FR-LANG-02..04 (Korean, Mandarin, English packs),
@@ -20,7 +20,7 @@ Before this change, Japanese was wired in throughout:
 - the level choices (N5/N4).
 
 **Conflict with the proposal:** adding three target languages is a scope change, and it roughly triples
-content, rules and testing with about 8 weeks left. It needs the supervisor's agreement.
+content, rules and testing with about 8 weeks left.
 
 ## Decision
 

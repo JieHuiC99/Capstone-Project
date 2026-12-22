@@ -1,8 +1,8 @@
 # ADR-004: How grammar feedback is produced for Japanese learner messages
 
-- **Status:** Accepted by the developer on 2026-11-06. Supervisor review pending.
+- **Status:** Accepted by the developer on 2026-11-06.
 - **Date:** 2026-11-06
-- **Deciders:** Developer; supervisor review pending
+- **Deciders:** Developer
 - **Related requirements:** FR-CHAT-02, NFR-COST-01, NFR-PRIV-01; limitation L-03
 
 ## Context

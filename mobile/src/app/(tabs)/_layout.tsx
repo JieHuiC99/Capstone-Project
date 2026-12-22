@@ -15,7 +15,7 @@ const TABS: (TabSpec & { header: string })[] = [
 
 /**
  * The five main areas of the app, with a floating animated tab bar (ADR-009). On a laptop-wide
- * window the tabs become a magenta top navigation bar (ADR-026, 7 Dec) and the page titles move
+ * window the tabs become a magenta top navigation bar (ADR-028, 7 Dec) and the page titles move
  * into the pages.
  */
 export default function TabsLayout() {

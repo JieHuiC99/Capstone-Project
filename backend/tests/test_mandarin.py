@@ -1,4 +1,4 @@
-"""Mandarin Chinese language pack (FR-LANG-03, Could, DRAFT; ADR-011).
+"""Mandarin Chinese language pack (FR-LANG-03, Could; ADR-011).
 
 Content, segmentation, pinyin scoring, the three grammar rules (positive and negative),
 the language filter and the roleplay / mock test / pinyin lessons end to end.

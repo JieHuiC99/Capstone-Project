@@ -2,7 +2,7 @@
 
 - **Status:** Accepted (developer, 25 Nov 2026, with the Phase 2 plan)
 - **Date:** 2026-11-25
-- **Deciders:** Developer (no separate supervisor sign-off, requirements v0.18)
+- **Deciders:** Developer
 - **Related requirements:** FR-LIVE-01..04, NFR-PERF-05, NFR-PRIV-03 (drafts, requested by the
   supervisor); NFR-SEC-01, NFR-SEC-03, NFR-RES-01, NFR-COST-01; ADR-001, ADR-006, ADR-018
 

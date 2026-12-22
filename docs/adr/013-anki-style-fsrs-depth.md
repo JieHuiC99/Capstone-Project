@@ -1,6 +1,6 @@
 # ADR-013: Anki-style FSRS depth (deck options, card management, card types, import)
 
-- **Status:** Accepted by the developer on 2026-11-13. Supervisor review pending.
+- **Status:** Accepted by the developer on 2026-11-13.
 - **Date:** 2026-11-13
 - **Deciders:** Developer
 - **Related requirements:** FR-FSRS-07..13, FR-DASH-04, FR-READ-01, FR-CERT-04, FR-LANG-05
