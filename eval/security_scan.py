@@ -37,8 +37,9 @@ PATTERNS = {
     "supabase secret key": re.compile(r"(?<![A-Za-z0-9])sb_secret_[A-Za-z0-9_\-]{12,}"),
     "database URL with password": re.compile(r"postgres(?:ql)?://[^:\s/]+:([^@\s]+)@"),
     "private key": re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
+    # Same line only: a blank template entry must not take the next line as its value.
     "secret assignment": re.compile(
-        r"(?:SUPABASE_SECRET_KEY|SUPABASE_JWT_SECRET|DJANGO_SECRET_KEY|SERVICE_ROLE_KEY)\s*=\s*['\"]?([^\s'\"#]{12,})"
+        r"(?:SUPABASE_SECRET_KEY|SUPABASE_JWT_SECRET|DJANGO_SECRET_KEY|SERVICE_ROLE_KEY)[ \t]*=[ \t]*['\"]?([^\s'\"#]{12,})"
     ),
     "jwt": re.compile(r"eyJ[A-Za-z0-9_\-]{10,}\.(eyJ[A-Za-z0-9_\-]{10,})\.[A-Za-z0-9_\-]{10,}"),
 }
