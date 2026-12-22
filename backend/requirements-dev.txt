@@ -15,7 +15,7 @@ charset-normalizer==3.5.2
     #   requests
 colorama==0.4.6 ; sys_platform == 'win32'
     # via pytest
-django==5.2.18
+django==5.2.20
     # via
     #   -c requirements.txt
     #   -r requirements.in
