@@ -150,6 +150,27 @@ def test_NFR_ACCESS_01_groq_does_not_wait_out_a_long_rate_limit(groq):
     assert len(sent) == 1
 
 
+BAD_JSON = {"error": {"code": "json_validate_failed", "message": "Failed to generate JSON."}}
+
+
+def test_NFR_ACCESS_01_groq_asks_again_once_when_the_model_wrote_invalid_json(groq):
+    sent, install = groq
+    install([FakeResponse(400, BAD_JSON), reply('{"replies": []}')])
+    completion = llm.GroqClient().chat([{"role": "user", "content": "x"}], json_output=True)
+    assert completion.text == '{"replies": []}'
+    assert len(sent) == 2
+
+
+def test_NFR_ACCESS_01_groq_invalid_json_twice_is_unavailable_not_a_retired_model(groq, caplog):
+    sent, install = groq
+    install([FakeResponse(400, BAD_JSON), FakeResponse(400, BAD_JSON)])
+    with pytest.raises(llm.DialogueUnavailable):
+        llm.GroqClient().chat([{"role": "user", "content": "x"}], json_output=True)
+    assert len(sent) == 2
+    assert "invalid JSON" in caplog.text
+    assert "check GROQ" not in caplog.text
+
+
 def test_NFR_ACCESS_01_groq_retired_model_is_named_in_the_log(groq, caplog):
     _, install = groq
     install(FakeResponse(404))

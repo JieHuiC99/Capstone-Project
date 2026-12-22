@@ -186,11 +186,16 @@ class GroqClient:
                 response = self._post(payload)
                 if response.status_code == 429:
                     raise DialogueUnavailable("the hosted model is busy (rate limit); try again")
+            if json_output and _invalid_json_reply(response):
+                # The model's own output was not valid JSON. It is random, so ask once more.
+                response = self._post(payload)
             response.raise_for_status()
             content = response.json()["choices"][0]["message"]["content"] or ""
         except requests.HTTPError as exc:
             status = getattr(exc.response, "status_code", "?")
-            if status in (400, 404):
+            if _invalid_json_reply(exc.response):
+                logger.warning("Groq model %r returned invalid JSON twice.", name)
+            elif status in (400, 404):
                 # Most often a model Groq has retired: name it so the fix is obvious in the logs.
                 logger.error("Groq rejected model %r (HTTP %s); check GROQ_*_MODEL.", name, status)
             raise DialogueUnavailable(f"hosted model error {status}") from None
@@ -252,6 +257,16 @@ class GroqClient:
             headers={"Authorization": f"Bearer {settings.GROQ_API_KEY}"},
             timeout=settings.GROQ_TIMEOUT_S,
         )
+
+
+def _invalid_json_reply(response) -> bool:
+    """Whether Groq refused its model's own output in JSON mode (400, json_validate_failed)."""
+    if response is None or response.status_code != 400:
+        return False
+    try:
+        return response.json()["error"]["code"] == "json_validate_failed"
+    except (KeyError, TypeError, ValueError):
+        return False
 
 
 def _retry_after_s(response) -> float | None:
@@ -322,10 +337,6 @@ def _installed_names() -> frozenset[str]:
 def tuned_model(code: str) -> str | None:
     """The certificate-tuned model configured for a language, if any."""
     return (settings.DIALOGUE_MODELS or {}).get(code) or None
-
-
-def is_tuned(model: str) -> bool:
-    return model in (settings.DIALOGUE_MODELS or {}).values()
 
 
 def model_for(code: str) -> str:
