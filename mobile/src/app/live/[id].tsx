@@ -20,6 +20,7 @@ import { PressableScale, TypingDots } from "@/components/motion";
 import { QrCode } from "@/components/qr-code";
 import { RecordButton } from "@/components/record-button";
 import { Backdrop, Body, Button, Card, CenteredLoading, Chip, ErrorMessage, Eyebrow } from "@/components/ui";
+import { TutorPanel } from "@/components/tutor-panel";
 import { useVoiceRecorder } from "@/hooks/use-voice-recorder";
 import { errorMessage } from "@/lib/api";
 import { addWord } from "@/lib/chat";
@@ -67,6 +68,7 @@ import { LiveChannel } from "@/lib/live-socket";
 import { deviceInfo, reportTiming } from "@/lib/voice";
 import { readTokens, type ReadToken } from "@/lib/reading";
 import { LOCALES, speakIn } from "@/lib/speech";
+import type { LearnerSummary } from "@/lib/tutoring";
 import { fonts, gradients, palette, type } from "@/theme";
 
 const TYPING_SHOW_MS = 3000;
@@ -207,7 +209,7 @@ function Conversation({ room, onEnded }: { room: RoomState; onEnded: () => void 
   const [draft, setDraft] = useState("");
   const [partnerTyping, setPartnerTyping] = useState(false);
   const [hint, setHint] = useState<Hint | null>(null);
-  const [panel, setPanel] = useState<Record<string, unknown> | null>(null);
+  const [panel, setPanel] = useState<LearnerSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [voiceBusy, setVoiceBusy] = useState(false);
   const [heard, setHeard] = useState<{ attemptId: number; text: string } | null>(null);
@@ -660,27 +662,6 @@ function PendingBubble({ item, onRetry }: { item: Outgoing; onRetry: () => void 
         <Text style={type.micro}>Sending…</Text>
       )}
     </View>
-  );
-}
-
-/** FR-LIVE-04: only the scopes the learner shares (the server leaves the others out). */
-function TutorPanel({ panel }: { panel: Record<string, unknown> }) {
-  const progress = panel.progress as { streak?: number; retention?: number | null; cards?: Record<string, number> } | undefined;
-  return (
-    <Card style={{ gap: 4 }}>
-      <Text style={type.h3}>What your learner shares</Text>
-      {progress ? (
-        <Text style={type.body}>
-          Streak {progress.streak ?? 0} days
-          {progress.retention != null ? ` · retention ${Math.round(progress.retention * 100)}%` : ""}
-        </Text>
-      ) : null}
-      {panel.weak_points ? <Text style={type.body}>Weak points shared</Text> : null}
-      {panel.exam_results ? <Text style={type.body}>Exam results shared</Text> : null}
-      {!progress && !panel.weak_points && !panel.exam_results ? (
-        <Text style={type.body}>Nothing is shared right now.</Text>
-      ) : null}
-    </Card>
   );
 }
 

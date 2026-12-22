@@ -2,6 +2,7 @@
 import { ApiError, apiFetch } from "./api";
 import type { Finding } from "./chat";
 import { recordingForm } from "./voice";
+import type { LearnerSummary } from "./tutoring";
 
 export type TopicCard = {
   kind: "topic" | "roleplay";
@@ -111,7 +112,7 @@ export const postLatency = (
   run: { samples_ms: number[]; sent: number; lost: number; path: string; device: Record<string, string | number> },
 ) => apiFetch<{ id: number; n: number }>(`/api/live/rooms/${id}/latency/`, { method: "POST", body: JSON.stringify(run) });
 
-export const tutorPanel =(id: number) => apiFetch<Record<string, unknown>>(`/api/live/rooms/${id}/tutor-panel/`);
+export const tutorPanel = (id: number) => apiFetch<LearnerSummary>(`/api/live/rooms/${id}/tutor-panel/`);
 
 /**
  * Push-to-talk, step 1 (FR-LIVE-02): the server recognises the recording in the room's language
