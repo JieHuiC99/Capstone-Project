@@ -6,6 +6,10 @@
 - **Related requirements:** NFR-ACCESS-01, NFR-COST-01, NFR-PRIV-01; ADR-003, ADR-005, ADR-008,
   ADR-019, ADR-022
 
+> **Update, 23 Dec 2026:** the UAT was carried out remotely on the hosted app, with the Groq models and an
+> online form with a consent tick box. Statements below that UAT participants never use the
+> hosted app, or that results come only from the laptop, describe the plan at the time.
+
 ## Context
 
 Evaluators need to try Lotl from any network, with no Wi-Fi, hotspot or tunnel set-up. All of

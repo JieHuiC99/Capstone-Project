@@ -6,6 +6,9 @@
 - **Related requirements:** FR-LANG-01 (architecture), FR-LANG-02..04 (Korean, Mandarin, English packs),
   FR-CONT-*, FR-CHAT-*, FR-VOICE-*, FR-CERT-*, FR-RP-*; limitation L-14
 
+> **Update, 23 Dec 2026:** the UAT was open to all four courses. Participants tried Mandarin (14), Japanese (13),
+> Korean (6) and English (4), so the results are not limited to Japanese as planned below.
+
 ## Context
 
 The proposal scopes a **Japanese (JLPT N5–N4) demo** and claims the architecture is language-agnostic. On

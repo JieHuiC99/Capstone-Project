@@ -6,6 +6,10 @@
 - **Related requirements:** FR-AR-01..04, NFR-PRIV-02, NFR-ACCESS-01; ADR-016, ADR-017, ADR-023
   (decides its H4)
 
+> **Update, 23 Dec 2026:** the UAT was carried out remotely on the hosted app, with the Groq models and an
+> online form with a consent tick box. The statement below that UAT participants never use the
+> hosted app describes the earlier plan.
+
 ## Context
 
 - Camera AR runs on the laptop's local vision service (ADR-016, ADR-017): YOLOX-Nano for boxes

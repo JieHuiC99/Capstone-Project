@@ -149,7 +149,7 @@
     or attributes, and frames are still never stored (23 Nov).
   - The tag threshold dropped from 0.5 to 0.4 after the photo smoke test (recall 4/7 → 5/7 for
     Nano). Labels and English terms come from the concept table of ADR-017.
-  - Camera use goes into the UAT information sheet and consent form.
+  - The camera was an optional task in the UAT (updated 23 Dec).
 - **Usability:**
   - Only the COCO-80 everyday classes can be labelled. Curated coverage: about 29 N5 words, about 13
     Korean, about 13 Mandarin and about 17 English words.

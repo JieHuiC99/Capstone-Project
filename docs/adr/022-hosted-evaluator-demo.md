@@ -7,6 +7,10 @@
 - **Related requirements:** NFR-ACCESS-01 (new, Should), NFR-COST-01, NFR-PRIV-01..03,
   NFR-SEC-01..03; ADR-001, ADR-003, ADR-005, ADR-006, ADR-018, ADR-020
 
+> **Update, 23 Dec 2026:** the UAT was carried out remotely on the hosted app, with the Groq models and an
+> online form with a consent tick box. The text below describes the earlier plan for
+> supervised sessions on the laptop.
+
 ## Context
 
 Every feature runs on the developer's laptop:

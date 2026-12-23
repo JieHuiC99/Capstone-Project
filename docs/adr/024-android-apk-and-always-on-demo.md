@@ -5,6 +5,10 @@
 - **Deciders:** Developer
 - **Related requirements:** NFR-ACCESS-01; TC-ACCESS-01; ADR-022, ADR-023
 
+> **Update, 23 Dec 2026:** the UAT was carried out remotely on the hosted app, with the Groq models and an
+> online form with a consent tick box. The evaluated configuration is therefore the hosted
+> app, not the laptop described below.
+
 ## Context
 
 - The hosted demo (ADR-023) runs on Render's free plan at `https://lotl-demo.onrender.com`.
