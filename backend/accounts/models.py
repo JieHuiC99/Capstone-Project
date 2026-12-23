@@ -68,7 +68,7 @@ class Profile(models.Model):
     reminder_enabled = models.BooleanField(default=False)  # FR-FSRS-04
     reminder_time = models.TimeField(null=True, blank=True)  # learner's local time
     # NFR-PRIV-01: research consent given in the app (app/consent.tsx). Only the
-    # version and time are kept; the signed paper form stays offline, apart from study data.
+    # version and time are kept.
     consent_version = models.PositiveSmallIntegerField(null=True, blank=True)
     consented_at = models.DateTimeField(null=True, blank=True)
     retention_study = models.BooleanField(default=False)  # optional consent item 7
