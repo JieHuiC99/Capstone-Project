@@ -179,8 +179,8 @@ LEVEL_ON_FAIL = env("LEVEL_ON_FAIL", default="fallback")
 
 # NFR-PRIV-01: version of the in-app study consent (mobile/src/app/consent.tsx). Learners who
 # have not agreed to this version see the consent screen; 0 switches the screen off.
-# Off by default since 3 Dec 2026: study consent is collected on a signed form before
-# the session instead. Set 1 to show the in-app screen again.
+# Off by default since 3 Dec 2026: UAT consent was a tick box in the
+# online form instead. Set 1 to show the in-app screen again.
 STUDY_CONSENT_VERSION = env.int("STUDY_CONSENT_VERSION", default=0)
 
 # ---------------------------------------------------------------------------
