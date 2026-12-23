@@ -17,7 +17,7 @@ Revision.*
 [Problem](#problem) · [Features](#features) · [Screenshots](#screenshots) · [Technology](#technology) ·
 [Architecture](#architecture) · [Project structure](#project-structure) ·
 [Getting started](#getting-started) · [Environment variables](#environment-variables) ·
-[Tests](#tests) · [Deployment](#deployment) · [Limitations](#limitations) ·
+[Tests](#tests) · [Evaluation](#evaluation) · [Deployment](#deployment) · [Limitations](#limitations) ·
 [Documentation](#documentation) · [Licence and credits](#licence-and-credits)
 
 ## Problem
@@ -33,12 +33,12 @@ level, and missed exam questions go into the review queue.
 |---|---|
 | **Talk with Lotl** | Typed or spoken conversation at the learner's level, with grammar feedback, a more natural wording, translations, reading aids (romaji, romaja, pinyin), suggested replies and a recap |
 | **Flashcards** | FSRS scheduling, course decks and your own decks, custom study, a card browser, deck options, Anki or CSV import and CSV export |
-| **Voice practice** | Shadowing, listening and "say it again" exercises, scored by how closely the speech matches the text |
+| **Voice practice** | Short speaking drills with characters in the 3D street and "Say it again" in conversation, scored by how closely the recognised speech matches the sentence |
 | **3D roleplay** | A street and a café to walk around, with scripted conversations such as ordering a drink |
 | **Camera vocabulary** | Point the camera at an object to learn its name; in the hosted app, objects are detected on the learner's own device |
 | **Live rooms** | Two learners, or a learner and a tutor, talk in a shared room with topics, hints and private tips |
 | **Exam centre** | Timed mock exams, score history, weak points, an exam-date plan and a log for official past papers |
-| **Reading and kana** | Short graded stories in every course, and kana lessons for Japanese |
+| **Writing and sounds** | Kana lessons for Japanese, Hangul for Korean, pinyin and tones for Mandarin |
 | **Progress** | Streak, words learned, recall and a review heatmap |
 | **Tutor sharing** | A learner can share chosen progress with a tutor, who can send back word lists |
 
@@ -234,8 +234,11 @@ npm test
 ```
 
 The tests use a separate database and never contact Supabase or an AI model. `npm test` also works in
-`services/asr` and `services/vision`. GitHub Actions runs these checks on every push to `main`, with
+`services/asr` and `services/vision`. GitHub Actions runs these checks on every push, with
 PostgreSQL for the API.
+
+On 23 December 2026, 1,049 API tests passed (5 skipped, because they need PostgreSQL or the vision
+service), as did 637 web app tests, 15 speech service tests and 37 vision service tests (1 not run).
 
 ## Deployment
 
@@ -253,12 +256,33 @@ Vercel builds the web app and runs the API as a Python function, both configured
 model. The weekly **Keep hosted demo awake** workflow calls it when the repository variable `PUBLIC_URL`
 is set, because free Supabase projects pause after a week without use.
 
+## Evaluation
+
+Thirty people tried the live app in User Acceptance Testing (13–22 December 2026), gave consent in the
+online form and filled in a questionnaire.
+
+| Measure | Result |
+|---|---|
+| Usability | Mean System Usability Scale score 80.7 (SD 15.3, n = 30) |
+| Voice response time | Median 1.93 s from the end of speech to the reply (25 turns) |
+| Level control | 43.0% of 93 replies passed at the first attempt and 76.3% after one retry; the rest were replaced |
+| Speech recognition on learner speech | Median character error rate 0.63 (14 practice attempts) |
+| Long-term retention | Not measurable yet: all 186 reviews were still in the first learning stage |
+
+These figures come from the final report. The development measurements are in [eval](eval/README.md).
+
 ## Limitations
 
 - The hosted app uses free service tiers, so AI replies can be refused briefly when it is busy.
 - AI feedback can be wrong. The app labels it as a suggestion, and learners can report a message.
 - Mock exams leave out listening, so scores are estimates.
-- iOS has not been tested.
+- Learner speech was often misrecognised, and the grammar rules matched no message in live use, so
+  grammar feedback there came from the AI model.
+- Sound and the microphone depend on the browser. Seven of the 30 test participants used Safari, and some
+  participants had sound or microphone problems, so Chrome or Edge is recommended. The developer has not
+  tested on an iPhone or a Mac.
+- Shadowing, listening practice and graded stories remain in the code but are not linked from the web app.
+  Review reminders and the camera hunt are not available in a browser.
 
 The full list is in [docs/limitations.md](docs/limitations.md).
 
