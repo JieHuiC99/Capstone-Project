@@ -1,8 +1,26 @@
 # Evaluation
 
-Reproducible scripts that produce the numbers reported in the final report
-(Objective 3). Every metric in the Results chapter must be regenerable from a
-script in this folder.
+Scripts and aggregate results for the evaluation (Objective 3). The files in
+`results/` hold the **development measurements** quoted in the final report:
+speech, dialogue-model and grammar feasibility tests (Sections 4.2.2 and 4.2.6)
+and the secrets scan.
+
+The **UAT-period figures** in the report are not in this folder. They come from
+counts, times and rates in the live database and from the questionnaire, which
+are not published here:
+
+| Figure | Final report |
+|---|---|
+| Voice response time: median 1.93 s (n = 25) | 4.2.3, Table 4.6 |
+| CER on learner speech: mean 0.83, median 0.63 (n = 14) | 4.2.4, Table 4.7 |
+| Level control: 43.0% at first, 76.3% after one retry (n = 93) | 4.2.5, Table 4.8 |
+| Grammar findings in live use: 44, none from the rules | 4.2.6 |
+| Flashcard ratings: 186, all in the learning stage | 4.2.7, Table 4.10 |
+| SUS: mean 80.7, SD 15.3 (n = 30) | 4.2.9, Table 4.13 |
+
+`results/level_compliance.csv` is an early run (5 Dec, 2 replies) and is not the
+report's figure. Some outputs named below have no file yet, because the script has
+not been run for this repository.
 
 | Metric | Requirement | Output |
 |---|---|---|
