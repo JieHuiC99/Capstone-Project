@@ -80,11 +80,21 @@ are approximations. This is a limitation of every JLPT tool, not only Lotl.
 | Human audit | `eval/level_ablation.py audit` / `audit-score` | Checker precision and recall against a human rater |
 
 `level_compliance.py` reads only verdicts and counts from the database, never message
-text. The laptop setup (used for the UAT, with the local model) and the hosted demo (used by
-examiners, with Groq) write to the same database, and every stored reply names its model, so the
-script can be run after the demo and after the UAT and the two setups reported apart. On 5 Dec
-2026 the database held only 2 checked replies, both Japanese N5 and both replaced by the
-fallback. That is too few for a conclusion, so the figures will be reported after the UAT.
+text. Every stored reply names its model. The CSV in the repository is from 5 Dec 2026, when the
+database held only 2 checked replies, both Japanese N5 and both replaced by the fallback.
+
+The UAT ran on the hosted app, with the Groq model and one retry. In that period 93 replies to
+13 accounts were checked in enforce mode (final report, Table 4.8):
+
+| Level | n | Passed at first | Passed after retry | Replaced: level | Replaced: script |
+| --- | --- | --- | --- | --- | --- |
+| JLPT N5 | 25 | 15 | 5 | 2 | 3 |
+| JLPT N4 | 7 | 3 | 0 | 3 | 1 |
+| HSK 1 | 8 | 5 | 3 | 0 | 0 |
+| HSK 2 | 53 | 17 | 23 | 13 | 0 |
+| **Total** | **93** | **40** | **31** | **18** | **4** |
+
+So 43.0% (95% CI 33.4–53.2) passed at the first attempt and 76.3% (66.8–83.8) after one retry.
 
 **Two numbers to quote:**
 

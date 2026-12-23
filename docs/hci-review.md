@@ -85,5 +85,5 @@ should understand their mistakes and know what to do next.
 - App tests: layout breakpoints (`layoutFor`), sidebar versus bottom bar, Learn groups filtered by
   the server's features, the review shortcuts (TC-UI-06 in `test-cases.md`).
 - Browser screenshots at 1440x900 and 375x812 (sprint note, week 10).
-- Evaluation: SUS and the UAT tasks (NFR-USAB-01) with 10–15 participants; laptop web use is
-  outside the UAT protocol, so the laptop changes are supported by the heuristic review only (L-69); the phone changes are part of what UAT evaluates (TC-UI-07).
+- Evaluation: SUS and the UAT tasks (NFR-USAB-01) with 30 participants, on 19 phones and 11 laptops, so
+  both layouts were used in the UAT (L-69). The mean SUS score was 80.7.
